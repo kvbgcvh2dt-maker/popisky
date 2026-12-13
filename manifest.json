@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.3.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.2.zip",
-  "sha256": "902c9ad2d6a2d2e5fbbf08a8ee8c21bb4404ac6ed0d20a333bd89b72b7d99b5e",
-  "velikost": 271664,
+  "verze": "1.3.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.3.zip",
+  "sha256": "dee3497df74f43a1dff454046e55b9818327a4a5d49053e68d7fbda8923dee27",
+  "velikost": 274083,
   "poznamky": {
-   "cs": "• Sdílená databáze se synchronizuje při každém spuštění, každých 15 minut, do minuty po tvé změně a při zavření aplikace.\n• Vlevo dole „☁️ Synchronizováno…“ – kliknutím synchronizuješ hned.\n• Záloha databáze jedním tlačítkem, automatická denní záloha a obnova ze zálohy (Databáze → Sdílení).",
-   "en": "• The shared database syncs at every start, every 15 minutes, within a minute of your change and when the app closes.\n• Bottom left “☁️ Synced…” – click to sync immediately.\n• One-click database backup, automatic daily backup and restore (Database → Sharing).",
-   "sk": "• Zdieľaná databáza sa synchronizuje pri každom spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení.\n• Vľavo dole „☁️ Synchronizované…“ – klikom synchronizuješ hneď.\n• Záloha databázy jedným tlačidlom, automatická denná záloha a obnova.",
-   "hu": "• A közös adatbázis szinkronizál indításkor, 15 percenként, a változás után egy percen belül és bezáráskor.\n• Bal lent „☁️ Szinkronizálva…” – kattintásra azonnal szinkronizál.\n• Adatbázis mentése egy gombbal, napi automatikus mentés és visszaállítás."
+   "cs": "• Zabezpečení: přístupový klíč ke sdílení v Klíčence macOS, ochrana proti zip bombám a obřím obrázkům, zpracují se jen skutečné JPEGy (bez odkazů), soukromé složky jen pro tvůj účet, adresa aktualizací jen https.\n• Odolnost: všechna rozhraní otestovaná zlomyslnými daty, knihovny bez známých zranitelností.\n• Prázdný soubor (např. ještě nahrávaný přes FTP) se přeskočí a zpracuje později.",
+   "en": "• Security: sharing token in the macOS Keychain, protection against zip bombs and huge images, only real JPEGs are processed (no symlinks), private folders for your account only, update address https only.\n• Robustness: all interfaces tested with malicious data, libraries without known vulnerabilities.\n• An empty file (e.g. still uploading via FTP) is skipped and processed later.",
+   "sk": "• Zabezpečenie: kľúč k zdieľaniu v Kľúčenke macOS, ochrana proti zip bombám a obrovským obrázkom, spracujú sa len skutočné JPEGy, súkromné priečinky len pre tvoj účet, adresa aktualizácií len https.\n• Odolnosť: všetky rozhrania otestované škodlivými dátami.\n• Prázdny súbor sa preskočí a spracuje neskôr.",
+   "hu": "• Biztonság: a megosztási token a macOS Kulcskarikában, védelem zip-bombák és óriási képek ellen, csak valódi JPEG-ek, privát mappák csak a te fiókodnak, frissítési cím csak https.\n• Ellenállóság: minden felület rosszindulatú adatokkal tesztelve.\n• Az üres fájl kimarad, és később dolgozódik fel."
   }
  },
  "vydano": "2026-12-13",
  "historie": [
+  {
+   "verze": "1.3.3",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Zabezpečení: přístupový klíč ke sdílení v Klíčence macOS, ochrana proti zip bombám a obřím obrázkům, zpracují se jen skutečné JPEGy (bez odkazů), soukromé složky jen pro tvůj účet, adresa aktualizací jen https.\n• Odolnost: všechna rozhraní otestovaná zlomyslnými daty, knihovny bez známých zranitelností.\n• Prázdný soubor (např. ještě nahrávaný přes FTP) se přeskočí a zpracuje později.",
+    "en": "• Security: sharing token in the macOS Keychain, protection against zip bombs and huge images, only real JPEGs are processed (no symlinks), private folders for your account only, update address https only.\n• Robustness: all interfaces tested with malicious data, libraries without known vulnerabilities.\n• An empty file (e.g. still uploading via FTP) is skipped and processed later.",
+    "sk": "• Zabezpečenie: kľúč k zdieľaniu v Kľúčenke macOS, ochrana proti zip bombám a obrovským obrázkom, spracujú sa len skutočné JPEGy, súkromné priečinky len pre tvoj účet, adresa aktualizácií len https.\n• Odolnosť: všetky rozhrania otestované škodlivými dátami.\n• Prázdny súbor sa preskočí a spracuje neskôr.",
+    "hu": "• Biztonság: a megosztási token a macOS Kulcskarikában, védelem zip-bombák és óriási képek ellen, csak valódi JPEG-ek, privát mappák csak a te fiókodnak, frissítési cím csak https.\n• Ellenállóság: minden felület rosszindulatú adatokkal tesztelve.\n• Az üres fájl kimarad, és később dolgozódik fel."
+   }
+  },
   {
    "verze": "1.3.2",
    "datum": "2026-12-13",
@@ -77,5 +87,5 @@
    }
   }
  ],
- "podpis": "WWj97Vf1udHvT+4Kjde+5ZVGjs19TSo/gIZ8Pa4LRRdnPCqlpTkfjFRfKQnK1Rks++BTwsjeZwloz1w23F9mCg=="
+ "podpis": "WlVVqU6fEFawheM2PMZRxWGT4CvtmzQpxTGaD2kvFpDFTksZdAXh1lES3sbZ4XoyL7rAf4MB/Fy9MB8l7OiDCA=="
 }
