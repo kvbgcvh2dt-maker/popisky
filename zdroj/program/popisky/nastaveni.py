@@ -59,7 +59,8 @@ VYCHOZI = {
     "VZORY_PRIDANE": "",        # které vzorové popisky z aktualizací už byly přidané
     "OKNO_SIRKA": "", "OKNO_VYSKA": "", "OKNO_X": "", "OKNO_Y": "",   # zapamatovaná velikost a poloha okna
     "VZHLED": "auto",           # auto / svetly / tmavy
-    "SPRAVCE_OZNAMENO": "",     # uživatel už viděl oznámení, že se stal správcem
+    "SPRAVCE_OZNAMENO": "",
+    "SKUPINY_ZALOZENY": "",     # standardní skupiny (Politici, Hokej, Fotbal, Reportáž) už byly založeny     # uživatel už viděl oznámení, že se stal správcem
     "ZNACKY": "<>",             # jak se v okně píšou značky: <JMENA>, %JMENA% nebo #JMENA# (program rozumí všem)       # verze, jejíž novinky už uživatel viděl
     "MOJE_AUTOR": "",           # moje údaje – doplní se do akcí, kde nejsou vyplněné
     "MOJE_PRAVA": "",
@@ -71,28 +72,41 @@ VYCHOZI = {
 }
 
 
+import threading as _threading
+_ZAMEK_NASTAVENI = _threading.RLock()       # server obsluhuje požadavky ve více vláknech
+
+
+def _zapis_nastaveni(radky):
+    """Atomický zápis: čtenář nikdy neuvidí napůl zapsaný soubor (jinak by se mohly ztratit hodnoty)."""
+    tmp = NASTAVENI_SOUBOR.with_name(NASTAVENI_SOUBOR.name + f".{_threading.get_ident()}.tmp")
+    tmp.write_text("\n".join(radky) + "\n", encoding="utf-8")
+    tmp.replace(NASTAVENI_SOUBOR)
+
+
 def nastav_hodnotu(klic, hodnota):
     """Změní (nebo přidá) jeden řádek v nastaveni.txt a zachová ostatní."""
     klic = klic.upper()
-    radky = NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines() if NASTAVENI_SOUBOR.exists() else []
-    novy = f"{klic} = {hodnota}"
-    for i, r in enumerate(radky):
-        if r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic:
-            radky[i] = novy
-            break
-    else:
-        radky.append(novy)
-    NASTAVENI_SOUBOR.write_text("\n".join(radky) + "\n", encoding="utf-8")
+    with _ZAMEK_NASTAVENI:
+        radky = NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines() if NASTAVENI_SOUBOR.exists() else []
+        novy = f"{klic} = {hodnota}"
+        for i, r in enumerate(radky):
+            if r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic:
+                radky[i] = novy
+                break
+        else:
+            radky.append(novy)
+        _zapis_nastaveni(radky)
 
 
 def odeber_hodnotu(klic):
     """Odebere řádek z nastaveni.txt – platí pak výchozí hodnota (u prahů ta, kterou má model)."""
     klic = klic.upper()
-    if not NASTAVENI_SOUBOR.exists():
-        return
-    radky = [r for r in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines()
-             if not (r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic)]
-    NASTAVENI_SOUBOR.write_text("\n".join(radky) + "\n", encoding="utf-8")
+    with _ZAMEK_NASTAVENI:
+        if not NASTAVENI_SOUBOR.exists():
+            return
+        radky = [r for r in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines()
+                 if not (r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic)]
+        _zapis_nastaveni(radky)
 
 
 def nastaveni_explicitni():
@@ -146,6 +160,7 @@ class Akce:
     instrukce: str = ""              # IPTC Special Instructions
     jazyk: str = ""                  # jazyk data v popisku (cs/sk/en/hu), prázdné = jazyk aplikace
     dalsi: dict = field(default_factory=dict)   # další pole z PM šablony: {"XMP-photoshop:Headline": "…"}
+    dresy: bool = False              # sportovní popisek – číst čísla dresů (týmy se doplní při focení)
 
     def pole(self):
         return {"mesto": self.mesto, "kraj": self.kraj, "zeme": self.zeme, "zdroj": self.zdroj,
@@ -158,7 +173,7 @@ class Akce:
 
 POLE_AKCE = {"MESTO": "mesto", "KRAJ": "kraj", "ZEME": "zeme", "ZDROJ": "zdroj", "AUTOR": "autor",
              "COPYRIGHT": "prava", "NALEHAVOST": "nalehavost", "INSTRUKCE": "instrukce"}
-KLICE = {"JAZYK", "DALSI_POLE", "MESTO", "KRAJ", "ZEME", "ZDROJ", "AUTOR", "COPYRIGHT", "NALEHAVOST", "INSTRUKCE", "VERZE_AKCE", "POPISEK", "FORMAT_JMENA", "ZLEVA", "SPOJKA", "SKUPINY", "TYMY", "KLICOVA_SLOVA", "PREPSAT_POPISEK"}
+KLICE = {"CISLA_DRESU", "JAZYK", "DALSI_POLE", "MESTO", "KRAJ", "ZEME", "ZDROJ", "AUTOR", "COPYRIGHT", "NALEHAVOST", "INSTRUKCE", "VERZE_AKCE", "POPISEK", "FORMAT_JMENA", "ZLEVA", "SPOJKA", "SKUPINY", "TYMY", "KLICOVA_SLOVA", "PREPSAT_POPISEK"}
 _KLIC_RE = re.compile(r"^([A-Z_]+):\s*(.*)$")
 
 
@@ -194,6 +209,7 @@ def nacti_akci(cesta: Path) -> Akce:
     a.klicova_slova = _seznam(text("KLICOVA_SLOVA"))
     for klic, atr in POLE_AKCE.items():
         setattr(a, atr, text(klic))
+    a.dresy = text("CISLA_DRESU").lower() in ("ano", "a", "yes", "1", "true")
     if text("JAZYK").lower() in ("cs", "sk", "en", "hu"):
         a.jazyk = text("JAZYK").lower()
     from .metadata import platny_tag
@@ -236,7 +252,7 @@ def uloz_akci(a: Akce, cesta: Path):
               f"PREPSAT_POPISEK: {'ano' if a.prepsat_popisek else 'ne'}", "",
               "# Údaje do fotky (jako v Photo Mechanicu)"]
     radky += [f"{klic}: {getattr(a, atr)}" for klic, atr in POLE_AKCE.items()]
-    radky += [f"JAZYK: {a.jazyk}"]
+    radky += [f"JAZYK: {a.jazyk}", f"CISLA_DRESU: {'ano' if (a.dresy or a.tymy) else 'ne'}"]
     if a.dalsi:
         radky += ["# Další pole (z šablony Photo Mechanicu): TAG = hodnota", "DALSI_POLE:"]
         radky += [f"{k} = {' '.join(str(v).replace(chr(10), ' ').split())}" for k, v in a.dalsi.items() if str(v).strip()]
@@ -254,9 +270,27 @@ def seznam_akci():
 _ZNACKA = re.compile(r"(?:<|%|#)\s*(JMENA|DATUM|MESTO)\s*(?:>|%|#)", re.I)
 
 
+ZNACKY_PEVNE = ("<>", "%%", "##")
+ZNAKY_VLASTNI = "$@*§^~|+=!&?«»"
+
+
+def platne_znacky(z):
+    """Styl značek: <> %% ## nebo vlastní dvojice znaků (např. $$, «», @@)."""
+    z = str(z or "")
+    return z in ZNACKY_PEVNE or (len(z) == 2 and all(c in ZNAKY_VLASTNI for c in z))
+
+
+def _vzor_znacek():
+    z = str(nacti_nastaveni().get("ZNACKY", "<>") or "<>")
+    if z in ZNACKY_PEVNE or not platne_znacky(z):
+        return _ZNACKA
+    otv, zav = re.escape(z[0]), re.escape(z[1])
+    return re.compile(rf"(?:<|%|#|{otv})\s*(JMENA|DATUM|MESTO)\s*(?:>|%|#|{zav})", re.I)
+
+
 def normalizuj_znacky(text):
-    """Značky v popisku lze psát <JMENA>, %JMENA% i #JMENA# – uvnitř programu se používá %JMENA%."""
-    return _ZNACKA.sub(lambda m: f"%{m.group(1).upper()}%", text or "")
+    """Značky v popisku lze psát <JMENA>, %JMENA%, #JMENA# i vlastním stylem – uvnitř programu se používá %JMENA%."""
+    return _vzor_znacek().sub(lambda m: f"%{m.group(1).upper()}%", text or "")
 
 
 _ZNACKA_JMENA = re.compile(r"(?:<|%|#|\{)\s*(jmeno|jméno|popis|funkce|klub|cislo|číslo|strana)\s*(?:>|%|#|\})", re.I)

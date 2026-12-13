@@ -1,4 +1,4 @@
-# Minta képaláírás – módosítsd a szöveget, csapatokat és adatokat. Szerző, copyright és forrás: Beállítások → Saját adatok.
+# Minta képaláírás – módosítsd a szöveget és az adatokat. Szerző, copyright, forrás: Beállítások → Saját adatok.
 VERZE_AKCE: 2
 POPISEK:
 Esemény leírása, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
@@ -21,3 +21,4 @@ COPYRIGHT:
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: hu
+CISLA_DRESU: ne

@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.6.1",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Program je univerzální pro celý tým: vzory, příklady a výchozí hodnoty neobsahují konkrétní jména, redakce, města ani týmy – každý si nastaví své údaje (průvodce se na ně rovnou zeptá).\n• Upravit popisek si pamatuje rozpracovaný text i po zavření aplikace.\n• Oblíbené hodnoty: Město, Kraj, Zemi a Zdroj označíš ☆ – program je nabízí jako první; po výběru města doplní kraj a zemi; nový popisek převezme kraj, zemi a zdroj z posledního.\n• Čísla dresů jsou přepínač – u sportu ho zapneš, u politiky a reportáže zůstane vypnutý.\n• Značky v popisku i s vlastními znaky (např. $JMENA$, «JMENA»).\n• Skupina Reportáž a v exportu databáze volba Vše.\n• Nový průvodce a prohlídka podle aktuální verze.",
+   "en": "• The app is universal for the whole team: templates, examples and defaults contain no specific names, newsrooms, cities or teams – everyone sets their own details (the guide asks right away).\n• Edit caption remembers unfinished text even after closing the app.\n• Favourite values: mark City, Region, Country and Source ☆ – offered first; picking a city fills region and country; a new caption takes region, country and source from the last one.\n• Jersey numbers are a switch – on for sport, off for politics and reportage.\n• Placeholders with your own characters (e.g. $JMENA$, «JMENA»).\n• Reportage group and All in database export.\n• New guide and tour.",
+   "sk": "• Program je univerzálny pre celý tím – vzory a príklady neobsahujú konkrétne mená, redakcie, mestá ani tímy.\n• Upraviť popis si pamätá rozpracovaný text aj po zatvorení.\n• Obľúbené hodnoty pre Mesto, Kraj, Krajinu a Zdroj (☆).\n• Čísla dresov sú prepínač.\n• Značky aj s vlastnými znakmi.\n• Skupina Reportáž a v exporte voľba Všetko.\n• Nový sprievodca.",
+   "hu": "• A program univerzális az egész csapatnak – a minták és példák nem tartalmaznak konkrét neveket, szerkesztőségeket, városokat, csapatokat.\n• A képaláírás-szerkesztő bezárás után is megjegyzi a félkész szöveget.\n• Kedvenc értékek a Város, Megye, Ország és Forrás mezőkhöz (☆).\n• A mezszámok kapcsolóval állíthatók.\n• Jelölők saját karakterekkel is.\n• Riport csoport és Mind az exportban.\n• Új bemutató."
+  }
+ },
+ {
   "verze": "1.6.0",
   "datum": "2026-12-13",
   "poznamky": {

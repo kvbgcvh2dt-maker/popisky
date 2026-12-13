@@ -1,25 +1,24 @@
-# Template caption – edit the text, teams and fields. Author, copyright and source come from Settings → My details.
+# Template caption – edit the text and fields. Author, copyright and source come from Settings → My details.
 VERZE_AKCE: 2
 POPISEK:
-Tipsport Extraliga game HC Vítkovice Ridera vs HC Oceláři Třinec, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+Ice hockey league game Home vs Away, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({klub})
 ZLEVA: (from left)
 SPOJKA: and
 SKUPINY: Hokej
 TYMY:
-HC Vítkovice Ridera = bílá
-HC Oceláři Třinec = tmavě modrá
 
-KLICOVA_SLOVA: ice hockey, Extraliga
+KLICOVA_SLOVA: ice hockey
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Moravian-Silesian
-ZEME: Czech Republic
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: en
+CISLA_DRESU: ano

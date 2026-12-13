@@ -1,4 +1,4 @@
-# Template caption – edit the text, teams and fields. Author, copyright and source come from Settings → My details.
+# Template caption – edit the text and fields. Author, copyright and source come from Settings → My details.
 VERZE_AKCE: 2
 POPISEK:
 Event description, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
@@ -21,3 +21,4 @@ COPYRIGHT:
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: en
+CISLA_DRESU: ne

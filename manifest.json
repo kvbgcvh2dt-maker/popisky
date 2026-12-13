@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.6.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.0.zip",
-  "sha256": "1b31f6d9d5c4da0e29cf0ae5466cb8112f807126a7a737c94b9af2518e43ff6e",
-  "velikost": 374262,
+  "verze": "1.6.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.1.zip",
+  "sha256": "1f47d7c54fad388a48f63fb701d7e4eb35e6b2f746bc55b65c177f77016a26d9",
+  "velikost": 392389,
   "poznamky": {
-   "cs": "• Světlý / tmavý vzhled – přepínač vlevo dole.\n• Nové Učení: program sám najde opakující se neznámé tváře („Kdo je to?“) – stačí napsat jméno a doplní ho do všech fotek; najde fotky opravené v Photo Mechanicu a lidi s málo fotkami.\n• Sekce Správa v levém panelu se ukáže jen správcům; žádost o správcovství je v Nastavení a po schválení aplikace nabídne restart.\n• Statistiky pro správce: popsané fotky, poznané tváře, opravy, přenesená data po týdnech a měsících, verze programu u kolegů.\n• Vzorové popisky, výchozí popisek, spojky a datum v jazyce aplikace (i maďarsky a anglicky).\n• Další pole z .XMP šablony (Headline, Sublocation, Job ID…) se načtou a zapisují; jde je i přidat ručně.\n• Místo na disku: přehled a tlačítko Uvolnit místo; program po aktualizaci sám smaže předchozí verzi a zbytečnosti. Zálohy jsou lépe komprimované.",
-   "en": "• Light / dark appearance – switch at the bottom left.\n• New Learning: the app finds recurring unknown faces (“Who is it?”) – type the name once and it's added to all photos; it also finds photos corrected in Photo Mechanic and people with few photos.\n• The Administration section is visible only to administrators; the request is in Settings and the app offers a restart after approval.\n• Statistics for administrators: captioned photos, recognised faces, fixes, data transferred per week and month, colleagues' app versions.\n• Template captions, default caption, joining words and dates in the app language.\n• Extra fields from .XMP templates (Headline, Sublocation, Job ID…) are loaded and written; you can also add them manually.\n• Disk space overview and Free up space; the app removes the previous version after an update. Better compressed backups.",
-   "sk": "• Svetlý / tmavý vzhľad – prepínač vľavo dole.\n• Nové Učenie: program sám nájde opakujúce sa neznáme tváre („Kto je to?“), fotky opravené v Photo Mechanicu a ľudí s málo fotkami.\n• Sekcia Správa je viditeľná len správcom; žiadosť o správcovstvo je v Nastaveniach, po schválení aplikácia ponúkne reštart.\n• Štatistiky pre správcov.\n• Vzorové popisy a dátum v jazyku aplikácie.\n• Ďalšie polia zo šablóny .XMP (Headline, Sublocation, Job ID…).\n• Miesto na disku a tlačidlo Uvoľniť miesto; lepšie komprimované zálohy.",
-   "hu": "• Világos / sötét megjelenés – bal lent.\n• Új Tanulás: a program megtalálja az ismétlődő ismeretlen arcokat („Ki ez?”), a Photo Mechanicben javított fotókat és a kevés fotóval rendelkezőket.\n• A Kezelés rész csak a kezelőknek látszik; a kérés a Beállításokban van, jóváhagyás után az alkalmazás újraindítást ajánl.\n• Statisztika a kezelőknek.\n• Minta képaláírások és dátum az alkalmazás nyelvén (magyarul is).\n• További mezők az .XMP sablonból (Headline, Sublocation, Job ID…).\n• Lemezterület áttekintése és Hely felszabadítása; jobban tömörített mentések."
+   "cs": "• Program je univerzální pro celý tým: vzory, příklady a výchozí hodnoty neobsahují konkrétní jména, redakce, města ani týmy – každý si nastaví své údaje (průvodce se na ně rovnou zeptá).\n• Upravit popisek si pamatuje rozpracovaný text i po zavření aplikace.\n• Oblíbené hodnoty: Město, Kraj, Zemi a Zdroj označíš ☆ – program je nabízí jako první; po výběru města doplní kraj a zemi; nový popisek převezme kraj, zemi a zdroj z posledního.\n• Čísla dresů jsou přepínač – u sportu ho zapneš, u politiky a reportáže zůstane vypnutý.\n• Značky v popisku i s vlastními znaky (např. $JMENA$, «JMENA»).\n• Skupina Reportáž a v exportu databáze volba Vše.\n• Nový průvodce a prohlídka podle aktuální verze.",
+   "en": "• The app is universal for the whole team: templates, examples and defaults contain no specific names, newsrooms, cities or teams – everyone sets their own details (the guide asks right away).\n• Edit caption remembers unfinished text even after closing the app.\n• Favourite values: mark City, Region, Country and Source ☆ – offered first; picking a city fills region and country; a new caption takes region, country and source from the last one.\n• Jersey numbers are a switch – on for sport, off for politics and reportage.\n• Placeholders with your own characters (e.g. $JMENA$, «JMENA»).\n• Reportage group and All in database export.\n• New guide and tour.",
+   "sk": "• Program je univerzálny pre celý tím – vzory a príklady neobsahujú konkrétne mená, redakcie, mestá ani tímy.\n• Upraviť popis si pamätá rozpracovaný text aj po zatvorení.\n• Obľúbené hodnoty pre Mesto, Kraj, Krajinu a Zdroj (☆).\n• Čísla dresov sú prepínač.\n• Značky aj s vlastnými znakmi.\n• Skupina Reportáž a v exporte voľba Všetko.\n• Nový sprievodca.",
+   "hu": "• A program univerzális az egész csapatnak – a minták és példák nem tartalmaznak konkrét neveket, szerkesztőségeket, városokat, csapatokat.\n• A képaláírás-szerkesztő bezárás után is megjegyzi a félkész szöveget.\n• Kedvenc értékek a Város, Megye, Ország és Forrás mezőkhöz (☆).\n• A mezszámok kapcsolóval állíthatók.\n• Jelölők saját karakterekkel is.\n• Riport csoport és Mind az exportban.\n• Új bemutató."
   }
  },
  "vydano": "2026-12-13",
  "historie": [
+  {
+   "verze": "1.6.1",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Program je univerzální pro celý tým: vzory, příklady a výchozí hodnoty neobsahují konkrétní jména, redakce, města ani týmy – každý si nastaví své údaje (průvodce se na ně rovnou zeptá).\n• Upravit popisek si pamatuje rozpracovaný text i po zavření aplikace.\n• Oblíbené hodnoty: Město, Kraj, Zemi a Zdroj označíš ☆ – program je nabízí jako první; po výběru města doplní kraj a zemi; nový popisek převezme kraj, zemi a zdroj z posledního.\n• Čísla dresů jsou přepínač – u sportu ho zapneš, u politiky a reportáže zůstane vypnutý.\n• Značky v popisku i s vlastními znaky (např. $JMENA$, «JMENA»).\n• Skupina Reportáž a v exportu databáze volba Vše.\n• Nový průvodce a prohlídka podle aktuální verze.",
+    "en": "• The app is universal for the whole team: templates, examples and defaults contain no specific names, newsrooms, cities or teams – everyone sets their own details (the guide asks right away).\n• Edit caption remembers unfinished text even after closing the app.\n• Favourite values: mark City, Region, Country and Source ☆ – offered first; picking a city fills region and country; a new caption takes region, country and source from the last one.\n• Jersey numbers are a switch – on for sport, off for politics and reportage.\n• Placeholders with your own characters (e.g. $JMENA$, «JMENA»).\n• Reportage group and All in database export.\n• New guide and tour.",
+    "sk": "• Program je univerzálny pre celý tím – vzory a príklady neobsahujú konkrétne mená, redakcie, mestá ani tímy.\n• Upraviť popis si pamätá rozpracovaný text aj po zatvorení.\n• Obľúbené hodnoty pre Mesto, Kraj, Krajinu a Zdroj (☆).\n• Čísla dresov sú prepínač.\n• Značky aj s vlastnými znakmi.\n• Skupina Reportáž a v exporte voľba Všetko.\n• Nový sprievodca.",
+    "hu": "• A program univerzális az egész csapatnak – a minták és példák nem tartalmaznak konkrét neveket, szerkesztőségeket, városokat, csapatokat.\n• A képaláírás-szerkesztő bezárás után is megjegyzi a félkész szöveget.\n• Kedvenc értékek a Város, Megye, Ország és Forrás mezőkhöz (☆).\n• A mezszámok kapcsolóval állíthatók.\n• Jelölők saját karakterekkel is.\n• Riport csoport és Mind az exportban.\n• Új bemutató."
+   }
+  },
   {
    "verze": "1.6.0",
    "datum": "2026-12-13",
@@ -117,5 +127,5 @@
    }
   }
  ],
- "podpis": "CcH92ElaRYexl6Vv4HXVznYH326zdDIJuK5xa7ikHFf0z8vwoFArjArrL2wSqk5RHcGxqpj8j4LPHP/43x4gBw=="
+ "podpis": "G1sH96D2WSN4UEKIJabsMpyKbt/7xaC2i/hsINE745duv3IWneBLUbW7z4MfY0/A4fTQkvvjI7by4hkYJ7kLBQ=="
 }

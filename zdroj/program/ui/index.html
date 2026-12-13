@@ -173,6 +173,10 @@ details summary{cursor:default;color:var(--text2);font-weight:600;font-size:12px
 .karta.sbalena>h3{margin-bottom:0}
 .karta.tazena{opacity:.45;outline:2px dashed var(--accent)}
 .navod h2{font-size:20px;margin:6px 0 8px}.navod h3{font-size:16px;margin:18px 0 6px}.navod h4{font-size:14px;margin:12px 0 4px}.navod p,.navod li{line-height:1.5}.navod hr{border:0;border-top:1px solid var(--edge);margin:14px 0}.navod code{font-size:12px}
+.obl{position:relative}.obl input{padding-right:34px}
+.obl .hv{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:17px;line-height:1;color:var(--text3);padding:4px;cursor:default}
+.obl .hv.on{color:#ffb300}
+.chip.vse{font-weight:700}
 .nav-h{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);padding:16px 12px 4px}
 .u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .u-karta{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -415,9 +419,10 @@ nav a .badge.on{display:block}
     <section class="page" id="p-akce">
       <h1 id="akceTitul"></h1>
       <p class="sub" data-t="a_sub"></p>
+      <div class="card hint" id="konceptBar" style="display:none">↺ <span data-t="koncept_obnoven"></span> <a href="#" onclick="konceptZahodit();return false" style="color:var(--accent)" data-t="koncept_zahodit"></a></div>
       <div class="card">
         <div class="row" style="justify-content:flex-end;margin-bottom:-6px"><label class="hint" style="margin:0" data-t="znacky_lbl"></label>
-          <select id="aZnacky" style="width:auto;min-width:150px" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option></select>
+          <select id="aZnacky" style="width:auto;min-width:150px" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option><option value="*" data-t="znacky_vlastni"></option></select>
           <label class="hint" style="margin:0 0 0 12px" data-t="jazyk_data_lbl"></label>
           <select id="aJazyk" style="width:auto;min-width:150px" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English</option><option value="hu">Magyar</option></select></div>
         <label class="f" data-t="a_nazev"></label>
@@ -449,26 +454,29 @@ nav a .badge.on{display:block}
         </div>
         <div class="card">
           <h3 data-t="h_tymy"></h3>
-          <p class="hint" style="margin-top:0" data-t="tymy_hint"></p>
+          <label class="sw" style="margin-top:0"><input type="checkbox" id="aDresy" onchange="dresyZmena(true)"><span></span><div><span data-t="dresy_lbl"></span><small data-t="dresy_s"></small></div></label>
+          <div id="aDresyBox" style="display:none">
+          <p class="hint" data-t="tymy_hint"></p>
           <div id="aTymy"></div>
           <button class="btn sm" onclick="pridejTym()" data-t="pridat_tym"></button>
           <p class="hint" id="bezSoupisek" style="display:none" data-t="bez_soupisek"></p>
+          </div>
         </div>
       </div>
       <div class="card">
         <h3 data-t="h_pole"></h3>
         <p class="hint" style="margin-top:0" data-t="pole_hint"></p>
         <div class="grid2" style="gap:0 14px">
-          <div><label class="f" data-t="f_mesto"></label><input type="text" id="pMesto" oninput="nahled()"></div>
-          <div><label class="f" data-t="f_kraj"></label><input type="text" id="pKraj"></div>
-          <div><label class="f" data-t="f_zeme"></label><input type="text" id="pZeme"></div>
-          <div><label class="f" data-t="f_zdroj"></label><input type="text" id="pZdroj"></div>
+          <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
+          <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
+          <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
+          <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
           <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
           <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
           <div><label class="f" data-t="f_nalehavost"></label><select id="pNal"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
         </div>
         <label class="f" data-t="slova"></label>
-        <input type="text" id="aSlova" placeholder="hokej, extraliga, Ostrava">
+        <input type="text" id="aSlova" data-tp="ph_slova">
         <label class="f" data-t="f_instrukce"></label>
         <textarea id="pInstr" rows="2" style="min-height:56px" data-tp="ph_instrukce"></textarea>
         <label class="f" data-t="f_dalsi"></label>
@@ -673,7 +681,7 @@ nav a .badge.on{display:block}
         </div>
       </div>
       <div class="card">
-        <h3 data-t="h_moje"></h3>
+        <h3 data-t="h_moje" id="kartaMoje"></h3>
         <p class="hint" style="margin-top:0" data-t="moje_hint"></p>
         <div class="grid2" style="gap:0 14px;grid-template-columns:1fr 1fr 1fr">
           <div><label class="f" data-t="f_autor"></label><input type="text" id="mAutor" onchange="ulozMoje('MOJE_AUTOR',this.value)" data-tp="ph_autor"></div>
@@ -786,9 +794,9 @@ a_new:["Nový popisek", "New caption", "Nový popis", "Új képaláírás"],
 a_edit:["Upravit popisek", "Edit caption", "Upraviť popis", "Képaláírás szerkesztése"],
 a_sub:["Popisek si nachystáš jednou před focením. <b>%JMENA%</b> = jména zleva doprava, <b>%DATUM%</b> = datum pořízení fotky (8. prosince 2026), <b>%MESTO%</b> = město. Text v [[ ]] se vynechá, když na fotce nikoho nepozná.", "Prepare the caption once before shooting. <b>%JMENA%</b> = names from left to right, <b>%DATUM%</b> = date the photo was taken, <b>%MESTO%</b> = city. Text in [[ ]] is left out when nobody is recognised.", "Popis si pripravíš raz pred fotením. <b>%JMENA%</b> = mená zľava doprava, <b>%DATUM%</b> = dátum vzniku fotky, <b>%MESTO%</b> = mesto. Text v [[ ]] sa vynechá, keď na fotke nikoho nespozná.", "A képaláírást egyszer, fotózás előtt készíted el. <b>%JMENA%</b> = nevek balról jobbra, <b>%DATUM%</b> = a fotó dátuma, <b>%MESTO%</b> = város. A [[ ]] közti szöveg kimarad, ha senkit sem ismer fel."],
 a_nazev:["Název popisku (např. akce)", "Caption name (e.g. the event)", "Názov popisu (napr. akcia)", "Képaláírás neve (pl. esemény)"],
-a_nazev_ph:["např. Vítkovice – Třinec 13. 12.","e.g. Vítkovice – Třinec 13 Dec","napr. Vítkovice – Třinec 13. 12.","pl. Vítkovice – Třinec dec. 13."],
+a_nazev_ph:["např. Zápas Domácí – Hosté 13. 12.", "e.g. Home vs Away 13 Dec", "napr. Zápas Domáci – Hostia 13. 12.", "pl. Hazai – Vendég dec. 13."],
 a_popisek:["Popisek","Caption","Popis","Képaláírás"],
-a_popisek_ph:["Modernizace areálu Tatra Trucks, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]","Modernisation of the Tatra Trucks plant, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]","Modernizácia areálu Tatra Trucks, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]","A Tatra Trucks üzem modernizálása, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]"],
+a_popisek_ph:["Otevření nové haly, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]", "Opening of the new hall, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]", "Otvorenie novej haly, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]", "Az új csarnok megnyitása, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]"],
 vloz_jmena:["Vložit %JMENA%","Insert %JMENA%","Vložiť %JMENA%","%JMENA% beszúrása"],
 vloz_na_snimku:["Vložit „Na snímku …“","Insert “Pictured …”","Vložiť „Na snímke …“","„A képen …” beszúrása"],
 vloz_na_snimku_txt:["[[Na snímku %JMENA%.]]","[[Pictured: %JMENA%.]]","[[Na snímke %JMENA%.]]","[[A képen: %JMENA%.]]"],
@@ -806,7 +814,7 @@ slova:["Klíčová slova (oddělená čárkou)","Keywords (comma-separated)","K�
 prepsat:["Přepsat existující popisek","Overwrite existing caption","Prepísať existujúci popis","Meglévő képaláírás felülírása"],
 prepsat_s:["text z foťáku nebo starý popisek se nahradí tímto popiskem; popisek z Photo Mechanicu se značkou %JMENA% se jen doplní", "text from the camera or an old caption is replaced by this caption; a Photo Mechanic caption containing %JMENA% is only filled in", "text z fotoaparátu alebo starý popis sa nahradí týmto popisom; popis z Photo Mechanicu so značkou %JMENA% sa len doplní", "a fényképezőgép szövegét vagy a régi feliratot ez a képaláírás váltja fel; a %JMENA%-t tartalmazó Photo Mechanic-feliratot csak kitölti"],
 h_tymy:["Týmy a čísla dresů","Teams and jersey numbers","Tímy a čísla dresov","Csapatok és mezszámok"],
-tymy_hint:["Pro hokej a fotbal přidej oba týmy. Program čte čísla dresů a podle barvy pozná, ke kterému týmu hráč patří. Barvu můžeš vybrat ze seznamu, kliknout na kolečko a zvolit libovolný odstín, nabrat ji 💧 kapátkem přímo z fotky – nebo nech „Automaticky“ a program se ji naučí sám z hráčů, které pozná jistě. Pro politiku nech prázdné.","For hockey and football add both teams. The app reads jersey numbers and uses the colour to tell which team a player belongs to. Pick a colour from the list, click the circle for any shade, take it from a photo with the 💧 eyedropper – or leave “Automatic” and the app learns it from players it recognises for sure. Leave empty for politics.","Pre hokej a futbal pridaj oba tímy. Program číta čísla dresov a podľa farby spozná, ku ktorému tímu hráč patrí. Farbu vyber zo zoznamu, klikni na krúžok pre ľubovoľný odtieň, naber ju 💧 kvapkadlom priamo z fotky – alebo nechaj „Automaticky“ a program sa ju naučí sám. Pre politiku nechaj prázdne.","Jégkoronghoz és focihoz add meg mindkét csapatot. A program leolvassa a mezszámokat, és a szín alapján dönti el, melyik csapatban van a játékos. Válassz a listából, kattints a körre bármilyen árnyalatért, vedd fel a 💧 pipettával a fotóról – vagy hagyd „Automatikus”-on, és a program magától megtanulja. Politikához hagyd üresen."],
+tymy_hint:["Přidej oba týmy. Program čte čísla dresů a podle barvy pozná, ke kterému týmu hráč patří. Barvu vyber ze seznamu, klikni na kolečko a zvol libovolný odstín, naber ji 💧 kapátkem z fotky – nebo nech „Automaticky“ a program se ji naučí sám.", "Add both teams. The app reads jersey numbers and uses the colour to tell the teams apart. Pick a colour from the list, click the circle for any shade, take it 💧 from a photo – or leave “Automatic” and the app learns it.", "Pridaj oba tímy. Program číta čísla dresov a podľa farby spozná tím. Farbu vyber zo zoznamu, klikni na krúžok, naber ju 💧 kvapkadlom – alebo nechaj „Automaticky“.", "Add hozzá mindkét csapatot. A program olvassa a mezszámokat, és a szín alapján különbözteti meg a csapatokat. Válassz színt, kattints a körre, vedd fel 💧 pipettával – vagy hagyd „Automatikus”-on."],
 barva_auto:["Automaticky","Automatic","Automaticky","Automatikus"],
 barva_vlastni:["Vlastní barva – klikni a vyber libovolný odstín","Custom colour – click to pick any shade","Vlastná farba – klikni a vyber ľubovoľný odtieň","Egyéni szín – kattints és válassz árnyalatot"],
 barva_kapatko:["Nabrat barvu z fotky","Pick colour from a photo","Nabrať farbu z fotky","Szín felvétele fotóról"],
@@ -875,7 +883,7 @@ m_nova_osoba:["Nová osoba","New person","Nová osoba","Új személy"],
 m_upravit_osobu:["Upravit osobu","Edit person","Upraviť osobu","Személy szerkesztése"],
 ph_skupina:["např. Politici, Hokej","e.g. Politicians, Hockey","napr. Politici, Hokej","pl. Politikusok, Jégkorong"],
 ph_strana:["např. název strany","e.g. party name","napr. názov strany","pl. a párt neve"],
-ph_popis:["např. primátor Ostravy","e.g. Mayor of Ostrava","napr. primátor Ostravy","pl. Ostrava polgármestere"],
+ph_popis:["např. primátor, ministr, trenér", "e.g. mayor, minister, coach", "napr. primátor, minister, tréner", "pl. polgármester, miniszter, edző"],
 h_fotky_osoby:["Fotky tváře","Face photos","Fotky tváre","Arcfotók"],
 pridat_fotky:["+ Přidat fotky","+ Add photos","+ Pridať fotky","+ Fotók hozzáadása"],
 fotky_hint:["3–10 fotek, různé úhly a světlo.","3–10 photos, different angles and light.","3–10 fotiek, rôzne uhly a svetlo.","3–10 fotó, különböző szögekből és fényben."],
@@ -911,7 +919,7 @@ sp_jsi_spravce:["🛠 Jsi <b>správce</b>. Tvoje opravy (přejmenování, slouč
 sp_nejsi:["Nejsi správce. Opravy (přejmenování, sloučení, smazání) se provedou u tebe a správcům se pošlou jako <b>návrh ke schválení</b>.","You are not an administrator. Your fixes apply on your Mac and are sent to the administrators as a <b>proposal</b>.","Nie si správca. Opravy sa vykonajú u teba a správcom sa pošlú ako <b>návrh na schválenie</b>.","Nem vagy kezelő. A javítások nálad érvényesek, a kezelők <b>javaslatként</b> kapják meg."],
 sp_pozadat:["Požádat o správcovství","Request administrator role","Požiadať o správcovstvo","Kezelői jog kérése"],
 sp_hlavni_btn:["Jsem hlavní správce – ověřit klíčem (.pem)","I am the main administrator – verify with key (.pem)","Som hlavný správca – overiť kľúčom (.pem)","Fő kezelő vagyok – ellenőrzés kulccsal (.pem)"],
-sp_role_hint:["Hlavní správce (Lukáš) se jednou ověří souborem Popisky-soukromy-klic.pem – klíč se nikam neukládá ani neodesílá. Ostatní požádají o správcovství a správce žádost schválí.","The main administrator verifies once with Popisky-soukromy-klic.pem – the key is never stored or sent. Others request the role and an administrator approves it.","Hlavný správca sa raz overí súborom Popisky-soukromy-klic.pem – kľúč sa nikam neukladá. Ostatní požiadajú a správca schváli.","A fő kezelő egyszer igazolja magát a Popisky-soukromy-klic.pem fájllal – a kulcs nem tárolódik. A többiek kérik, egy kezelő jóváhagyja."],
+sp_role_hint:["Hlavní správce se jednou ověří souborem Popisky-soukromy-klic.pem – klíč se nikam neukládá ani neodesílá. Ostatní požádají o správcovství a kterýkoli správce žádost schválí.", "The main administrator verifies once with Popisky-soukromy-klic.pem – the key is never stored or sent. Others request the role and any administrator approves it.", "Hlavný správca sa raz overí súborom Popisky-soukromy-klic.pem – kľúč sa nikam neukladá. Ostatní požiadajú a ktorýkoľvek správca schváli.", "A fő kezelő egyszer igazolja magát a Popisky-soukromy-klic.pem fájllal – a kulcs sehová sem kerül. Mások kérik a szerepet, bármely kezelő jóváhagyja."],
 sp_moje_navrhy:["Tvoje návrhy čekající na schválení: {n}","Your proposals awaiting approval: {n}","Tvoje návrhy čakajúce na schválenie: {n}","Jóváhagyásra váró javaslataid: {n}"],
 sp_ceka:["Čeká na odeslání při synchronizaci: {n}","Waiting to be sent at sync: {n}","Čaká na odoslanie: {n}","Küldésre vár: {n}"],
 sp_spravci_h:["Správci","Administrators","Správcovia","Kezelők"],
@@ -1089,15 +1097,42 @@ u_nauceno_n:["naučeno: {n}", "learned: {n}", "naučené: {n}", "tanult: {n}"],
 u_pridat_fotky:["Přidat fotky", "Add photos", "Pridať fotky", "Fotók hozzáadása"],
 u_a_dalsi:["…a dalších {n}", "…and {n} more", "…a ďalších {n}", "…és még {n}"],
 u_vsichni_ok:["Všichni mají dost fotek.", "Everyone has enough photos.", "Všetci majú dosť fotiek.", "Mindenkinek van elég fotója."],
+s7_t:["Tvoje údaje", "Your details", "Tvoje údaje", "Saját adataid"],
+s7_p:["Napiš své jméno, copyright a zdroj (redakci nebo agenturu). Doplní se do každé fotky, kterou popíšeš. Změníš je kdykoli v Nastavení → Moje údaje.", "Enter your name, copyright and source (newsroom or agency). They go into every photo you caption. Change them any time in Settings → My details.", "Napíš svoje meno, copyright a zdroj (redakciu alebo agentúru). Doplnia sa do každej fotky. Zmeníš ich v Nastaveniach → Moje údaje.", "Add meg a neved, a copyrightot és a forrást (szerkesztőség vagy ügynökség). Minden feliratozott fotóba bekerülnek. Később: Beállítások → Saját adatok."],
+c14:["Styl značek: &lt;…&gt;, %…%, #…# nebo vlastní znaky – program rozumí všem.", "Placeholder style: &lt;…&gt;, %…%, #…# or your own characters – the app understands all.", "Štýl značiek: &lt;…&gt;, %…%, #…# alebo vlastné znaky.", "Jelölőstílus: &lt;…&gt;, %…%, #…# vagy saját karakterek."],
+c15:["Město, kraj, zemi a zdroj si označ ☆ jako oblíbené – program je nabídne jako první a po výběru města doplní kraj a zemi.", "Mark city, region, country and source ☆ as favourites – the app offers them first and fills region and country after you pick a city.", "Mesto, kraj, krajinu a zdroj si označ ☆ ako obľúbené – program ich ponúkne ako prvé.", "Jelöld ☆ kedvencnek a várost, megyét, országot, forrást – a program elsőként ajánlja fel őket."],
+c16:["Moje údaje: autor, copyright a zdroj – doplní se do každé tvé fotky.", "My details: author, copyright and source – added to every photo you caption.", "Moje údaje: autor, copyright a zdroj – doplnia sa do každej tvojej fotky.", "Saját adatok: szerző, copyright, forrás – minden fotódba bekerülnek."],
+koncept_obnoven:["Obnoven rozpracovaný popisek z minula.", "Unfinished caption restored from last time.", "Obnovený rozpracovaný popis z minula.", "A legutóbbi félkész képaláírás visszaállítva."],
+koncept_zahodit:["Zahodit změny", "Discard changes", "Zahodiť zmeny", "Módosítások elvetése"],
+obl_tt:["Oblíbená hodnota – program ji nabídne jako první", "Favourite value – offered first", "Obľúbená hodnota – ponúkne sa ako prvá", "Kedvenc érték – elsőként ajánlja fel"],
+obl_oblibene:["oblíbené", "favourite", "obľúbené", "kedvenc"],
+obl_posledni:["naposledy", "recent", "naposledy", "legutóbbi"],
+obl_napis:["Nejdřív napiš hodnotu, kterou chceš mít v oblíbených.", "Type a value first.", "Najprv napíš hodnotu.", "Előbb írj be egy értéket."],
+obl_pridano:["„{v}“ je v oblíbených.", "“{v}” added to favourites.", "„{v}“ je v obľúbených.", "„{v}” a kedvencek között."],
+obl_odebrano:["„{v}“ odebráno z oblíbených.", "“{v}” removed from favourites.", "„{v}“ odobrané z obľúbených.", "„{v}” eltávolítva a kedvencekből."],
+dresy_lbl:["Čísla dresů (sport)", "Jersey numbers (sport)", "Čísla dresov (šport)", "Mezszámok (sport)"],
+dresy_s:["Zapni u hokeje, fotbalu a dalších sportů. U politiky, reportáže a ostatních akcí nech vypnuté.", "Turn on for hockey, football and other sports. Leave off for politics, reportage and other events.", "Zapni pri hokeji, futbale a ďalších športoch. Pri politike a reportáži nechaj vypnuté.", "Kapcsold be jégkorongnál, focinál és más sportoknál. Politikánál, riportnál hagyd kikapcsolva."],
+znacky_vlastni:["Vlastní…", "Custom…", "Vlastné…", "Egyéni…"],
+znacky_vlastni_h:["Vlastní znaky značek", "Custom placeholder characters", "Vlastné znaky značiek", "Egyéni jelölőkarakterek"],
+znacky_vlastni_p:["Vyber znak před a za názvem značky. Povolené jsou: {z}. Program dál rozumí i ostatním stylům značek. Složené závorky { } nejdou – používá je Photo Mechanic.", "Choose a character before and after the placeholder name. Allowed: {z}. The app still understands the other styles. Curly braces { } can't be used – Photo Mechanic uses them.", "Vyber znak pred a za názvom značky. Povolené: {z}. Program rozumie aj ostatným štýlom. Zložené zátvorky { } nejdú.", "Válassz karaktert a jelölő neve elé és mögé. Engedélyezett: {z}. A többi stílust is érti. Kapcsos zárójel { } nem használható."],
+znacky_neplatne:["Takový znak použít nejde – vyber některý z nabízených.", "That character can't be used – pick one of the listed ones.", "Taký znak nejde použiť.", "Ez a karakter nem használható."],
+vse_chip:["Vše", "All", "Všetko", "Mind"],
+skupina_politici:["Politici", "Politicians", "Politici", "Politikusok"],
+skupina_hokej:["Hokej", "Ice hockey", "Hokej", "Jégkorong"],
+skupina_fotbal:["Fotbal", "Football", "Futbal", "Labdarúgás"],
+skupina_reportaz:["Reportáž", "Reportage", "Reportáž", "Riport"],
+ph_prava_pr:["např. © Jméno Příjmení", "e.g. © First Last", "napr. © Meno Priezvisko", "pl. © Név"],
+ph_slova:["např. sport, hokej, liga", "e.g. sport, ice hockey, league", "napr. šport, hokej, liga", "pl. sport, jégkorong, bajnokság"],
+ukazka_mesto:["Město", "City", "Mesto", "Város"],
 zavrit:["Zavřít","Close","Zavrieť","Bezárás"],
 h_sync:["Sdílená databáze s kolegy (soukromý GitHub)","Shared database with colleagues (private GitHub)","Zdieľaná databáza s kolegami (súkromný GitHub)","Közös adatbázis a kollégákkal (privát GitHub)"],
 sync_hint:["Každý kolega nahrává své tváře do společného soukromého repozitáře a program si od ostatních sám stahuje, co přibylo. Nic se nepřepisuje – databáze se jen doplňují. Do veřejného repozitáře program nic nenahraje.","Each colleague uploads their faces to a shared private repository and the app downloads what others have added. Nothing is overwritten – databases only complement each other. The app never uploads to a public repository.","Každý kolega nahráva svoje tváre do spoločného súkromného repozitára a program si od ostatných sám sťahuje, čo pribudlo. Nič sa neprepisuje – databázy sa len dopĺňajú. Do verejného repozitára program nič nenahrá.","Minden kolléga feltölti az arcait a közös privát tárolóba, a program pedig magától letölti, ami a többiektől érkezett. Semmi sem íródik felül – az adatbázisok csak kiegészülnek. Nyilvános tárolóba a program semmit nem tölt fel."],
 sync_repo:["Repozitář","Repository","Repozitár","Tároló"],
 sync_jmeno:["Moje jméno ve sdílení","My name in sharing","Moje meno v zdieľaní","Nevem a megosztásban"],
-sync_jmeno_ph:["např. Lukáš Kaboň – každý kolega jiné","e.g. John Smith – different for each colleague","napr. Ján Novák – každý kolega iné","pl. Kovács János – minden kollégának más"],
+sync_jmeno_ph:["např. Jan Novák – každý kolega jiné", "e.g. John Smith – different for each colleague", "napr. Ján Novák – každý kolega iné", "pl. Kovács János – minden kollégának más"],
 sync_klic:["Přístupový klíč","Access token","Prístupový kľúč","Hozzáférési token"],
 sync_klic_ulozen:["🔒 Klíč je uložený v tomto počítači. Nové vlož jen pro změnu.","🔒 A token is stored on this computer. Paste a new one only to change it.","🔒 Kľúč je uložený v tomto počítači. Nový vlož len pre zmenu.","🔒 A token el van mentve ezen a gépen. Újat csak cseréhez illessz be."],
-sync_klic_chybi:["Klíč ti pošle správce sdílení (Lukáš).","The sharing admin (Lukáš) will send you the token.","Kľúč ti pošle správca zdieľania (Lukáš).","A tokent a megosztás gazdája (Lukáš) küldi el."],
+sync_klic_chybi:["Klíč ti pošle správce sdílené databáze.", "The shared database administrator will send you the token.", "Kľúč ti pošle správca zdieľanej databázy.", "A tokent a közös adatbázis kezelője küldi el."],
 sync_auto:["Synchronizovat automaticky – při spuštění, každých 15 minut, do minuty po tvé změně a při zavření","Sync automatically – at start, every 15 minutes, within a minute of your change and on close","Synchronizovať automaticky – pri spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení","Automatikus szinkronizálás – indításkor, 15 percenként, a változás után egy percen belül és bezáráskor"],
 sync_mini_tt:["Klikni a synchronizuj sdílenou databázi hned","Click to sync the shared database now","Klikni a synchronizuj hneď","Kattints az azonnali szinkronizáláshoz"],
 sync_kratce:["Synchronizováno {d}","Synced {d}","Synchronizované {d}","Szinkronizálva {d}"],
@@ -1223,30 +1258,30 @@ t_prohlidka:["Provést aplikací","Show me around","Previesť aplikáciou","Kör
 t_zacit:["Začít používat","Start using","Začať používať","Kezdés"],
 t_hotovo:["Hotovo","Done","Hotovo","Kész"],
 t_krok:["Krok {a} z {b}","Step {a} of {b}","Krok {a} z {b}","{a}. lépés / {b}"],
-s1_t:["Vítej v Popiscích","Welcome to Popisky","Vitaj v Popiskách","Üdv a Popiskyben"],
-s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek. Lidi pozná podle tváře, sportovce i podle čísla dresu. Rozpoznávání běží v tvém Macu – fotky ani jejich popisky nikam neodcházejí. S kolegy se (když to zapneš) sdílí jen databáze lidí: jména, výřezy tváří a soupisky.", "The app fills in people's names and a finished caption for you. It recognises people by their face and athletes also by their jersey number. Recognition runs on your Mac – photos and their captions never leave it. With colleagues (if you turn it on) only the people database is shared: names, face crops and rosters.", "Program za teba doplní do fotiek mená ľudí a hotový popis. Ľudí spozná podľa tváre, športovcov aj podľa čísla dresu. Rozpoznávanie beží v tvojom Macu – fotky ani ich popisy nikam neodchádzajú. S kolegami sa (keď to zapneš) zdieľa len databáza ľudí: mená, výrezy tvárí a súpisky.", "A program beírja a fotókba a nevek és a kész képaláírást. Arc és mezszám alapján ismer fel. A felismerés a Maceden fut – a fotók és feliratuk nem hagyják el. A kollégákkal (ha bekapcsolod) csak a személyek adatbázisa megosztott: nevek, arckivágások és keretek."],
-s2_t:["Databáze lidí","People database","Databáza ľudí","Személyadatbázis"],
-s2_p:["Nauč program, koho má poznávat: přidej lidi a 3–10 fotek jejich tváře, u sportu i soupisky klubů (číslo a jméno). Stačí to udělat jednou – databáze pak roste sama a můžeš ji sdílet s kolegy.","Teach the app whom to recognise: add people with 3–10 photos of their face, and for sports the club rosters (number and name). You do it once – the database then grows by itself and can be shared with colleagues.","Nauč program, koho má spoznávať: pridaj ľudí a 3–10 fotiek ich tváre, pri športe aj súpisky klubov (číslo a meno). Stačí to urobiť raz – databáza potom rastie sama a môžeš ju zdieľať s kolegami.","Tanítsd meg, kiket ismerjen fel: adj hozzá személyeket 3–10 arcfotóval, sporthoz a klubok keretét is (szám és név). Elég egyszer – utána az adatbázis magától bővül, és megoszthatod a kollégákkal."],
-s3_t:["Popisek", "Caption", "Popis", "Képaláírás"],
-s3_p:["Před focením si připravíš popisek, třeba „Modernizace areálu Tatra Trucks, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]“. Program doplní datum pořízení fotky, město a jména zleva doprava: „… 8. prosince 2026, Kopřivnice. Na snímku (zleva) Jan Novák (ANO) a Eva Malá (ODS).“ Šablonu můžeš rovnou načíst z Photo Mechanicu.","Before shooting you prepare a caption such as “Modernisation of the Tatra Trucks plant, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]”. The app fills in the shooting date, the city and the names from left to right. You can also load the template straight from Photo Mechanic.","Pred fotením si pripravíš popis, napr. „Modernizácia areálu Tatra Trucks, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]“. Program doplní dátum vzniku fotky, mesto a mená zľava doprava. Šablónu môžeš rovno načítať z Photo Mechanicu.","Fotózás előtt elkészíted a képaláírást, pl. „A Tatra Trucks üzem modernizálása, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]”. A program kitölti a felvétel dátumát, a várost és a neveket balról jobbra. A sablont közvetlenül a Photo Mechanicből is betöltheted."],
-s4_t:["Popsat fotky","Caption photos","Popísať fotky","Fotók feliratozása"],
-s4_p:["Vyber popisek a složku. Krok 1 Načíst fotky ukáže, kdo je na fotkách (nic nezapíše), krok 2 Zapsat popisky je zapíše do JPEGů – Photo Mechanic je hned uvidí. Se zapnutým hlídáním složky se nové fotky, které do ní uložíš (třeba export z Lightroomu), popíšou samy.", "Choose the caption and folder. Step 1 Load photos shows who is in them (writes nothing), step 2 Write captions writes them into the JPEGs – Photo Mechanic sees them immediately. With folder watching, new photos you save into it (e.g. a Lightroom export) are captioned automatically.", "Vyber popis a priečinok. Krok 1 Načítať fotky ukáže, kto je na fotkách, krok 2 Zapísať popisy ich zapíše do JPEG-ov. So sledovaním priečinka sa nové fotky (napr. export z Lightroomu) popíšu samy.", "Válaszd ki a képaláírást és a mappát. Az 1. lépés megmutatja, ki van a képeken (nem ír semmit), a 2. lépés beírja a JPEG-ekbe. Mappafigyeléssel az új fotók (pl. Lightroom-export) maguktól kapnak feliratot."],
-s5_t:["Kontrola a učení","Checking and learning","Kontrola a učenie","Ellenőrzés és tanulás"],
-s5_p:["Když si program není jistý, jméno raději nenapíše a fotku označí klíčovým slovem KONTROLA. V části Kontrola klikneš na tvář a vybereš nebo přidáš člověka – fotka se hned opraví a program se to naučí.","When the app is not sure, it writes no name and tags the photo CHECK (keyword KONTROLA). In Review you click the face and pick or add the person – the photo is fixed and the app learns it.","Keď si program nie je istý, meno radšej nenapíše a fotku označí kľúčovým slovom KONTROLA. V časti Kontrola klikneš na tvár a vyberieš alebo pridáš človeka – fotka sa hneď opraví a program sa to naučí.","Ha a program nem biztos, inkább nem ír nevet, és a fotót KONTROLA kulcsszóval jelöli. Az Ellenőrzésben kattints az arcra, és válaszd ki vagy add hozzá a személyt – a fotó azonnal javul, a program pedig tanul belőle."],
-s6_t:["Sdílení a aktualizace","Sharing and updates","Zdieľanie a aktualizácie","Megosztás és frissítések"],
-s6_p:["Databázi lidí můžeš sdílet s kolegy – automaticky přes soukromý GitHub nebo souborem. Nic se nepřepisuje, opravy dělají správci. Program sám hlídá nové verze a bezpečně je nainstaluje.", "You can share the people database with colleagues – automatically via private GitHub or as a file. Nothing is overwritten, fixes are made by administrators. The app watches for new versions and installs them safely.", "Databázu ľudí môžeš zdieľať s kolegami – automaticky cez súkromný GitHub alebo súborom. Nič sa neprepisuje, opravy robia správcovia. Program sám sleduje nové verzie.", "Az adatbázist megoszthatod a kollégákkal – automatikusan privát GitHubon vagy fájlként. Semmi sem íródik felül, a javításokat kezelők végzik. A program figyeli az új verziókat."],
+s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
+s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by jersey number. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla dresu. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál mezszám alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut."],
+s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
+s2_p:["Přidej lidi a 3–10 fotek jejich tváře (u sportu i soupisky klubů). Pak databáze roste sama – z Kontroly a z Učení, kde program sám ukáže neznámé tváře, které se opakují. S kolegy ji můžete sdílet přes soukromý GitHub.", "Add people and 3–10 photos of their face (for sport also club rosters). Then the database grows by itself – from Review and from Learning, where the app shows recurring unknown faces. Share it with colleagues via private GitHub.", "Pridaj ľudí a 3–10 fotiek ich tváre (pri športe aj súpisky klubov). Potom databáza rastie sama – z Kontroly a z Učenia. S kolegami ju môžete zdieľať cez súkromný GitHub.", "Adj hozzá személyeket és 3–10 arcfotót (sportnál csapatkereteket is). Utána az adatbázis magától bővül – az Ellenőrzésből és a Tanulásból. Privát GitHubon megosztható."],
+s3_t:["Upravit popisek", "Edit caption", "Upraviť popis", "Képaláírás szerkesztése"],
+s3_p:["Před focením si připravíš popisek se značkami: %JMENA% (jména zleva doprava), %DATUM% (datum pořízení fotky) a %MESTO%. Vyber formát jmen, u sportu zapni čísla dresů a přidej týmy. Město, kraj, zemi a zdroj si označ ☆ jako oblíbené. Rozpracovaný popisek si program pamatuje i po zavření. Začít můžeš ze vzoru (politika, hokej, fotbal, reportáž) nebo ze své šablony z Photo Mechanicu.", "Before shooting you prepare a caption with placeholders: %JMENA% (names left to right), %DATUM% (shooting date) and %MESTO%. Pick the name format, for sport turn on jersey numbers and add teams. Mark city, region, country and source ☆ as favourites. An unfinished caption is remembered even after closing. Start from a template (politics, hockey, football, reportage) or your Photo Mechanic template.", "Pred fotením si pripravíš popis so značkami %JMENA%, %DATUM% a %MESTO%. Vyber formát mien, pri športe zapni čísla dresov a pridaj tímy. Mesto, kraj, krajinu a zdroj si označ ☆ ako obľúbené. Rozpracovaný popis si program pamätá aj po zatvorení.", "Fotózás előtt elkészíted a képaláírást jelölőkkel: %JMENA%, %DATUM%, %MESTO%. Válaszd ki a névformátumot, sportnál kapcsold be a mezszámokat és add hozzá a csapatokat. A várost, megyét, országot és forrást jelöld ☆ kedvencnek. A félkész képaláírást a program bezárás után is megjegyzi."],
+s4_t:["Popsat fotky", "Caption photos", "Popísať fotky", "Fotók feliratozása"],
+s4_p:["Vyber popisek a složku. Krok 1 – Načíst a rozpoznat – ukáže, kdo je na fotkách, a nic nezapíše. Krok 2 – Zapsat popisky – je zapíše do JPEGů; Photo Mechanic je hned uvidí. Se zapnutým hlídáním složky se nové fotky (třeba export z Lightroomu) popíšou samy, dokud aplikace běží.", "Choose the caption and folder. Step 1 – Load and recognise – shows who is in the photos and writes nothing. Step 2 – Write captions – writes them into the JPEGs; Photo Mechanic sees them immediately. With folder watching, new photos (e.g. a Lightroom export) are captioned automatically while the app runs.", "Vyber popis a priečinok. Krok 1 ukáže, kto je na fotkách (nič nezapíše), krok 2 zapíše popisy do JPEG-ov. So sledovaním priečinka sa nové fotky popíšu samy, kým aplikácia beží.", "Válaszd ki a képaláírást és a mappát. Az 1. lépés megmutatja, ki van a képeken (nem ír semmit), a 2. lépés beírja a feliratokat. Mappafigyeléssel az új fotók maguktól kapnak feliratot, amíg az alkalmazás fut."],
+s5_t:["Kontrola a Učení", "Review and Learning", "Kontrola a Učenie", "Ellenőrzés és Tanulás"],
+s5_p:["Když si program není jistý, jméno nenapíše a fotku označí slovem KONTROLA. V Kontrole klikneš na tvář a určíš, kdo to je – fotka se hned opraví a program se to naučí. V Učení ti sám nabídne opakující se neznámé tváře („Kdo je to?“), fotky opravené v Photo Mechanicu a lidi s málo fotkami.", "When the app isn't sure, it doesn't write the name and tags the photo CHECK. In Review you click a face and say who it is – the photo is fixed and the app learns. In Learning it suggests recurring unknown faces (“Who is it?”), photos corrected in Photo Mechanic and people with few photos.", "Keď si program nie je istý, meno nenapíše a fotku označí slovom KONTROLA. V Kontrole klikneš na tvár a určíš, kto to je. V Učení ti sám ponúkne opakujúce sa neznáme tváre, fotky opravené v Photo Mechanicu a ľudí s málo fotkami.", "Ha a program bizonytalan, nem írja be a nevet, a fotót KONTROLA címkével jelöli. Az Ellenőrzésben rákattintasz az arcra és megadod, ki az. A Tanulásban felajánlja az ismétlődő ismeretlen arcokat, a PM-ben javított fotókat és a kevés fotóval rendelkezőket."],
+s6_t:["Sdílení, správci a aktualizace", "Sharing, administrators and updates", "Zdieľanie, správcovia a aktualizácie", "Megosztás, kezelők és frissítések"],
+s6_p:["Databázi lidí sdílíte automaticky přes soukromý GitHub (přístupový klíč dostaneš od správce) nebo souborem. Nic se nepřepisuje; přejmenování, sloučení a mazání pro všechny dělají správci – o správcovství požádáš v Nastavení. Program sám hlídá nové verze, bezpečně je nainstaluje a ukáže, co je nového.", "You share the people database automatically via private GitHub (you get the access token from an administrator) or as a file. Nothing is overwritten; renames, merges and deletions for everyone are done by administrators – request the role in Settings. The app watches for new versions, installs them safely and shows what's new.", "Databázu zdieľate automaticky cez súkromný GitHub (kľúč dostaneš od správcu) alebo súborom. Opravy pre všetkých robia správcovia – o správcovstvo požiadaš v Nastaveniach. Program sám sleduje nové verzie.", "Az adatbázist automatikusan privát GitHubon (a tokent a kezelőtől kapod) vagy fájlként osztjátok meg. A mindenkire érvényes javításokat a kezelők végzik – a szerepet a Beállításokban kérheted. A program figyeli az új verziókat."],
 c1:["Tady popisuješ fotky – to je hlavní obrazovka.","This is where you caption photos – the main screen.","Tu popisuješ fotky – to je hlavná obrazovka.","Itt feliratozod a fotókat – ez a fő képernyő."],
-c2:["Vyber popisek – připravený text a týmy pro dnešní focení.", "Pick a caption – the text and teams prepared for today's shoot.", "Vyber popis – pripravený text a tímy na dnešné fotenie.", "Válassz képaláírást – a mai fotózáshoz előkészített szöveget és csapatokat."],
+c2:["Vyber popisek – připravený text pro dnešní focení.", "Pick a caption – the text prepared for today's shoot.", "Vyber popis – pripravený text pre dnešné fotenie.", "Válassz képaláírást – a mai fotózás előkészített szövegét."],
 c3:["Složka s fotkami – klikni na cestu a vyber třeba složku, kam exportuješ z Lightroomu.", "The photo folder – click the path and choose e.g. the folder you export to from Lightroom.", "Priečinok s fotkami – klikni na cestu a vyber napr. priečinok, kam exportuješ z Lightroomu.", "A fotómappa – kattints az útvonalra, és válaszd pl. a Lightroom-export mappáját."],
 c4:["Hlídání složky: nové fotky, které do ní uložíš (třeba export z Lightroomu), se samy popíšou.", "Watch folder: new photos you save into it (e.g. a Lightroom export) are captioned automatically.", "Sledovanie priečinka: nové fotky, ktoré doň uložíš (napr. export z Lightroomu), sa samy popíšu.", "Mappafigyelés: a mappába mentett új fotók (pl. Lightroom-export) maguktól feliratot kapnak."],
-c5:["Krok 1 fotky načte a rozpozná (nic nezapíše), krok 2 zapíše popisky do fotek. Výsledky uvidíš níž s náhledy a štítkem OK nebo KONTROLA.", "Step 1 loads and recognises the photos (writes nothing), step 2 writes the captions. Results appear below with thumbnails and an OK or CHECK label.", "Krok 1 fotky načíta a rozpozná (nič nezapíše), krok 2 zapíše popisy. Výsledky uvidíš nižšie s náhľadmi a štítkom OK alebo KONTROLA.", "Az 1. lépés betölti és felismeri a fotókat (nem ír be semmit), a 2. lépés beírja a feliratokat. Az eredmények lent jelennek meg OK vagy ELLENŐRZÉS címkével."],
-c6:["V části Upravit popisek si připravíš text. Tlačítkem vložíš %JMENA% – sem přijdou jména.", "In Edit caption you prepare the text. The button inserts %JMENA% – that's where names go.", "V časti Upraviť popis si pripravíš text. Tlačidlom vložíš %JMENA% – sem prídu mená.", "A Képaláírás szerkesztésében készíted el a szöveget. A gombbal beszúrod a %JMENA%-t – ide kerülnek a nevek."],
-c7:["U sportu přidej oba týmy a barvu dresů – program pak čte čísla dresů.","For sports add both teams and jersey colours – the app then reads jersey numbers.","Pri športe pridaj oba tímy a farbu dresov – program potom číta čísla dresov.","Sporthoz add meg mindkét csapatot és a mezek színét – a program ekkor mezszámokat olvas."],
+c5:["Krok 1 fotky načte a rozpozná (nic nezapíše), krok 2 zapíše popisky do fotek. Krok 1 můžeš vynechat.", "Step 1 loads and recognises the photos (writes nothing), step 2 writes the captions. You can skip step 1.", "Krok 1 fotky načíta a rozpozná (nič nezapíše), krok 2 zapíše popisy. Krok 1 môžeš vynechať.", "Az 1. lépés betölti és felismeri a fotókat (nem ír), a 2. beírja a feliratokat. Az 1. kihagyható."],
+c6:["Text popisku se značkami – tlačítky vložíš jména, datum a město. Rozpracovaný popisek si program pamatuje i po zavření.", "Caption text with placeholders – buttons insert names, date and city. An unfinished caption is remembered even after closing.", "Text popisu so značkami – tlačidlami vložíš mená, dátum a mesto. Rozpracovaný popis si program pamätá.", "Képaláírás jelölőkkel – a gombok beszúrják a neveket, a dátumot és a várost. A félkész szöveget a program megjegyzi."],
+c7:["U sportu zapni Čísla dresů a přidej oba týmy s barvou dresů. U politiky, reportáže a ostatních akcí nech vypnuté.", "For sport turn on Jersey numbers and add both teams with jersey colours. For politics, reportage and other events leave it off.", "Pri športe zapni Čísla dresov a pridaj oba tímy. Pri politike a reportáži nechaj vypnuté.", "Sportnál kapcsold be a Mezszámokat és add hozzá a csapatokat. Politikánál és riportnál hagyd kikapcsolva."],
 c8:["Databáze: lidé, kluby, skupiny, strany a sdílení s kolegy.","Database: people, clubs, groups, parties and sharing with colleagues.","Databáza: ľudia, kluby, skupiny, strany a zdieľanie s kolegami.","Adatbázis: személyek, klubok, csoportok, pártok és megosztás."],
 c9:["Tady přidáš člověka a fotky jeho tváře.","Add a person and photos of their face here.","Tu pridáš človeka a fotky jeho tváre.","Itt adhatsz hozzá személyt és arcfotókat."],
 c10:["Učení: program sám nabídne, co se může naučit – opakující se neznámé tváře, fotky opravené v Photo Mechanicu a lidi s málo fotkami.", "Learning: the app suggests what it can learn – recurring unknown faces, photos corrected in Photo Mechanic and people with few photos.", "Učenie: program sám ponúkne, čo sa môže naučiť – opakujúce sa neznáme tváre, fotky opravené v Photo Mechanicu a ľudí s málo fotkami.", "Tanulás: a program felajánlja, mit tanulhat – ismétlődő ismeretlen arcok, Photo Mechanicben javított fotók, kevés fotóval rendelkezők."],
 c11:["Nastavení: aktualizace a modely rozpoznávání.","Settings: updates and recognition models.","Nastavenia: aktualizácie a modely rozpoznávania.","Beállítások: frissítések és felismerési modellek."],
-c12:["Jazyk aplikace a tenhle průvodce – kdykoli znovu přes otazník.","App language and this guide – any time again via the question mark.","Jazyk aplikácie a tento sprievodca – kedykoľvek znova cez otáznik.","Az alkalmazás nyelve és ez a kalauz – bármikor újra a kérdőjellel."],
+c12:["Jazyk, vzhled (světlý / podle systému / tmavý) a tenhle průvodce – kdykoli znovu přes otazník.", "Language, appearance (light / system / dark) and this guide – any time via the question mark.", "Jazyk, vzhľad (svetlý / podľa systému / tmavý) a tento sprievodca – kedykoľvek cez otáznik.", "Nyelv, megjelenés (világos / rendszer / sötét) és ez a bemutató – bármikor a kérdőjellel."],
 nav_kontrola:["Kontrola","Review","Kontrola","Ellenőrzés"],
 k_sub:["Fotky, u kterých si program nebyl jistý. Klikni na tvář a urči, kdo to je – fotka se hned opraví a program si to zapamatuje.","Photos the app was unsure about. Click a face and say who it is – the photo is fixed right away and the app remembers it.","Fotky, pri ktorých si program nebol istý. Klikni na tvár a urči, kto to je – fotka sa hneď opraví a program si to zapamätá.","Fotók, amelyeknél a program nem volt biztos. Kattints egy arcra, és add meg, ki az – a fotó azonnal javul, és a program megjegyzi."],
 k_jen:["Jen ke kontrole","Only to review","Len na kontrolu","Csak ellenőrizendők"],
@@ -1298,7 +1333,7 @@ ukazka_datum:["8. prosince 2026","8 December 2026","8. decembra 2026","2026. dec
 muj_format:["Za jménem:","After the name:","Za menom:","A név után:"],
 moje_hint:["Vyplň jednou: doplní se do každé fotky, pokud popisek neurčí jinak. Zdroj = tvoje redakce nebo agentura.", "Fill in once: added to every photo unless the caption says otherwise. Source = your newsroom or agency.", "Vyplň raz: doplní sa do každej fotky, ak popis neurčí inak. Zdroj = tvoja redakcia alebo agentúra.", "Töltsd ki egyszer: minden fotóba bekerül, hacsak a képaláírás mást nem ad meg."],
 ph_autor:["Jméno Příjmení","First Last","Meno Priezvisko","Keresztnév Vezetéknév"],
-ph_zdroj:["např. Deník, ČTK, MAFRA","e.g. newspaper or agency","napr. denník alebo agentúra","pl. napilap vagy ügynökség"],
+ph_zdroj:["např. název redakce nebo agentury", "e.g. newsroom or agency", "napr. názov redakcie alebo agentúry", "pl. szerkesztőség vagy ügynökség"],
 ph_z_nastaveni:["z Nastavení: {v}","from Settings: {v}","z Nastavení: {v}","a Beállításokból: {v}"],
 h_oapp:["O aplikaci","About","O aplikácii","Névjegy"],
 oapp_popis:["Automatické popisky fotek s rozpoznáním tváří a čísel dresů – pro fotoreportéry. Rozpoznávání běží v tvém počítači; s kolegy se sdílí jen databáze lidí (pokud ji zapneš).", "Automatic photo captions with face and jersey-number recognition – for photojournalists. Recognition runs on your computer; only the people database is shared with colleagues (if you enable it).", "Automatické popisy fotiek s rozpoznávaním tvárí a čísel dresov – pre fotoreportérov. Rozpoznávanie beží v tvojom počítači; s kolegami sa zdieľa len databáza ľudí (ak ju zapneš).", "Automatikus képaláírás arc- és mezszám-felismeréssel – fotóriportereknek. A felismerés a gépeden fut; a kollégákkal csak a személyek adatbázisa megosztott (ha bekapcsolod)."],
@@ -1313,12 +1348,12 @@ const FMT=[ // [hodnota, popisky]
  ["{jmeno} ({strana})",["Jan Novák (strana) – politici","Jan Novák (party) – politicians","Jan Novák (strana) – politici","Jan Novák (párt) – politikusok"]],
  ["{jmeno} ({popis})",["Jan Novák (funkce / klub)","Jan Novák (role / club)","Jan Novák (funkcia / klub)","Jan Novák (tisztség / klub)"]],
  ["{jmeno} ({klub})",["Jan Novák (klub)","Jan Novák (club)","Jan Novák (klub)","Jan Novák (klub)"]],
- ["{popis} {jmeno}",["funkce Jan Novák – např. primátor Ostravy Jan Novák","role Jan Novák – e.g. Mayor Jan Novák","funkcia Jan Novák – napr. primátor Jan Novák","tisztség Jan Novák – pl. polgármester Jan Novák"]],
+ ["{popis} {jmeno}",["funkce Jan Novák – např. primátor Jan Novák","role Jan Novák – e.g. Mayor Jan Novák","funkcia Jan Novák – napr. primátor Jan Novák","tisztség Jan Novák – pl. polgármester Jan Novák"]],
  ["{popis} {jmeno} ({strana})",["funkce Jan Novák (strana)","role Jan Novák (party)","funkcia Jan Novák (strana)","tisztség Jan Novák (párt)"]],
  ["{jmeno}",["jen jméno","name only","len meno","csak név"]],
  ["{jmeno} ({klub}, č. {cislo})",["Jan Novák (klub, č. 17)","Jan Novák (club, č. 17)","Jan Novák (klub, č. 17)","Jan Novák (klub, č. 17)"]],
  ["{jmeno} ({klub}, no. {cislo})",["Jan Novák (klub, no. 17)","Jan Novák (club, no. 17)","Jan Novák (klub, no. 17)","Jan Novák (klub, no. 17)"]],
- ["{jmeno} z {klub}",["Jan Novák z HC Vítkovice Ridera","Jan Novák z HC Vítkovice Ridera (“from”)","Jan Novák z HC Vítkovice Ridera","Jan Novák z HC Vítkovice Ridera"]],
+ ["{jmeno} z {klub}",["Jan Novák z HC Domácí","Jan Novák z HC Domácí (“from”)","Jan Novák z HC Domácí","Jan Novák z HC Domácí"]],
  ["vlastni",["Vlastní… (napíšu si sám)","Custom… (write your own)","Vlastný… (napíšem si sám)","Egyéni… (saját formátum)"]],
 ];
 const BARVY={"bílá":["bílá","white","biela","fehér","#f0f0f0"],"černá":["černá","black","čierna","fekete","#191919"],"červená":["červená","red","červená","piros","#c8191f"],"vínová":["vínová","maroon","bordová","bordó","#73142d"],"modrá":["modrá","blue","modrá","kék","#1446b4"],"tmavě modrá":["tmavě modrá","navy","tmavomodrá","sötétkék","#0f1e50"],"světle modrá":["světle modrá","light blue","svetlomodrá","világoskék","#64aae6"],"zelená":["zelená","green","zelená","zöld","#14823c"],"žlutá":["žlutá","yellow","žltá","sárga","#f5d214"],"oranžová":["oranžová","orange","oranžová","narancs","#f07814"],"šedá":["šedá","grey","sivá","szürke","#828282"],"fialová":["fialová","purple","fialová","lila","#6e2896"],"zlatá":["zlatá","gold","zlatá","arany","#c8a032"],"hnědá":["hnědá","brown","hnedá","barna","#643c1e"],"tyrkysová":["tyrkysová","turquoise","tyrkysová","türkiz","#009696"],"růžová":["růžová","pink","ružová","rózsaszín","#e65a96"],"béžová":["béžová","beige","béžová","bézs","#d7c396"],"limetková":["limetková","lime","limetková","lime","#aadc28"],"stříbrná":["stříbrná","silver","strieborná","ezüst","#bec3c8"],"tmavě zelená":["tmavě zelená","dark green","tmavozelená","sötétzöld","#0a4628"]};
@@ -1327,7 +1362,7 @@ let LANG="cs";
 function t_raw(k,v){const r=L[k];let s=r?(r[LI[LANG]]??r[0]):k; if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]); return s}
 function stylZnacek(){try{return (STAV&&STAV.znacky)||"<>"}catch(e){return "<>"}}
 function t(k,v){const z=stylZnacek();       // pro HTML (innerHTML)
-  return t_raw(k,v).replace(/%(JMENA|DATUM|MESTO)%/g,(m,x)=>z==="<>"?"&lt;"+x+"&gt;":z[0]+x+z[1])}
+  return t_raw(k,v).replace(/%(JMENA|DATUM|MESTO)%/g,(m,x)=>esc(z[0])+x+esc(z[1]))}
 function tTxt(k,v){const z=stylZnacek();    // pro obyčejný text (placeholder, title, toast)
   return t_raw(k,v).replace(/%(JMENA|DATUM|MESTO)%/g,(m,x)=>z[0]+x+z[1])}
 function prelozStranku(){document.documentElement.lang=LANG; setTimeout(()=>{try{krokText()}catch(e){}},0);
@@ -1359,7 +1394,7 @@ function dialog(html,tlacitka){return new Promise(res=>{const d=$("#dlg");d.inne
     if(b.fn){d.dataset.busy="1"; const vse=d.querySelectorAll(".btns button"); vse.forEach(x=>x.disabled=true);
       let r; try{r=await b.fn(d)}finally{delete d.dataset.busy; vse.forEach(x=>x.disabled=false)} if(r===false)return;}
     $("#ovl").classList.remove("on"); res(b.v)});
-  const f=d.querySelector("input[type=text]"); if(f)setTimeout(()=>f.focus(),50);})}
+  const f=d.querySelector("input[type=text]"); if(f)setTimeout(()=>{if(!d.contains(document.activeElement))f.focus()},50);})}
 const zavriDlg=()=>$("#ovl").classList.remove("on");
 async function potvrd(text,extra=""){return await dialog(`<h2>${esc(text)}</h2>${extra}`,["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true}])}
 async function zeptej(nadpis,hodnota=""){let val=null;await dialog(`<h2>${esc(nadpis)}</h2><input type="text" id="dlgIn" value="${esc(hodnota)}" style="margin-top:12px">`,
@@ -1422,13 +1457,23 @@ function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrol
 // --- značky v popisku: <JMENA> / %JMENA% / #JMENA# (program rozumí všem, uvnitř se ukládá %JMENA%)
 const ZN_POLE={popis:"funkce"};
 function zn(k){const z=(STAV&&STAV.znacky)||"<>"; return z[0]+k+z[1]}
-function zobrazZnacky(text){return String(text||"").replace(/[<%#]\s*(JMENA|DATUM|MESTO)\s*[>%#]/gi,(m,k)=>zn(k.toUpperCase()))}
-function naVnitrni(text){return String(text||"").replace(/[<%#]\s*(JMENA|DATUM|MESTO)\s*[>%#]/gi,(m,k)=>"%"+k.toUpperCase()+"%")}
+const ZN_PEVNE=["<>","%%","##"], ZNAKY_VLASTNI="$@*§^~|+=!&?«»";
+const reEsc=c=>c.replace(/[.*+?^${}()|[\]\\\-]/g,"\\$&");
+function trida(zn,i){const z=stylZnacek(); return "["+[...zn+(ZN_PEVNE.includes(z)?"":z[i])].map(reEsc).join("")+"]"}
+function reZnacek(slova){return new RegExp(trida("<%#",0)+"\\s*("+slova+")\\s*"+trida(">%#",1),"gi")}
+function zobrazZnacky(text){return String(text||"").replace(reZnacek("JMENA|DATUM|MESTO"),(m,k)=>zn(k.toUpperCase()))}
+function naVnitrni(text){return String(text||"").replace(reZnacek("JMENA|DATUM|MESTO"),(m,k)=>"%"+k.toUpperCase()+"%")}
 function formatZobraz(f){const z=(STAV&&STAV.znacky)||"<>"; return String(f||"").replace(/\{(\w+)\}/g,(m,k)=>z[0]+(ZN_POLE[k]||k)+z[1])}
-function formatVnitrni(f){return String(f||"").replace(/[<%#{]\s*(jmeno|jméno|funkce|popis|klub|cislo|číslo|strana)\s*[>%#}]/gi,(m,k)=>{k=k.toLowerCase();return "{"+({"jméno":"jmeno",funkce:"popis","číslo":"cislo"}[k]||k)+"}"})}
+function formatVnitrni(f){return String(f||"").replace(new RegExp(trida("<%#{",0)+"\\s*(jmeno|jméno|funkce|popis|klub|cislo|číslo|strana)\\s*"+trida(">%#}",1),"gi"),(m,k)=>{k=k.toLowerCase();return "{"+({"jméno":"jmeno",funkce:"popis","číslo":"cislo"}[k]||k)+"}"})}
 async function zmenZnacky(v){const stary=$("#aPopisek").value, f=formatVnitrni($("#aFormatVlastni").value);
+  if(v==="*"){const r=await dialog(`<h2>${t("znacky_vlastni_h")}</h2><p class="hint">${t("znacky_vlastni_p",{z:esc(ZNAKY_VLASTNI.split("").join(" "))})}</p>
+      <div class="row"><input type="text" id="dlgZ1" maxlength="1" style="width:70px;text-align:center" placeholder="$"><span>JMENA</span><input type="text" id="dlgZ2" maxlength="1" style="width:70px;text-align:center" placeholder="$"></div>`,
+      ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true}]);
+    const z=r?(($("#dlgZ1").value||"")+($("#dlgZ2").value||$("#dlgZ1").value||"")):"";
+    if(!r||z.length!==2||![...z].every(c=>ZNAKY_VLASTNI.includes(c))){if(r)toast(t("znacky_neplatne"));kresliZnackyVyber();return}
+    v=z}
   try{await api("/api/nastaveni",{klic:"ZNACKY",hodnota:v})}catch(e){toast(e.message);return}
-  STAV.znacky=v; $("#aPopisek").value=zobrazZnacky(stary); $("#aFormatVlastni").value=formatZobraz(f); prelozStranku(); formatyVyber(aktualniFormat()); nahled();}
+  STAV.znacky=v; kresliZnackyVyber(); $("#aPopisek").value=zobrazZnacky(stary); $("#aFormatVlastni").value=formatZobraz(f); prelozStranku(); formatyVyber(aktualniFormat()); nahled();}
 function aktualniFormat(){const v=$("#aFormat").value; return v==="vlastni"?(formatVnitrni($("#aFormatVlastni").value)||"{jmeno}"):v}
 function formatZmenen(){const vl=$("#aFormat").value==="vlastni"; $("#aFormatVlastniBox").style.display=vl?"":"none";
   if(vl&&!$("#aFormatVlastni").value)$("#aFormatVlastni").value=formatZobraz("{jmeno} ({popis})");
@@ -1439,7 +1484,7 @@ function formatyVyber(hodnota){const s=$("#aFormat");const cur=hodnota||(s.value
   $("#aFormatVlastniBox").style.display=s.value==="vlastni"?"":"none"; if(s.value==="vlastni")formatZmenen();}
 function barvaNazev(b){if(!b)return t("barva_auto");const r=BARVY[b];return r?r[LI[LANG]]:b}
 function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new");
-  $("#aNazev").value=a.nazev||""; $("#aPopisek").value=zobrazZnacky(a.popisek||""); $("#aZnacky").value=STAV.znacky||"<>";
+  $("#aNazev").value=a.nazev||""; $("#aPopisek").value=zobrazZnacky(a.popisek||""); kresliZnackyVyber();
   $("#aFormatVlastni").value=""; formatyVyber(a.format_jmena||"{jmeno} ({popis})");
   $("#aZleva").value=a.zleva??t("zleva_def"); $("#aSpojka").value=a.spojka??t("spojka_def");
   $("#aSlova").value=(a.klicova_slova||[]).join(", "); $("#aPrepsat").checked=a.prepsat_popisek??true;
@@ -1449,12 +1494,17 @@ function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new
     else{c.classList.toggle("on");$('#aSkupiny .chip[data-s="vše"]').classList.toggle("on",!$("#aSkupiny").querySelector('.chip.on:not([data-s="vše"])'))}});
   const pl=a.pole||{}; [["pMesto","mesto"],["pKraj","kraj"],["pZeme","zeme"],["pZdroj","zdroj"],["pAutor","autor"],["pPrava","prava"],["pNal","nalehavost"],["pInstr","instrukce"]].forEach(([id,k])=>$("#"+id).value=pl[k]||"");
   $("#aJazyk").value=a.jazyk||""; dalsiDoFormulare(a.dalsi);
+  $("#aDresy").checked=a.dresy??((a.tymy||[]).length>0);
   mojeDoFormulare();
-  $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; nahled();}
-async function upravAkci(){await nactiStav($("#selAkce").value); const n=$("#selAkce").value;
-  vyplnEditor(n?await api("/api/akce?nazev="+encodeURIComponent(n)):{}); ukaz("akce")}
-async function novaAkce(){await nactiStav($("#selAkce").value); let m={}; try{m=await api("/api/muj_popisek")}catch(e){}
-  vyplnEditor({popisek:m.popisek,format_jmena:m.format_jmena,zleva:m.zleva,spojka:m.spojka,pole:m.pole,dalsi:m.dalsi}); ukaz("akce");
+  $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; dresyZmena(false);
+  ["mesto","kraj","zeme","zdroj"].forEach(hvezda); nahled();}
+async function upravAkci(){await nactiStav($("#selAkce").value); const n=$("#selAkce").value; await nactiOblibene();
+  KONCEPT_ZAKLAD=null; vyplnEditor(n?await api("/api/akce?nazev="+encodeURIComponent(n)):{}); KONCEPT_ZAKLAD=n||"";
+  await konceptObnov(KONCEPT_ZAKLAD); ukaz("akce")}
+async function novaAkce(){await nactiStav($("#selAkce").value); let m={}; try{m=await api("/api/muj_popisek")}catch(e){} await nactiOblibene();
+  const pole={...(m.pole||{})}; ["kraj","zeme","zdroj"].forEach(k=>{if(!pole[k]&&!(k==="zdroj"&&STAV.moje.MOJE_ZDROJ))pole[k]=navrhPole(k)});
+  KONCEPT_ZAKLAD=null; vyplnEditor({popisek:m.popisek,format_jmena:m.format_jmena,zleva:m.zleva,spojka:m.spojka,pole,dalsi:m.dalsi}); KONCEPT_ZAKLAD="";
+  const obnoveno=await konceptObnov(""); ukaz("akce"); if(obnoveno)return;
   const z=m.zastupce||"Popis akce", ta=$("#aPopisek"), i=ta.value.indexOf(z); if(i>=0)setTimeout(()=>{ta.focus();ta.setSelectionRange(i,i+z.length)},50)}
 const jeHex=v=>/^#[0-9a-f]{6}$/i.test(v||"");
 function pridejTym(x={}){const d=document.createElement("div");d.className="team";
@@ -1493,20 +1543,22 @@ function kapatko(hotovo){let vybrana=null;
   p.then(ok=>{if(ok&&vybrana)hotovo(vybrana)});}
 function vloz(x){const ta=$("#aPopisek"),s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+x+ta.value.slice(ta.selectionEnd??s);ta.focus();nahled()}
 function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$("#aZleva").value.trim(), sp=$("#aSpojka").value.trim()||"a";
-  const jm=[["Jan Novák","primátor","HC Vítkovice Ridera","17","ANO"],["Petr Svoboda","náměstek","HC Oceláři Třinec","9","ODS"]]
+  const jm=[["Jan Novák","primátor","HC Domácí","17","ANO"],["Petr Svoboda","náměstek","HC Hosté","9","ODS"]]
     .map(([j,p,k,c,s])=>f.replace("{jmeno}",j).replace("{popis}",p).replace("{klub}",k).replace("{cislo}",c).replace("{strana}",s));
   const txt=(z?z+" ":"")+jm.join(` ${sp} `); let p=naVnitrni($("#aPopisek").value)||"%JMENA%";
   const jz=$("#aJazyk").value, dat=jz&&L.datum_ukazka?L.datum_ukazka[LI[jz]]:t("datum_ukazka");
   p=esc(p).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`)
     .replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
   $("#nahled").innerHTML=`<span class='hint'>${t("ukazka")}</span> `+p;}
-async function ulozAkci(tichy){const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.dataset.s);
-  const d={nazev:$("#aNazev").value,popisek:naVnitrni($("#aPopisek").value),format_jmena:aktualniFormat(),zleva:$("#aZleva").value,spojka:$("#aSpojka").value,
+function editorData(){const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.dataset.s);
+  return {nazev:$("#aNazev").value,popisek:naVnitrni($("#aPopisek").value),format_jmena:aktualniFormat(),zleva:$("#aZleva").value,spojka:$("#aSpojka").value,
     skupiny:sk.length?sk:["vše"],klicova_slova:$("#aSlova").value.split(",").map(s=>s.trim()).filter(Boolean),prepsat_popisek:$("#aPrepsat").checked,
     pole:{mesto:$("#pMesto").value,kraj:$("#pKraj").value,zeme:$("#pZeme").value,zdroj:$("#pZdroj").value,autor:$("#pAutor").value,prava:$("#pPrava").value,nalehavost:$("#pNal").value,instrukce:$("#pInstr").value},
     jazyk:$("#aJazyk").value,dalsi:dalsiZFormulare(),
-    tymy:[...$("#aTymy").querySelectorAll(".team")].map(r=>({klub:r.querySelector(".tk").value,barva:r.querySelector(".tb").value})).filter(x=>x.klub)};
-  try{const r=await api("/api/akce",d); await nactiStav(r.nazev); if(!tichy){toast(t("akce_ulozena"));ukaz("popsat")} return true}catch(e){toast(e.message);return false}}
+    dresy:$("#aDresy").checked,
+    tymy:$("#aDresy").checked?[...$("#aTymy").querySelectorAll(".team")].map(r=>({klub:r.querySelector(".tk").value,barva:r.querySelector(".tb").value})).filter(x=>x.klub):[]}}
+async function ulozAkci(tichy){const d=editorData(); clearTimeout(KONCEPT_T); KONCEPT_STOP=Date.now();
+  try{const r=await api("/api/akce",d); $("#konceptBar").style.display="none"; await nactiStav(r.nazev); if(!tichy){toast(t("akce_ulozena"));ukaz("popsat")} return true}catch(e){toast(e.message);return false}}
 function ctiSoubor(f,jakoText){return new Promise((ok,err)=>{const r=new FileReader();
   r.onload=()=>ok({nazev:f.name,data:jakoText?r.result:r.result.split(",")[1]});r.onerror=err; jakoText?r.readAsText(f,"utf-8"):r.readAsDataURL(f);})}
 async function importPopisek(inp){const f0=inp.files[0];inp.value="";if(!f0)return;
@@ -1646,10 +1698,13 @@ function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="
     if(a==="del"&&await potvrd(t("q_smaz_stranu",{s}))){await api("/api/sprava",{op:"smaz_stranu",nazev:s});toast(t("smazano"));nactiDb()}})});}
 
 // --- sdílení databáze
-function kresliSdileni(){const chips=(id,hodn)=>{const box=$(id);const pred=new Set([...box.querySelectorAll(".chip:not(.on)")].map(c=>c.dataset.v));
-  box.innerHTML=hodn.length?hodn.map(h=>`<span class="chip ${pred.has(h)?"":"on"}" data-v="${esc(h)}">${esc(h)}</span>`).join(""):`<span class="hint">${t("prazdne")}</span>`;
-  box.querySelectorAll(".chip").forEach(c=>c.onclick=()=>c.classList.toggle("on"));};
-  chips("#expSkupiny",DB.skupiny.map(s=>s.nazev)); chips("#expKluby",DB.kluby.map(k=>k.nazev));}
+function kresliSdileni(){const chips=(id,hodn,nazev=x=>x)=>{const box=$(id);const pred=new Set([...box.querySelectorAll(".chip[data-v]:not(.on)")].map(c=>c.dataset.v));
+  box.innerHTML=hodn.length?`<span class="chip vse">${t("vse_chip")}</span>`+hodn.map(h=>`<span class="chip ${pred.has(h)?"":"on"}" data-v="${esc(h)}">${esc(nazev(h))}</span>`).join(""):`<span class="hint">${t("prazdne")}</span>`;
+  const vse=box.querySelector(".chip.vse"), polozky=[...box.querySelectorAll(".chip[data-v]")];
+  const sync=()=>{if(vse)vse.classList.toggle("on",polozky.every(c=>c.classList.contains("on")))};
+  polozky.forEach(c=>c.onclick=()=>{c.classList.toggle("on");sync()});
+  if(vse)vse.onclick=()=>{const na=!vse.classList.contains("on"); polozky.forEach(c=>c.classList.toggle("on",na)); sync()}; sync()};
+  chips("#expSkupiny",DB.skupiny.map(s=>s.nazev),skupinaNazev); chips("#expKluby",DB.kluby.map(k=>k.nazev));}
 let SYNC_T=null;
 function kresliSync(r){ if(!r)return; if(document.activeElement!==$("#syncRepo"))$("#syncRepo").value=r.repo||"";
   if(document.activeElement!==$("#syncJmeno"))$("#syncJmeno").value=r.jmeno||r.jmeno_navrh||"";
@@ -1686,7 +1741,7 @@ async function overSync(){if(!await ulozSync(true))return; $("#syncClenove").inn
 async function spustSync(){if(!await ulozSync(true))return; try{await api("/api/sdileni/spustit",{}); nactiSync()}catch(e){toast(e.message)}}
 async function odpojSync(){const ok=await dialog(`<p>${t("sync_odpojit_q")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("sync_odpojit"),cls:"red",v:true}]); if(!ok)return;
   try{kresliSync(await api("/api/sdileni/odpojit",{}))}catch(e){toast(e.message)}}
-async function exportDb(){const vyb=id=>[...$(id).querySelectorAll(".chip.on")].map(c=>c.dataset.v);
+async function exportDb(){const vyb=id=>[...$(id).querySelectorAll(".chip.on[data-v]")].map(c=>c.dataset.v);
   try{const r=await api("/api/db_export",{skupiny:vyb("#expSkupiny"),kluby:vyb("#expKluby"),akce:$("#expAkce").checked});
     toast(t("exportovano",{f:r.soubor,o:r.pocty.osob,p:r.pocty.fotek,k:r.pocty.klubu}))}catch(e){toast(e.message)}}
 async function importDb(inp){const f=inp.files[0];inp.value="";if(!f)return; toast(t("nahravam"));
@@ -1823,8 +1878,8 @@ async function pouzijModel(id){try{await api("/api/model/aktivovat",{id})}catch(
 async function restart(){try{await api("/api/restart",{})}catch(e){toast(e.message)}}
 
 let MUJ=null;
-function ukazMujPopisek(m){MUJ=m; const pr=vypln=>vypln.replace("%DATUM%",t("ukazka_datum")).replace("%MESTO%",(m.pole&&m.pole.mesto)||"Ostrava");
-  const fmt=(m.format_jmena||"{jmeno}").replace("{jmeno}","Jan Novák").replace("{strana}","ANO").replace("{klub}","HC Vítkovice Ridera").replace("{popis}","primátor").replace("{cislo}","17");
+function ukazMujPopisek(m){MUJ=m; const pr=vypln=>vypln.replace("%DATUM%",t("ukazka_datum")).replace("%MESTO%",(m.pole&&m.pole.mesto)||t_raw("ukazka_mesto"));
+  const fmt=(m.format_jmena||"{jmeno}").replace("{jmeno}","Jan Novák").replace("{strana}","ANO").replace("{klub}","HC Domácí").replace("{popis}","primátor").replace("{cislo}","17");
   const ukazka=pr(m.popisek).replace(/\[\[(.*?)\]\]/,(_,x)=>x.replace("%JMENA%",(m.zleva?m.zleva+" ":"")+fmt+" "+(m.spojka||"a")+" Petr Svoboda"));
   $("#mujPopisekNahled").textContent=zobrazZnacky(m.popisek)+"\n→ "+ukazka; $("#mujPopisekStav").textContent=t(m.vlastni?"muj_vlastni":"muj_vychozi");
   $("#btnMujObnovit").style.display=m.vlastni?"":"none";}
@@ -1934,6 +1989,43 @@ async function nactiRozlozeni(){try{ROZ=Object.assign({sbaleno:[],poradi:{}},awa
   (ROZ.sbaleno||[]).forEach(id=>{const c=document.querySelector(`[data-kid="${CSS.escape(id)}"]`); if(c){c.classList.add("sbalena"); const sb=c.querySelector(".karta-ovl .sb"); if(sb)sb.textContent="▸"}});}
 async function vychoziNastaveni(){if(!await dialog(`<h2>${esc(tTxt("q_vychozi"))}</h2><p class="hint">${t("vychozi_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("btn_vychozi"),cls:"red",v:true}]))return;
   try{await api("/api/vychozi",{}); toast(t("vychozi_hotovo")); setTimeout(()=>location.reload(),900)}catch(e){toast(e.message)}}
+// =================================================================== ROZPRACOVANÝ POPISEK (pamatuje se i po zavření)
+let KONCEPT_T=null, KONCEPT_ZAKLAD=null, KONCEPT_STOP=0;
+function konceptUloz(){const smi=()=>KONCEPT_ZAKLAD!==null&&$("#p-akce").classList.contains("on")&&Date.now()-KONCEPT_STOP>1500;
+  if(!smi())return; clearTimeout(KONCEPT_T);
+  KONCEPT_T=setTimeout(()=>{if(smi())api("/api/koncept",{zaklad:KONCEPT_ZAKLAD,data:editorData()}).catch(()=>{})},700)}
+["input","change","click"].forEach(ev=>$("#p-akce").addEventListener(ev,e=>{if(ev==="click"&&!e.target.closest(".x,.btn,.chip,.kap"))return; konceptUloz()}));
+async function konceptObnov(zaklad){let k=null; try{k=(await api("/api/koncept")).koncept}catch(e){}
+  const ano=!!(k&&k.zaklad===zaklad&&k.data); if(ano){const z=KONCEPT_ZAKLAD; KONCEPT_ZAKLAD=null; vyplnEditor(k.data); KONCEPT_ZAKLAD=z}
+  $("#konceptBar").style.display=ano?"":"none"; return ano}
+async function konceptZahodit(){clearTimeout(KONCEPT_T); try{await api("/api/koncept",{smazat:true})}catch(e){}
+  $("#konceptBar").style.display="none"; if(KONCEPT_ZAKLAD)upravAkci(); else novaAkce()}
+
+// =================================================================== OBLÍBENÉ HODNOTY (město, kraj, země, zdroj)
+let OBL={pole:{},mesta:{}};
+async function nactiOblibene(){try{OBL=await api("/api/oblibene")}catch(e){} kresliOblibene()}
+function kresliOblibene(){["mesto","kraj","zeme","zdroj"].forEach(k=>{const z=(OBL.pole||{})[k]||{oblibene:[],posledni:[]};
+  const fav=new Set(z.oblibene.map(x=>x.toLowerCase()));
+  $("#dl_"+k).innerHTML=z.oblibene.map(v=>`<option value="${esc(v)}" label="★ ${esc(t_raw("obl_oblibene"))}">`).join("")
+    +z.posledni.filter(v=>!fav.has(v.toLowerCase())).map(v=>`<option value="${esc(v)}" label="${esc(t_raw("obl_posledni"))}">`).join(""); hvezda(k)})}
+function hvezda(k){const v=($("#p"+{mesto:"Mesto",kraj:"Kraj",zeme:"Zeme",zdroj:"Zdroj"}[k]).value||"").trim().toLowerCase(), b=$("#hv_"+k);
+  const on=!!v&&(((OBL.pole||{})[k]||{}).oblibene||[]).some(x=>x.toLowerCase()===v); b.classList.toggle("on",on); b.textContent=on?"★":"☆"}
+function navrhPole(k){const z=(OBL.pole||{})[k]||{}; return (z.oblibene||[])[0]||(z.posledni||[])[0]||""}
+async function prepniOblibenou(k){const inp=$("#p"+{mesto:"Mesto",kraj:"Kraj",zeme:"Zeme",zdroj:"Zdroj"}[k]), v=inp.value.trim();
+  if(!v){toast(t("obl_napis"));inp.focus();return}
+  const uz=$("#hv_"+k).classList.contains("on");
+  try{OBL=await api("/api/oblibene",{pole:k,hodnota:v,oblibena:!uz}); kresliOblibene(); toast(t(uz?"obl_odebrano":"obl_pridano",{v:esc(v)}))}catch(e){toast(e.message)}}
+function mestoVybrano(){const m=(OBL.mesta||{})[$("#pMesto").value.trim()]; if(!m)return;
+  if(m.kraj&&!$("#pKraj").value.trim())$("#pKraj").value=m.kraj; if(m.zeme&&!$("#pZeme").value.trim())$("#pZeme").value=m.zeme; hvezda("kraj"); hvezda("zeme")}
+
+// =================================================================== ZNAČKY, SPORT
+function kresliZnackyVyber(){const z=STAV.znacky||"<>", sel=$("#aZnacky");
+  [...sel.querySelectorAll("option[data-vl]")].forEach(o=>o.remove());
+  if(!ZN_PEVNE.includes(z)){const o=document.createElement("option"); o.value=z; o.dataset.vl="1"; o.textContent=z[0]+"JMENA"+z[1]; sel.insertBefore(o,sel.querySelector('option[value="*"]'))}
+  sel.value=z}
+function dresyZmena(uzivatel){const on=$("#aDresy").checked; $("#aDresyBox").style.display=on?"":"none";
+  if(on&&uzivatel&&!$("#aTymy").children.length)STAV.kluby.slice(0,2).forEach(k=>pridejTym({klub:k}))}
+
 // =================================================================== VZHLED
 let VZHLED="auto";
 function pouzijVzhled(v){v=["svetly","tmavy"].includes(v)?v:"auto"; VZHLED=v; const r=document.documentElement;
@@ -2017,7 +2109,8 @@ async function uceniPojmenuj(ci){const c=UC.nezname[ci], jm=($(`.u-jm[data-c="${
   toast(t("u_hotovo",{j:jmeno,n:hotovo})); if(nova)DB=null; nactUceniZnovu()}
 async function uceniSkryj(ci){try{await api("/api/uceni/skryt",{clenove:UC.nezname[ci].clenove.slice(0,60)})}catch(e){toast(e.message);return} UC.nezname.splice(ci,1); kresliUceni()}
 function nactUceniZnovu(){nactiUceni(false)}
-function skupinaNazev(s){return s==="Ostatní"?t_raw("skupina_ostatni"):s}
+const SKUPINY_PREKLAD={"Ostatní":"skupina_ostatni","Politici":"skupina_politici","Hokej":"skupina_hokej","Fotbal":"skupina_fotbal","Reportáž":"skupina_reportaz"};
+function skupinaNazev(s){return SKUPINY_PREKLAD[s]?t_raw(SKUPINY_PREKLAD[s]):s}
 
 // =================================================================== STATISTIKY (správci)
 let STAT=null, ST_OBD="tyden";
@@ -2087,26 +2180,33 @@ const IK={
  akce:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16M8 14h5"/></svg>',
  popis:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg>',
  uceni:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+ moje:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg>',
  sdil:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>'};
-const SLIDY=[["s1",IK.tvar,"#4facfe,#6a5cff"],["s2",IK.lide,"#43c6ac,#1c92d2"],["s3",IK.akce,"#f7971e,#ff5e62"],
+const SLIDY=[["s1",IK.tvar,"#4facfe,#6a5cff"],["s7",IK.moje,"#ff9a8b,#ff6a88"],["s2",IK.lide,"#43c6ac,#1c92d2"],["s3",IK.akce,"#f7971e,#ff5e62"],
   ["s4",IK.popis,"#0a84ff,#5e5ce6"],["s5",IK.uceni,"#a18cd1,#7b5cff"],["s6",IK.sdil,"#11998e,#38ef7d"]];
 function pruvodce(){let i=0; const d=$("#dlg"); d.classList.add("tour"); $("#ovl").classList.add("on");
   const kresli=()=>{const [k,ik,g]=SLIDY[i], posl=i===SLIDY.length-1;
     d.innerHTML=`<div class="krok">${t("t_krok",{a:i+1,b:SLIDY.length})}</div><div class="ill" style="background:linear-gradient(145deg,${g})">${ik}</div>
-     <h2>${t(k+"_t")}</h2><p>${t(k+"_p")}</p><div class="dots">${SLIDY.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
+     <h2>${t(k+"_t")}</h2><p>${t(k+"_p")}</p>${k==="s7"?pruvodceMoje():""}<div class="dots">${SLIDY.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
      <div class="btns">${i?`<button class="btn" id="tZpet">${t("t_zpet")}</button>`:`<button class="btn ghost" id="tSkip">${t("t_preskocit")}</button>`}<div class="sp"></div>
      ${posl?`<button class="btn" id="tKonec">${t("t_zacit")}</button><button class="btn pri" id="tProhl">${t("t_prohlidka")}</button>`:`<button class="btn pri" id="tDal">${t("t_dalsi")}</button>`}</div>`;
     const b=id=>d.querySelector(id);
-    if(b("#tZpet"))b("#tZpet").onclick=()=>{i--;kresli()}; if(b("#tDal"))b("#tDal").onclick=()=>{i++;kresli()};
+    if(b("#tZpet"))b("#tZpet").onclick=()=>{pruvodceMojeUloz();i--;kresli()}; if(b("#tDal"))b("#tDal").onclick=()=>{pruvodceMojeUloz();i++;kresli()};
     if(b("#tSkip"))b("#tSkip").onclick=konec; if(b("#tKonec"))b("#tKonec").onclick=konec;
-    if(b("#tProhl"))b("#tProhl").onclick=()=>{zavri();prohlidka()};};
+    if(b("#tProhl"))b("#tProhl").onclick=()=>{pruvodceMojeUloz();zavri();prohlidka()};};
   const zavri=()=>{$("#ovl").classList.remove("on");d.classList.remove("tour")};
-  const konec=()=>{zavri();pruvodceHotovo()};
+  const konec=()=>{pruvodceMojeUloz();zavri();pruvodceHotovo()};
   kresli();}
+function pruvodceMoje(){const m=(STAV&&STAV.moje)||{};
+  return `<div class="g2" style="text-align:left;margin:10px 0 4px">${[["pmAutor","MOJE_AUTOR","f_autor","ph_autor"],["pmPrava","MOJE_PRAVA","f_prava","ph_prava_pr"],["pmZdroj","MOJE_ZDROJ","f_zdroj","ph_zdroj"]]
+    .map(([id,k,l,ph])=>`<div${id==="pmZdroj"?' style="grid-column:1/-1"':""}><label class="f">${t(l)}</label><input type="text" id="${id}" data-k="${k}" value="${esc(m[k]||"")}" placeholder="${esc(t_raw(ph))}"></div>`).join("")}</div>`}
+function pruvodceMojeUloz(){document.querySelectorAll("#dlg input[data-k]").forEach(inp=>{const v=inp.value.trim();
+  if(STAV&&STAV.moje&&v!==(STAV.moje[inp.dataset.k]||""))api("/api/nastaveni",{klic:inp.dataset.k,hodnota:v}).then(()=>{STAV.moje[inp.dataset.k]=v}).catch(()=>{})})}
 function pruvodceHotovo(){api("/api/pruvodce",{hotovo:true}).catch(()=>{})}
 const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#vstup","c3"],["popsat",'label:has(#hlidat)',"c4"],
-  ["popsat","#btnStart","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce","#aTymy + button","c7"],["db","#dbTabs","c8"],
-  ["db",'#tab-osoby .toolbar .btn.pri',"c9"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaAkt","c11"],["nastaveni",".nav-bottom","c12"]];
+  ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce","#aZnacky","c14"],["akce",'label:has(#aDresy)',"c7"],
+  ["akce","#pMesto","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
+  ["nastaveni","#kartaAkt","c11"],["nastaveni",".nav-bottom","c12"]];
 async function prohlidka(){let i=0; const spot=$("#spot"), tip=$("#tip");
   const konec=()=>{spot.style.display="none";tip.style.display="none";document.removeEventListener("keydown",kl);ukaz("popsat");pruvodceHotovo()};
   const kl=e=>{if(e.key==="Escape")konec(); if(e.key==="ArrowRight")krok(1); if(e.key==="ArrowLeft"&&i)krok(-1)};

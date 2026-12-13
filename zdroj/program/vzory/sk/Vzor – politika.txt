@@ -1,7 +1,7 @@
-# Vzorový popis – uprav text, tímy a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
+# Vzorový popis – uprav text a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
 VERZE_AKCE: 2
 POPISEK:
-Zasadnutie zastupiteľstva mesta Ostrava, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
+Zasadnutie zastupiteľstva, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({strana})
 ZLEVA: (zľava)
@@ -9,15 +9,16 @@ SPOJKA: a
 SKUPINY: Politici
 TYMY:
 
-KLICOVA_SLOVA: politika, zastupiteľstvo
+KLICOVA_SLOVA: politika
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Moravskosliezsky
-ZEME: Česká republika
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: sk
+CISLA_DRESU: ne

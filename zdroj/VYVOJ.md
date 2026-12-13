@@ -41,7 +41,9 @@ Tým sdílí databázi tváří přes soukromý GitHub repozitář; správci dě
 - `popisky/statistiky.py` – počítadla využití (jen čísla), nahrávají se do `statistiky/<jméno>.json` nejvýš po 3 h.
 - `popisky/aktualizace.py` – podepsaný manifest, stažení balíčku, modely; `sit.py` – https jen na povolené hosty.
 - `popisky/zaloha.py`, `uklid.py`, `pm.py` (šablony PM, výchozí popisek v jazyce aplikace), `duplicity.py`.
-- `program/vzory/<jazyk>/*.txt` – vzorové popisky; `server._dopln_vzory()` je vyměňuje podle jazyka (nezměněné).
+- `popisky/oblibene.py` – oblíbené a naposledy použité hodnoty polí (`oblibene.json`); rozpracovaný popisek je v `.aktualizace/koncept.json` (`/api/koncept`).
+- **Program je univerzální pro celý tým:** žádné osobní údaje, redakce, města ani týmy ve vzorech a příkladech (hlídá `test_29`). Autor je jen v *O aplikaci*.
+- `program/vzory/<jazyk>/*.txt` – vzorové popisky; `server._dopln_vzory()` je vyměňuje podle jazyka (nezměněné). `vzory/_puvodni/` = starší vydané verze vzorů – nezměněné staré vzory se u uživatelů vymění za nové.
 - `program/navod/<jazyk>.md` – návod v aplikaci (kopie NAVOD*.md z kořene – při změně zkopírovat!).
 - `program/modely/` – YuNet + SFace (ONNX, OpenCV Zoo). Nové modely: položka `modely` v manifestu (zip s `model.json`), viz `aktualizace.instaluj_model`.
 
@@ -85,4 +87,5 @@ Aplikace si aktualizaci najde sama (nejvýš jednou denně), uživatel vidí „
 
 Podrobně v `program/novinky.json`. Stručně: 1.0 rozpoznávání + Kontrola; 1.1 modely a aktualizace; 1.2 sdílení přes GitHub;
 1.3 barvy týmů, vlastní výchozí popisek, zabezpečení; 1.4 správci, opravy, duplicity; 1.5 Upravit popisek, značky <>,
-formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa.
+formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa;
+1.6.1 univerzální texty a vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, přepínač čísel dresů, skupina Reportáž, nový průvodce.

@@ -1,7 +1,7 @@
-# Minta képaláírás – módosítsd a szöveget, csapatokat és adatokat. Szerző, copyright és forrás: Beállítások → Saját adatok.
+# Minta képaláírás – módosítsd a szöveget és az adatokat. Szerző, copyright, forrás: Beállítások → Saját adatok.
 VERZE_AKCE: 2
 POPISEK:
-Ostrava városi képviselő-testületének ülése, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
+Képviselő-testületi ülés, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({strana})
 ZLEVA: (balról)
@@ -9,15 +9,16 @@ SPOJKA: és
 SKUPINY: Politici
 TYMY:
 
-KLICOVA_SLOVA: politika, képviselő-testület
+KLICOVA_SLOVA: politika
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Morva-sziléziai
-ZEME: Csehország
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: hu
+CISLA_DRESU: ne

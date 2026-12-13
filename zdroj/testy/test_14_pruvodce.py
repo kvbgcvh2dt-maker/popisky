@@ -38,10 +38,13 @@ def test_pruvodce_a_prohlidka(prohlizec):
     pg.goto(pg.adresa); pg.wait_for_selector("#dlg.tour", timeout=5000)        # sám se ukáže napoprvé
     assert "Vítej v Popiscích" in pg.inner_text("#dlg")
     pg.screenshot(path="/tmp/Pr_1_uvod.png")
+    pg.click("#tDal"); pg.wait_for_timeout(80)
+    assert "Tvoje údaje" in pg.inner_text("#dlg")
+    pg.fill("#pmAutor", "Eva Fotografka")                 # vlastní údaje rovnou v průvodci
     for i in range(5):
         pg.click("#tDal"); pg.wait_for_timeout(80)
-    assert "Sdílení a aktualizace" in pg.inner_text("#dlg")
-    pg.click("#tZpet"); assert "Kontrola a učení" in pg.inner_text("#dlg"); pg.click("#tDal")
+    assert "Sdílení, správci a aktualizace" in pg.inner_text("#dlg")
+    pg.click("#tZpet"); assert "Kontrola a Učení" in pg.inner_text("#dlg"); pg.click("#tDal")
     pg.click("#tProhl"); pg.wait_for_selector("#tip", state="visible")
     kroky = 0
     while True:
@@ -55,7 +58,8 @@ def test_pruvodce_a_prohlidka(prohlizec):
         pg.click("#pDal")
         if tl == "Hotovo":
             break
-    assert kroky == 13
+    assert kroky == 16
+    assert N.nacti_nastaveni()["MOJE_AUTOR"] == "Eva Fotografka"
     pg.wait_for_timeout(300)
     assert not pg.is_visible("#spot") and N.nacti_nastaveni()["PRUVODCE_HOTOVO"] == "ano"
     pg.reload(); pg.wait_for_timeout(900)

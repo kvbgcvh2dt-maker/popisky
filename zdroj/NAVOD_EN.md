@@ -23,7 +23,7 @@ On your Mac the app finds people in photos (JPEG), recognises them by **face** o
 
 Then start Popisky.app with a double-click (no Terminal window) and drag it to the Dock. Requirements: macOS 12 or newer, internet during installation. A Mac with an M1 chip or newer is faster.
 
-On first start a **guide** and an optional **tour** of the buttons appear. Start them any time with **?** at the bottom left.
+On first start a **guide** and an optional **tour** of the buttons appear. Start them any time with **?** at the bottom left. The guide asks for your details right away (name, copyright, source).
 
 ---
 
@@ -69,7 +69,7 @@ The **Database** section has tabs:
 
 - **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**.
 - **Clubs:** create, rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9).
-- **Groups:** e.g. Politicians, Hockey, Football.
+- **Groups:** by default Politicians, Ice hockey, Football and Reportage (like the caption templates); add your own.
 - **Parties:** created when you type a party at a person; can be renamed for everyone at once.
 - **Sharing:** sharing with colleagues, backup, export and import (chapter 10).
 
@@ -89,7 +89,7 @@ In the sidebar **Edit caption** (or on *Caption photos* the buttons *Edit* / *+ 
 
 Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured: <JMENA>.]]` Text in `[[ ]]` is left out when nobody is recognised.
 
-**Placeholder style** – choose at the top right of the editor: `<JMENA>`, `%JMENA%` or `#JMENA#`. The app understands all three, so older captions keep working. (Don't use curly braces `{ }` – Photo Mechanic uses them.)
+**Placeholder style** – choose at the top right of the editor: `<JMENA>`, `%JMENA%`, `#JMENA#` or **Custom…** – pick a character before and after (e.g. `$JMENA$`, `«JMENA»`). The app understands all styles, so older captions keep working. (Don't use curly braces `{ }` – Photo Mechanic uses them.)
 
 **Names:**
 
@@ -98,7 +98,7 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured:
 - **Who to expect:** groups (Politicians, Hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written at a normal match, others (e.g. a politician at a football match) only at a very sure match, otherwise they are offered in Review.
 - **Replace existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption containing `<JMENA>` is only filled in.
 
-**Teams and jersey numbers** (hockey, football): add both teams – number reading switches on. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **💧 eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
+**Jersey numbers (sport):** a switch in the Teams and jersey numbers card. Turn it on for hockey, football and other sports and add both teams; leave it off for politics, reportage and other events. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **💧 eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
 **Photo fields** (as in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions**. Empty fields leave the photo unchanged. Empty author, copyright and source are taken from *My details*.
 
@@ -107,6 +107,10 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured:
 **Date language:** top right of the editor – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.
 
 **Templates:** Politics, Hockey, Football and **Reportage** (everything else – name only or “Jan Novák from club”). Open a template, adjust it and save it under a new name. Templates are in the app language – after switching the language, unchanged templates are replaced by those in the new language.
+
+**Favourite values:** for City, Region, Country and Source click ☆ – the value becomes a favourite and is offered first (recent values below). Picking a known city fills in region and country. A new caption takes region, country and source from favourites or the last caption.
+
+**Unfinished caption:** the editor keeps what you type – even if you close the app. When you open the same caption (or a new one) again, the unfinished text is restored; *Discard changes* goes back to the saved version.
 
 **My default caption** (*Settings → My details*): upload your Photo Mechanic template (.XMP) and every new caption is pre-filled in your style.
 
@@ -178,7 +182,7 @@ Nothing is overwritten; databases complement each other. Renames, merges and del
 
 **Advanced – people I don't want to share:** people on this list are not sent to colleagues (not even their renames). What colleagues received earlier stays with them.
 
-**As a file:** *Export database* creates a `.zip` (e-mail, AirDrop…); *Choose database file…* shows a preview, then *Merge*.
+**As a file:** *Export database* creates a `.zip` (e-mail, AirDrop…) – choose groups and clubs, or **All** with one click; *Choose database file…* shows a preview, then *Merge*.
 
 **Backup:** *Back up database* saves everything (faces, rosters, learning, captions, settings) to `Popisky/Zálohy`; the app also backs up once a day by itself (last 3 kept). *Restore from backup…* brings the state back – the current one is backed up first. Copy a backup to an external drive from time to time.
 

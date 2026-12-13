@@ -1,0 +1,23 @@
+# Vzorový popisek – uprav text, týmy a údaje. Autor, copyright a zdroj se doplní z Nastavení → Moje údaje.
+VERZE_AKCE: 2
+POPISEK:
+Popis akce, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]
+
+FORMAT_JMENA: {jmeno}
+ZLEVA: (zleva)
+SPOJKA: a
+SKUPINY: vše
+TYMY:
+
+KLICOVA_SLOVA: reportáž
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: Česká republika
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: cs

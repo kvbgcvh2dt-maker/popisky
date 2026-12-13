@@ -1,0 +1,23 @@
+# Minta képaláírás – módosítsd a szöveget, csapatokat és adatokat. Szerző, copyright és forrás: Beállítások → Saját adatok.
+VERZE_AKCE: 2
+POPISEK:
+Esemény leírása, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno}
+ZLEVA: (balról)
+SPOJKA: és
+SKUPINY: vše
+TYMY:
+
+KLICOVA_SLOVA: riport
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: hu

@@ -23,7 +23,7 @@ Program na Macu nájde na fotkách (JPEG) ľudí, spozná ich podľa **tváre** 
 
 Potom Popisky.app spúšťaj dvojklikom (beží bez okna Terminálu) a môžeš si ju pretiahnuť do Docku. Potrebné: macOS 12 alebo novší, internet pri inštalácii. Rýchlejší je Mac s čipom M1 a novším.
 
-Pri prvom spustení sa ukáže **sprievodca** a voliteľná **prehliadka** tlačidiel. Kedykoľvek ich spustíš cez **?** vľavo dole.
+Pri prvom spustení sa ukáže **sprievodca** a voliteľná **prehliadka** tlačidiel. Kedykoľvek ich spustíš cez **?** vľavo dole. Sprievodca sa ťa hneď spýta na tvoje údaje.
 
 ---
 
@@ -69,7 +69,7 @@ Sekcia **Databáza** má záložky:
 
 - **Osoby:** *+ Pridať osobu* (meno, skupina, klub a číslo dresu, strana, funkcia a 3–10 fotiek tváre). Kliknutím na riadok osobu upravíš – premenovanie, iná skupina aj **prestup do iného klubu**. Viac ľudí naraz upravíš alebo zmažeš cez zaškrtnutie. Keď zakladáš novú osobu a podobná už existuje (bez diakritiky, obrátene, s preklepom), program sa spýta **„Podobná osoba už je v databáze“**.
 - **Kluby:** vytvoriť, premenovať, zmazať, súpiska hráčov, import a export code replacements pre Photo Mechanic (kapitola 9).
-- **Skupiny:** napríklad Politici, Hokej, Futbal.
+- **Skupiny:** štandardne Politici, Hokej, Futbal a Reportáž (ako vzory popisov); ďalšie si môžeš pridať.
 - **Strany:** vzniknú samy, keď stranu napíšeš pri osobe; dajú sa premenovať u všetkých naraz.
 - **Zdieľanie:** zdieľanie s kolegami, záloha, export a import (kapitola 10).
 
@@ -89,7 +89,7 @@ V bočnom paneli **Upraviť popis** (alebo na stránke *Popísať fotky* tlačid
 
 Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <JMENA>.]]` Text v `[[ ]]` sa vynechá, keď na fotke program nikoho nespozná.
 
-**Štýl značiek** zvolíš vpravo hore v editore: `<JMENA>`, `%JMENA%` alebo `#JMENA#`. Program rozumie všetkým trom, takže fungujú aj staršie popisy. (Zložené zátvorky `{ }` nepoužívaj – tie používa Photo Mechanic.)
+**Štýl značiek** zvolíš vpravo hore v editore: `<JMENA>`, `%JMENA%`, `#JMENA#` alebo **Vlastné…** – vyberieš si znak pred a za (napr. `$JMENA$`). Program rozumie všetkým štýlom. (Zložené zátvorky `{ }` nepoužívaj – tie používa Photo Mechanic.)
 
 **Mená:**
 
@@ -98,7 +98,7 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 - **Koho program čaká:** skupiny (Politici, Hokej…) alebo všetci. Tváre sa však porovnávajú so **všetkými** ľuďmi v databáze: ľudí zo skupín popisu zapíše pri bežnej zhode, ostatných (napr. politika na futbale) len pri veľmi istej zhode, inak ich ponúkne v Kontrole.
 - **Prepísať existujúci popis:** text z fotoaparátu alebo starý popis sa nahradí; popis z Photo Mechanicu so značkou `<JMENA>` sa len doplní.
 
-**Tímy a čísla dresov** (hokej, futbal): pridaj oba tímy, zapne sa čítanie čísel. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **krúžok** (ľubovoľný odtieň), naber ju **💧 kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám z hráčov, ktorých spozná isto.
+**Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri hokeji, futbale a ďalších športoch ho zapni a pridaj oba tímy; pri politike a reportáži ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **krúžok**, naber ju **💧 kvapkadlom**, alebo nechaj **Automaticky**.
 
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions** (pokyny pre redakciu). Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 
@@ -107,6 +107,10 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 **Jazyk dátumu:** vpravo hore v editore. Predvolený je jazyk aplikácie.
 
 **Vzory:** Politika, Hokej, Futbal a **Reportáž** (všetko ostatné – len meno alebo „Jan Novák z klubu“). Vzor si otvor, uprav a ulož pod novým názvom. Vzory sú v jazyku aplikácie – po prepnutí jazyka sa nezmenené vzory vymenia za vzory v novom jazyku.
+
+**Obľúbené hodnoty:** pri poliach Mesto, Kraj, Krajina a Zdroj klikni na ☆ – hodnota sa ponúkne ako prvá. Po výbere známeho mesta sa doplní kraj a krajina. Nový popis prevezme kraj, krajinu a zdroj z obľúbených alebo z posledného popisu.
+
+**Rozpracovaný popis:** editor si pamätá, čo píšeš – aj keď aplikáciu zatvoríš. *Zahodiť zmeny* vráti uložený stav.
 
 **Môj predvolený popis** (*Nastavenia → Moje údaje*): nahraj svoju šablónu z Photo Mechanicu (.XMP) a každý nový popis sa predvyplní podľa tvojho zvyku.
 
@@ -178,7 +182,7 @@ Nič sa neprepisuje, databázy sa dopĺňajú. Premenovanie, zlúčenie a mazani
 
 **Pokročilé – osoby, ktoré nechcem zdieľať:** ľudia z tohto zoznamu sa kolegom neodošlú (ani ich premenovanie). Čo kolegovia dostali skôr, u nich zostane.
 
-**Súborom:** *Exportovať databázu* vytvorí `.zip` (poslať e-mailom, AirDropom…), *Vybrať súbor databázy…* ukáže náhľad a *Zlúčiť*.
+**Súborom:** *Exportovať databázu* vytvorí `.zip` – vyberieš skupiny a kluby, alebo jedným klikom **Všetko**; *Vybrať súbor databázy…* ukáže náhľad a *Zlúčiť*.
 
 **Záloha:** *Zálohovať databázu* uloží všetko (tváre, súpisky, naučené, popisy, nastavenia) do `Popisky/Zálohy`; program navyše zálohuje sám raz denne (posledné 3). *Obnoviť zo zálohy…* vráti stav – súčasný sa predtým sám zazálohuje. Zálohu si občas skopíruj na externý disk.
 

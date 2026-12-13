@@ -29,7 +29,7 @@ def _polozky():
     if N.AKCE.exists():
         for f in sorted(N.AKCE.glob("*.txt")):
             yield f, "akce/" + f.name
-    for f in (N.NASTAVENI_SOUBOR, N.KOREN / "muj_popisek.json"):
+    for f in (N.NASTAVENI_SOUBOR, N.KOREN / "muj_popisek.json", N.KOREN / "oblibene.json"):
         if f.exists():
             yield f, f.name
 
@@ -103,7 +103,7 @@ def obnov(zip_cesta):
         for n in jmena:
             p = PurePosixPath(n)
             if (p.is_absolute() or ".." in p.parts or "\\" in n or
-                    not (p.parts[0] in ("databaze", "akce") or n in (ZNACKA, "nastaveni.txt", "muj_popisek.json"))):
+                    not (p.parts[0] in ("databaze", "akce") or n in (ZNACKA, "nastaveni.txt", "muj_popisek.json", "oblibene.json"))):
                 raise ChybaZalohy(_("Balíček obsahuje nebezpečné cesty – import zrušen."))
         pred, _n = zalohuj(predpona="před obnovou – ")  # pojistka: současný stav
         docasna = N.KOREN / ".obnova"
@@ -119,7 +119,7 @@ def obnov(zip_cesta):
                 cil.rename(stara)
             shutil.move(str(zdroj), str(cil))
             shutil.rmtree(stara, ignore_errors=True)
-    for nazev in ("nastaveni.txt", "muj_popisek.json"):
+    for nazev in ("nastaveni.txt", "muj_popisek.json", "oblibene.json"):
         if (docasna / nazev).exists():
             shutil.move(str(docasna / nazev), str(N.KOREN / nazev))
     shutil.rmtree(docasna, ignore_errors=True)

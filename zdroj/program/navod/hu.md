@@ -23,7 +23,7 @@ A program a Macen megtalálja a fotókon (JPEG) szereplő embereket, felismeri �
 
 Ezután a Popisky.app-ot dupla kattintással indítsd (Terminál ablak nélkül fut), és áthúzhatod a Dockba. Követelmények: macOS 12 vagy újabb, internet a telepítéskor. M1 vagy újabb chipes Macen gyorsabb.
 
-Első indításkor megjelenik egy **bemutató** és egy választható **gombtúra**. Bármikor újraindíthatod a bal alsó **?** gombbal.
+Első indításkor megjelenik egy **bemutató** és egy választható **gombtúra**. Bármikor újraindíthatod a bal alsó **?** gombbal. A bemutató rögtön megkérdezi az adataidat.
 
 ---
 
@@ -69,7 +69,7 @@ Az **Adatbázis** rész fülei:
 
 - **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**.
 - **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
-- **Csoportok:** pl. Politikusok, Jégkorong, Labdarúgás.
+- **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
 - **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.
 - **Megosztás:** megosztás a kollégákkal, mentés, export és import (10. fejezet).
 
@@ -89,7 +89,7 @@ Az oldalsávban **Képaláírás szerkesztése** (vagy a *Fotók feliratozása* 
 
 A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
-**Jelölőstílus** a szerkesztő jobb felső sarkában: `<JMENA>`, `%JMENA%` vagy `#JMENA#`. A program mindhármat érti, így a régebbi képaláírások is működnek. (Kapcsos zárójelet `{ }` ne használj – azt a Photo Mechanic használja.)
+**Jelölőstílus** a szerkesztő jobb felső sarkában: `<JMENA>`, `%JMENA%`, `#JMENA#` vagy **Egyéni…** – karakter elé és mögé (pl. `$JMENA$`). A program minden stílust ért. (Kapcsos zárójelet `{ }` ne használj – azt a Photo Mechanic használja.)
 
 **Nevek:**
 
@@ -98,7 +98,7 @@ A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 - **Kire számít a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban az adatbázis **minden** személyével összeveti: a képaláírás csoportjaiba tartozókat normál egyezésnél írja be, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben felajánlja.
 - **Meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>`-t tartalmazó Photo Mechanic-felirat csak kiegészül.
 
-**Csapatok és mezszámok** (jégkorong, labdarúgás): add hozzá mindkét csapatot – bekapcsol a számolvasás. A mez színe dönt, ha mindkét csapatnak ugyanaz a szám van: válaszd a listából, kattints a **körre** (bármilyen árnyalat), vedd fel a **💧 pipettával** a fotóról, vagy hagyd **Automatikus**-on – a program a biztosan felismert játékosokból magától megtanulja.
+**Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Jégkorongnál, labdarúgásnál és más sportoknál kapcsold be, és add hozzá mindkét csapatot; politikánál, riportnál hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatnak ugyanaz a szám van: válaszd a listából, kattints a **körre**, vedd fel a **💧 pipettával**, vagy hagyd **Automatikus**-on.
 
 **Fotóadatok** (mint a Photo Mechanicban): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions** (utasítások a szerkesztőségnek). Az üres mezők nem változnak. Az üres szerzőt, copyrightot és forrást a *Saját adatok* tölti ki.
 
@@ -107,6 +107,10 @@ A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 **Dátum nyelve:** a szerkesztő jobb felső sarkában. Alapértelmezés: az alkalmazás nyelve.
 
 **Minták:** Politika, Jégkorong, Labdarúgás és **Riport** (minden más – csak név vagy „Jan Novák klubból“). Nyisd meg a mintát, módosítsd, és mentsd új néven. A minták az alkalmazás nyelvén vannak – nyelvváltáskor a nem módosított minták az új nyelvűre cserélődnek.
+
+**Kedvenc értékek:** a Város, Megye, Ország és Forrás mezőknél kattints a ☆-ra – az érték elsőként jelenik meg. Ismert város kiválasztásakor a megye és az ország kitöltődik. Új képaláírás a kedvencekből vagy az utolsóból veszi át a megyét, országot, forrást.
+
+**Félkész képaláírás:** a szerkesztő megjegyzi, amit írsz – az alkalmazás bezárása után is. A *Módosítások elvetése* visszaállítja a mentett állapotot.
 
 **Alapértelmezett képaláírásom** (*Beállítások → Saját adatok*): töltsd fel a Photo Mechanic sablonodat (.XMP), és minden új képaláírás a te stílusodban töltődik ki.
 
@@ -178,7 +182,7 @@ Semmi sem íródik felül, az adatbázisok kiegészítik egymást. A mindenkire 
 
 **Haladó – nem megosztott személyek:** a listán szereplőket nem küldjük el a kollégáknak (az átnevezésüket sem). Amit a kollégák korábban megkaptak, náluk marad.
 
-**Fájlként:** az *Adatbázis exportálása* `.zip`-et készít (e-mail, AirDrop…); az *Adatbázisfájl kiválasztása…* előnézetet mutat, majd *Összevonás*.
+**Fájlként:** az *Adatbázis exportálása* `.zip`-et készít – válassz csoportokat és klubokat, vagy egy kattintással **Mind**; az *Adatbázisfájl kiválasztása…* előnézetet mutat, majd *Összevonás*.
 
 **Mentés:** az *Adatbázis mentése* mindent (arcok, keretek, tanult adatok, képaláírások, beállítások) a `Popisky/Zálohy` mappába ment; a program naponta egyszer magától is ment (az utolsó 3 marad). A *Visszaállítás mentésből…* visszahozza az állapotot – a jelenlegit előtte elmenti. Időnként másold a mentést külső lemezre.
 

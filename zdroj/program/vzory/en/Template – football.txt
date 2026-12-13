@@ -1,25 +1,24 @@
-# Template caption – edit the text, teams and fields. Author, copyright and source come from Settings → My details.
+# Template caption – edit the text and fields. Author, copyright and source come from Settings → My details.
 VERZE_AKCE: 2
 POPISEK:
-Chance Liga match FC Baník Ostrava vs SK Slavia Praha, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+Football league match Home vs Away, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({klub})
 ZLEVA: (from left)
 SPOJKA: and
 SKUPINY: Fotbal
 TYMY:
-FC Baník Ostrava = bílá
-SK Slavia Praha = červená
 
-KLICOVA_SLOVA: football, league
+KLICOVA_SLOVA: football
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Moravian-Silesian
-ZEME: Czech Republic
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: en
+CISLA_DRESU: ano

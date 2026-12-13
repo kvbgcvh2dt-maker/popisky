@@ -1,4 +1,4 @@
-# Vzorový popis – uprav text, tímy a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
+# Vzorový popis – uprav text a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
 VERZE_AKCE: 2
 POPISEK:
 Popis akcie, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
@@ -21,3 +21,4 @@ COPYRIGHT:
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: sk
+CISLA_DRESU: ne

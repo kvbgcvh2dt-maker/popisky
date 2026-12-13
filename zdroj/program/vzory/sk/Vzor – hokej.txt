@@ -1,25 +1,24 @@
-# Vzorový popis – uprav text, tímy a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
+# Vzorový popis – uprav text a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
 VERZE_AKCE: 2
 POPISEK:
-Zápas Tipsport extraligy HC Vítkovice Ridera – HC Oceláři Třinec, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
+Zápas hokejovej ligy Domáci – Hostia, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({klub})
 ZLEVA: (zľava)
 SPOJKA: a
 SKUPINY: Hokej
 TYMY:
-HC Vítkovice Ridera = bílá
-HC Oceláři Třinec = tmavě modrá
 
-KLICOVA_SLOVA: hokej, extraliga
+KLICOVA_SLOVA: hokej
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Moravskosliezsky
-ZEME: Česká republika
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: sk
+CISLA_DRESU: ano

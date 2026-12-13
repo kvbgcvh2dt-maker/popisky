@@ -1,0 +1,23 @@
+# Template caption – edit the text, teams and fields. Author, copyright and source come from Settings → My details.
+VERZE_AKCE: 2
+POPISEK:
+Event description, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno}
+ZLEVA: (from left)
+SPOJKA: and
+SKUPINY: vše
+TYMY:
+
+KLICOVA_SLOVA: reportage
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: en

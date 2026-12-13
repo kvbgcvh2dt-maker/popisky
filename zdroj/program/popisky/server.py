@@ -51,7 +51,6 @@ ULOHA = Uloha()
 
 
 KONTAKT_EMAIL = "info@lukaskabon.cz"
-AUTOR = "Lukáš Kaboň"
 import hmac
 import secrets
 
@@ -373,7 +372,23 @@ def _sprava_sdileni(d):
 
 ROZLOZENI = N.KOREN / ".aktualizace" / "rozlozeni.json"
 # při „Výchozím nastavení“ zůstanou: tvoje údaje, sdílení, jazyk, aktualizace a to, co program už udělal
-PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO"}
+KONCEPT = N.KOREN / ".aktualizace" / "koncept.json"      # rozpracovaný popisek (pamatuje se i po zavření)
+STANDARDNI_SKUPINY = ("Politici", "Hokej", "Fotbal", "Reportáž")
+
+
+def _zaloz_skupiny():
+    """Standardní skupiny (jako vzory popisků) – založí se jednou, smazané se nevracejí."""
+    try:
+        if str(N.nacti_nastaveni().get("SKUPINY_ZALOZENY", "")) == "ano":
+            return
+        for s in STANDARDNI_SKUPINY:
+            (N.TVARE / s).mkdir(parents=True, exist_ok=True)
+        N.nastav_hodnotu("SKUPINY_ZALOZENY", "ano")
+    except OSError:
+        pass
+
+
+PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY"}
 
 
 def _vychozi_nastaveni():
@@ -520,7 +535,7 @@ def _akce_dict(a: N.Akce):
     return {"nazev": a.nazev, "popisek": a.popisek, "format_jmena": a.format_jmena, "zleva": a.zleva, "spojka": a.spojka,
             "skupiny": a.skupiny, "tymy": [{"klub": k, "barva": b} for k, b in a.tymy],
             "klicova_slova": a.klicova_slova, "prepsat_popisek": a.prepsat_popisek, "pole": a.pole(),
-            "jazyk": a.jazyk, "dalsi": a.dalsi}
+            "jazyk": a.jazyk, "dalsi": a.dalsi, "dresy": bool(a.dresy or a.tymy)}
 
 
 def _dalsi_z_pozadavku(d):
@@ -778,6 +793,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not p:
                     return self._json({"chyba": "nenalezeno"}, 404)
                 self._obrazek(p, 220)
+            elif u.path == "/api/koncept":
+                try:
+                    k = json.loads(KONCEPT.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    k = None
+                self._json({"koncept": k if isinstance(k, dict) else None})
+            elif u.path == "/api/oblibene":
+                from . import oblibene
+                self._json(oblibene.nacti())
             elif u.path == "/api/role":
                 from . import spravci as SP
                 self._json({"spravce": _jsem_spravce(), "hlavni": SP.jsem_hlavni() if _jsem_spravce() else False,
@@ -850,10 +874,15 @@ class Handler(BaseHTTPRequestHandler):
                            klicova_slova=d.get("klicova_slova", []),
                            prepsat_popisek=bool(d.get("prepsat_popisek", True)),
                            jazyk=str(d.get("jazyk") or "") if str(d.get("jazyk") or "") in ("cs", "sk", "en", "hu") else "",
-                           dalsi=_dalsi_z_pozadavku(d),
+                           dalsi=_dalsi_z_pozadavku(d), dresy=bool(d.get("dresy")),
                            **{k: str((d.get("pole") or {}).get(k, "")).strip() for k in
                               ("mesto", "kraj", "zeme", "zdroj", "autor", "prava", "nalehavost", "instrukce")})
+                if not a.dresy:
+                    a.tymy = []                       # bez čísel dresů nemají týmy smysl
                 N.uloz_akci(a, bezpecna_akce(nazev))
+                from . import oblibene
+                oblibene.zaznamenej(a)
+                KONCEPT.unlink(missing_ok=True)       # uložený popisek už není rozpracovaný
                 self._json({"ok": True, "nazev": nazev})
             elif u.path == "/api/spustit":
                 if ULOHA.bezi:
@@ -1080,7 +1109,7 @@ class Handler(BaseHTTPRequestHandler):
                 N.nastav_hodnotu(d["klic"], " ".join(str(d.get("hodnota", "")).split())[:200])
                 self._json({"ok": True})
             elif u.path == "/api/nastaveni" and d.get("klic") == "ZNACKY":
-                if d.get("hodnota") not in ("<>", "%%", "##"):
+                if not N.platne_znacky(d.get("hodnota")):
                     return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                 N.nastav_hodnotu("ZNACKY", d["hodnota"])
                 self._json({"ok": True})
@@ -1105,6 +1134,27 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("Zadej jeden znak, např. = nebo /")}, 400)
                 N.nastav_hodnotu("ZNAK_KODU", hodnota)
                 self._json({"ok": True})
+            elif u.path == "/api/koncept":
+                if d.get("smazat"):
+                    KONCEPT.unlink(missing_ok=True)
+                    return self._json({"ok": True})
+                data = d.get("data")
+                if not isinstance(data, dict):
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                obsah = json.dumps({"zaklad": str(d.get("zaklad") or "")[:200], "data": data, "cas": time.time()}, ensure_ascii=False)
+                if len(obsah) > 256 * 1024:
+                    return self._json({"chyba": _("Požadavek je příliš velký.")}, 400)
+                KONCEPT.parent.mkdir(parents=True, exist_ok=True)
+                tmp = KONCEPT.with_suffix(".tmp")
+                tmp.write_text(obsah, encoding="utf-8")
+                tmp.replace(KONCEPT)
+                self._json({"ok": True})
+            elif u.path == "/api/oblibene":
+                from . import oblibene
+                try:
+                    self._json(oblibene.nastav_oblibenou(str(d.get("pole")), d.get("hodnota"), bool(d.get("oblibena", True))))
+                except ValueError:
+                    self._json({"chyba": _("Neplatný požadavek.")}, 400)
             elif u.path == "/api/uklid":
                 from . import uklid
                 b = uklid.uklid()
@@ -1312,7 +1362,7 @@ def _otisk_vzoru(p: Path):
     except Exception:
         return None
     return (N.normalizuj_znacky(a.popisek).split(), a.format_jmena, a.zleva, a.spojka, sorted(a.skupiny), a.tymy,
-            a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi)
+            a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi, a.dresy)
 
 
 def _dopln_vzory(jazyk=None):
@@ -1328,6 +1378,12 @@ def _dopln_vzory(jazyk=None):
         for f in (koren / "cs").glob("*.txt"):             # české vzory z instalace se počítají jako přidané
             if (N.AKCE / f.name).exists():
                 hotove.add(f"cs/{f.name}")
+        # 0) nezměněné vzory ze starších verzí (s konkrétním městem a týmy) → nové univerzální vzory
+        for j in JAZYKY_VZORU:
+            for stary in (koren / "_puvodni" / j).glob("*.txt"):
+                cil, novy = N.AKCE / stary.name, koren / j / stary.name
+                if cil.exists() and novy.exists() and _otisk_vzoru(cil) == _otisk_vzoru(stary):
+                    cil.write_bytes(novy.read_bytes())
         # 1) nezměněné vzory jiných jazyků pryč
         for j in JAZYKY_VZORU:
             if j == jazyk:
@@ -1352,6 +1408,7 @@ def _dopln_vzory(jazyk=None):
 
 def spust_server(port=0):
     N.vytvor_slozky()
+    _zaloz_skupiny()
     _dopln_vzory()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

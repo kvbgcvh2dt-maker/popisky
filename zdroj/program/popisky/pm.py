@@ -135,7 +135,7 @@ def import_sablony(soubor: Path, et):
 MUJ_POPISEK = N.KOREN / "muj_popisek.json"
 ZASTUPCI = {"cs": "Popis akce", "sk": "Popis akcie", "en": "Event description", "hu": "Esemény leírása"}
 ZASTUPCE = ZASTUPCI["cs"]
-# výchozí zvyklost (podle šablony Lukáše Kaboně): „Popis akce, 8. prosince 2026, Ostrava. Na snímku (zleva) Jméno Příjmení (strana).“
+# výchozí zvyklost: „Popis akce, 8. prosince 2026, Město. Na snímku (zleva) Jméno Příjmení (strana).“
 _VYCHOZI = {
     "cs": ("[[Na snímku %JMENA%.]]", "(zleva)", "a", "Česká republika"),
     "sk": ("[[Na snímke %JMENA%.]]", "(zľava)", "a", "Slovensko"),
@@ -153,9 +153,7 @@ def _jazyk():
 def vychozi_popisek(j=None):
     j = j or _jazyk()
     na, zleva, spojka, zeme = _VYCHOZI[j]
-    pole = {"nalehavost": "5"}
-    if zeme:
-        pole["zeme"] = zeme
+    pole = {"nalehavost": "5"}          # země, kraj a zdroj nabídne okno z oblíbených / naposledy použitých
     return {"popisek": f"{ZASTUPCI[j]}, %DATUM%, %MESTO%. {na}", "format_jmena": "{jmeno} ({strana})",
             "zleva": zleva, "spojka": spojka, "pole": pole, "dalsi": {}, "jazyk": j, "vlastni": False,
             "zastupce": ZASTUPCI[j]}

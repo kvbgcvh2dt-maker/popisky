@@ -1,25 +1,24 @@
-# Minta képaláírás – módosítsd a szöveget, csapatokat és adatokat. Szerző, copyright és forrás: Beállítások → Saját adatok.
+# Minta képaláírás – módosítsd a szöveget és az adatokat. Szerző, copyright, forrás: Beállítások → Saját adatok.
 VERZE_AKCE: 2
 POPISEK:
-Tipsport Extraliga mérkőzés: HC Vítkovice Ridera – HC Oceláři Třinec, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
+Jégkorongbajnoki mérkőzés: Hazai – Vendég, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
 
 FORMAT_JMENA: {jmeno} ({klub})
 ZLEVA: (balról)
 SPOJKA: és
 SKUPINY: Hokej
 TYMY:
-HC Vítkovice Ridera = bílá
-HC Oceláři Třinec = tmavě modrá
 
-KLICOVA_SLOVA: jégkorong, extraliga
+KLICOVA_SLOVA: jégkorong
 PREPSAT_POPISEK: ano
 
-MESTO: Ostrava
-KRAJ: Morva-sziléziai
-ZEME: Csehország
+MESTO: 
+KRAJ: 
+ZEME: 
 ZDROJ: 
 AUTOR: 
 COPYRIGHT: 
 NALEHAVOST: 5
 INSTRUKCE: 
 JAZYK: hu
+CISLA_DRESU: ano

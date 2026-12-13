@@ -91,7 +91,7 @@ def test_akce_klub_a_osoba_pres_okno(stranka):
     pg.click("nav a[data-p=akce]"); pg.wait_for_timeout(400)
     pg.fill("#aNazev", "Zápas"); pg.fill("#aPopisek", "Ostrava. ")
     pg.click("text=Vložit „Na snímku …“")
-    pg.click("text=+ Přidat tým"); pg.wait_for_timeout(200)
+    pg.click("label:has(#aDresy)"); pg.wait_for_timeout(200)          # sport: zapnout čísla dresů → tým se předvyplní
     assert "Na snímku" in pg.inner_text("#nahled") and "Jan Novák" in pg.inner_text("#nahled")
     pg.click("text=Uložit popisek"); assert ceka(pg, "uložen")
     a = N.nacti_akci(N.AKCE / "Zápas.txt")
