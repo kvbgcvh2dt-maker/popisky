@@ -1,0 +1,29 @@
+# Pokročilé nastavení – obvykle není potřeba měnit.
+# Prahy rozpoznání tváří má každý model vlastní. Přepsat je jde odkomentováním:
+# Podobnost tváře, od které program jméno zapíše (vyšší = opatrnější, méně omylů)
+# JISTA_SHODA = 0.50
+# Od této podobnosti je to jen „možná“ – fotka se označí KONTROLA a jméno se nezapíše
+# MOZNA_SHODA = 0.38
+# O kolik musí být nejlepší kandidát lepší než druhý nejlepší
+# ODSTUP = 0.06
+# Kdo je „hlavní osoba“ – podíl velikosti vůči největší osobě na snímku (0.45 = 45 %)
+RELATIVNI_VELIKOST = 0.45
+# Minimální šířka tváře jako podíl šířky snímku (menší tváře v pozadí se ignorují)
+MIN_TVAR = 0.012
+# Minimální jistota přečtení čísla dresu (0–1)
+JISTOTA_CISLA = 0.45
+# Klíčové slovo pro fotky, které je potřeba zkontrolovat
+KLICOVE_SLOVO_KONTROLA = KONTROLA
+
+# Znak, kterým v Photo Mechanicu ohraničuješ kódy (=v17= nebo /v17/)
+ZNAK_KODU = =
+# Jazyk aplikace: cs, en, sk, hu (mění se i v aplikaci)
+JAZYK = cs
+# Referenční fotky v databázi nahrazovat malým výřezem tváře (šetří místo): ano / ne
+ZMENSOVAT_FOTKY = ano
+# Kolik dní si pamatovat popsané fotky pro učení
+ZAZNAMY_DNU = 90
+# Zapisovat metadata přímo do fotek bez kopií (ano) nebo dělat kopie do hotovo (ne)
+ZAPIS_DO_ORIGINALU = ano
+# Odkud se stahují aktualizace (GitHub)
+AKTUALIZACE_URL = https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/manifest.json

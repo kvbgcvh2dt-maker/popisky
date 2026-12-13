@@ -1,0 +1,200 @@
+"""Postavy a čísla dresů pomocí Apple Vision (jen macOS) + barva dresu."""
+import re
+import sys
+
+import cv2
+import numpy as np
+from .i18n import _
+
+DOSTUPNE = False
+CHYBA = ""
+if sys.platform == "darwin":
+    try:
+        import Vision  # pyobjc-framework-Vision
+        from Foundation import NSData
+        DOSTUPNE = True
+    except Exception as e:  # pragma: no cover
+        CHYBA = _("Apple Vision není k dispozici: {e}", e=e)
+else:
+    CHYBA = _("Čtení čísel dresů funguje jen na macOS (Apple Vision).")
+
+
+def _handler(img_bgr):
+    ok, buf = cv2.imencode(".jpg", img_bgr, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    data = NSData.dataWithBytes_length_(buf.tobytes(), len(buf))
+    return Vision.VNImageRequestHandler.alloc().initWithData_options_(data, {})
+
+
+def _na_pixely(bb, w, h):
+    """Vision: normalizované souřadnice s počátkem vlevo dole -> (x, y, w, h) v pixelech."""
+    x, y = bb.origin.x, bb.origin.y
+    bw, bh = bb.size.width, bb.size.height
+    return (x * w, (1.0 - y - bh) * h, bw * w, bh * h)
+
+
+def najdi_postavy(img, max_strana=1600):
+    """Vrátí seznam boxů (x, y, w, h) postav v souřadnicích img."""
+    if not DOSTUPNE:
+        return []
+    h, w = img.shape[:2]
+    s = min(1.0, max_strana / max(h, w))
+    male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
+    req = Vision.VNDetectHumanRectanglesRequest.alloc().init()
+    try:
+        req.setUpperBodyOnly_(False)
+    except Exception:
+        pass
+    _handler(male).performRequests_error_([req], None)
+    boxy = []
+    for obs in (req.results() or []):
+        x, y, bw, bh = _na_pixely(obs.boundingBox(), male.shape[1], male.shape[0])
+        boxy.append((x / s, y / s, bw / s, bh / s))
+    return boxy
+
+
+_CISLO = re.compile(r"(?<!\d)(\d{1,2})(?!\d)")
+
+
+def precti_cisla(vyrez, min_jistota=0.45):
+    """OCR výřezu postavy. Vrátí [(cislo, skore)] seřazené od nejlepšího."""
+    if not DOSTUPNE or vyrez.size == 0:
+        return []
+    h, w = vyrez.shape[:2]
+    # malé výřezy zvětšíme, ať má OCR s čím pracovat
+    if max(h, w) < 700:
+        f = 700 / max(h, w)
+        vyrez = cv2.resize(vyrez, (round(w * f), round(h * f)), interpolation=cv2.INTER_CUBIC)
+    req = Vision.VNRecognizeTextRequest.alloc().init()
+    req.setRecognitionLevel_(0)          # VNRequestTextRecognitionLevelAccurate
+    req.setUsesLanguageCorrection_(False)
+    try:
+        req.setMinimumTextHeight_(0.03)
+    except Exception:
+        pass
+    _handler(vyrez).performRequests_error_([req], None)
+    kandidati = {}
+    for obs in (req.results() or []):
+        vyska = obs.boundingBox().size.height
+        for c in (obs.topCandidates_(3) or []):
+            text = str(c.string()).strip().replace(" ", "").lstrip("#")
+            conf = float(c.confidence())
+            if conf < min_jistota:
+                continue
+            ciste = re.fullmatch(r"\d{1,2}", text) is not None
+            for m in _CISLO.finditer(text):
+                cislo = str(int(m.group(1)))
+                skore = conf * (0.5 + vyska) * (1.0 if ciste else 0.6)
+                kandidati[cislo] = max(kandidati.get(cislo, 0), skore)
+    return sorted(kandidati.items(), key=lambda kv: -kv[1])
+
+
+# ------------------------------------------------------------------ barvy
+BARVY = {
+    "bílá": (240, 240, 240), "bila": (240, 240, 240),
+    "černá": (25, 25, 25), "cerna": (25, 25, 25),
+    "červená": (200, 25, 35), "cervena": (200, 25, 35),
+    "vínová": (115, 20, 45), "vinova": (115, 20, 45),
+    "modrá": (20, 70, 180), "modra": (20, 70, 180),
+    "tmavě modrá": (15, 30, 80), "tmave modra": (15, 30, 80),
+    "světle modrá": (100, 170, 230), "svetle modra": (100, 170, 230),
+    "zelená": (20, 130, 60), "zelena": (20, 130, 60),
+    "žlutá": (245, 210, 20), "zluta": (245, 210, 20),
+    "oranžová": (240, 120, 20), "oranzova": (240, 120, 20),
+    "šedá": (130, 130, 130), "seda": (130, 130, 130),
+    "fialová": (110, 40, 150), "fialova": (110, 40, 150),
+    "zlatá": (200, 160, 50), "zlata": (200, 160, 50),
+    "hnědá": (100, 60, 30), "hneda": (100, 60, 30),
+    "tyrkysová": (0, 150, 150), "tyrkysova": (0, 150, 150),
+    "růžová": (230, 90, 150), "ruzova": (230, 90, 150),
+    "béžová": (215, 195, 150), "bezova": (215, 195, 150),
+    "limetková": (170, 220, 40), "limetkova": (170, 220, 40),
+    "stříbrná": (190, 195, 200), "stribrna": (190, 195, 200),
+    "tmavě zelená": (10, 70, 40), "tmave zelena": (10, 70, 40),
+}
+
+
+def barva_na_rgb(text):
+    t = (text or "").strip().lower()
+    if re.fullmatch(r"#?[0-9a-f]{6}", t):
+        t = t.lstrip("#")
+        return tuple(int(t[i:i + 2], 16) for i in (0, 2, 4))
+    return BARVY.get(t)
+
+
+def _lab(rgb):
+    px = np.uint8([[list(rgb[::-1])]])           # BGR
+    l, a, b = cv2.cvtColor(px, cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
+    return np.array([l * 100 / 255, a - 128, b - 128])
+
+
+def barva_dresu(img, box):
+    """Dominantní barva trupu (RGB) uvnitř boxu postavy."""
+    x, y, w, h = box
+    x0, x1 = int(x + w * 0.25), int(x + w * 0.75)
+    y0, y1 = int(y + h * 0.22), int(y + h * 0.55)
+    H, W = img.shape[:2]
+    x0, x1, y0, y1 = max(0, x0), min(W, x1), max(0, y0), min(H, y1)
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return None
+    trup = cv2.resize(img[y0:y1, x0:x1], (40, 40), interpolation=cv2.INTER_AREA)
+    vzorky = trup.reshape(-1, 3).astype(np.float32)
+    krit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
+    _r, stitky, stredy = cv2.kmeans(vzorky, 3, None, krit, 2, cv2.KMEANS_PP_CENTERS)
+    nejcastejsi = np.bincount(stitky.flatten()).argmax()
+    b, g, r = stredy[nejcastejsi]
+    return (int(r), int(g), int(b))
+
+
+def vzdalenost(rgb1, rgb2):
+    return float(np.linalg.norm(_lab(rgb1) - _lab(rgb2)))
+
+
+def stredni_barva(vzorky):
+    """Medián barev (odolný vůči rozhodčím, reklamám a stínům)."""
+    if not vzorky:
+        return None
+    a = np.array(vzorky, dtype=np.float32)
+    return tuple(int(round(v)) for v in np.median(a, axis=0))
+
+
+def barva_v_bode(img, x, y, polomer=None):
+    """Barva látky kolem bodu (kliknutí kapátkem): medián okolí bez odlesků a stínů."""
+    H, W = img.shape[:2]
+    r = polomer or max(4, int(min(H, W) * 0.012))
+    x, y = int(x), int(y)
+    vyrez = img[max(0, y - r):min(H, y + r + 1), max(0, x - r):min(W, x + r + 1)].reshape(-1, 3).astype(np.float32)
+    if not len(vyrez):
+        return None
+    jas = vyrez.sum(axis=1)
+    lo, hi = np.percentile(jas, 15), np.percentile(jas, 85)
+    vyber = vyrez[(jas >= lo) & (jas <= hi)]
+    if not len(vyber):
+        vyber = vyrez
+    b, g, rr = np.median(vyber, axis=0)
+    return (int(rr), int(g), int(b))
+
+
+def rgb_na_hex(rgb):
+    return "#%02X%02X%02X" % tuple(int(v) for v in rgb)
+
+
+def nejblizsi_nazev(rgb):
+    """Nejbližší pojmenovaná barva (pro hlášení)."""
+    jmena = {k: v for k, v in BARVY.items() if any(ch in k for ch in "áéěíóúůýčďňřšťž")}
+    return min(jmena, key=lambda k: vzdalenost(rgb, jmena[k]))
+
+
+def urci_tym(rgb, tymy_rgb):
+    """tymy_rgb: [(klub, rgb)]. Vrátí klub, nebo None když to není jasné."""
+    if rgb is None:
+        return None
+    platne = [(k, c) for k, c in tymy_rgb if c is not None]
+    if not platne:
+        return None
+    lab = _lab(rgb)
+    vzd = sorted((float(np.linalg.norm(lab - _lab(c))), k) for k, c in platne)
+    if len(vzd) == 1:
+        return vzd[0][1] if vzd[0][0] < 40 else None
+    if vzd[0][0] < 0.7 * vzd[1][0]:
+        return vzd[0][1]
+    return None

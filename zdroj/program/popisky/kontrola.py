@@ -1,0 +1,413 @@
+"""Kontrola popsaných fotek: potvrzení, oprava, nová osoba, ignorování – a hned přepis metadat.
+
+Každá popsaná fotka má záznam (databaze/naucene/zaznamy/<id>.json) s tvářemi, jejich
+rámečky (poměrově 0–1), návrhy a šablonou popisku. Ruční rozhodnutí se:
+  - zapíše do fotky (popisek, Persons shown, klíčová slova, zmizí KONTROLA),
+  - uloží jako výřez tváře k dané osobě (program ji příště pozná sám),
+  - u omylu zapamatuje „tohle není X“.
+"""
+import json
+import threading
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from . import nastaveni as N
+from .databaze import Databaze, nacti_naucene, uloz_naucene, uloz_vyrez
+from .i18n import _
+from .nastaveni import ZAZNAMY, normalizuj
+
+
+class ChybaKontroly(Exception):
+    pass
+
+
+def _zaznam_cesta(zid):
+    zid = "".join(c for c in str(zid) if c.isalnum())
+    return ZAZNAMY / f"{zid}.json"
+
+
+def nacti(zid):
+    p = _zaznam_cesta(zid)
+    if not p.exists():
+        raise ChybaKontroly(_("Záznam fotky nebyl nalezen."))
+    z = json.loads(p.read_text(encoding="utf-8"))
+    z["id"] = p.stem
+    return z
+
+
+def _uloz(z):
+    _zaznam_cesta(z["id"]).write_text(json.dumps({k: v for k, v in z.items() if k != "id"}, separators=(",", ":")),
+                                      encoding="utf-8")
+
+
+def cesta_fotky(z):
+    if z.get("cesta"):
+        return Path(z["cesta"])
+    return N.HOTOVO / z.get("akce", "") / z.get("soubor", "")
+
+
+def ke_kontrole(z):
+    return any(s.get("problem") and s.get("hlavni") for s in z.get("subjekty", []))
+
+
+# ------------------------------------------------------------------ seznam a detail
+def seznam(akce=None, jen_kontrola=False, limit=500):
+    db = Databaze()
+    out = []
+    if not ZAZNAMY.exists():
+        return out
+    for p in ZAZNAMY.glob("*.json"):
+        try:
+            z = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if akce and z.get("akce") != akce:
+            continue
+        if "subjekty" not in z or not cesta_fotky(z).is_file():
+            continue
+        k = ke_kontrole(z)
+        if jen_kontrola and not k:
+            continue
+        jm = [db.osoby[s["osoba"]].jmeno if s.get("osoba") in db.osoby else s.get("osoba")
+              for s in sorted(z["subjekty"], key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
+        out.append({"id": p.stem, "soubor": z.get("soubor"), "akce": z.get("akce"), "cas": z.get("cas", p.stat().st_mtime),
+                    "kontrola": k, "duvody": [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")],
+                    "jmena": jm})
+    out.sort(key=lambda x: (not x["kontrola"], -x["cas"], x["soubor"] or ""))
+    return out[:limit]
+
+
+def akce_se_zaznamy():
+    vys = {}
+    for x in seznam(limit=100000):
+        a = vys.setdefault(x["akce"], {"akce": x["akce"], "fotek": 0, "ke_kontrole": 0})
+        a["fotek"] += 1
+        a["ke_kontrole"] += int(x["kontrola"])
+    return sorted(vys.values(), key=lambda a: a["akce"] or "")
+
+
+def _doplnit_ramecky(z):
+    """Starší záznamy (bez rámečků): rámečky se dopočítají znovu z fotky."""
+    if all("b" in s for s in z["subjekty"]):
+        return z
+    from .tvare import TvarovyModel
+    from .zpracovani import emb_dekod
+    img = cv2.imread(str(cesta_fotky(z)), cv2.IMREAD_REDUCED_COLOR_2)
+    if img is None:
+        return z
+    H, W = img.shape[:2]
+    tvare = TvarovyModel().najdi(img)
+    for s in z["subjekty"]:
+        e = emb_dekod(s.get("e", s.get("emb")))
+        if e is None or not tvare:
+            continue
+        t = max(tvare, key=lambda t: float(t["emb"] @ e))
+        x, y, w, h = t["box"]
+        s.setdefault("b", [x / W, y / H, w / W, h / H])
+        s.setdefault("tvar", True)
+    return z
+
+
+def detail(zid):
+    z = _doplnit_ramecky(nacti(zid))
+    db = Databaze()
+
+    def jmeno(k):
+        return db.osoby[k].jmeno if k in db.osoby else (k or "")
+    subj = []
+    for i, s in enumerate(z["subjekty"]):
+        if "b" not in s:
+            continue
+        subj.append({"i": i, "b": s["b"], "hlavni": s.get("hlavni", False), "tvar": s.get("tvar", True),
+                     "osoba": jmeno(s.get("osoba")) if s.get("osoba") else "",
+                     "navrh": jmeno(s.get("navrh")) if s.get("navrh") else "",
+                     "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False)})
+    m = _meta(cesta_fotky(z))
+    return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
+            "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj}
+
+
+def _meta(p):
+    from .metadata import ExifTool
+    et = ExifTool()
+    try:
+        return et.precti(p)
+    finally:
+        et.zavri()
+
+
+# ------------------------------------------------------------------ uložení rozhodnutí
+def uloz(zid, prirazeni):
+    """prirazeni: [{"i": index, "co": "osoba"|"nova"|"ignorovat"|"odebrat"|"potvrdit",
+                    "jmeno": "...", "data": {skupina, klub, cislo, strana, popis}}]
+       Vrací nový detail fotky."""
+    from . import sprava as S
+    from .kompakt import vyrez_tvare
+
+    z = _doplnit_ramecky(nacti(zid))
+    foto = cesta_fotky(z)
+    if not foto.is_file():
+        raise ChybaKontroly(_("Fotka už na disku není."))
+    img = cv2.imread(str(foto), cv2.IMREAD_COLOR)
+    if img is None:
+        raise ChybaKontroly(_("nelze načíst obrázek"))
+    H, W = img.shape[:2]
+    db = Databaze()
+    gal = nacti_naucene()
+    model = None
+
+    def vyrez_px(s):
+        x, y, w, h = s["b"]
+        return (x * W, y * H, w * W, h * H)
+
+    def zarovnany_vyrez(s):
+        nonlocal model
+        if not s.get("tvar"):
+            return None
+        from .tvare import TvarovyModel
+        model = model or TvarovyModel()
+        x, y, w, h = vyrez_px(s)
+        pad = 0.6
+        x0, y0 = int(max(0, x - pad * w)), int(max(0, y - pad * h))
+        x1, y1 = int(min(W, x + w * (1 + pad))), int(min(H, y + h * (1 + pad)))
+        kus = img[y0:y1, x0:x1]
+        tv = model.najdi(kus, max_strana=1600, s_vyrezem=True)
+        if not tv:
+            return None
+        return max(tv, key=lambda t: t["box"][2] * t["box"][3])
+
+    for p in prirazeni:
+        i = int(p.get("i", -1))
+        if not 0 <= i < len(z["subjekty"]):
+            raise ChybaKontroly(_("Neplatná tvář."))
+        s = z["subjekty"][i]
+        co = p.get("co")
+        puvodni = s.get("osoba")
+        if co == "ignorovat":
+            s.update(osoba=None, hlavni=False, problem="", ignorovat=True, rucne=True)
+            continue
+        if co == "odebrat":
+            s.update(osoba=None, problem=_("neznámá osoba") if s.get("hlavni") else "")
+            continue
+        if co == "potvrdit":
+            if not (s.get("osoba") or s.get("navrh")):
+                raise ChybaKontroly(_("Není co potvrdit."))
+            jmeno = db.osoby[s.get("osoba") or s.get("navrh")].jmeno if (s.get("osoba") or s.get("navrh")) in db.osoby \
+                else (s.get("osoba") or s.get("navrh"))
+        elif co == "nova":
+            d = dict(p.get("data") or {})
+            d["jmeno"] = p.get("jmeno", "")
+            try:
+                jmeno = S.uloz_osobu(None, d)
+            except S.Chyba as e:
+                raise ChybaKontroly(str(e))
+            db = Databaze()
+        elif co == "osoba":
+            jmeno = (p.get("jmeno") or "").strip()
+            if not db.osoba(jmeno):
+                raise ChybaKontroly(_("Osobu {o} jsem v databázi nenašel.", o=jmeno))
+            jmeno = db.osoba(jmeno).jmeno
+        else:
+            raise ChybaKontroly(_("Neplatná tvář."))
+        klic = normalizuj(jmeno)
+        # tvář se uloží k osobě jako malý výřez -> příště ji pozná sám
+        t = zarovnany_vyrez(s)
+        if t is not None:
+            x, y, w, h = vyrez_px(s)
+            o = db.osoba(jmeno)
+            if not (o and len(o.reference) >= 30):          # referencí stačí rozumný počet
+                ok, buf = cv2.imencode(".jpg", vyrez_tvare(img, (x, y, w, h)), [cv2.IMWRITE_JPEG_QUALITY, 90])
+                if ok:
+                    S.pridej_fotku(jmeno, f"kontrola-{z['id'][:8]}-{i}.jpg", buf.tobytes(),
+                                   skupina=(o.skupina if o and o.skupina else (p.get("data") or {}).get("skupina")))
+            # omyl: zapamatovat „tohle není X“
+            spatne = puvodni or (s.get("navrh") if co != "potvrdit" else None)
+            if spatne and spatne != klic:
+                gz = gal.setdefault(spatne, {"jmeno": spatne, "plus": [], "minus": []})
+                gz["minus"].append(np.asarray(t["emb"], np.float32))
+                uloz_vyrez(spatne, "minus", t["vyrez"])
+        s.update(osoba=klic, hlavni=True, problem="", ignorovat=False, zdroj=_("ručně"), rucne=True)
+        db = Databaze()
+
+    uloz_naucene(gal)
+    from .statistiky import pricti
+    pricti(rozhodnuti=len(prirazeni))
+    _prepis_fotku(z, foto)
+    z["nauceno"] = [s["osoba"] for s in sorted(z["subjekty"], key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
+    z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")]
+    _uloz(z)
+    return detail(z["id"])
+
+
+def hotovo_zbytek_ignorovat(zid):
+    """„Fotka je v pořádku“: všechny nevyřešené tváře se ignorují a KONTROLA zmizí."""
+    z = nacti(zid)
+    pr = [{"i": i, "co": "ignorovat"} for i, s in enumerate(z["subjekty"])
+          if s.get("hlavni") and not s.get("osoba")]
+    for i, s in enumerate(z["subjekty"]):
+        if s.get("osoba") and s.get("problem"):
+            pr.append({"i": i, "co": "potvrdit"})
+    return uloz(zid, pr)
+
+
+def _prepis_fotku(z, foto):
+    from .metadata import ExifTool
+    from .zpracovani import formatuj_jmeno, spoj_jmena, vypln_popisek
+    db = Databaze()
+    n = N.nacti_nastaveni()
+    kontrola = n["KLICOVE_SLOVO_KONTROLA"]
+    p_akce = N.AKCE / f"{z.get('akce', '')}.txt"
+    akce = N.nacti_akci(p_akce) if p_akce.exists() else N.Akce(nazev=z.get("akce", ""), format_jmena="{jmeno}")
+    klice = []
+    for s in sorted(z["subjekty"], key=lambda s: s["x"]):
+        if s.get("osoba") and s.get("hlavni") and s["osoba"] not in klice:
+            klice.append(s["osoba"])
+    jmena = [db.osoby[k].jmeno if k in db.osoby else k for k in klice]
+    formatovana = [formatuj_jmeno(akce.format_jmena, db.osoby.get(k), j) for k, j in zip(klice, jmena)]
+    popisek = vypln_popisek(z["sablona"], spoj_jmena(formatovana, akce.zleva, akce.spojka), z.get("nahrady")) \
+        if z.get("sablona") else None
+    kluby = list(dict.fromkeys(db.osoby[k].klub for k in klice if k in db.osoby and db.osoby[k].klub))
+    nova_slova = jmena + kluby
+    stara = [s for s in z.get("slova", []) if s not in nova_slova]
+    zbyva = any(s.get("problem") and s.get("hlavni") for s in z["subjekty"])
+    if z.get("nanecisto"):                 # jen načtená fotka – zapíše se až při „Popsat fotky“
+        if popisek is not None:
+            z["popisek"] = popisek
+        return
+    et = ExifTool()
+    try:
+        et.zapis(foto, popisek=popisek, osoby=jmena,
+                 odebrat_slova=stara + ([] if zbyva else [kontrola]),
+                 pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+    finally:
+        et.zavri()
+    z["slova"] = nova_slova
+    if popisek is not None:
+        z["popisek"] = popisek
+
+
+# ------------------------------------------------------------------ aktuální stav fotky pro přehled „Popsat fotky“
+def vysledek_ze_zaznamu(z):
+    db = Databaze()
+    klice = []
+    zdroje = []
+    for s in sorted(z.get("subjekty", []), key=lambda s: s["x"]):
+        if s.get("osoba") and s.get("hlavni") and s["osoba"] not in klice:
+            klice.append(s["osoba"])
+            zdroje.append(s.get("zdroj", ""))
+    out = {"jmena": [db.osoby[k].jmeno if k in db.osoby else k for k in klice], "zdroje": zdroje,
+           "typy": ["cislo" if str(zd).startswith(_("číslo {c}", c="").strip()) else "tvar" for zd in zdroje],
+           "kontrola": [s["problem"] for s in z.get("subjekty", []) if s.get("problem") and s.get("hlavni")]}
+    if z.get("popisek") is not None:
+        out["popisek"] = z["popisek"]
+    return out
+
+
+def obnov_vysledky(vysledky):
+    """Přepíše položky přehledu podle aktuálních záznamů (po kontrole / přepočtu)."""
+    for v in vysledky:
+        if not v.get("id"):
+            continue
+        try:
+            v.update(vysledek_ze_zaznamu(nacti(v["id"])))
+        except Exception:
+            continue
+    return vysledky
+
+
+# ------------------------------------------------------------------ po opravě: najdi ty samé lidi i na dalších fotkách
+PREPOCET = {"bezi": False, "akce": "", "celkem": 0, "hotovo": 0, "opraveno": 0, "id": 0}
+_PREPOCET_ZAMEK = threading.Lock()
+
+
+def prepocitej_akci(akce_nazev, krome=None):
+    """Znovu rozpozná fotky akce, které čekají na kontrolu a uživatel na nich ještě nic neopravoval.
+    Díky právě naučeným tvářím se většina z nich vyřeší sama."""
+    from .zpracovani import Popisovac
+    if not _PREPOCET_ZAMEK.acquire(blocking=False):
+        return False
+    try:
+        zaznamy = []
+        for p in sorted(ZAZNAMY.glob("*.json")):
+            try:
+                z = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if z.get("akce") != akce_nazev or p.stem == krome or not ke_kontrole(z):
+                continue
+            if any(s.get("rucne") for s in z.get("subjekty", [])):
+                continue
+            foto = cesta_fotky(z)
+            if foto.is_file():
+                zaznamy.append((p.stem, foto))
+        PREPOCET.update(bezi=True, akce=akce_nazev, celkem=len(zaznamy), hotovo=0, opraveno=0, id=PREPOCET["id"] + 1)
+        if not zaznamy:
+            return True
+        p_akce = N.AKCE / f"{akce_nazev}.txt"
+        if not p_akce.exists():
+            return True
+        pop = Popisovac(N.nacti_akci(p_akce), hlaseni=lambda *_a: None, na_miste=True)
+        try:
+            for _zid, foto in zaznamy:
+                try:
+                    z0 = json.loads(_zaznam_cesta(_zid).read_text(encoding="utf-8"))
+                    v = pop.zpracuj(foto, znovu=True, nanecisto=bool(z0.get("nanecisto")))
+                    if v and not v.get("kontrola"):
+                        PREPOCET["opraveno"] += 1
+                except Exception:
+                    pass
+                PREPOCET["hotovo"] += 1
+        finally:
+            pop.zavri()
+        return True
+    finally:
+        PREPOCET["bezi"] = False
+        _PREPOCET_ZAMEK.release()
+
+
+# ------------------------------------------------------------------ odebrání z kontroly
+KE_SMAZANI = N.KOREN / "Ke smazání"
+
+
+def odebrat(ids, presunout=False):
+    """Odebere fotky ze seznamu ke kontrole a zapomene jejich záznam.
+    presunout=True: fotky přesune do složky „Ke smazání“ (smaže je až uživatel sám);
+    jinak z nich jen smaže štítek KONTROLA. Program sám fotky nikdy nemaže. Vrací počet odebraných."""
+    from .metadata import ExifTool
+    import shutil
+    kontrola = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
+    et = None
+    n = 0
+    try:
+        for zid in ids:
+            zid = str(zid)
+            if not zid.isalnum():
+                continue
+            p = _zaznam_cesta(zid)
+            if not p.exists():
+                continue
+            try:
+                z = json.loads(p.read_text(encoding="utf-8"))
+                foto = cesta_fotky(z)
+                if foto.is_file():
+                    if presunout:
+                        KE_SMAZANI.mkdir(parents=True, exist_ok=True)
+                        cil = KE_SMAZANI / foto.name
+                        i = 2
+                        while cil.exists():
+                            cil = KE_SMAZANI / f"{foto.stem}-{i}{foto.suffix}"
+                            i += 1
+                        shutil.move(str(foto), str(cil))
+                    else:
+                        et = et or ExifTool()
+                        et.zapis(foto, odebrat_slova=[kontrola])
+            except Exception:
+                continue
+            p.unlink(missing_ok=True)
+            n += 1
+    finally:
+        if et:
+            et.zavri()
+    return n

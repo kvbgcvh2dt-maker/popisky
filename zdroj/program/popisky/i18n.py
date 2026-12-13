@@ -1,0 +1,258 @@
+"""Překlady hlášení programu (cs, en, sk, hu). Klíčem je česká šablona."""
+JAZYKY = ("cs", "en", "sk", "hu")
+
+_T = {
+    'Napiš jméno.': ('Type the name.', 'Napíš meno.', 'Írd be a nevet.'),
+    'smazání osoby {a}': ('deletion of person {a}', 'zmazanie osoby {a}', '{a} személy törlése'),
+    'Oprava nenalezena.': ('Fix not found.', 'Oprava sa nenašla.', 'A javítás nem található.'),
+    'sloučení {a} → {b}': ('merge {a} → {b}', 'zlúčenie {a} → {b}', 'összevonás {a} → {b}'),
+    'Hlavního správce odebrat nejde.': ('The main administrator cannot be removed.', 'Hlavného správcu nejde odobrať.', 'A fő kezelő nem távolítható el.'),
+    'Tohle není hlavní klíč Popisky.': ('This is not the Popisky main key.', 'Toto nie je hlavný kľúč Popisky.', 'Ez nem a Popisky fő kulcsa.'),
+    '🛠 Oprava od {k}: {p}': ('🛠 Fix from {k}: {p}', '🛠 Oprava od {k}: {p}', '🛠 Javítás tőle: {k}: {p}'),
+    '⬆️ Odesláno oprav a návrhů: {n}': ('⬆️ Fixes and proposals sent: {n}', '⬆️ Odoslaných opráv a návrhov: {n}', '⬆️ Elküldött javítások és javaslatok: {n}'),
+    'Hlavní klíč': ('Main key', 'Hlavný kľúč', 'Fő kulcs'),
+    '🔑 Seznam správců aktualizován.': ('🔑 Administrator list updated.', '🔑 Zoznam správcov aktualizovaný.', '🔑 Kezelőlista frissítve.'),
+    '⚠️ Seznam správců mezitím změnil jiný správce – svou změnu zopakuj.': ('⚠️ Another administrator changed the list meanwhile – repeat your change.', '⚠️ Zoznam správcov medzitým zmenil iný správca – zopakuj svoju zmenu.', '⚠️ Közben más kezelő módosította a listát – ismételd meg a módosítást.'),
+    'Neplatný návrh.': ('Invalid proposal.', 'Neplatný návrh.', 'Érvénytelen javaslat.'),
+    'smazání jedné tváře u {a}': ('deletion of one face of {a}', 'zmazanie jednej tváre {a}', '{a} egy arcának törlése'),
+    'Návrh nenalezen.': ('Proposal not found.', 'Návrh sa nenašiel.', 'A javaslat nem található.'),
+    'Seznam správců se nepodařilo podepsat.': ('The administrator list could not be signed.', 'Zoznam správcov sa nepodarilo podpísať.', 'A kezelőlistát nem sikerült aláírni.'),
+    'Nemáš podpisový klíč správce.': ("You don't have an administrator signing key.", 'Nemáš podpisový kľúč správcu.', 'Nincs kezelői aláírókulcsod.'),
+    'přejmenování {a} → {b}': ('rename {a} → {b}', 'premenovanie {a} → {b}', 'átnevezés {a} → {b}'),
+    'Tohle smí jen správce.': ('Only an administrator can do this.', 'Toto smie len správca.', 'Ezt csak kezelő teheti.'),
+    'Hlavní správce': ('Main administrator', 'Hlavný správca', 'Fő kezelő'),
+    'Neplatný klíč žádosti.': ('Invalid request key.', 'Neplatný kľúč žiadosti.', 'Érvénytelen kérési kulcs.'),
+    'Soubor není platný soukromý klíč (.pem).': ('The file is not a valid private key (.pem).', 'Súbor nie je platný súkromný kľúč (.pem).', 'A fájl nem érvényes privát kulcs (.pem).'),
+    'Vyber dvě různé osoby.': ('Choose two different people.', 'Vyber dve rôzne osoby.', 'Válassz két különböző személyt.'),
+    'vrácení opravy': ('undo of a fix', 'vrátenie opravy', 'javítás visszavonása'),
+    'Nenalezeno.': ('Not found.', 'Nenájdené.', 'Nem található.'),
+    'Na disku není dost místa na obnovu.': ('Not enough disk space to restore.', 'Na disku nie je dosť miesta na obnovu.', 'Nincs elég hely a lemezen a visszaállításhoz.'),
+    'Sdílení není nastavené – otevři Databáze → Sdílení.': ('Sharing is not set up – open Database → Sharing.', 'Zdieľanie nie je nastavené – otvor Databáza → Zdieľanie.', 'A megosztás nincs beállítva – nyisd meg: Adatbázis → Megosztás.'),
+    'Nejdřív nahraj soubor se zálohou.': ('Upload the backup file first.', 'Najprv nahraj súbor so zálohou.', 'Először töltsd fel a mentésfájlt.'),
+    'Soubor není záloha Popisky.': ('The file is not a Popisky backup.', 'Súbor nie je záloha Popisky.', 'A fájl nem Popisky mentés.'),
+    'Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.': ('Loaded photos: {n}, to review: {k}. Nothing written to the photos yet – review them, then click Caption photos.', 'Načítaných fotiek: {n}, na kontrolu: {k}. Do fotiek zatiaľ nič nezapísané – skontroluj ich a potom klikni na Popísať fotky.', 'Betöltött fotók: {n}, ellenőrzendő: {k}. A fotókba még semmi sem íródott – ellenőrizd, majd kattints a Feliratozásra.'),
+    'Neplatný název akce.': ('Invalid event name.', 'Neplatný názov akcie.', 'Érvénytelen eseménynév.'),
+    'Požadavek je příliš velký.': ('The request is too large.', 'Požiadavka je príliš veľká.', 'A kérés túl nagy.'),
+    'Neplatný požadavek.': ('Invalid request.', 'Neplatná požiadavka.', 'Érvénytelen kérés.'),
+    '🎨 {k}: barvu dresu jsem poznal z fotek – {b} ({h}).': ('🎨 {k}: jersey colour learned from the photos – {b} ({h}).', '🎨 {k}: farbu dresu som spoznal z fotiek – {b} ({h}).', '🎨 {k}: a mez színét a fotókból ismertem fel – {b} ({h}).'),
+    '🎨 {k}: hráči mají na fotkách jinou barvu, než je zadaná – používám {b} ({h}).': ('🎨 {k}: players wear a different colour than set – using {b} ({h}).', '🎨 {k}: hráči majú na fotkách inú farbu, než je zadaná – používam {b} ({h}).', '🎨 {k}: a játékosok más színben vannak, mint a beállított – ezt használom: {b} ({h}).'),
+    # --- sdílení přes GitHub
+    'Synchronizace už běží.': ('Sync is already running.', 'Synchronizácia už beží.', 'A szinkronizálás már fut.'),
+    'GitHub není dostupný ({e}). Zkusím to později.': ('GitHub is not reachable ({e}). Will try later.', 'GitHub nie je dostupný ({e}). Skúsim to neskôr.', 'A GitHub nem érhető el ({e}). Később újrapróbálom.'),
+    'Chybí přístupový klíč ke sdílené databázi.': ('The access token for the shared database is missing.', 'Chýba prístupový kľúč k zdieľanej databáze.', 'Hiányzik a közös adatbázis tokenje.'),
+    'Právě se synchronizuje sdílená databáze – chvilku počkej.': ('The shared database is syncing – please wait a moment.', 'Práve sa synchronizuje zdieľaná databáza – chvíľu počkaj.', 'A közös adatbázis szinkronizál – várj egy kicsit.'),
+    'GitHub dočasně omezil počet požadavků. Zkusím to později.': ('GitHub is temporarily rate-limiting requests. Will try later.', 'GitHub dočasne obmedzil počet požiadaviek. Skúsim to neskôr.', 'A GitHub átmenetileg korlátozza a kéréseket. Később újrapróbálom.'),
+    'GitHub vrátil chybu {k}.': ('GitHub returned error {k}.', 'GitHub vrátil chybu {k}.', 'A GitHub {k} hibát adott.'),
+    '⬇️ Stahuji databázi od: {c}': ('⬇️ Downloading database from: {c}', '⬇️ Sťahujem databázu od: {c}', '⬇️ Adatbázis letöltése tőle: {c}'),
+    '⚠️ {c}: poškozený záznam – přeskočeno.': ('⚠️ {c}: damaged entry – skipped.', '⚠️ {c}: poškodený záznam – preskočené.', '⚠️ {c}: sérült bejegyzés – kihagyva.'),
+    'Přístupový klíč nevypadá správně – zkopíruj ho celý (začíná github_pat_…).': ("The access token doesn't look right – copy all of it (starts with github_pat_…).", 'Prístupový kľúč nevyzerá správne – skopíruj ho celý (začína github_pat_…).', 'A token nem tűnik helyesnek – másold ki teljesen (github_pat_… kezdetű).'),
+    'Moje databáze se od posledního nahrání nezměnila.': ("My database hasn't changed since the last upload.", 'Moja databáza sa od posledného nahrania nezmenila.', 'Az adatbázisom nem változott a legutóbbi feltöltés óta.'),
+    'Nejdřív vyplň své jméno pro sdílení.': ('Fill in your sharing name first.', 'Najprv vyplň svoje meno pre zdieľanie.', 'Először add meg a megosztási neved.'),
+    'Repozitář je VEŘEJNÝ – sdílení databáze je zastaveno. Nastav ho na GitHubu jako soukromý (Private).': ('The repository is PUBLIC – database sharing is stopped. Set it to Private on GitHub.', 'Repozitár je VEREJNÝ – zdieľanie databázy je zastavené. Nastav ho na GitHube ako súkromný (Private).', 'A tároló NYILVÁNOS – a megosztás leállt. Állítsd privátra (Private) a GitHubon.'),
+    '✅ Nahráno: osob {o}, fotek {f}.': ('✅ Uploaded: {o} people, {f} photos.', '✅ Nahrané: osôb {o}, fotiek {f}.', '✅ Feltöltve: {o} személy, {f} fotó.'),
+    'Soubor je pro GitHub příliš velký.': ('The file is too large for GitHub.', 'Súbor je pre GitHub príliš veľký.', 'A fájl túl nagy a GitHubnak.'),
+    'Přístupový klíč je neplatný nebo mu vypršela platnost.': ('The access token is invalid or has expired.', 'Prístupový kľúč je neplatný alebo mu vypršala platnosť.', 'A token érvénytelen vagy lejárt.'),
+    'Databáze je na sdílení příliš velká.': ('The database is too large to share.', 'Databáza je na zdieľanie príliš veľká.', 'Az adatbázis túl nagy a megosztáshoz.'),
+    '✅ {c}: nových osob {o}, nových fotek {f}.': ('✅ {c}: {o} new people, {f} new photos.', '✅ {c}: nových osôb {o}, nových fotiek {f}.', '✅ {c}: {o} új személy, {f} új fotó.'),
+    '⚠️ {c}: neúplná data (kolega možná právě nahrává) – zkusím příště.': ('⚠️ {c}: incomplete data (the colleague may be uploading) – will try next time.', '⚠️ {c}: neúplné dáta (kolega možno práve nahráva) – skúsim nabudúce.', '⚠️ {c}: hiányos adat (a kolléga talán épp feltölt) – legközelebb újrapróbálom.'),
+    'Zadej repozitář ve tvaru uživatel/název.': ('Enter the repository as user/name.', 'Zadaj repozitár v tvare používateľ/názov.', 'Add meg a tárolót felhasználó/név formában.'),
+    'Nemám zatím žádné vlastní tváře k nahrání.': ('No own faces to upload yet.', 'Zatiaľ nemám žiadne vlastné tváre na nahranie.', 'Még nincs saját arc a feltöltéshez.'),
+    'Repozitář nenalezen, nebo k němu klíč nemá přístup.': ('Repository not found, or the token has no access to it.', 'Repozitár sa nenašiel, alebo k nemu kľúč nemá prístup.', 'A tároló nem található, vagy a tokennek nincs hozzáférése.'),
+    'Klíč nemá oprávnění zapisovat do repozitáře (Contents: Read and write).': ("The token can't write to the repository (Contents: Read and write).", 'Kľúč nemá oprávnenie zapisovať do repozitára (Contents: Read and write).', 'A token nem írhat a tárolóba (Contents: Read and write).'),
+    '⬆️ Nahrávám svou databázi ({m} MB)…': ('⬆️ Uploading my database ({m} MB)…', '⬆️ Nahrávam svoju databázu ({m} MB)…', '⬆️ Adatbázisom feltöltése ({m} MB)…'),
+    'Nejdřív vyplň sdílený repozitář.': ('Fill in the shared repository first.', 'Najprv vyplň zdieľaný repozitár.', 'Először add meg a közös tárolót.'),
+    'Do repozitáře zrovna nahrává někdo jiný. Zkusím to později.': ('Someone else is uploading right now. Will try later.', 'Do repozitára práve nahráva niekto iný. Skúsim to neskôr.', 'Valaki más tölt fel éppen. Később újrapróbálom.'),
+    # --- zpracování
+    "Akce: {a}": ("Event: {a}", "Akcia: {a}", "Esemény: {a}"),
+    "⚠️ Chybí soupiska pro tým „{t}“ (databaze/soupisky/{t}.csv)":
+        ("⚠️ Missing roster for team “{t}” (databaze/soupisky/{t}.csv)",
+         "⚠️ Chýba súpiska pre tím „{t}“ (databaze/soupisky/{t}.csv)",
+         "⚠️ Hiányzik a(z) „{t}” csapat kerete (databaze/soupisky/{t}.csv)"),
+    "⚠️ Neznám barvu „{b}“ – zadej např. bílá, červená nebo #RRGGBB":
+        ("⚠️ Unknown colour “{b}” – use e.g. bílá (white), červená (red) or #RRGGBB",
+         "⚠️ Nepoznám farbu „{b}“ – zadaj napr. bílá, červená alebo #RRGGBB",
+         "⚠️ Ismeretlen szín: „{b}” – pl. bílá (fehér), červená (piros) vagy #RRGGBB"),
+    "Čtení čísel dresů funguje jen na macOS (Apple Vision).":
+        ("Jersey number reading works only on macOS (Apple Vision).",
+         "Čítanie čísel dresov funguje len na macOS (Apple Vision).",
+         "A mezszámok olvasása csak macOS-en működik (Apple Vision)."),
+    "Apple Vision není k dispozici: {e}": ("Apple Vision is not available: {e}", "Apple Vision nie je k dispozícii: {e}",
+                                           "Az Apple Vision nem érhető el: {e}"),
+    "⚠️ {c} Rozpoznávám jen tváře.": ("⚠️ {c} Recognising faces only.", "⚠️ {c} Rozpoznávam len tváre.",
+                                      "⚠️ {c} Csak arcfelismerés."),
+    "Připraveno: {n} osob s tváří": ("Ready: {n} people with faces", "Pripravené: {n} osôb s tvárou",
+                                     "Kész: {n} személy arccal"),
+    ", {n} hráčů na soupiskách": (", {n} players on rosters", ", {n} hráčov na súpiskách", ", {n} játékos a keretekben"),
+    "Učím se tvář: {o} – {f}": ("Learning face: {o} – {f}", "Učím sa tvár: {o} – {f}", "Arc tanulása: {o} – {f}"),
+    "{o}: na fotce {f} nebyla nalezena tvář": ("{o}: no face found in {f}", "{o}: na fotke {f} sa nenašla tvár",
+                                               "{o}: a(z) {f} képen nincs arc"),
+    "{o}: na fotce {f} je víc tváří ({n}) – použita největší":
+        ("{o}: {f} contains several faces ({n}) – the largest was used",
+         "{o}: na fotke {f} je viac tvárí ({n}) – použitá najväčšia",
+         "{o}: a(z) {f} képen több arc van ({n}) – a legnagyobb lett használva"),
+    "tvář = {a}, ale číslo {c} = {b}": ("face = {a}, but number {c} = {b}", "tvár = {a}, ale číslo {c} = {b}",
+                                        "arc = {a}, de a(z) {c}. szám = {b}"),
+    "nejistá shoda: možná {a}": ("uncertain match: maybe {a}", "neistá zhoda: možno {a}", "bizonytalan egyezés: talán {a}"),
+    "číslo {c} mají oba týmy, nepoznal jsem barvu dresu":
+        ("both teams have number {c}, jersey colour unclear",
+         "číslo {c} majú oba tímy, nerozpoznal som farbu dresu",
+         "a(z) {c}. szám mindkét csapatban van, a mez színe nem egyértelmű"),
+    "neznámá osoba": ("unknown person", "neznáma osoba", "ismeretlen személy"),
+    " (číslo {c} není na soupisce)": (" (number {c} not on roster)", " (číslo {c} nie je na súpiske)",
+                                      " (a(z) {c}. szám nincs a keretben)"),
+    "tvář": ("face", "tvár", "arc"),
+    "číslo {c}": ("number {c}", "číslo {c}", "{c}. szám"),
+    "nelze načíst obrázek": ("cannot read image", "nedá sa načítať obrázok", "a kép nem olvasható"),
+    "Prošel jsem {f} nových/opravených fotek: potvrzeno {p}, naučeno z oprav {o}, zapamatované omyly {c}.":
+        ("Checked {f} new/corrected photos: confirmed {p}, learned from corrections {o}, remembered mistakes {c}.",
+         "Prešiel som {f} nových/opravených fotiek: potvrdené {p}, naučené z opráv {o}, zapamätané omyly {c}.",
+         "{f} új/javított fotó átnézve: megerősítve {p}, javításból tanult {o}, megjegyzett tévedés {c}."),
+    "Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.":
+        ("Done. Photos captioned: {n}, to check: {k}. Results are in hotovo/{a}.",
+         "Hotovo. Popísaných fotiek: {n}, na kontrolu: {k}. Výsledky sú v priečinku hotovo/{a}.",
+         "Kész. Feliratozott fotók: {n}, ellenőrizendő: {k}. Az eredmény: hotovo/{a}."),
+    "❌ Chyba: {e}": ("❌ Error: {e}", "❌ Chyba: {e}", "❌ Hiba: {e}"),
+    "Nenašel jsem exiftool. Spusť znovu Instalaci.": ("exiftool not found. Run the installer again.",
+                                                     "Nenašiel som exiftool. Spusti znova inštaláciu.",
+                                                     "Az exiftool nem található. Futtasd újra a telepítőt."),
+    # --- server
+    "Už něco běží.": ("Something is already running.", "Už niečo beží.", "Már fut valami."),
+    "Složka {s} neexistuje.": ("Folder {s} does not exist.", "Priečinok {s} neexistuje.", "A(z) {s} mappa nem létezik."),
+    "Zadej název akce.": ("Enter the event name.", "Zadaj názov akcie.", "Add meg az esemény nevét."),
+    "Podporované soubory: .XMP šablona nebo .JPG fotka.": ("Supported files: .XMP template or .JPG photo.",
+                                                          "Podporované súbory: .XMP šablóna alebo .JPG fotka.",
+                                                          "Támogatott fájlok: .XMP sablon vagy .JPG fotó."),
+    "V souboru jsem nenašel popisek ani klíčová slova.": ("No caption or keywords found in the file.",
+                                                         "V súbore som nenašiel popis ani kľúčové slová.",
+                                                         "A fájlban nincs képaláírás vagy kulcsszó."),
+    "Chybí zkratka.": ("Code prefix missing.", "Chýba skratka.", "Hiányzik a rövidítés."),
+    "V souboru jsem nenašel kódy s čísly (např. v17 → Jan Novák).":
+        ("No numbered codes found (e.g. v17 → Jan Novák).", "V súbore som nenašiel kódy s číslami (napr. v17 → Jan Novák).",
+         "Nem találtam számozott kódokat (pl. v17 → Jan Novák)."),
+    "Zadej jeden znak, např. = nebo /": ("Enter one character, e.g. = or /", "Zadaj jeden znak, napr. = alebo /",
+                                         "Adj meg egy karaktert, pl. = vagy /"),
+    # --- správa
+    "Zadej jméno.": ("Enter a name.", "Zadaj meno.", "Add meg a nevet."),
+    "Osobu {o} jsem v databázi nenašel.": ("Person {o} not found.", "Osobu {o} som v databáze nenašiel.",
+                                           "{o} nem található az adatbázisban."),
+    "Osoba {o} už v databázi je.": ("{o} is already in the database.", "Osoba {o} už v databáze je.",
+                                    "{o} már szerepel az adatbázisban."),
+    "Složka {s} už existuje.": ("Folder {s} already exists.", "Priečinok {s} už existuje.", "A(z) {s} mappa már létezik."),
+    "Klub {k} neexistuje – nejdřív ho vytvoř.": ("Club {k} does not exist – create it first.",
+                                                "Klub {k} neexistuje – najprv ho vytvor.",
+                                                "A(z) {k} klub nem létezik – előbb hozd létre."),
+    "U klubu {k} je potřeba zadat číslo dresu.": ("A jersey number is required for club {k}.",
+                                                 "Pri klube {k} treba zadať číslo dresu.",
+                                                 "A(z) {k} klubnál meg kell adni a mezszámot."),
+    "Číslo {c} v klubu {k} už má {o}.": ("Number {c} at {k} is already taken by {o}.",
+                                         "Číslo {c} v klube {k} už má {o}.",
+                                         "A(z) {c}. szám a(z) {k} klubban már {o} játékosé."),
+    "Není co změnit.": ("Nothing to change.", "Nie je čo zmeniť.", "Nincs mit módosítani."),
+    "Podporované jsou fotky JPG a PNG.": ("Only JPG and PNG photos are supported.", "Podporované sú fotky JPG a PNG.",
+                                          "Csak JPG és PNG fotók támogatottak."),
+    "Zadej název skupiny.": ("Enter a group name.", "Zadaj názov skupiny.", "Add meg a csoport nevét."),
+    "Skupina neexistuje nebo chybí nový název.": ("Group not found or new name missing.",
+                                                 "Skupina neexistuje alebo chýba nový názov.",
+                                                 "A csoport nem létezik vagy hiányzik az új név."),
+    "Ve skupině {s} už je {o}.": ("Group {s} already contains {o}.", "V skupine {s} už je {o}.",
+                                  "A(z) {s} csoportban már szerepel {o}."),
+    "Skupina neexistuje.": ("Group not found.", "Skupina neexistuje.", "A csoport nem létezik."),
+    "Zadej název klubu.": ("Enter a club name.", "Zadaj názov klubu.", "Add meg a klub nevét."),
+    "Klub {k} už existuje.": ("Club {k} already exists.", "Klub {k} už existuje.", "A(z) {k} klub már létezik."),
+    "Klub neexistuje nebo chybí nový název.": ("Club not found or new name missing.",
+                                              "Klub neexistuje alebo chýba nový názov.",
+                                              "A klub nem létezik vagy hiányzik az új név."),
+    "Klub neexistuje.": ("Club not found.", "Klub neexistuje.", "A klub nem létezik."),
+    "Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Metadata jsou zapsaná přímo ve fotkách.": (
+        "Done. Photos captioned: {n}, to check: {k}. Metadata were written directly into the photos.",
+        "Hotovo. Popísaných fotiek: {n}, na kontrolu: {k}. Metadáta sú zapísané priamo vo fotkách.",
+        "Kész. Feliratozott fotók: {n}, ellenőrizendő: {k}. A metaadatok közvetlenül a fotókba kerültek."),
+    "Naučené tváře přepočítány pro model {m}: {n} výřezů.": (
+        "Learned faces recalculated for model {m}: {n} crops.",
+        "Naučené tváre prepočítané pre model {m}: {n} výrezov.",
+        "Tanult arcok újraszámolva a(z) {m} modellhez: {n} kivágás."),
+    'Chybí klíč pro ověření aktualizací.': ('The key for verifying updates is missing.', 'Chýba kľúč na overenie aktualizácií.', 'Hiányzik a frissítések ellenőrző kulcsa.'),
+    'Chybí knihovna pro ověření podpisu – spusť znovu Instalaci.': ('The signature library is missing – run the installer again.', 'Chýba knižnica na overenie podpisu – spusti znova inštaláciu.', 'Hiányzik az aláírás-ellenőrző könyvtár – futtasd újra a telepítőt.'),
+    'Podpis aktualizace nesouhlasí – aktualizace odmítnuta.': ('The update signature does not match – update rejected.', 'Podpis aktualizácie nesúhlasí – aktualizácia odmietnutá.', 'A frissítés aláírása nem egyezik – frissítés elutasítva.'),
+    'Aktualizace se stahují jen přes zabezpečené https://.': ('Updates are only downloaded over secure https://.', 'Aktualizácie sa sťahujú len cez zabezpečené https://.', 'A frissítések csak biztonságos https:// kapcsolaton tölthetők le.'),
+    'Neplatná adresa aktualizací.': ('Invalid update address.', 'Neplatná adresa aktualizácií.', 'Érvénytelen frissítési cím.'),
+    'Soubor aktualizace je příliš velký.': ('The update file is too large.', 'Súbor aktualizácie je príliš veľký.', 'A frissítési fájl túl nagy.'),
+    'Stažení se nepovedlo: {e}': ('Download failed: {e}', 'Stiahnutie sa nepodarilo: {e}', 'A letöltés nem sikerült: {e}'),
+    'Stažený soubor je poškozený (nesouhlasí kontrolní součet).': ('The downloaded file is damaged (checksum mismatch).', 'Stiahnutý súbor je poškodený (nesúhlasí kontrolný súčet).', 'A letöltött fájl sérült (nem egyezik az ellenőrzőösszeg).'),
+    'Adresa aktualizací není nastavená.': ('The update address is not set.', 'Adresa aktualizácií nie je nastavená.', 'A frissítési cím nincs beállítva.'),
+    'Nepodařilo se zjistit aktualizace: {e}': ('Could not check for updates: {e}', 'Nepodarilo sa zistiť aktualizácie: {e}', 'Nem sikerült frissítést keresni: {e}'),
+    'Neplatný soubor s aktualizacemi.': ('Invalid update file.', 'Neplatný súbor s aktualizáciami.', 'Érvénytelen frissítési fájl.'),
+    'Balíček modelu je neplatný.': ('The model package is invalid.', 'Balík modelu je neplatný.', 'A modellcsomag érvénytelen.'),
+    'Model {m} potřebuje novější verzi programu.': ('Model {m} requires a newer version of the app.', 'Model {m} potrebuje novšiu verziu programu.', 'A(z) {m} modellhez újabb programverzió kell.'),
+    'Balíček programu je neplatný.': ('The app package is invalid.', 'Balík programu je neplatný.', 'A programcsomag érvénytelen.'),
+    'Aplikaci nelze restartovat – zavři ji a spusť znovu.': ('Cannot restart the app – close it and start it again.', 'Aplikáciu nemožno reštartovať – zavri ju a spusti znova.', 'Az alkalmazás nem indítható újra – zárd be és indítsd el újra.'),
+    'Hledám aktualizace…': ('Checking for updates…', 'Hľadám aktualizácie…', 'Frissítések keresése…'),
+    'Nainstalován model {m}.': ('Model {m} installed.', 'Nainštalovaný model {m}.', 'A(z) {m} modell telepítve.'),
+    'Nová verze {v} je připravená – nasadí se při příštím spuštění.': ('Version {v} is ready – it will be applied on next start.', 'Nová verzia {v} je pripravená – nasadí sa pri ďalšom spustení.', 'A(z) {v} verzió készen áll – a következő indításkor lép életbe.'),
+    'Vše je aktuální.': ('Everything is up to date.', 'Všetko je aktuálne.', 'Minden naprakész.'),
+    'Neznámý model.': ('Unknown model.', 'Neznámy model.', 'Ismeretlen modell.'),
+    'Přepínám model a přepočítávám naučené tváře…': ('Switching model and recalculating learned faces…', 'Prepínam model a prepočítavam naučené tváre…', 'Modellváltás és a tanult arcok újraszámolása…'),
+    'Záznam fotky nebyl nalezen.': ('Photo record not found.', 'Záznam fotky sa nenašiel.', 'A fotó rekordja nem található.'),
+    'Fotka už na disku není.': ('The photo is no longer on disk.', 'Fotka už na disku nie je.', 'A fotó már nincs a lemezen.'),
+    'Neplatná tvář.': ('Invalid face.', 'Neplatná tvár.', 'Érvénytelen arc.'),
+    'Není co potvrdit.': ('Nothing to confirm.', 'Nie je čo potvrdiť.', 'Nincs mit megerősíteni.'),
+    'ručně': ('manually', 'ručne', 'kézzel'),
+    # --- sdílení databáze
+    "Soubor není databáze Popisky (.zip).": ("This file is not a Popisky database (.zip).",
+                                            "Súbor nie je databáza Popisky (.zip).",
+                                            "A fájl nem Popisky-adatbázis (.zip)."),
+    "Databáze je z novější verze programu – aktualizuj Popisky.": (
+        "The database comes from a newer version – please update Popisky.",
+        "Databáza je z novšej verzie programu – aktualizuj Popisky.",
+        "Az adatbázis újabb programverzióból származik – frissítsd a Popiskyt."),
+    "Balíček je příliš velký.": ("The package is too large.", "Balík je príliš veľký.", "A csomag túl nagy."),
+    "Balíček obsahuje nebezpečné cesty – import zrušen.": ("The package contains unsafe paths – import cancelled.",
+                                                          "Balík obsahuje nebezpečné cesty – import zrušený.",
+                                                          "A csomag veszélyes elérési utakat tartalmaz – importálás megszakítva."),
+    "{o}: {p} – u tebe „{a}“, v importu „{b}“ (ponecháno tvoje)": (
+        "{o}: {p} – yours “{a}”, imported “{b}” (yours kept)",
+        "{o}: {p} – u teba „{a}“, v importe „{b}“ (ponechané tvoje)",
+        "{o}: {p} – nálad „{a}”, az importban „{b}” (a tiéd maradt)"),
+    "{o}: u tebe v klubu {a}, v importu v klubu {b} (ponecháno tvoje)": (
+        "{o}: club {a} in yours, {b} in import (yours kept)",
+        "{o}: u teba v klube {a}, v importe v klube {b} (ponechané tvoje)",
+        "{o}: nálad a(z) {a} klubban, az importban a(z) {b} klubban (a tiéd maradt)"),
+    "{o}: u tebe číslo {a}, v importu {b} (ponecháno tvoje)": (
+        "{o}: number {a} in yours, {b} in import (yours kept)",
+        "{o}: u teba číslo {a}, v importe {b} (ponechané tvoje)",
+        "{o}: nálad {a}. szám, az importban {b} (a tiéd maradt)"),
+    "{k}: číslo {c} má u tebe {a}, v importu {b} – nepřidáno": (
+        "{k}: number {c} is {a} in yours, {b} in import – not added",
+        "{k}: číslo {c} má u teba {a}, v importe {b} – nepridané",
+        "{k}: a(z) {c}. szám nálad {a}, az importban {b} – nincs hozzáadva"),
+    "Naučená data jsou z jiného modelu – přeskočena.": ("Learned data come from a different model – skipped.",
+                                                       "Naučené dáta sú z iného modelu – preskočené.",
+                                                       "A tanult adatok más modellből származnak – kihagyva."),
+    "Nejdřív nahraj soubor s databází.": ("Upload a database file first.", "Najprv nahraj súbor s databázou.",
+                                         "Előbb töltsd fel az adatbázisfájlt."),
+}
+
+_jazyk = {"j": None}
+
+
+def jazyk():
+    if _jazyk["j"] is None:
+        from .nastaveni import nacti_nastaveni
+        j = str(nacti_nastaveni().get("JAZYK", "cs")).lower()
+        _jazyk["j"] = j if j in JAZYKY else "cs"
+    return _jazyk["j"]
+
+
+def nastav_jazyk(j):
+    _jazyk["j"] = j if j in JAZYKY else "cs"
+
+
+def _(sablona, **kw):
+    j = jazyk()
+    text = sablona
+    if j != "cs" and sablona in _T:
+        text = _T[sablona][JAZYKY.index(j) - 1]
+    try:
+        return text.format(**kw)
+    except (KeyError, IndexError):
+        return text

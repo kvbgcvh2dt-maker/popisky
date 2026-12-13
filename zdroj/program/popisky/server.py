@@ -1,0 +1,1358 @@
+"""Lokální server pro okno aplikace (běží jen na 127.0.0.1)."""
+import base64
+import json
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import cv2
+
+from . import nastaveni as N
+from .databaze import Databaze, nacti_naucene
+from .i18n import _
+
+UI = N.PROGRAM / "ui"
+OKNO = {"window": None}      # nastaví app.py (pywebview)
+
+
+class Uloha:
+    def __init__(self):
+        self.zamek = threading.Lock()
+        self.reset()
+
+    def reset(self):
+        self.bezi = False
+        self.stop = False
+        self.typ = ""
+        self.hotovo = 0
+        self.celkem = 0
+        self.log = []
+        self.vysledky = []
+        self.hlida = False
+
+    def hlas(self, text):
+        with self.zamek:
+            self.log.append({"t": time.strftime("%H:%M:%S"), "text": text})
+
+    def stav(self, od_log=0, od_vys=0):
+        with self.zamek:
+            return {"bezi": self.bezi, "typ": self.typ, "hotovo": self.hotovo, "celkem": self.celkem,
+                    "hlida": self.hlida, "log": self.log[od_log:], "vysledky": self.vysledky[od_vys:],
+                    "pocet_log": len(self.log), "pocet_vys": len(self.vysledky)}
+
+
+ULOHA = Uloha()
+
+
+KONTAKT_EMAIL = "info@lukaskabon.cz"
+AUTOR = "Lukáš Kaboň"
+import hmac
+import secrets
+
+# ------------------------------------------------------------------ zabezpečení místního serveru
+# Server poslouchá jen na 127.0.0.1. Proti útokům z webových stránek otevřených v prohlížeči
+# (CSRF, DNS rebinding) chrání:  kontrola hlavičky Host, kontrola Origin, náhodný klíč relace
+# (cookie SameSite=Strict + hlavička X-Popisky-Token u každé změny) a přísná Content-Security-Policy.
+TOKEN = secrets.token_urlsafe(32)
+MAX_TELO = 64 * 1024 * 1024              # JSON požadavky (např. .XMP v base64)
+MAX_NAHRANI = 4 * 1024 ** 3              # import databáze (.zip)
+BEZPECNOSTNI_HLAVICKY = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; "
+       "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+
+
+def bezpecna_akce(nazev):
+    """Cesta k souboru akce – jen uvnitř složky akce (žádné ../)."""
+    nazev = str(nazev or "")
+    if not nazev or any(c in nazev for c in '/\\\0') or nazev.startswith("."):
+        raise ValueError(_("Neplatný název akce."))
+    p = (N.AKCE / f"{nazev}.txt").resolve()
+    if p.parent != N.AKCE.resolve():
+        raise ValueError(_("Neplatný název akce."))
+    return p
+
+
+POVOLENE_NAHLEDY = set()
+POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlížeče se po zavření karty sám ukončí)     # cesty popsaných fotek, jejichž náhled smí okno zobrazit
+
+
+def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False):
+    from .zpracovani import Popisovac, soubory_ve_slozce
+    u = ULOHA
+    try:
+        akce = N.nacti_akci(bezpecna_akce(akce_nazev))
+        u.hlas(_("Akce: {a}", a=akce.nazev))
+        p = Popisovac(akce, hlaseni=u.hlas, na_miste=na_miste)
+        hotove = set()
+        try:
+            while True:
+                soubory = [f for f in soubory_ve_slozce(vstup) if f.name not in hotove]
+                if hlidat:   # počkej, až se soubor dopíše (FTP)
+                    stabilni = []
+                    for f in soubory:
+                        s1 = f.stat().st_size
+                        time.sleep(0.3)
+                        if f.exists() and f.stat().st_size == s1 and s1 > 0:
+                            stabilni.append(f)
+                    soubory = stabilni
+                with u.zamek:
+                    u.celkem += len(soubory)
+                for f in soubory:
+                    if u.stop:
+                        break
+                    try:
+                        v = p.zpracuj(f, znovu=znovu, nanecisto=nanecisto)
+                        if v is None:
+                            v = {"soubor": f.name, "preskoceno": True}
+                        v["akce"] = akce.nazev
+                        if v.get("cesta"):
+                            POVOLENE_NAHLEDY.add(str(Path(v["cesta"]).resolve()))
+                    except Exception as e:
+                        v = {"soubor": f.name, "chyba": str(e), "akce": akce.nazev}
+                    hotove.add(f.name)
+                    with u.zamek:
+                        u.hotovo += 1
+                        u.vysledky.append(v)
+                if not hlidat or u.stop:
+                    break
+                time.sleep(2)
+        finally:
+            p.zavri()
+        n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
+        if nanecisto:
+            u.hlas(_("Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.", n=u.hotovo, k=n_k))
+        elif na_miste:
+            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Metadata jsou zapsaná přímo ve fotkách.", n=u.hotovo, k=n_k))
+        else:
+            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.", n=u.hotovo, k=n_k, a=akce.nazev))
+    except Exception as e:
+        u.hlas(_("❌ Chyba: {e}", e=e))
+        traceback.print_exc()
+    finally:
+        u.bezi = False
+        u.hlida = False
+
+
+def spust_aktualizace_na_pozadi():
+    """Po startu: nejvýš jednou za den zkontroluje (a podle nastavení nainstaluje) aktualizace."""
+    from . import aktualizace as A
+    from .statistiky import pricti
+    pricti(spusteni=1)
+
+    def beh():
+        try:
+            A.automaticky()
+        except Exception:
+            traceback.print_exc()
+    threading.Thread(target=beh, daemon=True).start()
+    threading.Thread(target=_sdileni_smycka, daemon=True).start()
+
+    def zaloha():
+        from . import zaloha as Z
+        try:
+            time.sleep(30)
+            Z.automaticka_denni()
+        except Exception:
+            traceback.print_exc()
+    threading.Thread(target=zaloha, daemon=True).start()
+
+
+# ------------------------------------------------------------------ sdílená databáze (soukromý GitHub)
+class _Sync:
+    def __init__(self):
+        self.bezi = False
+        self.log = []
+        self.vysledek = None
+        self.chyba = ""
+
+    def hlas(self, t):
+        self.log.append(time.strftime("%H:%M ") + str(t))
+        self.log = self.log[-200:]
+
+
+SYNC = _Sync()
+
+
+def _sdileni_beh(vynutit=False, auto=False):
+    from . import synchronizace as S
+    SYNC.bezi, SYNC.chyba = True, ""
+    try:
+        r = S.automaticky(SYNC.hlas, vynutit=vynutit) if auto else S.synchronizovat(SYNC.hlas, vynutit)
+        if r is not None:
+            SYNC.vysledek = r
+        if auto:
+            SYNC.chyba = S.nacti_stav().get("chyba", "")
+    except S.ChybaSynchronizace as e:
+        SYNC.chyba = str(e)
+        SYNC.hlas("❌ " + str(e))
+        st = S.nacti_stav()
+        st["chyba"] = str(e)
+        S._uloz_stav(st)
+    except Exception as e:
+        traceback.print_exc()
+        SYNC.chyba = str(e)
+        SYNC.hlas("❌ " + str(e))
+    finally:
+        SYNC.bezi = False
+
+
+def _sdileni_smycka():
+    """Na pozadí: hned po startu synchronizuje, pak každých 15 minut stáhne změny kolegů
+    a svoje změny nahraje zhruba minutu poté, co je uděláš (aby kolegové měli databázi hned)."""
+    from . import synchronizace as S
+    time.sleep(5)
+    prvni = True
+    predchozi_zmena = False
+    while True:
+        try:
+            if not ULOHA.bezi and not SYNC.bezi:
+                zmena = S.mam_zmeny()
+                if prvni or S.je_cas() or (zmena and predchozi_zmena):     # změna trvá ≥ 1 min = dokončená práce
+                    _sdileni_beh(auto=True, vynutit=prvni or (zmena and predchozi_zmena))
+                    prvni = False
+                    zmena = False
+                predchozi_zmena = zmena
+        except Exception:
+            traceback.print_exc()
+        time.sleep(60)
+
+
+def sdileni_pri_zavreni(limit=120):
+    """Při zavření aplikace nahraje poslední změny (nejvýš ~2 minuty)."""
+    from . import synchronizace as S
+    from .statistiky import uloz_ted
+    uloz_ted()
+    try:
+        if SYNC.bezi or not S.mam_zmeny():
+            return
+    except Exception:
+        return
+    t = threading.Thread(target=_sdileni_beh, kwargs={"auto": True, "vynutit": True}, daemon=True)
+    t.start()
+    t.join(limit)
+
+
+def _sdileni_info():
+    from . import synchronizace as S
+    n = S.nastaveni()
+    st = S.nacti_stav()
+    return {"repo": n["repo"], "jmeno": n["jmeno"] or N.nacti_nastaveni().get("SDILENI_JMENO", ""),
+            "jmeno_navrh": S.cisty_clen(str(N.nacti_nastaveni().get("MOJE_AUTOR", "") or "")),
+            "auto": n["auto"], "ma_klic": S.ma_klic(), "nastaveno": S.nastaveno(),
+            "posledni": st.get("posledni"), "chyba": SYNC.chyba or st.get("chyba", ""), "nesdilet": S.nesdilet(),
+            "bezi": SYNC.bezi, "log": SYNC.log[-60:], "vysledek": SYNC.vysledek}
+
+
+def _aktualizovat():
+    from . import aktualizace as A
+    u = ULOHA
+    try:
+        u.hlas(_("Hledám aktualizace…"))
+        s = A.nainstaluj_vse(hlaseni=u.hlas)
+        if s.get("chyba"):
+            u.hlas(_("❌ Chyba: {e}", e=s["chyba"]))
+        souhrn = s.get("posledni_instalace") or {}
+        for m in souhrn.get("modely", []):
+            u.hlas(_("Nainstalován model {m}.", m=m))
+        if souhrn.get("aplikace"):
+            u.hlas(_("Nová verze {v} je připravená – nasadí se při příštím spuštění.", v=souhrn["aplikace"]))
+        for ch in souhrn.get("chyby", []):
+            u.hlas(_("❌ Chyba: {e}", e=ch))
+        if not s.get("chyba") and not souhrn.get("modely") and not souhrn.get("aplikace") and not souhrn.get("chyby"):
+            u.hlas(_("Vše je aktuální."))
+    except Exception as e:
+        u.hlas(_("❌ Chyba: {e}", e=e))
+        traceback.print_exc()
+    finally:
+        u.bezi = False
+
+
+def _prepni_model(typ, mid):
+    from . import modely as M
+    u = ULOHA
+    try:
+        u.hlas(_("Přepínám model a přepočítávám naučené tváře…"))
+        N.nastav_hodnotu(M.KLIC_NASTAVENI[typ], mid)
+        if typ == "tvare":
+            from .zpracovani import preindexuj
+            preindexuj(hlaseni=u.hlas)
+    except Exception as e:
+        u.hlas(_("❌ Chyba: {e}", e=e))
+        traceback.print_exc()
+    finally:
+        u.bezi = False
+
+
+def _je_aktualizace():
+    from . import aktualizace as A
+    nove = A.nacti_stav().get("nove") or {}
+    return bool(nove.get("aplikace") or nove.get("modely"))
+
+
+def _prepocet(akce_nazev, krome):
+    from . import kontrola as K
+    try:
+        K.prepocitej_akci(akce_nazev, krome)
+        with ULOHA.zamek:
+            K.obnov_vysledky(ULOHA.vysledky)
+    except Exception:
+        traceback.print_exc()
+    finally:
+        K.PREPOCET["bezi"] = False
+
+
+def _sync_brzy():
+    """Po změně ve správě odeslat co nejdřív (na pozadí)."""
+    from . import synchronizace as S
+    if S.nastaveno() and not SYNC.bezi and not ULOHA.bezi:
+        SYNC.bezi = True
+        threading.Thread(target=_sdileni_beh, daemon=True).start()
+
+
+def _sprava_sdileni(d):
+    """Akce na záložce Správa (správci, návrhy, historie, sloučení duplicit)."""
+    import base64 as b64
+    from . import opravy as O
+    from . import spravci as SP
+    from . import synchronizace as S
+    akce = d.get("akce")
+    if akce == "nejsou_stejni":
+        from .duplicity import najdi as duplicity, nejsou_stejni
+        nejsou_stejni(str(d.get("a", "")), str(d.get("b", "")))
+        return {"ok": True, **O.prehled(), "duplicity": duplicity()}
+    if not S.nastaveno():
+        raise ValueError(_("Sdílení není nastavené – otevři Databáze → Sdílení."))
+    try:
+        if akce == "hlavni":
+            obj = SP.zalozit_hlavniho(b64.b64decode(str(d.get("pem", ""))), S.nastaveni()["jmeno"])
+            O.do_fronty(SP.SOUBOR_REPO, obj)
+        elif akce == "zadost":
+            z = SP.zadost(S.nastaveni()["jmeno"])
+            O.do_fronty(f"zadosti/{S.cisty_clen(z['jmeno']) or 'kolega'}.json", z)
+        elif akce == "schvalit_spravce":
+            obj = SP.pridat(str(d.get("jmeno", "")), str(d.get("klic", "")))
+            O.do_fronty(SP.SOUBOR_REPO, obj)
+            O.do_fronty(f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json", None)
+        elif akce == "zamitnout_zadost":
+            if not SP.jsem_spravce():
+                raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+            O.do_fronty(f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json", None)
+        elif akce == "odebrat_spravce":
+            O.do_fronty(SP.SOUBOR_REPO, SP.odebrat(str(d.get("klic", ""))))
+        elif akce in ("schvalit_navrh", "zamitnout_navrh"):
+            navrh = S.nacti_stav().get("navrhy", {}).get(str(d.get("id", "")))
+            if not navrh:
+                raise SP.ChybaSpravcu(_("Návrh nenalezen."))
+            O.schval_navrh(navrh) if akce == "schvalit_navrh" else O.zamitni_navrh(navrh["id"])
+        elif akce == "vratit":
+            if not SP.jsem_spravce():
+                raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+            O.vrat(str(d.get("id", "")))
+        else:
+            raise ValueError(_("Neplatný požadavek."))
+    except SP.ChybaSpravcu as e:
+        raise ValueError(str(e))
+    _sync_brzy()
+    from .duplicity import najdi as duplicity
+    return {"ok": True, **O.prehled(), "duplicity": duplicity()}
+
+
+ROZLOZENI = N.KOREN / ".aktualizace" / "rozlozeni.json"
+# při „Výchozím nastavení“ zůstanou: tvoje údaje, sdílení, jazyk, aktualizace a to, co program už udělal
+PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO"}
+
+
+def _vychozi_nastaveni():
+    for k in list(N.VYCHOZI) + ["OKNO_SIRKA", "OKNO_VYSKA", "OKNO_X", "OKNO_Y"]:
+        if k in PONECHAT_PRI_RESETU or k.startswith(("MOJE_", "SDILENI_")):
+            continue
+        N.odeber_hodnotu(k)
+    ROZLOZENI.unlink(missing_ok=True)
+
+
+def _k_vyrizeni():
+    try:
+        from .synchronizace import nacti_stav
+        st = nacti_stav()
+        return len(st.get("navrhy", {})) + len(st.get("zadosti", {}))
+    except Exception:
+        return 0
+
+
+def _jsem_spravce():
+    try:
+        from . import spravci as SP
+        return SP.jsem_spravce()
+    except Exception:
+        return False
+
+
+def _novinky_vse():
+    try:
+        d = json.loads((N.PROGRAM / "novinky.json").read_text(encoding="utf-8"))
+        return [h for h in d if isinstance(h, dict) and h.get("verze")]
+    except Exception:
+        return []
+
+
+def _novinky():
+    """Co je nového od verze, kterou uživatel naposledy viděl (i přes několik přeskočených verzí)."""
+    from . import aktualizace as A
+    ted = A.verze_programu()
+    n = N.nacti_nastaveni()
+    videne = str(n.get("NOVINKY_VIDENE", "") or "").strip()
+    vse = _novinky_vse()
+    if not videne:
+        if str(n.get("PRUVODCE_HOTOVO", "ne")).lower() not in ("ano", "a", "yes", "1", "true"):
+            N.nastav_hodnotu("NOVINKY_VIDENE", ted)         # nová instalace – průvodce stačí
+            return {"verze": ted, "novinky": [], "historie": vse}
+        # aktualizace ze starší verze bez záznamu – předchozí verze zůstala ve složce program_stara
+        try:
+            videne = (N.KOREN / "program_stara" / "verze.txt").read_text().strip()
+        except OSError:
+            videne = ""
+    if videne:
+        vse_nove = [h for h in vse if A.novejsi(h["verze"], videne) and not A.novejsi(h["verze"], ted)]
+    else:
+        vse_nove = [h for h in vse if h["verze"] == ted]
+    return {"verze": ted, "novinky": sorted(vse_nove, key=lambda h: A._v(h["verze"]), reverse=True), "historie": vse}
+
+
+def _aktualizace_info():
+    from . import aktualizace as A
+    from . import modely as M
+    n = N.nacti_nastaveni()
+    vse = M.seznam()
+    jazyk = n["JAZYK"]
+    modely = []
+    for mid, m in sorted(vse.items(), key=lambda kv: (kv[1]["typ"], kv[0])):
+        popis = m.get("popis", {})
+        modely.append({"id": mid, "typ": m["typ"], "nazev": m.get("nazev", mid), "verze": m.get("verze", ""),
+                       "vestaveny": m.get("vestaveny", False), "podporovany": M.podporovany(m),
+                       "popis": popis.get(jazyk) or popis.get("cs", "") if isinstance(popis, dict) else str(popis),
+                       "aktivni": M.aktivni_id(m["typ"]) == mid})
+    s = A.nacti_stav()
+    return {"verze": A.verze_programu(), "url": A.adresa(),
+            "auto": str(n.get("AKTUALIZACE_AUTO", "ano")).lower() in ("ano", "a", "yes", "1", "true"),
+            "stav": s, "modely": modely, "pripravena": (A.NOVA / "verze.txt").read_text().strip() if (A.NOVA / "verze.txt").exists() else None,
+            "lze_restart": sys.platform == "darwin" and (N.KOREN / "Popisky.app").exists()}
+
+
+def _uceni():
+    from .zpracovani import naucit
+    try:
+        naucit(hlaseni=ULOHA.hlas)
+    except Exception as e:
+        ULOHA.hlas(_("❌ Chyba: {e}", e=e))
+        traceback.print_exc()
+    finally:
+        ULOHA.bezi = False
+
+
+def _otevri(cesta: Path):
+    if not cesta.exists():
+        if N.KOREN.resolve() not in cesta.resolve().parents:
+            return                      # cizí neexistující cestu nevytváříme
+        cesta.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "darwin":
+        subprocess.Popen(["/usr/bin/open", str(cesta)])
+    elif sys.platform.startswith("win"):
+        subprocess.Popen([shutil.which("explorer") or "explorer", str(cesta)])
+    else:
+        subprocess.Popen([shutil.which("xdg-open") or "/usr/bin/xdg-open", str(cesta)])
+
+
+def _ukaz_soubor(cesta: Path):
+    if sys.platform == "darwin":
+        subprocess.Popen(["/usr/bin/open", "-R", str(cesta)])
+    else:
+        _otevri(cesta.parent)
+
+
+def _vyber_slozku():
+    w = OKNO["window"]
+    if w is None:
+        return None
+    try:
+        import webview
+        typ = getattr(getattr(webview, "FileDialog", None), "FOLDER", None) or webview.FOLDER_DIALOG
+        r = w.create_file_dialog(typ, directory=str(N.VSTUP))
+        return r[0] if r else None
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
+def _databaze():
+    db = Databaze()
+    nau = nacti_naucene()
+    osoby = []
+    for k, o in sorted(db.osoby.items(), key=lambda kv: (kv[1].skupina or "~", kv[1].jmeno)):
+        if not o.reference and not nau.get(k) and not o.skupina:
+            continue   # hráči jen ze soupisky bez fotek – ty ukazujeme u soupisek
+        osoby.append({"jmeno": o.jmeno, "skupina": o.skupina or "—", "popis": o.popis,
+                      "fotek": len(o.reference), "nauceno": len(nau.get(k, {}).get("plus", []))})
+    from .pm import nacti_zkratky
+    zkr = nacti_zkratky()
+    soupisky = []
+    for klub, hraci in db.soupisky.items():
+        s_tvari = sum(1 for _, j, _ in hraci
+                      if (o := db.osoba(j)) and (o.reference or nau.get(N.normalizuj(j), {}).get("plus")))
+        soupisky.append({"klub": klub, "hracu": len(hraci), "s_tvari": s_tvari, "zkratka": zkr.get(klub, "")})
+    return {"osoby": osoby, "soupisky": soupisky, "skupiny": db.skupiny()}
+
+
+def _akce_dict(a: N.Akce):
+    return {"nazev": a.nazev, "popisek": a.popisek, "format_jmena": a.format_jmena, "zleva": a.zleva, "spojka": a.spojka,
+            "skupiny": a.skupiny, "tymy": [{"klub": k, "barva": b} for k, b in a.tymy],
+            "klicova_slova": a.klicova_slova, "prepsat_popisek": a.prepsat_popisek, "pole": a.pole(),
+            "jazyk": a.jazyk, "dalsi": a.dalsi}
+
+
+def _dalsi_z_pozadavku(d):
+    from .metadata import cista_hodnota, platny_tag
+    dalsi = d.get("dalsi") if isinstance(d.get("dalsi"), dict) else {}
+    return {str(k): cista_hodnota(v) for k, v in list(dalsi.items())[:40] if platny_tag(str(k)) and cista_hodnota(v)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _hlavicky(self):
+        for k, v in BEZPECNOSTNI_HLAVICKY.items():
+            self.send_header(k, v)
+
+    def _host_ok(self):
+        port = self.server.server_address[1]
+        return (self.headers.get("Host") or "") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+    def _origin_ok(self):
+        o = self.headers.get("Origin")
+        if not o:
+            return True
+        port = self.server.server_address[1]
+        return o in (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+
+    def _cookie_ok(self):
+        from http.cookies import SimpleCookie
+        try:
+            c = SimpleCookie(self.headers.get("Cookie") or "")
+        except Exception:
+            return False
+        m = c.get("popisky")
+        return bool(m) and hmac.compare_digest(m.value, TOKEN)
+
+    def _overeno(self, zmena):
+        """True = požadavek smí projít. Jinak už odešle 403."""
+        if not self._host_ok() or not self._origin_ok():
+            self._json({"chyba": "Zakázáno."}, 403)
+            return False
+        if self.path.split("?")[0] in ("/", "/index.html"):
+            return True
+        ok = self._cookie_ok()
+        if zmena:
+            ok = ok and hmac.compare_digest(self.headers.get("X-Popisky-Token") or "", TOKEN)
+        if not ok:
+            self._json({"chyba": "Zakázáno."}, 403)
+        return ok
+
+    def do_OPTIONS(self):                       # žádný CORS – cizí stránky nedostanou nic
+        self._json({"chyba": "Zakázáno."}, 403)
+
+    def do_PUT(self):
+        self._json({"chyba": "Zakázáno."}, 403)
+
+    do_DELETE = do_PATCH = do_PUT
+
+    def _json(self, data, kod=200):
+        b = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(kod)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self._hlavicky()
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _prazdny(self):
+        b = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
+        self.send_response(200)
+        self.send_header("Content-Type", "image/gif")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self._hlavicky()
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _obrazek(self, p, velikost):
+        img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_8 if p.stat().st_size > 2_000_000 else cv2.IMREAD_COLOR)
+        if img is None:
+            return self._json({"chyba": "nelze načíst"}, 404)
+        h, w = img.shape[:2]
+        s = velikost / max(h, w)
+        if s < 1:
+            img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+        b = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self._hlavicky()
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _jpeg(self, b):
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self._hlavicky()
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _db_nahrat(self, cil_nazev="import_databaze.zip", nahled=True):
+        """Tělo požadavku = surový .zip (bez base64). Vrátí náhled sloučení."""
+        from .sdileni import ChybaSdileni, sloucit
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > MAX_NAHRANI:
+                return self._json({"chyba": _("Balíček je příliš velký.")}, 413)
+            cil = N.MEZIPAMET / cil_nazev
+            cil.parent.mkdir(parents=True, exist_ok=True)
+            with open(cil, "wb") as f:
+                zbyva = n
+                while zbyva > 0:
+                    kus = self.rfile.read(min(zbyva, 1 << 20))
+                    if not kus:
+                        break
+                    f.write(kus)
+                    zbyva -= len(kus)
+            if not nahled:
+                return self._json({"ok": True})
+            self._json(sloucit(cil, provest=False))
+        except ChybaSdileni as e:
+            self._json({"chyba": str(e)}, 400)
+        except FileNotFoundError:
+            self._json({"chyba": _("Nenalezeno.")}, 404)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, json.JSONDecodeError) as e:
+            self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
+        except Exception as e:
+            traceback.print_exc()
+            self._json({"chyba": str(e)}, 500)
+
+    def _telo(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n < 0 or n > MAX_TELO:
+            raise ValueError(_("Požadavek je příliš velký."))
+        if n and "application/json" not in (self.headers.get("Content-Type") or ""):
+            raise ValueError("Content-Type")
+        d = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(d, dict):
+            raise ValueError("JSON")
+        return d
+
+    def do_GET(self):
+        if not self._overeno(zmena=False):
+            return
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        try:
+            if u.path in ("/", "/index.html"):
+                b = (UI / "index.html").read_bytes().replace(b"__POPISKY_TOKEN__", TOKEN.encode())
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(b)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Security-Policy", CSP)
+                self.send_header("Set-Cookie", f"popisky={TOKEN}; Path=/; HttpOnly; SameSite=Strict")
+                self._hlavicky()
+                self.end_headers()
+                self.wfile.write(b)
+            elif u.path == "/api/stav":
+                db = Databaze()
+                self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
+                            "kluby": list(db.soupisky), "vstup": str(N.VSTUP),
+                            "mac": sys.platform == "darwin",
+                            "jazyk": N.nacti_nastaveni()["JAZYK"],
+                            "na_miste": str(N.nacti_nastaveni()["ZAPIS_DO_ORIGINALU"]).lower() in ("ano", "a", "yes", "1", "true"),
+                            "pruvodce": str(N.nacti_nastaveni()["PRUVODCE_HOTOVO"]).lower() in ("ano", "a", "yes", "1", "true"),
+                            "aktualizace": _je_aktualizace(),
+                            "moje": {k: N.nacti_nastaveni()[k] for k in ("MOJE_AUTOR", "MOJE_PRAVA", "MOJE_ZDROJ")},
+                            "znacky": str(N.nacti_nastaveni().get("ZNACKY", "<>")),
+                            "spravce": _jsem_spravce(), "k_vyrizeni": _k_vyrizeni(),
+                            "vzhled": str(N.nacti_nastaveni().get("VZHLED", "auto")),
+                            "spravce_oznameno": str(N.nacti_nastaveni().get("SPRAVCE_OZNAMENO", "")) == "ano"})
+            elif u.path == "/api/akce":
+                self._json(_akce_dict(N.nacti_akci(bezpecna_akce(q.get("nazev")))))
+            elif u.path == "/api/velikost":
+                from .kompakt import prehled_velikosti
+                self._json(prehled_velikosti())
+            elif u.path == "/api/kontrola/seznam":
+                from . import kontrola as K
+                self._json({"fotky": K.seznam(q.get("akce") or None, q.get("jen") == "1"), "akce": K.akce_se_zaznamy()})
+            elif u.path == "/api/kontrola/detail":
+                from . import kontrola as K
+                try:
+                    self._json(K.detail(q["id"]))
+                except K.ChybaKontroly as e:
+                    self._json({"chyba": str(e)}, 404)
+            elif u.path == "/api/kontrola/obrazek":
+                from . import kontrola as K
+                try:
+                    p = K.cesta_fotky(K.nacti(q["id"]))
+                except K.ChybaKontroly:
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                if not p.is_file():
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdigit() else 1600)
+            elif u.path == "/api/navod":
+                jaz = str(q.get("jazyk", "cs"))
+                jaz = jaz if jaz in ("cs", "en", "sk", "hu") else "cs"
+                f = N.PROGRAM / "navod" / f"{jaz}.md"
+                self._json({"text": f.read_text(encoding="utf-8") if f.exists() else ""})
+            elif u.path == "/api/rozlozeni":
+                try:
+                    self._json(json.loads(ROZLOZENI.read_text(encoding="utf-8")))
+                except Exception:
+                    self._json({})
+            elif u.path == "/api/muj_popisek":
+                from .pm import muj_popisek
+                self._json(muj_popisek())
+            elif u.path == "/api/sdileni":
+                self._json(_sdileni_info())
+            elif u.path == "/api/zije":
+                global POSLEDNI_ZNAMKA
+                POSLEDNI_ZNAMKA = time.time()
+                self._json({"ok": True})
+            elif u.path == "/api/vysledky":
+                from . import kontrola as K
+                with ULOHA.zamek:
+                    # fotky, které mezitím zmizely z disku (přesunuté, smazané), z přehledu vypadnou
+                    ULOHA.vysledky = [v for v in ULOHA.vysledky if not v.get("cesta") or Path(v["cesta"]).exists()]
+                    K.obnov_vysledky(ULOHA.vysledky)
+                    self._json({"vysledky": list(ULOHA.vysledky)})
+            elif u.path == "/api/kontrola/prepocet":
+                from . import kontrola as K
+                self._json(dict(K.PREPOCET))
+            elif u.path == "/api/podobna_jmena":
+                from .duplicity import podobna_jmena
+                self._json({"jmena": podobna_jmena(str(q.get("jmeno", ""))[:120])})
+            elif u.path == "/api/sprava_sdileni":
+                from . import opravy as O
+                from .duplicity import najdi as duplicity
+                self._json({**O.prehled(), "duplicity": duplicity()})
+            elif u.path == "/api/novinky":
+                self._json(_novinky())
+            elif u.path == "/api/aktualizace":
+                self._json(_aktualizace_info())
+            elif u.path == "/api/prubeh":
+                self._json(ULOHA.stav(int(q.get("od_log", 0)), int(q.get("od_vys", 0))))
+            elif u.path == "/api/databaze":
+                self._json(_databaze())
+            elif u.path == "/api/prehled":
+                from .sprava import prehled
+                d = prehled()
+                d["znak_kodu"] = N.nacti_nastaveni()["ZNAK_KODU"]
+                self._json(d)
+            elif u.path == "/api/fotky":
+                from .sprava import fotky_osoby
+                self._json({"fotky": fotky_osoby(q["jmeno"])})
+            elif u.path == "/api/foto":
+                from .sprava import cesta_fotky
+                p = cesta_fotky(q["jmeno"], q["soubor"])
+                if not p:
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, 220)
+            elif u.path == "/api/role":
+                from . import spravci as SP
+                self._json({"spravce": _jsem_spravce(), "hlavni": SP.jsem_hlavni() if _jsem_spravce() else False,
+                            "oznameno": str(N.nacti_nastaveni().get("SPRAVCE_OZNAMENO", "")) == "ano"})
+            elif u.path == "/api/uceni/navrhy":
+                from . import uceni as U
+                self._json(U.navrhy(s_pm=q.get("pm") == "1"))
+            elif u.path == "/api/uceni/tvar":
+                from . import kontrola as K
+                from . import uceni as U
+                try:
+                    self._jpeg(U.vyrez_jpeg(q.get("z", ""), int(q.get("i", -1))))
+                except K.ChybaKontroly:
+                    self._prazdny()
+            elif u.path == "/api/misto":
+                from . import uklid
+                self._json(uklid.prehled())
+            elif u.path == "/api/statistiky":
+                from . import synchronizace as S
+                from . import statistiky as ST
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                try:
+                    tym = S.statistiky_tymu(obnovit=q.get("obnovit") == "1")
+                    chyba = ""
+                except S.ChybaSynchronizace as e:
+                    tym, chyba = None, str(e)
+                ST.uloz_ted()
+                self._json({"tym": tym, "chyba": chyba, "ja": ST.nacti()})
+            elif u.path == "/api/nahled":
+                if q.get("cesta"):
+                    p = Path(q["cesta"]).resolve()
+                    if str(p) not in POVOLENE_NAHLEDY:
+                        return self._json({"chyba": "nenalezeno"}, 404)
+                    if not p.exists():                     # fotku mezitím někdo přesunul/smazal → prázdný náhled
+                        return self._prazdny()
+                else:
+                    p = (N.HOTOVO / q["akce"] / q["soubor"]).resolve()
+                    if N.HOTOVO.resolve() not in p.parents or not p.exists():
+                        return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, 360)
+            else:
+                self._json({"chyba": "nenalezeno"}, 404)
+        except FileNotFoundError:
+            self._json({"chyba": _("Nenalezeno.")}, 404)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, json.JSONDecodeError) as e:
+            self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
+        except Exception as e:
+            traceback.print_exc()
+            self._json({"chyba": str(e)}, 500)
+
+    def do_POST(self):
+        if not self._overeno(zmena=True):
+            return
+        u = urlparse(self.path)
+        if u.path == "/api/db_nahrat":
+            return self._db_nahrat()
+        if u.path == "/api/zaloha/nahrat":
+            return self._db_nahrat(cil_nazev="obnova.zip", nahled=False)
+        try:
+            d = self._telo()
+            if u.path == "/api/akce":
+                nazev = "".join(c for c in d["nazev"].strip() if c not in '/\\:*?"<>|').strip()
+                if not nazev:
+                    return self._json({"chyba": _("Zadej název akce.")}, 400)
+                a = N.Akce(nazev=nazev, popisek=N.normalizuj_znacky(str(d.get("popisek", ""))),
+                           format_jmena=N.normalizuj_format(str(d.get("format_jmena") or "")) or "{jmeno} ({popis})",
+                           zleva=d.get("zleva", "(zleva)"), spojka=d.get("spojka") or "a", skupiny=d.get("skupiny") or ["vše"],
+                           tymy=[(t["klub"], t.get("barva", "")) for t in d.get("tymy", []) if t.get("klub")],
+                           klicova_slova=d.get("klicova_slova", []),
+                           prepsat_popisek=bool(d.get("prepsat_popisek", True)),
+                           jazyk=str(d.get("jazyk") or "") if str(d.get("jazyk") or "") in ("cs", "sk", "en", "hu") else "",
+                           dalsi=_dalsi_z_pozadavku(d),
+                           **{k: str((d.get("pole") or {}).get(k, "")).strip() for k in
+                              ("mesto", "kraj", "zeme", "zdroj", "autor", "prava", "nalehavost", "instrukce")})
+                N.uloz_akci(a, bezpecna_akce(nazev))
+                self._json({"ok": True, "nazev": nazev})
+            elif u.path == "/api/spustit":
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                if SYNC.bezi:
+                    return self._json({"chyba": _("Právě se synchronizuje sdílená databáze – chvilku počkej.")}, 409)
+                from . import kontrola as K
+                if K.PREPOCET["bezi"]:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                vstup = Path(str(d.get("vstup") or N.VSTUP))
+                if not vstup.is_dir():
+                    return self._json({"chyba": _("Složka {s} neexistuje.", s=vstup)}, 400)
+                akce_nazev = str(d.get("akce") or "")
+                if not bezpecna_akce(akce_nazev).exists():         # ověřit dřív, než se úloha označí jako běžící
+                    return self._json({"chyba": _("Nenalezeno.")}, 404)
+                ULOHA.reset()
+                nanecisto = bool(d.get("nanecisto"))
+                ULOHA.bezi, ULOHA.typ, ULOHA.hlida = True, "popis", bool(d.get("hlidat")) and not nanecisto
+                ULOHA.nanecisto = nanecisto
+                na_miste = d.get("na_miste")
+                if na_miste is None:
+                    na_miste = str(N.nacti_nastaveni()["ZAPIS_DO_ORIGINALU"]).lower() in ("ano", "a", "yes", "1", "true")
+                threading.Thread(target=_popis_bez, daemon=True,
+                                 args=(akce_nazev, vstup, bool(d.get("znovu")), bool(d.get("hlidat")) and not nanecisto,
+                                       bool(na_miste), nanecisto)).start()
+                self._json({"ok": True})
+            elif u.path == "/api/naucit":
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                ULOHA.reset()
+                ULOHA.bezi, ULOHA.typ = True, "uceni"
+                threading.Thread(target=_uceni, daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/zastavit":
+                ULOHA.stop = True
+                self._json({"ok": True})
+            elif u.path == "/api/otevrit":
+                from .kontrola import KE_SMAZANI
+                from .zaloha import SLOZKA as ZALOHY
+                mapa = {"databaze": N.DATABAZE, "tvare": N.TVARE, "soupisky": N.SOUPISKY, "ke_smazani": KE_SMAZANI,
+                        "zalohy": ZALOHY,
+                        "hotovo": N.HOTOVO, "vstup": N.VSTUP, "akce": N.AKCE}
+                cil = mapa.get(d.get("co"))
+                if d.get("co") == "hotovo" and d.get("akce"):
+                    cil = (N.HOTOVO / str(d["akce"])).resolve()
+                    if cil.parent != N.HOTOVO.resolve():
+                        cil = None
+                if d.get("cesta"):
+                    cil = Path(str(d["cesta"])).expanduser()
+                    # otevírají se jen složky (ne programy, .app ani skripty)
+                    if not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command"):
+                        cil = None
+                if cil:
+                    _otevri(cil)
+                self._json({"ok": True})
+            elif u.path == "/api/export_popisek":
+                from .pm import export_sablony
+                cil = export_sablony(N.nacti_akci(bezpecna_akce(d.get("akce"))))
+                _ukaz_soubor(cil)
+                self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
+            elif u.path == "/api/import_popisek":
+                import base64
+                from .metadata import ExifTool
+                from .pm import import_sablony
+                pripona = Path(d.get("nazev_souboru", "x.xmp")).suffix.lower() or ".xmp"
+                if pripona not in (".xmp", ".jpg", ".jpeg"):
+                    return self._json({"chyba": _("Podporované soubory: .XMP šablona nebo .JPG fotka.")}, 400)
+                tmp = N.MEZIPAMET / f"import{pripona}"
+                tmp.write_bytes(base64.b64decode(d["data"]))
+                et = ExifTool()
+                try:
+                    r = import_sablony(tmp, et)
+                finally:
+                    et.zavri()
+                    tmp.unlink(missing_ok=True)
+                if not r["popisek"] and not r["klicova_slova"] and not r["pole"] and not r.get("dalsi"):
+                    return self._json({"chyba": _("V souboru jsem nenašel popisek ani klíčová slova.")}, 400)
+                self._json(r)
+            elif u.path == "/api/muj_popisek":
+                import base64
+                from .metadata import ExifTool
+                from .pm import import_sablony, nastav_muj_popisek
+                pripona = Path(d.get("nazev_souboru", "x.xmp")).suffix.lower() or ".xmp"
+                if pripona not in (".xmp", ".jpg", ".jpeg"):
+                    return self._json({"chyba": _("Podporované soubory: .XMP šablona nebo .JPG fotka.")}, 400)
+                tmp = N.MEZIPAMET / f"muj{pripona}"
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                tmp.write_bytes(base64.b64decode(d["data"]))
+                et = ExifTool()
+                try:
+                    r = import_sablony(tmp, et)
+                finally:
+                    et.zavri()
+                    tmp.unlink(missing_ok=True)
+                if not r["popisek"]:
+                    return self._json({"chyba": _("V souboru jsem nenašel popisek ani klíčová slova.")}, 400)
+                mp, doplneno = nastav_muj_popisek(r)
+                self._json({"ok": True, "muj_popisek": mp, "doplneno": doplneno})
+            elif u.path == "/api/muj_popisek/obnovit":
+                from .pm import smaz_muj_popisek
+                self._json({"ok": True, "muj_popisek": smaz_muj_popisek()})
+            elif u.path == "/api/export_kody":
+                from .pm import export_kodu
+                pary = [(t["klub"], t["zkratka"].strip()) for t in d.get("kluby", []) if t.get("zkratka", "").strip()]
+                if not pary:
+                    return self._json({"chyba": _("Chybí zkratka.")}, 400)
+                cil = export_kodu(pary)
+                _ukaz_soubor(cil)
+                self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
+            elif u.path == "/api/import_kody":
+                from .pm import import_kodu
+                vytvoreno = import_kodu(d.get("text", ""), d.get("nazev_souboru", "kódy"))
+                if not vytvoreno:
+                    return self._json({"chyba": _("V souboru jsem nenašel kódy s čísly (např. v17 → Jan Novák).")}, 400)
+                self._json({"ok": True, "vytvoreno": vytvoreno})
+            elif u.path == "/api/sprava":
+                from . import sprava as S
+                from . import opravy as O
+                op = d.get("op")
+                try:
+                    if op == "uloz_osobu":
+                        r = {"jmeno": S.uloz_osobu(d.get("puvodni"), d["data"])}
+                        if d.get("puvodni") and N.normalizuj(r["jmeno"]) != N.normalizuj(d["puvodni"]):
+                            r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
+                            from .synchronizace import prejmenuj_v_nesdilenych
+                            prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
+                    elif op == "smaz_osoby":
+                        jmena = [str(j) for j in d["jmena"]]
+                        r = {"smazano": S.smaz_osoby(jmena)}
+                        for j in jmena:
+                            r["sdileni"] = O.zaznamenej("smazat_osobu", {"jmeno": j})
+                    elif op == "slouc_osoby":
+                        r = {"jmeno": S.slouc_osoby(str(d["z"]), str(d["do"]))}
+                        r["sdileni"] = O.zaznamenej("sloucit", {"z": str(d["z"]), "do": r["jmeno"]})
+                        from .synchronizace import prejmenuj_v_nesdilenych
+                        prejmenuj_v_nesdilenych(str(d["z"]), r["jmeno"])
+                    elif op == "hromadne":
+                        r = S.hromadne(d["jmena"], d["zmeny"])
+                    elif op == "pridej_fotku":
+                        import base64
+                        r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"))}
+                    elif op == "smaz_fotku":
+                        from .sdileni import _dhash_souboru
+                        f = S.cesta_fotky(d["jmeno"], d["soubor"])
+                        h = _dhash_souboru(f) if f else None
+                        S.smaz_fotku(d["jmeno"], d["soubor"]); r = {}
+                        if h is not None:
+                            r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d["jmeno"]), "dhash": format(h, "x")})
+                    elif op == "vytvor_skupinu":
+                        r = {"nazev": S.vytvor_skupinu(d["nazev"])}
+                    elif op == "prejmenuj_skupinu":
+                        r = {"nazev": S.prejmenuj_skupinu(d["stary"], d["novy"])}
+                    elif op == "smaz_skupinu":
+                        S.smaz_skupinu(d["nazev"], d.get("presunout_do") or None); r = {}
+                    elif op == "vytvor_klub":
+                        r = {"nazev": S.vytvor_klub(d["nazev"])}
+                    elif op == "prejmenuj_klub":
+                        r = {"nazev": S.prejmenuj_klub(d["stary"], d["novy"])}
+                    elif op == "smaz_klub":
+                        S.smaz_klub(d["nazev"], bool(d.get("i_hrace"))); r = {}
+                    elif op == "zkratka_klubu":
+                        from .pm import nacti_zkratky, uloz_zkratky
+                        z = nacti_zkratky(); z[d["klub"]] = d["zkratka"].strip(); uloz_zkratky(z); r = {}
+                    elif op == "prejmenuj_stranu":
+                        r = {"pocet": S.prejmenuj_stranu(d["stary"], d["novy"])}
+                    elif op == "smaz_stranu":
+                        r = {"pocet": S.smaz_stranu(d["nazev"])}
+                    else:
+                        return self._json({"chyba": "neznámá operace"}, 400)
+                except S.Chyba as e:
+                    return self._json({"chyba": str(e)}, 400)
+                self._json({"ok": True, **r})
+            elif u.path == "/api/sdileni/nastaveni":
+                from . import synchronizace as S
+                repo = str(d.get("repo", "")).strip().strip("/")
+                if repo.startswith("https://github.com/"):
+                    repo = repo[len("https://github.com/"):].removesuffix(".git").strip("/")
+                if repo and not S.platny_repo(repo):
+                    return self._json({"chyba": _("Zadej repozitář ve tvaru uživatel/název.")}, 400)
+                jmeno = S.cisty_clen(str(d.get("jmeno", "")))
+                try:
+                    if d.get("klic"):
+                        S.uloz_klic(str(d["klic"]))
+                except S.ChybaSynchronizace as e:
+                    return self._json({"chyba": str(e)}, 400)
+                N.nastav_hodnotu("SDILENI_REPO", repo)
+                N.nastav_hodnotu("SDILENI_JMENO", jmeno)
+                N.nastav_hodnotu("SDILENI_AUTO", "ano" if d.get("auto", True) else "ne")
+                self._json({"ok": True, **_sdileni_info()})
+            elif u.path == "/api/sdileni/overit":
+                from . import synchronizace as S
+                try:
+                    cl = S.clenove()
+                except S.ChybaSynchronizace as e:
+                    return self._json({"chyba": str(e)}, 400)
+                self._json({"ok": True, "clenove": [{"jmeno": k, "datum": v.get("datum", ""),
+                                                     "osob": (v.get("pocty") or {}).get("osob", 0),
+                                                     "fotek": (v.get("pocty") or {}).get("fotek", 0)}
+                                                    for k, v in sorted(cl.items())]})
+            elif u.path == "/api/sdileni/spustit":
+                if SYNC.bezi:
+                    return self._json({"chyba": _("Synchronizace už běží.")}, 409)
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                SYNC.log, SYNC.vysledek = [], None
+                SYNC.bezi = True
+                threading.Thread(target=_sdileni_beh, args=(bool(d.get("vynutit")),), daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/sdileni/nesdilet":
+                from . import synchronizace as S
+                jmena = d.get("jmena")
+                if not isinstance(jmena, list):
+                    raise ValueError(_("Neplatný požadavek."))
+                S.nastav_nesdilet(jmena)
+                self._json({"ok": True, **_sdileni_info()})
+            elif u.path == "/api/sdileni/odpojit":
+                from . import synchronizace as S
+                S.uloz_klic("")
+                self._json({"ok": True, **_sdileni_info()})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "ZAPIS_DO_ORIGINALU":
+                N.nastav_hodnotu("ZAPIS_DO_ORIGINALU", "ano" if d.get("hodnota") else "ne")
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") in ("MOJE_AUTOR", "MOJE_PRAVA", "MOJE_ZDROJ"):
+                N.nastav_hodnotu(d["klic"], " ".join(str(d.get("hodnota", "")).split())[:200])
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "ZNACKY":
+                if d.get("hodnota") not in ("<>", "%%", "##"):
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                N.nastav_hodnotu("ZNACKY", d["hodnota"])
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "VZHLED":
+                if d.get("hodnota") not in ("auto", "svetly", "tmavy"):
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                N.nastav_hodnotu("VZHLED", d["hodnota"])
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "JAZYK":
+                from .i18n import JAZYKY, nastav_jazyk
+                j = str(d.get("hodnota", "cs")).lower()
+                if j in JAZYKY:
+                    N.nastav_hodnotu("JAZYK", j)
+                    nastav_jazyk(j)
+                    _dopln_vzory(j)               # vzorové popisky v novém jazyce
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni":
+                if d.get("klic") != "ZNAK_KODU":
+                    return self._json({"chyba": "Nepovolené nastavení."}, 400)
+                hodnota = str(d.get("hodnota", "")).strip()[:3]
+                if not hodnota or " " in hodnota:
+                    return self._json({"chyba": _("Zadej jeden znak, např. = nebo /")}, 400)
+                N.nastav_hodnotu("ZNAK_KODU", hodnota)
+                self._json({"ok": True})
+            elif u.path == "/api/uklid":
+                from . import uklid
+                b = uklid.uklid()
+                self._json({"ok": True, "usetreno": b, "misto": uklid.prehled()})
+            elif u.path == "/api/role/oznameno":
+                N.nastav_hodnotu("SPRAVCE_OZNAMENO", "ano" if d.get("hodnota", True) else "")
+                self._json({"ok": True})
+            elif u.path in ("/api/uceni/pojmenovat", "/api/uceni/skryt"):
+                from . import kontrola as K
+                from . import uceni as U
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                try:
+                    if u.path.endswith("skryt"):
+                        r = U.skryj(d.get("clenove"))
+                    else:
+                        data = d.get("data") if isinstance(d.get("data"), dict) else {}
+                        r = U.pojmenuj(d.get("clenove"), d.get("jmeno"), bool(d.get("nova")),
+                                       {k: str(v)[:100] for k, v in data.items() if k in ("skupina", "klub", "cislo", "strana", "popis")})
+                except K.ChybaKontroly as e:
+                    return self._json({"chyba": str(e)}, 400)
+                self._json(r)
+            elif u.path == "/api/zmensit":
+                from . import kompakt
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                pocet, usetreno = kompakt.zmensi_vse()
+                smazano = kompakt.smaz_stare_zaznamy(int(N.nacti_nastaveni()["ZAZNAMY_DNU"]))
+                self._json({"ok": True, "fotek": pocet, "usetreno": usetreno, "zaznamu": smazano,
+                            "velikost": kompakt.prehled_velikosti()})
+            elif u.path == "/api/vysypat_kos":
+                from . import kompakt
+                self._json({"ok": True, "usetreno": kompakt.vysypat_kos()})
+            elif u.path == "/api/aktualizace/nastaveni":
+                url = str(d.get("url", "")).strip()
+                if url and not url.startswith("https://"):
+                    return self._json({"chyba": _("Aktualizace se stahují jen přes zabezpečené https://.")}, 400)
+                N.nastav_hodnotu("AKTUALIZACE_URL", url)
+                N.nastav_hodnotu("AKTUALIZACE_AUTO", "ano" if d.get("auto", True) else "ne")
+                self._json({"ok": True})
+            elif u.path == "/api/aktualizace/kontrola":
+                from . import aktualizace as A
+                A.zkontroluj(vynutit=True)
+                self._json(_aktualizace_info())
+            elif u.path == "/api/aktualizace/instalovat":
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                ULOHA.reset()
+                ULOHA.bezi, ULOHA.typ = True, "aktualizace"
+                threading.Thread(target=_aktualizovat, daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/model/aktivovat":
+                from . import modely as M
+                m = M.seznam().get(d.get("id"))
+                if not m or not M.podporovany(m):
+                    return self._json({"chyba": _("Neznámý model.")}, 400)
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                ULOHA.reset()
+                ULOHA.bezi, ULOHA.typ = True, "aktualizace"
+                threading.Thread(target=_prepni_model, args=(m["typ"], m["id"]), daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/restart":
+                app = N.KOREN / "Popisky.app"
+                if sys.platform != "darwin" or not app.exists():
+                    return self._json({"chyba": _("Aplikaci nelze restartovat – zavři ji a spusť znovu.")}, 400)
+                self._json({"ok": True})
+                subprocess.Popen(["/bin/sh", "-c", 'sleep 1; /usr/bin/open -n "$1"', "sh", str(app)])
+                threading.Timer(0.5, lambda: __import__("os")._exit(0)).start()
+            elif u.path == "/api/kontakt":
+                from . import aktualizace as A
+                import platform
+                from urllib.parse import quote
+                predmet = f"Popisky {A.verze_programu()} – "
+                telo = (f"\n\n---\nPopisky {A.verze_programu()} · {platform.system()} {platform.mac_ver()[0] or platform.release()}"
+                        f" · {platform.machine()}")
+                url = f"mailto:{KONTAKT_EMAIL}?subject={quote(predmet)}&body={quote(telo)}"
+                if sys.platform == "darwin":
+                    subprocess.Popen(["/usr/bin/open", url])
+                self._json({"ok": True, "url": url})
+            elif u.path == "/api/rozlozeni":
+                txt = json.dumps(d.get("data") or {}, ensure_ascii=False)
+                if len(txt) > 64 * 1024:
+                    raise ValueError(_("Požadavek je příliš velký."))
+                ROZLOZENI.parent.mkdir(parents=True, exist_ok=True)
+                ROZLOZENI.write_text(txt, encoding="utf-8")
+                self._json({"ok": True})
+            elif u.path == "/api/vychozi":
+                _vychozi_nastaveni()
+                self._json({"ok": True})
+            elif u.path == "/api/novinky/videno":
+                from . import aktualizace as A
+                N.nastav_hodnotu("NOVINKY_VIDENE", A.verze_programu())
+                self._json({"ok": True})
+            elif u.path == "/api/pruvodce":
+                N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano" if d.get("hotovo", True) else "ne")
+                if not str(N.nacti_nastaveni().get("NOVINKY_VIDENE", "") or "").strip():
+                    from . import aktualizace as A
+                    N.nastav_hodnotu("NOVINKY_VIDENE", A.verze_programu())
+                self._json({"ok": True})
+            elif u.path in ("/api/kontrola/uloz", "/api/kontrola/hotovo"):
+                from . import kontrola as K
+                try:
+                    if u.path.endswith("hotovo"):
+                        r = K.hotovo_zbytek_ignorovat(d["id"])
+                    else:
+                        r = K.uloz(d["id"], d.get("prirazeni", []))
+                except K.ChybaKontroly as e:
+                    return self._json({"chyba": str(e)}, 400)
+                with ULOHA.zamek:
+                    K.obnov_vysledky([v for v in ULOHA.vysledky if v.get("id") == d["id"]])
+                # nově naučené tváře hned zkus najít i na ostatních fotkách ke kontrole z této akce
+                if any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
+                        and not ULOHA.bezi and not K.PREPOCET["bezi"]:
+                    akce_nazev = K.nacti(d["id"]).get("akce", "")
+                    K.PREPOCET["bezi"] = True
+                    threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
+                    r["prepocet"] = True
+                self._json(r)
+            elif u.path == "/api/kontrola/odebrat":
+                from . import kontrola as K
+                ids = [str(i) for i in (d.get("ids") or [])][:5000]
+                n = K.odebrat(ids, presunout=bool(d.get("presunout")))
+                with ULOHA.zamek:
+                    ULOHA.vysledky = [v for v in ULOHA.vysledky if v.get("id") not in set(ids)]
+                self._json({"ok": True, "odebrano": n})
+            elif u.path == "/api/zaloha":
+                from . import zaloha as Z
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                cil, n = Z.zalohuj()
+                _ukaz_soubor(cil)
+                self._json({"ok": True, "soubor": cil.name, "souboru": n, "velikost": cil.stat().st_size})
+            elif u.path == "/api/zaloha/obnovit":
+                from . import zaloha as Z
+                if ULOHA.bezi or SYNC.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                zdroj = N.MEZIPAMET / "obnova.zip"
+                if not zdroj.exists():
+                    return self._json({"chyba": _("Nejdřív nahraj soubor se zálohou.")}, 400)
+                tmp = N.KOREN / ".obnova.zip"
+                shutil.move(str(zdroj), str(tmp))           # mezipaměť je uvnitř databáze, která se vymění
+                try:
+                    pred = Z.obnov(tmp)
+                except Z.ChybaZalohy as e:
+                    return self._json({"chyba": str(e)}, 400)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                self._json({"ok": True, "pojistka": pred.name})
+            elif u.path == "/api/sync_ted":
+                if SYNC.bezi:
+                    return self._json({"chyba": _("Synchronizace už běží.")}, 409)
+                from . import synchronizace as S
+                if not S.nastaveno():
+                    return self._json({"chyba": _("Sdílení není nastavené – otevři Databáze → Sdílení.")}, 400)
+                SYNC.log, SYNC.vysledek = [], None
+                SYNC.bezi = True
+                threading.Thread(target=_sdileni_beh, daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/sprava_sdileni":
+                self._json(_sprava_sdileni(d))
+            elif u.path == "/api/kontrola/prepocitat":
+                from . import kontrola as K
+                if ULOHA.bezi or K.PREPOCET["bezi"]:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                K.PREPOCET["bezi"] = True
+                threading.Thread(target=_prepocet, args=(str(d.get("akce", "")), None), daemon=True).start()
+                self._json({"ok": True})
+            elif u.path == "/api/db_export":
+                from .sdileni import export_databaze
+                cil, pocty = export_databaze(d.get("skupiny"), d.get("kluby"), bool(d.get("akce")))
+                _ukaz_soubor(cil)
+                self._json({"ok": True, "soubor": cil.name, "pocty": pocty})
+            elif u.path == "/api/db_sloucit":
+                from .sdileni import ChybaSdileni, sloucit
+                zdroj = N.MEZIPAMET / "import_databaze.zip"
+                if not zdroj.exists():
+                    return self._json({"chyba": _("Nejdřív nahraj soubor s databází.")}, 400)
+                try:
+                    r = sloucit(zdroj, provest=True)
+                except ChybaSdileni as e:
+                    return self._json({"chyba": str(e)}, 400)
+                zdroj.unlink(missing_ok=True)
+                self._json(r)
+            elif u.path == "/api/vybrat_slozku":
+                self._json({"cesta": _vyber_slozku()})
+            else:
+                self._json({"chyba": "nenalezeno"}, 404)
+        except FileNotFoundError:
+            self._json({"chyba": _("Nenalezeno.")}, 404)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, json.JSONDecodeError) as e:
+            self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
+        except Exception as e:
+            traceback.print_exc()
+            self._json({"chyba": str(e)}, 500)
+
+
+JAZYKY_VZORU = ("cs", "sk", "en", "hu")
+
+
+def _otisk_vzoru(p: Path):
+    """Obsah vzoru bez komentářů a pořadí – pozná, jestli ho uživatel změnil."""
+    try:
+        a = N.nacti_akci(p)
+    except Exception:
+        return None
+    return (N.normalizuj_znacky(a.popisek).split(), a.format_jmena, a.zleva, a.spojka, sorted(a.skupiny), a.tymy,
+            a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi)
+
+
+def _dopln_vzory(jazyk=None):
+    """Vzorové popisky v jazyce aplikace.
+    - Nové vzory se přidají jen jednou (když je uživatel smaže, už se nevrátí).
+    - Při změně jazyka se nezměněné vzory jiného jazyka nahradí vzory nového jazyka."""
+    try:
+        jazyk = jazyk or str(N.nacti_nastaveni().get("JAZYK", "cs")).lower()
+        if jazyk not in JAZYKY_VZORU:
+            jazyk = "cs"
+        koren = N.PROGRAM / "vzory"
+        hotove = {h if "/" in h else f"cs/{h}" for h in str(N.nacti_nastaveni().get("VZORY_PRIDANE", "")).split("|") if h}
+        for f in (koren / "cs").glob("*.txt"):             # české vzory z instalace se počítají jako přidané
+            if (N.AKCE / f.name).exists():
+                hotove.add(f"cs/{f.name}")
+        # 1) nezměněné vzory jiných jazyků pryč
+        for j in JAZYKY_VZORU:
+            if j == jazyk:
+                continue
+            for f in (koren / j).glob("*.txt"):
+                cil = N.AKCE / f.name
+                if cil.exists() and _otisk_vzoru(cil) == _otisk_vzoru(f):
+                    cil.unlink()
+                    hotove.discard(f"{j}/{f.name}")
+        # 2) vzory zvoleného jazyka doplnit
+        for f in sorted((koren / jazyk).glob("*.txt")):
+            klic = f"{jazyk}/{f.name}"
+            if klic not in hotove:
+                cil = N.AKCE / f.name
+                if not cil.exists():
+                    cil.write_bytes(f.read_bytes())
+                hotove.add(klic)
+        N.nastav_hodnotu("VZORY_PRIDANE", "|".join(sorted(hotove)))
+    except OSError:
+        pass
+
+
+def spust_server(port=0):
+    N.vytvor_slozky()
+    _dopln_vzory()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, srv.server_address[1]

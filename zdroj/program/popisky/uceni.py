@@ -1,0 +1,269 @@
+"""Učení – program sám nabízí, co se může naučit.
+
+1. „Kdo je to?“ – neznámé tváře, které se opakují na více fotkách (seskupené podle podoby).
+   Stačí jednou napsat jméno a program ho doplní na všechny ty fotky a naučí se ho.
+2. „Opravené v Photo Mechanicu“ – fotky, u kterých jsi po popsání změnil jména v PM.
+3. „Lidé s málo fotkami“ – ty program pozná hůř; stačí přidat pár fotek.
+"""
+import hashlib
+import json
+
+import cv2
+import numpy as np
+
+from . import kontrola as K
+from .databaze import Databaze, nacti_naucene
+from .i18n import _
+from .nastaveni import ZAZNAMY, normalizuj
+
+PRAH_SHLUKU = 0.5           # podobnost dvou tváří téhož člověka (SFace: stejná osoba obvykle > 0.4)
+MAX_TVARI = 3000
+MAX_ZAZNAMU = 5000
+MIN_FOTEK_OSOBY = 3
+
+
+def _zaznamy(limit=MAX_ZAZNAMU):
+    if not ZAZNAMY.exists():
+        return []
+    soubory = sorted(ZAZNAMY.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+    out = []
+    for p in soubory:
+        try:
+            z = json.loads(p.read_text(encoding="utf-8"))
+            z["id"] = p.stem
+            out.append(z)
+        except Exception:
+            continue
+    return out
+
+
+def _aktivni_model():
+    from . import modely as M
+    try:
+        return M.aktivni_id("tvare")
+    except Exception:
+        return "sface-2021dec"
+
+
+def nezname_shluky(limit=24):
+    """Neznámé tváře seskupené podle podoby – jen ty, které jsou aspoň na 2 různých fotkách."""
+    from .zpracovani import emb_dekod
+    model = _aktivni_model()
+    tvare = []
+    for z in _zaznamy():
+        if z.get("m", "sface-2021dec") != model or not K.cesta_fotky(z).is_file():
+            continue
+        for i, s in enumerate(z.get("subjekty", [])):
+            if s.get("osoba") or s.get("ignorovat") or s.get("uceni_skryt") or not s.get("tvar", True) or "b" not in s:
+                continue
+            if not (s.get("hlavni") or s["b"][2] >= 0.035):
+                continue                                   # malé tváře v pozadí (diváci) nezajímají
+            e = emb_dekod(s.get("e", s.get("emb")))
+            if e is None:
+                continue
+            e = np.asarray(e, np.float32)
+            n = float(np.linalg.norm(e))
+            if n <= 0:
+                continue
+            tvare.append((z["id"], i, e / n, s.get("navrh") or "", z.get("akce", "")))
+            if len(tvare) >= MAX_TVARI:
+                break
+        if len(tvare) >= MAX_TVARI:
+            break
+    # hladové shlukování: každá tvář k nejpodobnějšímu shluku, jinak nový shluk
+    stredy, shluky = [], []
+    for t in tvare:
+        if stredy:
+            podob = np.stack(stredy) @ t[2]
+            j = int(np.argmax(podob))
+            if podob[j] >= PRAH_SHLUKU:
+                shluky[j].append(t)
+                s = np.sum([x[2] for x in shluky[j]], axis=0)
+                stredy[j] = s / (np.linalg.norm(s) or 1)
+                continue
+        stredy.append(t[2])
+        shluky.append([t])
+    db = Databaze()
+    out = []
+    for sh in shluky:
+        fotky = {t[0] for t in sh}
+        if len(fotky) < 2:
+            continue
+        navrhy = [t[3] for t in sh if t[3]]
+        navrh = max(set(navrhy), key=navrhy.count) if navrhy else ""
+        clenove = [[t[0], t[1]] for t in sh][:200]
+        out.append({
+            "id": hashlib.sha1(json.dumps(sorted(clenove)).encode()).hexdigest()[:12],
+            "tvari": len(sh), "fotek": len(fotky), "clenove": clenove, "vzorky": clenove[:5],
+            "navrh": db.osoby[navrh].jmeno if navrh in db.osoby else "",
+            "akce": sorted({t[4] for t in sh if t[4]})[:3],
+        })
+    out.sort(key=lambda x: (-x["fotek"], -x["tvari"]))
+    return out[:limit]
+
+
+def opravene_v_pm(limit=50, max_cteni=300):
+    """Fotky, ve kterých se po popsání změnila jména (opravené v Photo Mechanicu) a program se z nich ještě neučil."""
+    from .metadata import ExifTool
+    db = Databaze()
+    mapa = {k: o.jmeno for k, o in db.osoby.items()}
+    kandidati = []
+    for z in _zaznamy():
+        if z.get("nanecisto"):
+            continue
+        f = K.cesta_fotky(z)
+        try:
+            mt = f.stat().st_mtime
+        except OSError:
+            continue
+        if mt <= float(z.get("cas", 0)) + 2 or z.get("pm_mtime") == mt:
+            continue
+        kandidati.append((z, f, mt))
+        if len(kandidati) >= max_cteni:
+            break
+    if not kandidati:
+        return []
+    out = []
+    et = ExifTool()
+    try:
+        for z, f, mt in kandidati:
+            try:
+                m = et.precti(f)
+            except Exception:
+                continue
+            text = normalizuj(m["popisek"])
+            if text:
+                poz = {k: text.find(k) for k in mapa if k in text}
+            else:
+                poz = {normalizuj(o): i for i, o in enumerate(m["osoby"]) if normalizuj(o) in mapa}
+            finalni = sorted(poz, key=poz.get)
+            program = z.get("nauceno")
+            if program is None:
+                program = [s["osoba"] for s in sorted(z.get("subjekty", []), key=lambda s: s.get("x", 0))
+                           if s.get("osoba") and s.get("hlavni")]
+            if finalni == program or not (finalni or program):
+                z2 = dict(z)
+                z2["pm_mtime"] = mt
+                try:
+                    K._uloz(z2)
+                except OSError:
+                    pass
+                continue
+            out.append({"id": z["id"], "soubor": z.get("soubor", f.name), "akce": z.get("akce", ""),
+                        "program": [mapa.get(k, k) for k in program], "ty": [mapa.get(k, k) for k in finalni]})
+            if len(out) >= limit:
+                break
+    finally:
+        et.zavri()
+    return out
+
+
+def malo_fotek(limit=30):
+    db = Databaze()
+    try:
+        gal = nacti_naucene()
+    except Exception:
+        gal = {}
+    out = []
+    for k, o in db.osoby.items():
+        n = len(o.reference)
+        nauceno = len((gal.get(k) or {}).get("plus", []))
+        if n < MIN_FOTEK_OSOBY and n + nauceno < MIN_FOTEK_OSOBY + 2:
+            out.append({"jmeno": o.jmeno, "skupina": o.skupina, "fotek": n, "nauceno": nauceno})
+    out.sort(key=lambda x: (x["fotek"] + x["nauceno"], x["jmeno"].lower()))
+    return out[:limit], len(out)
+
+
+def souhrn():
+    db = Databaze()
+    try:
+        gal = nacti_naucene()
+    except Exception:
+        gal = {}
+    try:
+        ke_kontrole = len(K.seznam(jen_kontrola=True))
+    except Exception:
+        ke_kontrole = 0
+    return {"osob": len(db.osoby), "fotek": sum(len(o.reference) for o in db.osoby.values()),
+            "nauceno": sum(len(v.get("plus", [])) for v in gal.values()),
+            "omylu": sum(len(v.get("minus", [])) for v in gal.values()), "ke_kontrole": ke_kontrole}
+
+
+def navrhy(s_pm=False):
+    malo, malo_celkem = malo_fotek()
+    return {"souhrn": souhrn(), "nezname": nezname_shluky(), "malo_fotek": malo, "malo_celkem": malo_celkem,
+            "opravene": opravene_v_pm() if s_pm else None}
+
+
+def _over_clenove(clenove):
+    if not isinstance(clenove, list) or not clenove or len(clenove) > 60:
+        raise K.ChybaKontroly(_("Neplatný požadavek."))
+    out = []
+    for c in clenove:
+        if not (isinstance(c, list) and len(c) == 2):
+            raise K.ChybaKontroly(_("Neplatný požadavek."))
+        out.append(("".join(ch for ch in str(c[0]) if ch.isalnum())[:64], int(c[1])))
+    return out
+
+
+def pojmenuj(clenove, jmeno, nova=False, data=None):
+    """Tváře ze shluku přiřadí osobě (u nové ji nejdřív založí). Fotky se rovnou přepíšou jako v Kontrole."""
+    clenove = _over_clenove(clenove)
+    jmeno = " ".join(str(jmeno or "").split())
+    if not jmeno:
+        raise K.ChybaKontroly(_("Napiš jméno."))
+    hotovo = chyb = 0
+    for n, (zid, i) in enumerate(clenove):
+        co = "nova" if (nova and n == 0) else "osoba"
+        try:
+            K.uloz(zid, [{"i": i, "co": co, "jmeno": jmeno, "data": data or {}}])
+            hotovo += 1
+            if co == "nova":
+                nova = False
+        except K.ChybaKontroly as e:
+            if co == "nova":
+                raise
+            chyb += 1
+        except Exception:
+            chyb += 1
+    return {"hotovo": hotovo, "chyb": chyb}
+
+
+def skryj(clenove):
+    """„Nevím / nezajímá mě“ – tváře se v Učení už nenabídnou (fotky se nemění)."""
+    for zid, i in _over_clenove(clenove):
+        try:
+            z = K.nacti(zid)
+            if 0 <= i < len(z.get("subjekty", [])):
+                z["subjekty"][i]["uceni_skryt"] = True
+                K._uloz(z)
+        except Exception:
+            continue
+    return {"ok": True}
+
+
+def vyrez_jpeg(zid, i, strana=128):
+    """Malý náhled jedné tváře ze záznamu (pro kartičku „Kdo je to?“)."""
+    z = K.nacti(zid)
+    subj = z.get("subjekty", [])
+    if not 0 <= int(i) < len(subj) or "b" not in subj[int(i)]:
+        raise K.ChybaKontroly(_("Neplatná tvář."))
+    f = K.cesta_fotky(z)
+    from .zpracovani import je_jpeg
+    if not je_jpeg(f):
+        raise K.ChybaKontroly(_("Fotka už na disku není."))
+    img = cv2.imread(str(f), cv2.IMREAD_REDUCED_COLOR_4)
+    if img is None:
+        raise K.ChybaKontroly(_("Fotka už na disku není."))
+    H, W = img.shape[:2]
+    x, y, w, h = subj[int(i)]["b"]
+    cx, cy, r = (x + w / 2) * W, (y + h / 2) * H, max(w * W, h * H) * 0.85
+    x0, y0, x1, y1 = int(max(0, cx - r)), int(max(0, cy - r)), int(min(W, cx + r)), int(min(H, cy + r))
+    kus = img[y0:y1, x0:x1]
+    if kus.size == 0:
+        raise K.ChybaKontroly(_("Neplatná tvář."))
+    kus = cv2.resize(kus, (strana, round(strana * kus.shape[0] / kus.shape[1])), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", kus, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    if not ok:
+        raise K.ChybaKontroly(_("Neplatná tvář."))
+    return buf.tobytes()

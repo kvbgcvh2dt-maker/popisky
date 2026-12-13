@@ -1,0 +1,688 @@
+"""Automatické sdílení databáze tváří přes SOUKROMÝ repozitář na GitHubu.
+
+Každý kolega má v repozitáři vlastní složku  clenove/<jméno>/  s exportem SVÝCH tváří
+(info.json + části cast-001.bin, cast-002.bin … – GitHub nepřijme soubor nad 100 MB).
+Program:
+  1. stáhne exporty ostatních, které se od minula změnily, a SLOUČÍ je (nic nepřepisuje),
+  2. nahraje svůj export, pokud se od posledního nahrání změnil.
+Fotky převzaté od kolegů se zpět neposílají (repozitář se tak nenafukuje).
+Historie repozitáře se při každém nahrání zkrátí na jeden commit, aby nerostl donekonečna.
+
+Přístupový klíč (fine-grained token jen k tomuto repozitáři, oprávnění Contents: Read and write)
+je v samostatném souboru .sdileni_klic s právy 600 – nikdy se nevypisuje ani neposílá jinam než na api.github.com.
+Do veřejného repozitáře program nic nenahraje.
+"""
+import base64
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from . import nastaveni as N
+from .i18n import _
+
+API = "https://api.github.com"
+CAST = 30 * 1024 * 1024            # velikost jedné části (GitHub: max. 100 MB na soubor)
+MAX_CASTI = 60
+MAX_ODPOVED = 110 * 1024 * 1024    # víc GitHub v jednom souboru nevrátí
+MAX_INFO = 256 * 1024
+SLOZKA = "clenove"
+KLIC = N.KOREN / ".sdileni_klic"
+STAV = N.KOREN / ".aktualizace" / "sdileni.json"
+ZAMEK = threading.Lock()
+
+
+class ChybaSynchronizace(Exception):
+    pass
+
+
+# ------------------------------------------------------------------ nastavení a stav
+def nastaveni():
+    n = N.nacti_nastaveni()
+    return {"repo": str(n.get("SDILENI_REPO", "") or "").strip().strip("/"),
+            "jmeno": cisty_clen(str(n.get("SDILENI_JMENO", "") or "")),
+            "auto": str(n.get("SDILENI_AUTO", "ano")).lower() in ("ano", "a", "yes", "1", "true")}
+
+
+def cisty_clen(s):
+    """Název složky kolegy: písmena (i s diakritikou), číslice, mezera, - a _."""
+    s = re.sub(r"[^\w \-]", "", s, flags=re.UNICODE).strip()
+    return re.sub(r"\s+", " ", s)[:40]
+
+
+def platny_repo(repo):
+    return bool(re.fullmatch(r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}", repo or ""))
+
+
+SLUZBA_KLICENKA = "cz.lukaskabon.popisky"
+UCET_KLICENKA = "sdileni-github"
+_klic_cache = {"v": None}
+
+
+def _klicenka():
+    """macOS Klíčenka (Keychain) přes knihovnu keyring – klíč je šifrovaný a chráněný systémem."""
+    if sys.platform != "darwin":
+        return None
+    try:
+        import keyring
+        k = keyring.get_keyring()
+        if "macOS" not in type(k).__module__ and "macOS" not in type(k).__name__:
+            return None
+        return keyring
+    except Exception:
+        return None
+
+
+def uloz_klic(klic):
+    klic = (klic or "").strip()
+    _klic_cache["v"] = None
+    kr = _klicenka()
+    if not klic:
+        KLIC.unlink(missing_ok=True)
+        if kr:
+            try:
+                kr.delete_password(SLUZBA_KLICENKA, UCET_KLICENKA)
+            except Exception:
+                pass
+        return
+    if not re.fullmatch(r"[A-Za-z0-9_]{20,255}", klic):
+        raise ChybaSynchronizace(_("Přístupový klíč nevypadá správně – zkopíruj ho celý (začíná github_pat_…)."))
+    if kr:
+        try:
+            kr.set_password(SLUZBA_KLICENKA, UCET_KLICENKA, klic)
+            KLIC.unlink(missing_ok=True)            # v Klíčence je bezpečněji než v souboru
+            return
+        except Exception:
+            pass
+    KLIC.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(KLIC, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(klic)
+    os.chmod(KLIC, 0o600)
+
+
+def _klic():
+    if _klic_cache["v"]:
+        return _klic_cache["v"]
+    kr = _klicenka()
+    v = ""
+    if kr:
+        try:
+            v = kr.get_password(SLUZBA_KLICENKA, UCET_KLICENKA) or ""
+        except Exception:
+            v = ""
+    if not v:
+        try:
+            v = KLIC.read_text().strip()
+        except OSError:
+            v = ""
+        if v and kr:                                  # převod ze souboru do Klíčenky
+            try:
+                kr.set_password(SLUZBA_KLICENKA, UCET_KLICENKA, v)
+                KLIC.unlink(missing_ok=True)
+            except Exception:
+                pass
+    _klic_cache["v"] = v or None
+    return v
+
+
+def ma_klic():
+    return bool(_klic())
+
+
+def kde_je_klic():
+    if _klicenka() and not KLIC.exists() and _klic():
+        return "klicenka"
+    return "soubor" if KLIC.exists() else ""
+
+
+def nacti_stav():
+    try:
+        return json.loads(STAV.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+STAV_ZAMEK = threading.RLock()
+_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba")
+
+
+def _uloz_sync_cast(stav):
+    """Synchronizace uloží jen své údaje – opravy/návrhy mezitím přidané z okna se nepřepíšou."""
+    with STAV_ZAMEK:
+        akt = nacti_stav()
+        akt.update({k: stav[k] for k in _MOJE_KLICE if k in stav})
+        _uloz_stav(akt)
+
+
+def _uloz_stav(s):
+    STAV.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STAV.with_suffix(".tmp")
+    tmp.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(STAV)
+
+
+# ------------------------------------------------------------------ osoby, které si fotograf nepřeje sdílet (pokročilé)
+NESDILET = N.KOREN / "nesdilet.json"
+
+
+def nesdilet():
+    try:
+        d = json.loads(NESDILET.read_text(encoding="utf-8"))
+        return [str(x) for x in d if isinstance(x, str)][:5000]
+    except Exception:
+        return []
+
+
+def nastav_nesdilet(jmena):
+    vysl, videno = [], set()
+    for j in jmena or []:
+        j = " ".join(str(j).split())[:120]
+        if j and N.normalizuj(j) not in videno:
+            videno.add(N.normalizuj(j))
+            vysl.append(j)
+    NESDILET.write_text(json.dumps(sorted(vysl, key=N.normalizuj), ensure_ascii=False, indent=1), encoding="utf-8")
+    return vysl
+
+
+def je_nesdileny(*jmena):
+    ns = {N.normalizuj(x) for x in nesdilet()}
+    return any(N.normalizuj(str(j)) in ns for j in jmena if j)
+
+
+def prejmenuj_v_nesdilenych(stare, nove):
+    ns = nesdilet()
+    if any(N.normalizuj(x) == N.normalizuj(stare) for x in ns):
+        nastav_nesdilet([nove if N.normalizuj(x) == N.normalizuj(stare) else x for x in ns])
+
+
+# ------------------------------------------------------------------ GitHub API
+def _pozadavek(metoda, cesta, data=None, raw=False):
+    """Jeden požadavek na GitHub API. Vrací dict (JSON) nebo bytes (raw=True)."""
+    klic = _klic()
+    if not klic:
+        raise ChybaSynchronizace(_("Chybí přístupový klíč ke sdílené databázi."))
+    hl = {"Authorization": f"Bearer {klic}", "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "Popisky", "Accept": "application/vnd.github.raw" if raw else "application/vnd.github+json"}
+    telo = None
+    if data is not None:
+        telo = json.dumps(data).encode()
+        hl["Content-Type"] = "application/json"
+    req = urllib.request.Request(API + cesta, data=telo, method=metoda, headers=hl)
+    try:
+        from .sit import otevri
+        with otevri(req, timeout=300, povolene_hosty={"api.github.com"}) as r:
+            b = r.read(MAX_ODPOVED + 1)
+        if len(b) > MAX_ODPOVED:
+            raise ChybaSynchronizace(_("Soubor je pro GitHub příliš velký."))
+        from .statistiky import pricti
+        pricti(nahrano_b=len(telo or b""), stazeno_b=len(b))
+    except urllib.error.HTTPError as e:
+        raise _chyba_http(e.code, e.read()[:500])
+    except (urllib.error.URLError, OSError) as e:
+        raise ChybaSynchronizace(_("GitHub není dostupný ({e}). Zkusím to později.", e=getattr(e, "reason", e)))
+    return b if raw else (json.loads(b) if b else {})
+
+
+def _chyba_http(kod, telo=b""):
+    if kod == 401:
+        return ChybaSynchronizace(_("Přístupový klíč je neplatný nebo mu vypršela platnost."))
+    if kod == 404:
+        return ChybaSynchronizace(_("Repozitář nenalezen, nebo k němu klíč nemá přístup."))
+    if kod == 403:
+        if b"rate limit" in telo.lower():
+            return ChybaSynchronizace(_("GitHub dočasně omezil počet požadavků. Zkusím to později."))
+        return ChybaSynchronizace(_("Klíč nemá oprávnění zapisovat do repozitáře (Contents: Read and write)."))
+    if kod == 422 and b"too large" in telo.lower():
+        return ChybaSynchronizace(_("Soubor je pro GitHub příliš velký."))
+    return ChybaSynchronizace(_("GitHub vrátil chybu {k}.", k=kod))
+
+
+def _repo_cesta(repo):
+    return f"/repos/{repo}"
+
+
+def over_pristup(repo=None):
+    """Ověří klíč a repozitář. Repozitář MUSÍ být soukromý."""
+    repo = repo or nastaveni()["repo"]
+    if not platny_repo(repo):
+        raise ChybaSynchronizace(_("Zadej repozitář ve tvaru uživatel/název."))
+    info = _pozadavek("GET", _repo_cesta(repo))
+    if not info.get("private"):
+        raise ChybaSynchronizace(_("Repozitář je VEŘEJNÝ – sdílení databáze je zastaveno. Nastav ho na GitHubu jako soukromý (Private)."))
+    prava = info.get("permissions") or {}
+    if prava and not prava.get("push"):
+        raise ChybaSynchronizace(_("Klíč nemá oprávnění zapisovat do repozitáře (Contents: Read and write)."))
+    return {"repo": info.get("full_name", repo), "vetev": info.get("default_branch") or "main"}
+
+
+def _hlava(repo, vetev):
+    ref = _pozadavek("GET", f"{_repo_cesta(repo)}/git/ref/heads/{vetev}")
+    commit = ref["object"]["sha"]
+    c = _pozadavek("GET", f"{_repo_cesta(repo)}/git/commits/{commit}")
+    return commit, c["tree"]["sha"]
+
+
+def _strom(repo, strom_sha):
+    t = _pozadavek("GET", f"{_repo_cesta(repo)}/git/trees/{strom_sha}?recursive=1")
+    return {e["path"]: e for e in t.get("tree", []) if e.get("type") == "blob"}
+
+
+def _blob(repo, sha):
+    return _pozadavek("GET", f"{_repo_cesta(repo)}/git/blobs/{sha}", raw=True)
+
+
+def clenove(repo=None):
+    """Seznam kolegů ve sdíleném repozitáři: {jméno: info.json}."""
+    p = over_pristup(repo)
+    _c, strom = _hlava(p["repo"], p["vetev"])
+    soubory = _strom(p["repo"], strom)
+    out = {}
+    for cesta, e in soubory.items():
+        casti = cesta.split("/")
+        if len(casti) == 3 and casti[0] == SLOZKA and casti[2] == "info.json":
+            try:
+                out[casti[1]] = json.loads(_blob(p["repo"], e["sha"]))
+            except Exception:
+                continue
+    return out
+
+
+# ------------------------------------------------------------------ evidence převzatých souborů
+def _soubory_db():
+    from .databaze import VYREZY
+    out = set()
+    for koren in (N.TVARE, VYREZY):
+        if koren.exists():
+            for f in koren.rglob("*"):
+                if f.is_file():
+                    out.add(str(f.relative_to(N.DATABAZE)))
+    return out
+
+
+def _otisk_zdroju(cizi):
+    """Rychlý otisk mých dat (cesty, velikosti, časy změn) – jestli je co nahrávat."""
+    from .databaze import NAUCENE
+    h = hashlib.sha256()
+    for rel in sorted(_soubory_db() - cizi):
+        p = N.DATABAZE / rel
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        h.update(f"{rel}|{st.st_size}|{int(st.st_mtime)}\n".encode())
+    h.update(("nesdilet:" + "|".join(sorted(N.normalizuj(x) for x in nesdilet()))).encode())
+    for d in (N.SOUPISKY, NAUCENE):
+        if d.exists():
+            for p in sorted(d.glob("*")):
+                if p.is_file():
+                    st = p.stat()
+                    h.update(f"{p.name}|{st.st_size}|{int(st.st_mtime)}\n".encode())
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ hlavní běh
+def synchronizovat(hlaseni=print, vynutit=False):
+    """Stáhne a sloučí změny kolegů, pak nahraje svoje. Vrací souhrn."""
+    if not ZAMEK.acquire(blocking=False):
+        raise ChybaSynchronizace(_("Synchronizace už běží."))
+    try:
+        return _synchronizovat(hlaseni, vynutit)
+    finally:
+        ZAMEK.release()
+
+
+MAX_MALY = 64 * 1024
+
+
+def _sprava_faze(repo, vetev, nas, hlaseni):
+    from . import opravy as O
+    from . import spravci as SP
+    _c, strom_sha = _hlava(repo, vetev)
+    soubory = _strom(repo, strom_sha)
+
+    def maly_json(e):
+        raw = _blob(repo, e["sha"])
+        if len(raw) > MAX_MALY:
+            raise ValueError
+        d = json.loads(raw)
+        if not isinstance(d, dict):
+            raise ValueError
+        return d
+
+    # seznam správců (platí jen podepsaný a novější)
+    if SP.SOUBOR_REPO in soubory:
+        try:
+            vzdaleny = maly_json(soubory[SP.SOUBOR_REPO])
+            with STAV_ZAMEK:
+                cekam = nacti_stav().get("k_odeslani", {}).get(SP.SOUBOR_REPO)
+            if cekam:
+                muj = json.loads(cekam)
+                if int(vzdaleny.get("verze", 0)) >= int(muj.get("verze", 0)) and vzdaleny.get("podpis") != muj.get("podpis"):
+                    # jiný správce mezitím změnil seznam – platí jeho verze, moji změnu je třeba zopakovat
+                    with STAV_ZAMEK:
+                        st = nacti_stav()
+                        st.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
+                        _uloz_stav(st)
+                    if SP.prijmi(vzdaleny, i_stejnou=True):
+                        hlaseni(_("⚠️ Seznam správců mezitím změnil jiný správce – svou změnu zopakuj."))
+            elif SP.prijmi(vzdaleny):
+                hlaseni(_("🔑 Seznam správců aktualizován."))
+        except Exception:
+            pass
+    with STAV_ZAMEK:
+        s = nacti_stav()
+        znama = set(s.get("opravy", {})) | set(s.get("opravy_neplatne", []))
+    # opravy – stahují se jen nové (id je v názvu souboru)
+    nove = []
+    for cesta, e in soubory.items():
+        if cesta.startswith("opravy/") and cesta.endswith(".json"):
+            oid = cesta.rsplit("-", 1)[-1][:-5]
+            if oid in znama:
+                continue
+            try:
+                nove.append(maly_json(e))
+            except Exception:
+                continue
+    if nove:
+        with STAV_ZAMEK:
+            O.zpracuj_z_repa(nove, hlaseni)
+    # návrhy a žádosti (pro správce v okně)
+    navrhy, zadosti = {}, {}
+    for cesta, e in soubory.items():
+        try:
+            if cesta.startswith("navrhy/") and cesta.endswith(".json"):
+                d = maly_json(e)
+                if O._platna_data(d.get("typ"), d.get("data")) and isinstance(d.get("id"), str):
+                    navrhy[d["id"]] = {k: d.get(k) for k in ("id", "typ", "data", "kdo", "kdy")}
+            elif cesta.startswith("zadosti/") and cesta.endswith(".json"):
+                d = maly_json(e)
+                SP._verejny_z_b64(d.get("klic", ""))
+                zadosti[str(d.get("jmeno", ""))[:60]] = {"jmeno": str(d.get("jmeno", ""))[:60], "klic": d["klic"],
+                                                         "kdy": str(d.get("kdy", ""))[:20]}
+        except Exception:
+            continue
+    with STAV_ZAMEK:
+        s = nacti_stav()
+        s["navrhy"] = navrhy
+        s["zadosti"] = {k: v for k, v in zadosti.items() if v["klic"] not in SP.duveryhodne_klice()}
+        fronta = s.get("k_odeslani", {})
+        # moje návrhy, které už v repozitáři nejsou (schválené / zamítnuté) a nečekají na odeslání, zapomenout
+        for nid in list(s.get("moje_navrhy", {})):
+            if nid not in navrhy and f"navrhy/{nid}.json" not in fronta:
+                s["moje_navrhy"].pop(nid)
+        _uloz_stav(s)
+    # odeslání čekajících oprav, návrhů, žádostí a seznamu správců
+    if fronta:
+        obsah = {k: (v.encode("utf-8") if isinstance(v, str) else None) for k, v in fronta.items()}
+        if SP.SOUBOR_REPO in obsah and obsah[SP.SOUBOR_REPO] is None:
+            obsah.pop(SP.SOUBOR_REPO)
+        zapis_do_repa(repo, vetev, obsah, f"Popisky: opravy a správa – {nas['jmeno']}")
+        with STAV_ZAMEK:
+            s = nacti_stav()
+            for k in obsah:
+                if s.get("k_odeslani", {}).get(k, "×") == fronta.get(k, "×"):
+                    s["k_odeslani"].pop(k, None)
+            _uloz_stav(s)
+        hlaseni(_("⬆️ Odesláno oprav a návrhů: {n}", n=len(obsah)))
+
+
+def _synchronizovat(hlaseni, vynutit):
+    from .sdileni import ChybaSdileni, export_databaze, sloucit
+    nas = nastaveni()
+    if not nas["repo"]:
+        raise ChybaSynchronizace(_("Nejdřív vyplň sdílený repozitář."))
+    if not nas["jmeno"]:
+        raise ChybaSynchronizace(_("Nejdřív vyplň své jméno pro sdílení."))
+    p = over_pristup(nas["repo"])
+    repo, vetev = p["repo"], p["vetev"]
+    with STAV_ZAMEK:
+        stav = nacti_stav()
+        if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
+            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti"):
+                stav.pop(k, None)
+            stav["repo"] = repo
+            _uloz_stav(stav)
+
+    # ---------- 0) správci, opravy, návrhy, žádosti (a odeslání mých čekajících)
+    _sprava_faze(repo, vetev, nas, hlaseni)
+    stav = nacti_stav()
+    stazeno = stav.setdefault("stazeno", {})
+    cizi = set(stav.get("cizi", []))
+    souhrn = {"stazeno_od": [], "nove_osoby": 0, "nove_fotky": 0, "nahrano": False, "velikost": 0, "rozdily": []}
+
+    # ---------- 1) stáhnout kolegy
+    otisk_pred = _otisk_zdroju(cizi)
+    _c, strom_sha = _hlava(repo, vetev)
+    soubory = _strom(repo, strom_sha)
+    for cesta, e in sorted(soubory.items()):
+        cc = cesta.split("/")
+        if len(cc) != 3 or cc[0] != SLOZKA or cc[2] != "info.json" or cc[1] == nas["jmeno"]:
+            continue
+        clen = cc[1]
+        if cisty_clen(clen) != clen:
+            continue
+        try:
+            raw = _blob(repo, e["sha"])
+            if len(raw) > MAX_INFO:
+                raise ValueError
+            info = json.loads(raw)
+            if not isinstance(info, dict) or not isinstance(info.get("casti"), list):
+                raise ValueError
+        except Exception:
+            hlaseni(_("⚠️ {c}: poškozený záznam – přeskočeno.", c=clen))
+            continue
+        if not vynutit and stazeno.get(clen) == info.get("otisk"):
+            continue
+        casti = info.get("casti") or []
+        if (not casti or len(casti) > MAX_CASTI or not all(isinstance(c, dict) for c in casti)
+                or sum(int(c.get("velikost", 0) or 0) for c in casti) > MAX_CASTI * CAST):
+            hlaseni(_("⚠️ {c}: poškozený záznam – přeskočeno.", c=clen))
+            continue
+        hlaseni(_("⬇️ Stahuji databázi od: {c}", c=clen))
+        with tempfile.TemporaryDirectory() as tmpd:
+            zipcesta = Path(tmpd) / "db.zip"
+            ok = True
+            with open(zipcesta, "wb") as f:
+                for c in casti:
+                    nazev = Path(str(c.get("nazev", ""))).name
+                    e2 = soubory.get(f"{SLOZKA}/{clen}/{nazev}")
+                    if not e2:
+                        ok = False
+                        break
+                    data = _blob(repo, e2["sha"])
+                    if hashlib.sha256(data).hexdigest() != c.get("sha256"):
+                        ok = False
+                        break
+                    f.write(data)
+            if not ok:
+                hlaseni(_("⚠️ {c}: neúplná data (kolega možná právě nahrává) – zkusím příště.", c=clen))
+                continue
+            pred = _soubory_db()
+            try:
+                from .opravy import filtr
+                prevod, zahodit_tvar = filtr()
+                r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
+            except ChybaSdileni as ex:
+                hlaseni(f"⚠️ {clen}: {ex}")
+                continue
+            cizi |= _soubory_db() - pred
+        stazeno[clen] = info.get("otisk")
+        souhrn["stazeno_od"].append(clen)
+        souhrn["nove_osoby"] += len(r["nove_osoby"])
+        souhrn["nove_fotky"] += r["nove_fotky"]
+        souhrn["rozdily"] += r["rozdily"]
+        hlaseni(_("✅ {c}: nových osob {o}, nových fotek {f}.", c=clen, o=len(r["nove_osoby"]), f=r["nove_fotky"]))
+    cizi &= _soubory_db()                               # smazané soubory už nesledovat
+    stav["cizi"] = sorted(cizi)
+    _uloz_sync_cast(stav)
+    # změny, které přinesli jen kolegové (soupisky, doplněné údaje), nejsou důvod znovu nahrávat
+    if souhrn["stazeno_od"] and stav.get("nahrany_otisk") == otisk_pred:
+        stav["nahrany_otisk"] = _otisk_zdroju(cizi)
+        _uloz_sync_cast(stav)
+
+    # ---------- 2) nahrát svoje
+    otisk = _otisk_zdroju(cizi)
+    moje = f"{SLOZKA}/{nas['jmeno']}/"
+    moje_v_repu = {k: v for k, v in soubory.items() if k.startswith(moje)}
+    if not vynutit and stav.get("nahrany_otisk") == otisk and f"{moje}info.json" in moje_v_repu:
+        hlaseni(_("Moje databáze se od posledního nahrání nezměnila."))
+    else:
+        with tempfile.TemporaryDirectory() as tmpd:
+            zipcesta, pocty = export_databaze(cil_slozka=tmpd, nazev="db.zip",
+                                              vynechat={N.DATABAZE / c for c in cizi}, bez_osob=nesdilet())
+            data = Path(zipcesta).read_bytes()
+        if not (pocty["fotek"] or pocty.get("vyrezu") or pocty.get("hracu")):
+            hlaseni(_("Nemám zatím žádné vlastní tváře k nahrání."))
+        else:
+            souhrn["velikost"] = len(data)
+            casti = [data[i:i + CAST] for i in range(0, len(data), CAST)]
+            if len(casti) > MAX_CASTI:
+                raise ChybaSynchronizace(_("Databáze je na sdílení příliš velká."))
+            hlaseni(_("⬆️ Nahrávám svou databázi ({m} MB)…", m=round(len(data) / 1e6, 1)))
+            _nahraj(repo, vetev, nas["jmeno"], casti, otisk, pocty)
+            stav["nahrany_otisk"] = otisk
+            souhrn["nahrano"] = True
+            hlaseni(_("✅ Nahráno: osob {o}, fotek {f}.", o=pocty["osob"], f=pocty["fotek"]))
+    stav["posledni"] = time.time()
+    stav["chyba"] = ""
+    _uloz_sync_cast(stav)
+    # ---------- 3) statistiky využití (jen počty) – nejvýš jednou za pár hodin
+    from . import statistiky as ST
+    ST.pricti(synchronizaci=1)
+    if ST.je_cas_nahrat(vynutit):
+        try:
+            data = json.dumps(ST.souhrn_pro_sdileni(nas["jmeno"]), ensure_ascii=False).encode("utf-8")
+            zapis_do_repa(repo, vetev, {f"statistiky/{nas['jmeno']}.json": data}, f"Popisky: statistiky – {nas['jmeno']}")
+            ST.nahrano()
+        except ChybaSynchronizace:
+            pass
+    return souhrn
+
+
+_STAT_CACHE = {"t": 0.0, "d": None}
+
+
+def statistiky_tymu(obnovit=False):
+    """Přehled využití za celý tým (pro správce). Výsledek se drží 5 minut."""
+    from . import statistiky as ST
+    if not obnovit and _STAT_CACHE["d"] is not None and time.time() - _STAT_CACHE["t"] < 300:
+        return _STAT_CACHE["d"]
+    nas = nastaveni()
+    if not nas["repo"] or not ma_klic():
+        raise ChybaSynchronizace(_("Sdílení není nastavené – otevři Databáze → Sdílení."))
+    p = over_pristup(nas["repo"])
+    _c, strom_sha = _hlava(p["repo"], p["vetev"])
+    soubory = _strom(p["repo"], strom_sha)
+
+    def nacti_json(e):
+        raw = _blob(p["repo"], e["sha"])
+        if len(raw) > MAX_MALY:
+            raise ValueError
+        d = json.loads(raw)
+        if not isinstance(d, dict):
+            raise ValueError
+        return d
+    d = ST.prehled_z_repa(soubory, nacti_json)
+    _STAT_CACHE.update(t=time.time(), d=d)
+    return d
+
+
+def zapis_do_repa(repo, vetev, soubory, zprava, smazat_s_predponou=None):
+    """Zapíše do repozitáře několik souborů najednou (bytes = obsah, None = smazat).
+    smazat_s_predponou: smaže i ostatní soubory s touto předponou (např. staré části mé databáze).
+    Historie se nehromadí (commit bez předka); souběžný zápis jiného kolegy se pozná a zopakuje."""
+    rp = _repo_cesta(repo)
+    bloby = {}
+    for cesta, obsah in soubory.items():
+        if obsah is None:
+            continue
+        b = _pozadavek("POST", f"{rp}/git/blobs", {"content": base64.b64encode(obsah).decode(), "encoding": "base64"})
+        bloby[cesta] = b["sha"]
+    for pokus in range(4):
+        hlava, strom_sha = _hlava(repo, vetev)
+        stavajici = _strom(repo, strom_sha)
+        smazat = {k for k, v in soubory.items() if v is None and k in stavajici}
+        if smazat_s_predponou:
+            smazat |= {k for k in stavajici if k.startswith(smazat_s_predponou) and k not in bloby}
+        if not bloby and not smazat:
+            return
+        polozky = [{"path": k, "mode": "100644", "type": "blob", "sha": None} for k in sorted(smazat)]
+        polozky += [{"path": k, "mode": "100644", "type": "blob", "sha": s_} for k, s_ in bloby.items()]
+        strom = _pozadavek("POST", f"{rp}/git/trees", {"base_tree": strom_sha, "tree": polozky})
+        commit = _pozadavek("POST", f"{rp}/git/commits", {"message": zprava, "tree": strom["sha"], "parents": []})
+        if _hlava(repo, vetev)[0] != hlava:            # mezitím zapisoval někdo jiný → znovu
+            time.sleep(2 + pokus * 3)
+            continue
+        _pozadavek("PATCH", f"{rp}/git/refs/heads/{vetev}", {"sha": commit["sha"], "force": True})
+        return
+    raise ChybaSynchronizace(_("Do repozitáře zrovna nahrává někdo jiný. Zkusím to později."))
+
+
+def _nahraj(repo, vetev, jmeno, casti, otisk, pocty):
+    info = {"casti": [], "otisk": hashlib.sha256(b"".join(casti)).hexdigest(), "zdroj": otisk,
+            "datum": time.strftime("%Y-%m-%d %H:%M"), "verze_programu": _verze(), "pocty": pocty}
+    moje = f"{SLOZKA}/{jmeno}/"
+    soubory = {}
+    for i, kus in enumerate(casti, 1):
+        nazev = f"cast-{i:03d}.bin"
+        soubory[moje + nazev] = kus
+        info["casti"].append({"nazev": nazev, "sha256": hashlib.sha256(kus).hexdigest(), "velikost": len(kus)})
+    soubory[moje + "info.json"] = json.dumps(info, ensure_ascii=False, indent=1).encode("utf-8")
+    zapis_do_repa(repo, vetev, soubory, f"Popisky: databáze – {jmeno}", smazat_s_predponou=moje)
+
+
+def _verze():
+    try:
+        return (N.KOREN / "program" / "verze.txt").read_text().strip()
+    except OSError:
+        return ""
+
+
+# ------------------------------------------------------------------ automatika
+def nastaveno():
+    nas = nastaveni()
+    return bool(nas["auto"] and nas["repo"] and nas["jmeno"] and ma_klic())
+
+
+def je_cas():
+    """Stáhnout změny kolegů: každých SDILENI_MINUT minut (výchozí 15)."""
+    if not nastaveno():
+        return False
+    minut = max(5.0, float(N.nacti_nastaveni().get("SDILENI_MINUT", 15) or 15))
+    return time.time() - float(nacti_stav().get("posledni_pokus", 0)) >= minut * 60
+
+
+def mam_zmeny():
+    """Změnilo se u mě od posledního nahrání něco, co patří kolegům (nové tváře, soupisky, naučené)?"""
+    if not nastaveno():
+        return False
+    st = nacti_stav()
+    if not st.get("nahrany_otisk"):
+        return any(N.TVARE.rglob("*.jpg")) if N.TVARE.exists() else False
+    return _otisk_zdroju(set(st.get("cizi", []))) != st.get("nahrany_otisk")
+
+
+def automaticky(hlaseni=lambda *_a: None, vynutit=False):
+    """Volá se na pozadí; chyby jen zapíše do stavu."""
+    if not vynutit and not je_cas():
+        return None
+    if not nastaveno():
+        return None
+    s = nacti_stav()
+    s["posledni_pokus"] = time.time()
+    _uloz_stav(s)
+    try:
+        return synchronizovat(hlaseni)
+    except ChybaSynchronizace as e:
+        s = nacti_stav()
+        s["chyba"] = str(e)
+        _uloz_stav(s)
+        return None

@@ -1,0 +1,102 @@
+[
+ {
+  "verze": "1.6.0",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Světlý / tmavý vzhled – přepínač vlevo dole.\n• Nové Učení: program sám najde opakující se neznámé tváře („Kdo je to?“) – stačí napsat jméno a doplní ho do všech fotek; najde fotky opravené v Photo Mechanicu a lidi s málo fotkami.\n• Sekce Správa v levém panelu se ukáže jen správcům; žádost o správcovství je v Nastavení a po schválení aplikace nabídne restart.\n• Statistiky pro správce: popsané fotky, poznané tváře, opravy, přenesená data po týdnech a měsících, verze programu u kolegů.\n• Vzorové popisky, výchozí popisek, spojky a datum v jazyce aplikace (i maďarsky a anglicky).\n• Další pole z .XMP šablony (Headline, Sublocation, Job ID…) se načtou a zapisují; jde je i přidat ručně.\n• Místo na disku: přehled a tlačítko Uvolnit místo; program po aktualizaci sám smaže předchozí verzi a zbytečnosti. Zálohy jsou lépe komprimované.",
+   "en": "• Light / dark appearance – switch at the bottom left.\n• New Learning: the app finds recurring unknown faces (“Who is it?”) – type the name once and it's added to all photos; it also finds photos corrected in Photo Mechanic and people with few photos.\n• The Administration section is visible only to administrators; the request is in Settings and the app offers a restart after approval.\n• Statistics for administrators: captioned photos, recognised faces, fixes, data transferred per week and month, colleagues' app versions.\n• Template captions, default caption, joining words and dates in the app language.\n• Extra fields from .XMP templates (Headline, Sublocation, Job ID…) are loaded and written; you can also add them manually.\n• Disk space overview and Free up space; the app removes the previous version after an update. Better compressed backups.",
+   "sk": "• Svetlý / tmavý vzhľad – prepínač vľavo dole.\n• Nové Učenie: program sám nájde opakujúce sa neznáme tváre („Kto je to?“), fotky opravené v Photo Mechanicu a ľudí s málo fotkami.\n• Sekcia Správa je viditeľná len správcom; žiadosť o správcovstvo je v Nastaveniach, po schválení aplikácia ponúkne reštart.\n• Štatistiky pre správcov.\n• Vzorové popisy a dátum v jazyku aplikácie.\n• Ďalšie polia zo šablóny .XMP (Headline, Sublocation, Job ID…).\n• Miesto na disku a tlačidlo Uvoľniť miesto; lepšie komprimované zálohy.",
+   "hu": "• Világos / sötét megjelenés – bal lent.\n• Új Tanulás: a program megtalálja az ismétlődő ismeretlen arcokat („Ki ez?”), a Photo Mechanicben javított fotókat és a kevés fotóval rendelkezőket.\n• A Kezelés rész csak a kezelőknek látszik; a kérés a Beállításokban van, jóváhagyás után az alkalmazás újraindítást ajánl.\n• Statisztika a kezelőknek.\n• Minta képaláírások és dátum az alkalmazás nyelvén (magyarul is).\n• További mezők az .XMP sablonból (Headline, Sublocation, Job ID…).\n• Lemezterület áttekintése és Hely felszabadítása; jobban tömörített mentések."
+  }
+ },
+ {
+  "verze": "1.5.0",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• „Akce“ se teď jmenuje „Upravit popisek“.\n• Značky v popisku <JMENA>, <DATUM>, <MESTO> – styl (<>, %%, ##) zvolíš nahoře v editoru, staré popisky fungují dál.\n• Nové formáty jmen: „Jan Novák z HC Vítkovice Ridera“ a Vlastní (napíšeš si sám, např. primátor <jmeno> (<strana>)).\n• Nový vzor Reportáž.\n• Klíčová slova jsou v Údajích do fotky, nově i Special Instructions.\n• Boxy jde sbalit (▾) a přetáhnout jinam (⋮⋮) – rozložení se pamatuje.\n• Okno se otevře na ~90 % obrazovky a pamatuje si velikost i polohu.\n• Popsat fotky: jasné kroky 1 Načíst a rozpoznat → 2 Zapsat popisky.\n• Správci mají vlastní položku Editace databáze.\n• Nastavení: Restartovat aplikaci, Výchozí nastavení a 📖 Návod ve všech jazycích.\n• Upřesněné texty o tom, co se sdílí (databáze lidí ano, fotky a popisky ne).",
+   "en": "• “Events” are now “Edit caption”.\n• Placeholders <JMENA>, <DATUM>, <MESTO> – choose the style (<>, %%, ##) in the editor; old captions still work.\n• New name formats: “Jan Novák from club” and Custom.\n• New Reportage template.\n• Keywords moved to Photo fields, plus Special Instructions.\n• Boxes can be collapsed and moved; the layout is remembered.\n• The window opens at ~90 % of the screen and remembers its size.\n• Caption photos: clear steps 1 Load and recognise → 2 Write captions.\n• Administrators have their own Database editing page.\n• Settings: Restart, Default settings and 📖 Manual in all languages.\n• Clearer texts on what is shared (people database yes, photos and captions no).",
+   "sk": "• „Akcie“ sa teraz volajú „Upraviť popis“.\n• Značky <JMENA>, <DATUM>, <MESTO> – štýl (<>, %%, ##) zvolíš v editore, staré popisy fungujú ďalej.\n• Nové formáty mien: „Jan Novák z klubu“ a Vlastný.\n• Nový vzor Reportáž.\n• Kľúčové slová sú v Údajoch do fotky, novo aj Special Instructions.\n• Boxy sa dajú zbaliť a presunúť, rozloženie sa pamätá.\n• Okno sa otvorí na ~90 % obrazovky a pamätá si veľkosť.\n• Popísať fotky: jasné kroky 1 Načítať a rozpoznať → 2 Zapísať popisy.\n• Správcovia majú vlastnú položku Editácia databázy.\n• Nastavenia: Reštart, Predvolené nastavenia a 📖 Návod vo všetkých jazykoch.",
+   "hu": "• Az „Események“ neve mostantól „Képaláírás szerkesztése“.\n• Jelölők <JMENA>, <DATUM>, <MESTO> – a stílus (<>, %%, ##) a szerkesztőben választható.\n• Új névformátumok: „Jan Novák klubból“ és Egyéni.\n• Új Riport minta.\n• Kulcsszavak a Fotóadatoknál, új: Special Instructions.\n• A dobozok összecsukhatók és áthelyezhetők.\n• Az ablak a képernyő ~90 %-án nyílik és megjegyzi a méretét.\n• Fotók feliratozása: 1. Betöltés és felismerés → 2. Feliratok beírása.\n• A kezelőknek saját Adatbázis szerkesztése oldaluk van.\n• Beállítások: Újraindítás, Alapbeállítások és 📖 Útmutató minden nyelven."
+  }
+ },
+ {
+  "verze": "1.4.0",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Nová záložka Databáze → Správa: hlavní správce + zástupci; opravy správců (přejmenování, sloučení, smazání osoby či tváře) se provedou u všech; ostatní posílají návrhy ke schválení; historie s možností vrátit. Vše chráněné digitálním podpisem.\n• Hledání duplicit (bez diakritiky, obráceně, překlepy + porovnání tváří) a sloučení osob.\n• „Nemyslíš…?“ při zakládání osoby.\n• Pokročilé: osoby, které nechceš sdílet.\n• Oprava: chybný požadavek už nemůže zablokovat popisování.",
+   "en": "• New tab Database → Management: main administrator + deputies; administrators' fixes (rename, merge, delete person or face) apply for everyone; others send proposals; history with undo. Protected by digital signatures.\n• Duplicate finder (no diacritics, reversed, typos + face comparison) and merging people.\n• “Did you mean…?” when adding a person.\n• Advanced: people you don't want to share.\n• Fix: a bad request can no longer block captioning.",
+   "sk": "• Nová záložka Databáza → Správa: hlavný správca + zástupcovia; opravy správcov sa vykonajú u všetkých; ostatní posielajú návrhy; história s možnosťou vrátiť. Chránené digitálnym podpisom.\n• Hľadanie duplicít a zlúčenie osôb.\n• „Nemyslíš…?“ pri zakladaní osoby.\n• Pokročilé: osoby, ktoré nechceš zdieľať.",
+   "hu": "• Új fül Adatbázis → Kezelés: fő kezelő + helyettesek; a kezelők javításai mindenkinél érvényesek; mások javaslatot küldenek; előzmények visszavonással. Digitális aláírással védve.\n• Duplikátumkeresés és személyek összevonása.\n• „Erre gondoltál…?” új személynél.\n• Haladó: nem megosztott személyek."
+  }
+ },
+ {
+  "verze": "1.3.3",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Zabezpečení: přístupový klíč ke sdílení v Klíčence macOS, ochrana proti zip bombám a obřím obrázkům, zpracují se jen skutečné JPEGy (bez odkazů), soukromé složky jen pro tvůj účet, adresa aktualizací jen https.\n• Odolnost: všechna rozhraní otestovaná zlomyslnými daty, knihovny bez známých zranitelností.\n• Prázdný soubor (např. ještě nahrávaný přes FTP) se přeskočí a zpracuje později.",
+   "en": "• Security: sharing token in the macOS Keychain, protection against zip bombs and huge images, only real JPEGs are processed (no symlinks), private folders for your account only, update address https only.\n• Robustness: all interfaces tested with malicious data, libraries without known vulnerabilities.\n• An empty file (e.g. still uploading via FTP) is skipped and processed later.",
+   "sk": "• Zabezpečenie: kľúč k zdieľaniu v Kľúčenke macOS, ochrana proti zip bombám a obrovským obrázkom, spracujú sa len skutočné JPEGy, súkromné priečinky len pre tvoj účet, adresa aktualizácií len https.\n• Odolnosť: všetky rozhrania otestované škodlivými dátami.\n• Prázdny súbor sa preskočí a spracuje neskôr.",
+   "hu": "• Biztonság: a megosztási token a macOS Kulcskarikában, védelem zip-bombák és óriási képek ellen, csak valódi JPEG-ek, privát mappák csak a te fiókodnak, frissítési cím csak https.\n• Ellenállóság: minden felület rosszindulatú adatokkal tesztelve.\n• Az üres fájl kimarad, és később dolgozódik fel."
+  }
+ },
+ {
+  "verze": "1.3.2",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Sdílená databáze se synchronizuje při každém spuštění, každých 15 minut, do minuty po tvé změně a při zavření aplikace.\n• Vlevo dole „☁️ Synchronizováno…“ – kliknutím synchronizuješ hned.\n• Záloha databáze jedním tlačítkem, automatická denní záloha a obnova ze zálohy (Databáze → Sdílení).",
+   "en": "• The shared database syncs at every start, every 15 minutes, within a minute of your change and when the app closes.\n• Bottom left “☁️ Synced…” – click to sync immediately.\n• One-click database backup, automatic daily backup and restore (Database → Sharing).",
+   "sk": "• Zdieľaná databáza sa synchronizuje pri každom spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení.\n• Vľavo dole „☁️ Synchronizované…“ – klikom synchronizuješ hneď.\n• Záloha databázy jedným tlačidlom, automatická denná záloha a obnova.",
+   "hu": "• A közös adatbázis szinkronizál indításkor, 15 percenként, a változás után egy percen belül és bezáráskor.\n• Bal lent „☁️ Szinkronizálva…” – kattintásra azonnal szinkronizál.\n• Adatbázis mentése egy gombbal, napi automatikus mentés és visszaállítás."
+  }
+ },
+ {
+  "verze": "1.3.1",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Dva kroky: „1 · Načíst fotky“ jen rozpozná, kdo je na fotkách (nic nezapíše) → zkontroluješ v Kontrole → „2 · Popsat fotky“ zapíše popisky i s opravami.\n• Klik na cestu u Fotek otevře výběr složky.\n• Srozumitelnější volba „Popsat i fotky, které už program jednou popsal“.",
+   "en": "• Two steps: “1 · Load photos” only recognises who is in the photos (writes nothing) → review → “2 · Caption photos” writes captions including your fixes.\n• Click the folder path to choose a folder.\n• Clearer option “Also caption photos the app has captioned before”.",
+   "sk": "• Dva kroky: „1 · Načítať fotky“ len rozpozná (nič nezapíše) → Kontrola → „2 · Popísať fotky“ zapíše popisy aj s opravami.\n• Klik na cestu otvorí výber priečinka.\n• Zrozumiteľnejšia voľba „Popísať aj fotky, ktoré už program raz popísal“.",
+   "hu": "• Két lépés: „1 · Fotók betöltése” csak felismer (semmit sem ír be) → Ellenőrzés → „2 · Feliratozás” beírja a feliratokat a javításokkal.\n• Az útvonalra kattintva mappát választhatsz.\n• Érthetőbb opció: „A már feliratozott fotókat is”."
+  }
+ },
+ {
+  "verze": "1.3.0",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Sdílená databáze tváří s kolegy přes soukromý GitHub – automaticky, nic se nepřepisuje.\n• Barvy dresů: libovolný odstín, 💧 kapátko z fotky a „Automaticky“ – program se barvu týmu naučí sám.\n• Můj výchozí popisek: každý fotograf si nahraje svůj .XMP z Photo Mechanicu a nové akce se předvyplní podle jeho zvyklosti.\n• Po aktualizaci se ukáže, co je nového (i u přeskočených verzí).\n• Zabezpečení: chráněný místní server, bezpečné ukládání dat, ověřené stahování.",
+   "en": "• Shared face database with colleagues via private GitHub – automatic, nothing is overwritten.\n• Jersey colours: any shade, 💧 eyedropper from a photo and “Automatic” – the app learns team colours itself.\n• My default caption: each photographer uploads their Photo Mechanic .XMP and new events follow their style.\n• After an update you see what's new (including skipped versions).\n• Security: protected local server, safe data storage, verified downloads.",
+   "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
+   "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
+  }
+ },
+ {
+  "verze": "1.2.0",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Kontrola fotek: klikneš na tvář a potvrdíš, opravíš nebo přidáš nového člověka.\n• Popisky podle zvyklostí Photo Mechanicu: datum, město, „Na snímku (zleva)“, strana; pole město, kraj, země, zdroj, autor, copyright, naléhavost.\n• Moje údaje, jména ve tvaru Jméno Příjmení, O aplikaci a kontakt.",
+   "en": "• Photo review: click a face to confirm, correct or add a new person.\n• Captions following Photo Mechanic conventions: date, city, “(from left)”, party; IPTC fields.\n• My details, names as First Last, About and contact.",
+   "sk": "• Kontrola fotiek: klikneš na tvár a potvrdíš, opravíš alebo pridáš nového človeka.\n• Popisy podľa zvyklostí Photo Mechanicu; polia IPTC.\n• Moje údaje, mená v tvare Meno Priezvisko, O aplikácii a kontakt.",
+   "hu": "• Fotók ellenőrzése: kattints egy arcra, és erősítsd meg, javítsd vagy adj hozzá új személyt.\n• Feliratok a Photo Mechanic szokásai szerint; IPTC mezők.\n• Saját adatok, nevek Keresztnév Vezetéknév formában, névjegy és kapcsolat."
+  }
+ },
+ {
+  "verze": "1.1.1",
+  "datum": "2026-12-13",
+  "poznamky": {
+   "cs": "• Popisek se zapíše i do fotek, které už nějaký popisek mají.",
+   "en": "• The caption is written even to photos that already have one.",
+   "sk": "• Popis sa zapíše aj do fotiek, ktoré už nejaký popis majú.",
+   "hu": "• A felirat akkor is beíródik, ha a fotónak már van felirata."
+  }
+ },
+ {
+  "verze": "1.1.0",
+  "datum": "2026-12-12",
+  "poznamky": {
+   "cs": "• Úvodní průvodce, automatické aktualizace a vyměnitelné modely rozpoznávání.",
+   "en": "• Welcome tour, automatic updates and swappable recognition models.",
+   "sk": "• Úvodný sprievodca, automatické aktualizácie a vymeniteľné modely.",
+   "hu": "• Bemutató, automatikus frissítések és cserélhető felismerő modellek."
+  }
+ }
+]

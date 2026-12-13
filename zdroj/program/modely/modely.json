@@ -1,0 +1,14 @@
+{
+  "vychozi": {"detektor": "yunet-2023mar", "tvare": "sface-2021dec", "cisla": "apple-vision"},
+  "modely": [
+    {"id": "yunet-2023mar", "typ": "detektor", "engine": "opencv-yunet", "nazev": "YuNet (OpenCV)", "verze": "2023.03",
+     "soubor": "face_detection_yunet_2023mar.onnx", "skore": 0.7, "nms": 0.3, "min_opencv": "4.8",
+     "licence": "MIT", "popis": {"cs": "Hledání tváří ve fotce", "en": "Face detection", "sk": "Hľadanie tvárí vo fotke", "hu": "Arckeresés a fotón"}},
+    {"id": "sface-2021dec", "typ": "tvare", "engine": "opencv-sface", "nazev": "SFace (OpenCV)", "verze": "2021.12",
+     "soubor": "face_recognition_sface_2021dec.onnx", "dim": 128,
+     "prahy": {"jista_shoda": 0.50, "mozna_shoda": 0.38, "odstup": 0.06},
+     "licence": "Apache-2.0", "popis": {"cs": "Rozpoznávání tváří", "en": "Face recognition", "sk": "Rozpoznávanie tvárí", "hu": "Arcfelismerés"}},
+    {"id": "apple-vision", "typ": "cisla", "engine": "apple-vision", "nazev": "Apple Vision (macOS)", "verze": "systém",
+     "licence": "macOS", "popis": {"cs": "Čtení čísel dresů", "en": "Jersey number reading", "sk": "Čítanie čísel dresov", "hu": "Mezszámok olvasása"}}
+  ]
+}

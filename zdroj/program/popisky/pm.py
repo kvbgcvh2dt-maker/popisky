@@ -1,0 +1,299 @@
+"""Import / export ve formátech, které zná Photo Mechanic.
+
+- Šablona metadat (Metadata Template / IPTC Stationery Pad): soubor .XMP
+- Code Replacements: textový soubor UTF-8, sloupce oddělené tabulátorem
+"""
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+from . import nastaveni as N
+from .databaze import nacti_soupisku
+from .nastaveni import KOREN, SOUPISKY
+
+EXPORT = KOREN / "export"
+
+
+def _bezpecny_nazev(s):
+    return "".join(c for c in s if c not in '/\\:*?"<>|').strip() or "export"
+
+
+# ------------------------------------------------------------ šablona XMP
+def export_sablony(akce):
+    """Uloží popisek, klíčová slova a údaje akce jako .XMP šablonu pro Photo Mechanic."""
+    EXPORT.mkdir(exist_ok=True)
+    cil = EXPORT / f"{_bezpecny_nazev(akce.nazev)}.XMP"
+    e = lambda t: escape(t or "", {'"': "&quot;"})
+    attr = []
+    for k, tag in (("mesto", "photoshop:City"), ("kraj", "photoshop:State"), ("zeme", "photoshop:Country"),
+                   ("zdroj", "photoshop:Source"), ("nalehavost", "photoshop:Urgency"),
+                   ("instrukce", "photoshop:Instructions")):
+        if getattr(akce, k):
+            attr.append(f'   {tag}="{e(getattr(akce, k))}"')
+    if akce.prava:
+        attr.append('   xmpRights:Marked="True"')
+    # další pole (Headline, Sublocation…) – jen jednoduchá textová pole se známým jmenným prostorem
+    from .metadata import cista_hodnota, platny_tag
+    NS = {"photoshop": "photoshop", "iptcCore": "Iptc4xmpCore", "iptcExt": "Iptc4xmpExt", "xmpRights": "xmpRights",
+          "plus": "plus", "dc": "dc"}
+    dalsi_el = []
+    for tag, v in (akce.dalsi or {}).items():
+        if not platny_tag(tag) or not cista_hodnota(v):
+            continue
+        skup, jm = tag[4:].split(":", 1)
+        pref = NS[skup]
+        if skup == "dc" and jm in ("Title",):
+            dalsi_el.append(f'<dc:title><rdf:Alt><rdf:li xml:lang="x-default">{escape(cista_hodnota(v))}</rdf:li></rdf:Alt></dc:title>')
+        elif jm == "SupplementalCategories":
+            dalsi_el.append("<photoshop:SupplementalCategories><rdf:Bag>" + "".join(
+                f"<rdf:li>{escape(x.strip())}</rdf:li>" for x in cista_hodnota(v).split(",") if x.strip())
+                + "</rdf:Bag></photoshop:SupplementalCategories>")
+        elif skup != "dc":
+            attr.append(f'   {pref}:{jm}="{e(cista_hodnota(v))}"')
+    slova = "".join(f"<rdf:li>{escape(s)}</rdf:li>" for s in akce.klicova_slova)
+    autor = f"<dc:creator><rdf:Seq><rdf:li>{escape(akce.autor)}</rdf:li></rdf:Seq></dc:creator>" if akce.autor else ""
+    prava = f'<dc:rights><rdf:Alt><rdf:li xml:lang="x-default">{escape(akce.prava)}</rdf:li></rdf:Alt></dc:rights>' if akce.prava else ""
+    xmp = f"""<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+    xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"
+    xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"
+    xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"
+{chr(10).join(attr)}>
+   <dc:description><rdf:Alt><rdf:li xml:lang="x-default">{escape(akce.popisek)}</rdf:li></rdf:Alt></dc:description>
+   <dc:subject><rdf:Bag>{slova}</rdf:Bag></dc:subject>
+   {autor}{prava}{"".join(dalsi_el)}
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>
+"""
+    cil.write_text(xmp, encoding="utf-8")
+    return cil
+
+
+_MESICE = ("ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince"
+           "|januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra")
+_MESICE_EN = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MESICE_HU = "január|február|március|április|május|június|július|augusztus|szeptember|október|november|december"
+# „Na snímku (zleva) Jméno Příjmení (strana).“ ve všech jazycích aplikace
+_NA_SNIMKU = re.compile(
+    r"(Na snímku|Na snímke|Pictured:?|In the photo:?|A képen:?)\s*(\((?:zleva|zprava|zľava|sprava|from left|left to right|balról|jobbról)\)|zleva|zľava)?\s*"
+    r"(?:Jméno\s+Příjmení|Meno\s+Priezvisko|First\s+Last|Name\s+Surname|Vezetéknév\s+Keresztnév|Keresztnév\s+Vezetéknév)\s*(\(([^)]*)\))?\s*\.?", re.I)
+_SPOJKY = {"na snímku": "a", "na snímke": "a", "pictured": "and", "in the photo": "and", "a képen": "és"}
+
+
+def preved_popisek(popisek):
+    """Převede běžný „vzorový“ popisek z PM na šablonu programu.
+    „… 8. prosince 2026 … Na snímku (zleva) Jméno Příjmení (strana).“
+      -> „… %DATUM% … [[Na snímku %JMENA%.]]“ + formát jména {jmeno} ({strana})"""
+    vysledek = {"popisek": popisek}
+    m = _NA_SNIMKU.search(popisek)
+    if m:
+        co = (m.group(4) or "").strip().lower()
+        fmt = {"strana": "{jmeno} ({strana})", "party": "{jmeno} ({strana})", "párt": "{jmeno} ({strana})",
+               "klub": "{jmeno} ({klub})", "tým": "{jmeno} ({klub})", "tím": "{jmeno} ({klub})", "club": "{jmeno} ({klub})",
+               "team": "{jmeno} ({klub})", "csapat": "{jmeno} ({klub})",
+               "funkce": "{popis} {jmeno}", "funkcia": "{popis} {jmeno}", "role": "{popis} {jmeno}",
+               "tisztség": "{popis} {jmeno}", "": "{jmeno}"}.get(co, "{jmeno} ({popis})")
+        vysledek["format_jmena"] = fmt
+        if m.group(2):
+            vysledek["zleva"] = m.group(2)
+        uvod = m.group(1).rstrip(":")
+        vysledek["spojka"] = _SPOJKY.get(uvod.lower(), "a")
+        dvojtecka = ":" if m.group(1).endswith(":") else ""
+        popisek = popisek[:m.start()] + f"[[{uvod}{dvojtecka} %JMENA%.]]" + popisek[m.end():]
+    popisek = re.sub(rf"\b\d{{1,2}}\.\s*(?:{_MESICE})\s+\d{{4}}", "%DATUM%", popisek)
+    popisek = re.sub(rf"\b\d{{1,2}}\s+(?:{_MESICE_EN})\s+\d{{4}}|\b(?:{_MESICE_EN})\s+\d{{1,2}},?\s+\d{{4}}", "%DATUM%", popisek)
+    popisek = re.sub(rf"\b\d{{4}}\.\s*(?:{_MESICE_HU})\s+\d{{1,2}}\.", "%DATUM%", popisek)
+    vysledek["popisek"] = re.sub(r"\s{2,}", " ", popisek).strip()
+    return vysledek
+
+
+def import_sablony(soubor: Path, et):
+    """Načte popisek, klíčová slova a údaje (město, zdroj, autor…) z .XMP šablony nebo z popsané fotky."""
+    m = et.precti(soubor)
+    r = {"popisek": m["popisek"], "klicova_slova": m["klicova_slova"], "pole": m.get("pole", {})}
+    try:
+        r["dalsi"] = et.precti_dalsi(soubor)
+    except Exception:
+        r["dalsi"] = {}
+    r.update(preved_popisek(m["popisek"]))
+    mesto = str(r["pole"].get("mesto", "") or "").strip()
+    if mesto and "%MESTO%" not in r["popisek"]:
+        r["popisek"] = re.sub(rf"(?<!\w){re.escape(mesto)}(?!\w)", "%MESTO%", r["popisek"], count=1)
+    return r
+
+
+# ------------------------------------------------------------ můj výchozí popisek
+MUJ_POPISEK = N.KOREN / "muj_popisek.json"
+ZASTUPCI = {"cs": "Popis akce", "sk": "Popis akcie", "en": "Event description", "hu": "Esemény leírása"}
+ZASTUPCE = ZASTUPCI["cs"]
+# výchozí zvyklost (podle šablony Lukáše Kaboně): „Popis akce, 8. prosince 2026, Ostrava. Na snímku (zleva) Jméno Příjmení (strana).“
+_VYCHOZI = {
+    "cs": ("[[Na snímku %JMENA%.]]", "(zleva)", "a", "Česká republika"),
+    "sk": ("[[Na snímke %JMENA%.]]", "(zľava)", "a", "Slovensko"),
+    "en": ("[[Pictured: %JMENA%.]]", "(from left)", "and", ""),
+    "hu": ("[[A képen: %JMENA%.]]", "(balról)", "és", "Magyarország"),
+}
+
+
+def _jazyk():
+    from .i18n import jazyk
+    j = jazyk()
+    return j if j in _VYCHOZI else "cs"
+
+
+def vychozi_popisek(j=None):
+    j = j or _jazyk()
+    na, zleva, spojka, zeme = _VYCHOZI[j]
+    pole = {"nalehavost": "5"}
+    if zeme:
+        pole["zeme"] = zeme
+    return {"popisek": f"{ZASTUPCI[j]}, %DATUM%, %MESTO%. {na}", "format_jmena": "{jmeno} ({strana})",
+            "zleva": zleva, "spojka": spojka, "pole": pole, "dalsi": {}, "jazyk": j, "vlastni": False,
+            "zastupce": ZASTUPCI[j]}
+
+
+VYCHOZI_POPISEK = vychozi_popisek("cs")
+
+
+def muj_popisek():
+    try:
+        d = json.loads(MUJ_POPISEK.read_text(encoding="utf-8"))
+        if d.get("popisek"):
+            return {**vychozi_popisek(), **d, "vlastni": True}
+    except Exception:
+        pass
+    return vychozi_popisek()
+
+
+def _misto_na_znacku(r):
+    """Pro výchozí popisek: konkrétní místo u data nahradí %MESTO%."""
+    if "%MESTO%" not in r["popisek"]:
+        # „…, %DATUM%, Kopřivnice.“ / „Kopřivnice, %DATUM% – …“ – místo stojí hned u data
+        V = r"[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\wáčďéěíňóřšťúůýž-]*"
+        MISTO = rf"({V}(?:\s{V}){{0,2}}(?:\s(?:na|nad|pod|u)\s{V})?)"
+        m = (re.search(rf"%DATUM%,\s*{MISTO}(?=[.,](?:\s|$)|$)", r["popisek"])
+             or re.search(rf"^{MISTO},\s*%DATUM%\s*[–-]", r["popisek"]))
+        if m:
+            r["popisek"] = r["popisek"][:m.start(1)] + "%MESTO%" + r["popisek"][m.end(1):]
+    return r
+
+
+def nastav_muj_popisek(r):
+    """Z importované šablony fotografa udělá jeho výchozí popisek pro nové akce.
+    Text před datem (konkrétní akce) nahradí zástupcem „Popis akce“, konkrétní klíčová slova vynechá.
+    Zdroj/autor/copyright doplní do Mých údajů, pokud tam ještě nejsou. Vrací (popisek, doplněné údaje)."""
+    r = _misto_na_znacku(dict(r))
+    popisek = r.get("popisek", "")
+    i = popisek.find("%DATUM%")
+    if i > 0:
+        pred = popisek[:i].rstrip()
+        oddel = re.search(r"[,–-]\s*$", pred)
+        if oddel and pred[:oddel.start()].strip() and "%" not in pred[:oddel.start()]:
+            popisek = ZASTUPCI[_jazyk()] + popisek[oddel.start():i].rstrip() + " " + popisek[i:]
+    pole = {k: v for k, v in (r.get("pole") or {}).items() if k not in ("zdroj", "autor", "prava", "mesto") and v}
+    d = {"popisek": re.sub(r"\s{2,}", " ", popisek).strip(), "format_jmena": r.get("format_jmena") or "{jmeno} ({popis})",
+         "zleva": r.get("zleva", vychozi_popisek()["zleva"]), "spojka": r.get("spojka", vychozi_popisek()["spojka"]),
+         "pole": pole, "dalsi": r.get("dalsi") or {}, "zastupce": ZASTUPCI[_jazyk()]}
+    MUJ_POPISEK.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    doplneno = {}
+    n = N.nacti_nastaveni()
+    for k_pole, k_nas in (("zdroj", "MOJE_ZDROJ"), ("autor", "MOJE_AUTOR"), ("prava", "MOJE_PRAVA")):
+        v = " ".join(str((r.get("pole") or {}).get(k_pole, "") or "").split())
+        if v and not str(n.get(k_nas, "") or "").strip():
+            N.nastav_hodnotu(k_nas, v)
+            doplneno[k_nas] = v
+    return muj_popisek(), doplneno
+
+
+def smaz_muj_popisek():
+    MUJ_POPISEK.unlink(missing_ok=True)
+    return muj_popisek()
+
+
+# ------------------------------------------------------------ code replacements
+def export_kodu(kluby_zkratky):
+    """kluby_zkratky: [(klub, zkratka)]. Vrátí cestu k .txt souboru."""
+    EXPORT.mkdir(exist_ok=True)
+    from .nastaveni import nacti_nastaveni
+    z = nacti_nastaveni()["ZNAK_KODU"] or "="
+    prvni = kluby_zkratky[0][1] if kluby_zkratky else "v"
+    radky = [f"// Popisky – code replacements pro Photo Mechanic. V popisku piš {z}{prvni}17{z} (jméno) nebo {z}{prvni}17#2{z} (klub)."]
+    for klub, zkr in kluby_zkratky:
+        p = SOUPISKY / f"{klub}.csv"
+        if not p.exists():
+            continue
+        radky.append(f"// {klub}")
+        for cislo, jmeno, _ in nacti_soupisku(p):
+            radky.append(f"{zkr}{cislo}\t{jmeno}\t{klub}")
+    z = nacti_zkratky()
+    z.update(dict(kluby_zkratky))
+    uloz_zkratky(z)
+    nazev = kluby_zkratky[0][0] if len(kluby_zkratky) == 1 else "soupisky"
+    cil = EXPORT / f"{_bezpecny_nazev(nazev)} – code replacements.txt"
+    cil.write_text("\n".join(radky) + "\n", encoding="utf-8")
+    return cil
+
+
+_KOD = re.compile(r"^([^\d\s]*)(\d{1,3})$")
+
+
+def import_kodu(text, nazev_souboru="kódy"):
+    """Z code replacement souboru vytvoří soupisky (jedna na každou předponu kódu).
+    Název klubu se vezme z 3. sloupce, jinak z názvu souboru a předpony."""
+    skupiny = defaultdict(list)
+    kluby = defaultdict(Counter)
+    for radek in text.splitlines():
+        if not radek.strip() or radek.lstrip().startswith("//"):
+            continue
+        sl = [s.strip() for s in radek.split("\t")]
+        if len(sl) < 2 or not sl[1]:
+            continue
+        m = _KOD.match(sl[0])
+        if not m:
+            continue
+        predpona, cislo = m.group(1), str(int(m.group(2)))
+        from .nastaveni import jmeno_prijmeni
+        skupiny[predpona].append((cislo, jmeno_prijmeni(sl[1])))
+        if len(sl) > 2 and sl[2]:
+            kluby[predpona][sl[2]] += 1
+    zkratky = nacti_zkratky()
+    zaklad = re.sub(r"\.(txt|tsv)$", "", nazev_souboru, flags=re.I)
+    vytvoreno = []
+    SOUPISKY.mkdir(parents=True, exist_ok=True)
+    for predpona, hraci in skupiny.items():
+        if kluby[predpona]:
+            klub = kluby[predpona].most_common(1)[0][0]
+        else:
+            klub = f"{zaklad} {predpona}".strip() if len(skupiny) > 1 else zaklad
+        klub = _bezpecny_nazev(klub)
+        unik = dict(hraci)    # číslo -> jméno (poslední vyhrává)
+        (SOUPISKY / f"{klub}.csv").write_text(
+            "cislo;jmeno\n" + "".join(f"{c};{j}\n" for c, j in sorted(unik.items(), key=lambda kv: int(kv[0]))),
+            encoding="utf-8")
+        zkratky[klub] = predpona
+        vytvoreno.append({"klub": klub, "hracu": len(unik), "predpona": predpona})
+    uloz_zkratky(zkratky)
+    return vytvoreno
+
+
+def nacti_zkratky():
+    import json
+    p = SOUPISKY / ".zkratky.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def uloz_zkratky(z):
+    import json
+    (SOUPISKY / ".zkratky.json").write_text(json.dumps(z, ensure_ascii=False, indent=1), encoding="utf-8")

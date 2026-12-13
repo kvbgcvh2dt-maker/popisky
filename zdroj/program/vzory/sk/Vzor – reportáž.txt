@@ -1,0 +1,23 @@
+# Vzorový popis – uprav text, tímy a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
+VERZE_AKCE: 2
+POPISEK:
+Popis akcie, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
+
+FORMAT_JMENA: {jmeno}
+ZLEVA: (zľava)
+SPOJKA: a
+SKUPINY: vše
+TYMY:
+
+KLICOVA_SLOVA: reportáž
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: sk

@@ -1,0 +1,25 @@
+# Vzorový popisek – uprav text, týmy a údaje. Autor, copyright a zdroj se doplní z Nastavení → Moje údaje.
+VERZE_AKCE: 2
+POPISEK:
+Utkání Chance Ligy FC Baník Ostrava – SK Slavia Praha, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (zleva)
+SPOJKA: a
+SKUPINY: Fotbal
+TYMY:
+FC Baník Ostrava = bílá
+SK Slavia Praha = červená
+
+KLICOVA_SLOVA: fotbal, liga, Baník
+PREPSAT_POPISEK: ano
+
+MESTO: Ostrava
+KRAJ: Moravskoslezský
+ZEME: Česká republika
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: cs

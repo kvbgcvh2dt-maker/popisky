@@ -1,0 +1,118 @@
+"""Proklikání VŠECH tlačítek a ovládacích prvků na všech stránkách (4 jazyky): žádná chyba JS, žádná chyba serveru 5xx,
+každé tlačítko na kliknutí zareaguje (požadavek, dialog, změna stránky, toast nebo změna obsahu)."""
+import json, shutil
+import pytest
+from playwright.sync_api import sync_playwright
+from conftest import N, DATA, osoba, akce
+from popisky import server, sprava as S
+from popisky.zpracovani import Popisovac
+
+STRANKY = ["popsat", "kontrola", "akce", "db", "uceni", "nastaveni"]
+# akce, které by v testu ukončily aplikaci nebo otevřely e-mail
+VYNECHAT = ("kontakt(", "restart")
+
+
+@pytest.fixture(scope="module")
+def adresa():
+    srv, port = server.spust_server()
+    yield f"http://127.0.0.1:{port}/"
+    srv.shutdown()
+
+
+def _data():
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg", DATA / "obama2.jpg", strana="Demokraté")
+    osoba("Joe Biden", "Politici", DATA / "biden.jpg")
+    S.vytvor_klub("HC Vítkovice Ridera")
+    S.uloz_osobu(None, {"jmeno": "Jan Novák", "skupina": "Hokej", "klub": "HC Vítkovice Ridera", "cislo": "17"})
+    a = akce("Zápas", popisek="Utkání, %DATUM%. [[Na snímku %JMENA%.]]", tymy=[("HC Vítkovice Ridera", "")])
+    shutil.copy(DATA / "two_people.jpg", N.VSTUP / "dva.jpg")
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    try:
+        p.zpracuj(N.VSTUP / "dva.jpg", znovu=True)
+    finally:
+        p.zavri()
+
+
+def _prvky(pg, stranka):
+    return pg.evaluate("""(s) => {
+      const sec = document.querySelector('#p-' + s);
+      const vid = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+      const el = [...sec.querySelectorAll('button, .btn, .seg a, .chip, .kap, .swatch, summary, .x, label.sw')].filter(vid);
+      return el.map((e, i) => { e.dataset.tid = s + '-' + i; return {id: s + '-' + i, text: (e.innerText || e.title || e.className).trim().slice(0, 40),
+        onclick: e.getAttribute('onclick') || '', disabled: !!e.disabled}; });
+    }""", stranka)
+
+
+def _zavri_dialogy(pg):
+    for _ in range(4):
+        if not pg.evaluate("document.querySelector('#ovl').classList.contains('on')"):
+            return
+        b = pg.locator("#dlg .btns .btn:not(.pri):not(.red)")
+        if b.count():
+            b.last.click(timeout=2000)
+        else:
+            pg.keyboard.press("Escape")
+            pg.evaluate("document.querySelector('#ovl').classList.remove('on'); document.querySelector('#dlg').classList.remove('tour')")
+        pg.wait_for_timeout(150)
+
+
+@pytest.mark.parametrize("jazyk", ["cs", "en", "sk", "hu"])
+def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
+    monkeypatch.setattr(server, "_otevri", lambda *a: None)
+    monkeypatch.setattr(server, "_ukaz_soubor", lambda *a: None)
+    monkeypatch.setattr(server, "_vyber_slozku", lambda: None)
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano"); N.nastav_hodnotu("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())
+    N.nastav_hodnotu("JAZYK", jazyk)
+    _data()
+    chyby, serverove, pozadavky = [], [], []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1400, "height": 950})
+        pg.on("pageerror", lambda e: chyby.append(str(e)))
+        pg.on("console", lambda m: chyby.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg.on("request", lambda r: pozadavky.append(r.url))
+        pg.on("response", lambda r: serverove.append(f"{r.status} {r.url}") if r.status >= 500 else None)
+        vybery = []
+        pg.on("filechooser", lambda fc: vybery.append(1))   # výběr souboru se v testu jen otevře
+        pg.route("**/api/restart", lambda r: r.abort())
+        pg.goto(adresa); pg.wait_for_timeout(700)
+        _zavri_dialogy(pg)
+        nereaguje, kliknuto = [], 0
+        for s in STRANKY:
+            pg.click(f'nav a[data-p="{s}"]'); pg.wait_for_timeout(300)
+            if s == "db":
+                taby = pg.eval_on_selector_all("#dbTabs a", "els => els.map(e => e.dataset.tab)")
+            else:
+                taby = [None]
+            for tab in taby:
+                if tab:
+                    pg.click(f'#dbTabs a[data-tab="{tab}"]'); pg.wait_for_timeout(250)
+                for prv in _prvky(pg, s):
+                    if prv["disabled"] or any(v in prv["onclick"] for v in VYNECHAT):
+                        continue
+                    if not pg.evaluate(f"document.querySelector('#p-{s}').classList.contains('on') || getComputedStyle(document.querySelector('#p-{s}')).display !== 'none'"):
+                        pg.click(f'nav a[data-p="{s}"]'); pg.wait_for_timeout(200)
+                        if tab:
+                            pg.click(f'#dbTabs a[data-tab="{tab}"]'); pg.wait_for_timeout(150)
+                    loc = pg.locator(f'[data-tid="{prv["id"]}"]')
+                    if not loc.count() or not loc.first.is_visible() or not loc.first.is_enabled():
+                        continue
+                    pred = pg.evaluate("[document.body.innerHTML.length, (document.querySelector('.page.on')||{}).id, location.hash, document.querySelector('#toast').className + document.querySelector('#toast').textContent + (document.querySelector('#toast')._t||0)]")
+                    n_poz, n_vyb = len(pozadavky), len(vybery)
+                    try:
+                        loc.first.click(timeout=2500)
+                    except Exception as e:
+                        nereaguje.append(f"{s}/{tab}: {prv['text']} – nelze kliknout ({str(e)[:60]})")
+                        continue
+                    kliknuto += 1
+                    pg.wait_for_timeout(250)
+                    po = pg.evaluate("[document.body.innerHTML.length, (document.querySelector('.page.on')||{}).id, location.hash, document.querySelector('#toast').className + document.querySelector('#toast').textContent + (document.querySelector('#toast')._t||0)]")
+                    dialog = pg.evaluate("document.querySelector('#ovl').classList.contains('on')")
+                    if po == pred and len(pozadavky) == n_poz and len(vybery) == n_vyb and not dialog and prv["onclick"]:
+                        nereaguje.append(f"{s}/{tab}: {prv['text']}")
+                    _zavri_dialogy(pg)
+        b.close()
+    assert kliknuto > 60, kliknuto
+    assert not chyby, chyby
+    assert not serverove, serverove
+    assert not nereaguje, nereaguje

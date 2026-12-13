@@ -1,0 +1,23 @@
+# Template caption – edit the text, teams and fields. Author, copyright and source come from Settings → My details.
+VERZE_AKCE: 2
+POPISEK:
+Ostrava City Council meeting, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({strana})
+ZLEVA: (from left)
+SPOJKA: and
+SKUPINY: Politici
+TYMY:
+
+KLICOVA_SLOVA: politics, city council, Ostrava
+PREPSAT_POPISEK: ano
+
+MESTO: Ostrava
+KRAJ: Moravian-Silesian
+ZEME: Czech Republic
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: en

@@ -1,0 +1,142 @@
+"""Registr výměnných modelů.
+
+Typy modelů:
+  detektor – hledání tváří ve fotce          (engine: opencv-yunet)
+  tvare    – otisk tváře pro rozpoznání       (engine: opencv-sface, onnx-arcface)
+  cisla    – čtení čísel dresů                (engine: apple-vision)
+
+Vestavěné modely jsou popsané v program/modely/modely.json, stažené modely leží
+v Popisky/modely/<id>/model.json (mimo složku programu, takže je aktualizace
+programu nesmaže). Nový model stejného enginu = jen soubor + model.json, bez kódu.
+"""
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from . import nastaveni as N
+
+VESTAVENE = N.PROGRAM / "modely"
+STAZENE = N.KOREN / "modely"
+TYPY = ("detektor", "tvare", "cisla")
+KLIC_NASTAVENI = {"detektor": "MODEL_DETEKTOR", "tvare": "MODEL_TVARI", "cisla": "MODEL_CISLA"}
+ENGINY = {"detektor": {"opencv-yunet"}, "tvare": {"opencv-sface", "onnx-arcface"}, "cisla": {"apple-vision"}}
+
+# standardní body ArcFace (oči, nos, koutky úst) pro zarovnání tváře na 112×112
+SABLONA_112 = np.array([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366],
+                        [41.5493, 92.3655], [70.7299, 92.2041]], np.float32)
+
+
+def _nacti_json(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def seznam():
+    """Všechny nainstalované modely: id -> popis (s absolutní cestou 'slozka')."""
+    out = {}
+    reg = _nacti_json(VESTAVENE / "modely.json") or {}
+    for m in reg.get("modely", []):
+        m = dict(m, slozka=str(VESTAVENE), vestaveny=True)
+        out[m["id"]] = m
+    if STAZENE.exists():
+        for d in sorted(STAZENE.iterdir()):
+            m = _nacti_json(d / "model.json") if d.is_dir() else None
+            if m and m.get("id") and m.get("typ") in TYPY:
+                out[m["id"]] = dict(m, slozka=str(d), vestaveny=False)
+    return out
+
+
+def vychozi():
+    reg = _nacti_json(VESTAVENE / "modely.json") or {}
+    return reg.get("vychozi", {})
+
+
+def aktivni_id(typ):
+    n = N.nacti_nastaveni()
+    zvoleny = str(n.get(KLIC_NASTAVENI[typ], "") or "")
+    vse = seznam()
+    if zvoleny in vse and vse[zvoleny]["typ"] == typ and podporovany(vse[zvoleny]):
+        return zvoleny
+    return vychozi().get(typ)
+
+
+def aktivni(typ):
+    return seznam().get(aktivni_id(typ))
+
+
+def podporovany(m):
+    """Umí tahle verze programu daný engine spustit?"""
+    if m.get("engine") not in ENGINY.get(m.get("typ"), set()):
+        return False
+    minimum = m.get("min_opencv")
+    if minimum:
+        ver = tuple(int(x) for x in cv2.__version__.split(".")[:2])
+        if ver < tuple(int(x) for x in str(minimum).split(".")[:2]):
+            return False
+    return True
+
+
+def soubor(m):
+    return str(Path(m["slozka"]) / m["soubor"])
+
+
+def prahy(m):
+    p = {"JISTA_SHODA": 0.50, "MOZNA_SHODA": 0.38, "ODSTUP": 0.06}
+    for k, v in (m or {}).get("prahy", {}).items():
+        if k.upper() in p:
+            p[k.upper()] = float(v)
+    return p
+
+
+# ------------------------------------------------------------------ zarovnání a enginy
+def zarovnej(img, radek):
+    """Výřez tváře 112×112 zarovnaný podle 5 bodů (shodné s OpenCV alignCrop)."""
+    lm = np.asarray(radek[4:14], np.float32).reshape(5, 2)
+    M, _ = cv2.estimateAffinePartial2D(lm, SABLONA_112, method=cv2.LMEDS)
+    if M is None:
+        return None
+    return cv2.warpAffine(img, M, (112, 112))
+
+
+class Detektor:
+    def __init__(self, m):
+        self.m = m
+        self.det = cv2.FaceDetectorYN.create(soubor(m), "", (320, 320), float(m.get("skore", 0.7)),
+                                             float(m.get("nms", 0.3)), 5000)
+
+    def detect(self, img):
+        self.det.setInputSize((img.shape[1], img.shape[0]))
+        _, tvare = self.det.detect(img)
+        return [] if tvare is None else list(tvare)
+
+
+class Rozpoznavac:
+    """Z výřezu 112×112 udělá normalizovaný otisk tváře."""
+
+    def __init__(self, m):
+        self.m = m
+        self.id = m["id"]
+        if m["engine"] == "opencv-sface":
+            self.rec = cv2.FaceRecognizerSF.create(soubor(m), "")
+            self.net = None
+        else:  # onnx-arcface – libovolný model ONNX se vstupem zarovnané tváře
+            self.net = cv2.dnn.readNetFromONNX(soubor(m))
+            self.vstup = int(m.get("vstup", 112))
+            self.mean = tuple(float(x) for x in m.get("mean", [0, 0, 0]))
+            self.scale = float(m.get("scale", 1.0))
+            self.rgb = bool(m.get("rgb", True))
+
+    def otisk(self, vyrez):
+        if self.net is None:
+            e = self.rec.feature(vyrez)
+        else:
+            v = vyrez if vyrez.shape[0] == self.vstup else cv2.resize(vyrez, (self.vstup, self.vstup))
+            self.net.setInput(cv2.dnn.blobFromImage(v, self.scale, (self.vstup, self.vstup), self.mean,
+                                                    swapRB=self.rgb, crop=False))
+            e = self.net.forward()
+        e = np.asarray(e, np.float32).flatten()
+        return e / (np.linalg.norm(e) + 1e-9)

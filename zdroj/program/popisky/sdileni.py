@@ -1,0 +1,432 @@
+"""Sdílení databáze mezi uživateli: export do jednoho .zip a SLUČOVACÍ import.
+
+Pravidla sloučení (nic se nepřepisuje):
+- osoba se páruje podle jména (bez ohledu na velikost písmen a mezery);
+- nové fotky se přidají, duplicitní (i v jiném rozlišení) se přeskočí;
+- popis/strana se doplní jen tam, kde u mě chybí; rozdíl se nahlásí;
+- hráči na soupiskách se doplní; jiné číslo / jiný klub / obsazené číslo = rozdíl, zůstává moje verze;
+- naučené otisky tváří se spojí (bez duplicit);
+- zkratky pro PM a akce se doplní, existující se nemění.
+"""
+import base64
+import json
+import time
+import zipfile
+from pathlib import Path, PurePosixPath
+
+import cv2
+import numpy as np
+
+from . import nastaveni as N
+from .databaze import (FOTO_PRIPONY, Databaze, cti_info, nacti_naucene, nacti_soupisku, slozka_vyrezu,
+                       uloz_naucene, zapis_info)
+from .i18n import _
+from .nastaveni import normalizuj
+
+FORMAT = "popisky-databaze"
+VERZE = 1
+def _model_id():
+    from .modely import aktivni_id
+    return aktivni_id("tvare")
+MAX_STRANA = 1600                 # referenční fotky se pro sdílení zmenší (rozpoznávání víc nepotřebuje)
+MAX_SOUBORU = 50_000
+MAX_VELIKOST = 4 * 1024 ** 3      # 4 GB rozbaleno
+MAX_POLOZKA = 64 * 1024 ** 2      # jeden soubor v balíčku (výřez tváře má desítky kB)
+
+
+class ChybaSdileni(Exception):
+    pass
+
+
+def _cisty(n):
+    from .sprava import _cisty as c
+    return c(n)
+
+
+# ------------------------------------------------------------------ otisky obrázků
+def _dhash(img_gray):
+    m = cv2.resize(img_gray, (17, 16), interpolation=cv2.INTER_AREA)
+    bits = (m[:, 1:] > m[:, :-1]).flatten()
+    return int("".join("1" if b else "0" for b in bits), 2)
+
+
+def _dhash_souboru(p: Path):
+    img = cv2.imread(str(p), cv2.IMREAD_REDUCED_GRAYSCALE_4 if p.stat().st_size > 1_500_000 else cv2.IMREAD_GRAYSCALE)
+    return None if img is None else _dhash(img)
+
+
+def _dhash_bajtu(b: bytes):
+    img = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_GRAYSCALE)
+    return None if img is None else _dhash(img)
+
+
+def _stejne(h1, h2):
+    return h1 is not None and h2 is not None and bin(h1 ^ h2).count("1") <= 6
+
+
+def _emb_na_text(e):
+    return base64.b64encode(np.asarray(e, np.float32).tobytes()).decode()
+
+
+def _text_na_emb(t):
+    v = np.frombuffer(base64.b64decode(t), np.float32)
+    if v.ndim != 1 or not 32 <= len(v) <= 4096 or not np.all(np.isfinite(v)):
+        raise ValueError
+    return v / (np.linalg.norm(v) + 1e-9)
+
+
+# ------------------------------------------------------------------ EXPORT
+def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, vynechat=None, nazev=None,
+                    bez_osob=None):
+    """skupiny/kluby: seznam názvů, None = vše. Vrací cestu k .zip.
+    vynechat: množina cest (soubory převzaté od kolegů – při synchronizaci se neposílají zpět)."""
+    vynechat = {str(Path(v)) for v in (vynechat or ())}
+    db = Databaze()
+    vse_sk = skupiny is None
+    vse_kl = kluby is None
+    sk = {normalizuj(s) for s in (skupiny or [])}
+    kl = {normalizuj(k) for k in (kluby or [])}
+    from .pm import nacti_zkratky
+    zkr = nacti_zkratky()
+    nau = nacti_naucene()
+
+    kluby_ven = [k for k in db.soupisky if vse_kl or normalizuj(k) in kl]
+    bez_osob = {normalizuj(x) for x in (bez_osob or ())}      # osoby, které si fotograf nepřeje sdílet
+    osoby_ven = {k: o for k, o in db.osoby.items()
+                 if k not in bez_osob and ((o.skupina and (vse_sk or normalizuj(o.skupina) in sk))
+                                           or (o.klub and o.klub in kluby_ven))}
+
+    slozka = Path(cil_slozka) if cil_slozka else (N.KOREN / "export")
+    slozka.mkdir(parents=True, exist_ok=True)
+    if not cil_slozka:
+        slozka.chmod(0o700)
+    cil = slozka / (nazev or f"Popisky databáze {time.strftime('%Y-%m-%d %H-%M')}.zip")
+    pocty = {"osob": 0, "fotek": 0, "klubu": len(kluby_ven), "hracu": 0, "naucenych": 0, "akci": 0}
+    with zipfile.ZipFile(cil, "w", zipfile.ZIP_DEFLATED) as z:
+        for k, o in sorted(osoby_ven.items()):
+            if not o.slozka:
+                continue
+            zaklad = f"tvare/{o.skupina}/{o.jmeno}"
+            z.writestr(f"{zaklad}/osoba.txt", f"popis: {o.vlastni_popis}\nstrana: {o.strana}\n")
+            pocty["osob"] += 1
+            for f in o.reference:
+                if str(Path(f)) in vynechat:
+                    continue
+                img = cv2.imread(str(f), cv2.IMREAD_COLOR)
+                if img is None:
+                    continue
+                h, w = img.shape[:2]
+                s = min(1.0, MAX_STRANA / max(h, w))
+                if s < 1:
+                    img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+                ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+                if ok:
+                    z.writestr(f"{zaklad}/{Path(f).stem}.jpg", buf.tobytes())
+                    pocty["fotek"] += 1
+        for k in kluby_ven:
+            if bez_osob:                                   # nesdílení hráči se ze soupisky vynechají
+                import csv as _csv
+                import io as _io
+                buf = _io.StringIO()
+                w = _csv.writer(buf, delimiter=";")
+                hraci = [h for h in db.soupisky[k] if normalizuj(h[1]) not in bez_osob]
+                for c, j, post in hraci:
+                    w.writerow([c, j, post] if post else [c, j])
+                z.writestr(f"soupisky/{k}.csv", buf.getvalue())
+                pocty["hracu"] += len(hraci)
+            else:
+                z.write(N.SOUPISKY / f"{k}.csv", f"soupisky/{k}.csv")
+                pocty["hracu"] += len(db.soupisky[k])
+        naucene = {}
+        for k, o in osoby_ven.items():
+            g = nau.get(k)
+            if g and (g.get("plus") or g.get("minus")):
+                naucene[o.jmeno] = {"plus": [_emb_na_text(e) for e in g.get("plus", [])],
+                                    "minus": [_emb_na_text(e) for e in g.get("minus", [])]}
+                pocty["naucenych"] += len(g.get("plus", []))
+        z.writestr("naucene.json", json.dumps(naucene))
+        for k, o in osoby_ven.items():                    # výřezy naučených tváří (pro jiné modely)
+            for typ in ("plus", "minus"):
+                d = slozka_vyrezu(k) / typ
+                if d.exists():
+                    for f in sorted(d.glob("*.jpg")):
+                        if str(f) in vynechat:
+                            continue
+                        z.write(f, f"vyrezy/{o.jmeno}/{typ}/{f.name}")
+                        pocty["vyrezu"] = pocty.get("vyrezu", 0) + 1
+        z.writestr("zkratky.json", json.dumps({k: v for k, v in zkr.items() if k in kluby_ven}, ensure_ascii=False))
+        if s_akcemi:
+            for p in N.seznam_akci():
+                z.write(p, f"akce/{p.name}")
+                pocty["akci"] += 1
+        z.writestr("manifest.json", json.dumps({
+            "format": FORMAT, "verze": VERZE, "model": _model_id(),
+            "datum": time.strftime("%Y-%m-%d %H:%M"), "pocty": pocty}, ensure_ascii=False, indent=1))
+    return cil, pocty
+
+
+# ------------------------------------------------------------------ IMPORT (sloučení)
+def _otevri_balicek(cesta):
+    try:
+        z = zipfile.ZipFile(cesta)
+    except zipfile.BadZipFile:
+        raise ChybaSdileni(_("Soubor není databáze Popisky (.zip)."))
+    jmena = z.namelist()
+    if "manifest.json" not in jmena:
+        raise ChybaSdileni(_("Soubor není databáze Popisky (.zip)."))
+    try:
+        m = json.loads(z.read("manifest.json"))
+    except Exception:
+        raise ChybaSdileni(_("Soubor není databáze Popisky (.zip)."))
+    if m.get("format") != FORMAT:
+        raise ChybaSdileni(_("Soubor není databáze Popisky (.zip)."))
+    if int(m.get("verze", 0)) > VERZE:
+        raise ChybaSdileni(_("Databáze je z novější verze programu – aktualizuj Popisky."))
+    if len(jmena) > MAX_SOUBORU or sum(i.file_size for i in z.infolist()) > MAX_VELIKOST:
+        raise ChybaSdileni(_("Balíček je příliš velký."))
+    for i in z.infolist():                       # „zip bomba“: jeden soubor obří, nebo podezřele vysoký kompresní poměr
+        if i.file_size > MAX_POLOZKA or (i.compress_size and i.file_size / i.compress_size > 200 and i.file_size > 1_000_000):
+            raise ChybaSdileni(_("Balíček je příliš velký."))
+    for n in jmena:
+        p = PurePosixPath(n)
+        if p.is_absolute() or ".." in p.parts or "\\" in n:
+            raise ChybaSdileni(_("Balíček obsahuje nebezpečné cesty – import zrušen."))
+    return z, m
+
+
+def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
+    """Spočítá (a s provest=True provede) sloučení balíčku do mé databáze.
+    prevod(jmeno) -> nové jméno / None (smazaná osoba) a zahodit_tvar(jmeno, dhash) uplatní opravy správců,
+    aby se přejmenované, sloučené nebo smazané věci od kolegů nevracely."""
+    prevod = prevod or (lambda j: j)
+    zahodit_tvar = zahodit_tvar or (lambda j, h: False)
+    from . import sprava as S
+    from .pm import nacti_zkratky, uloz_zkratky
+    z, manifest = _otevri_balicek(cesta)
+    model_shoda = manifest.get("model") == _model_id() or (
+        manifest.get("model") == "yunet-2023mar+sface-2021dec" and _model_id() == "sface-2021dec")
+    db = Databaze()
+    r = {"nove_osoby": [], "nove_fotky": 0, "duplicitni_fotky": 0, "doplneno": [], "rozdily": [],
+         "nove_kluby": [], "novi_hraci": 0, "naucene": 0, "zkratky": 0, "akce": [], "skupiny": [],
+         "manifest": manifest}
+
+    # ---------------- osoby a fotky
+    lok_skupiny = {normalizuj(s): s for s in db.skupiny()}
+    osoby_imp = {}   # klíč -> {jmeno, skupina, info, fotky:[(nazev, bytes-name)]}
+    for n in z.namelist():
+        p = PurePosixPath(n)
+        if len(p.parts) == 4 and p.parts[0] == "tvare" and not n.endswith("/"):
+            _t, skup, jm, soubor = p.parts
+            jm = prevod(jm)
+            if jm is None:
+                continue
+            k = normalizuj(jm)
+            o = osoby_imp.setdefault(k, {"jmeno": _cisty(jm), "skupina": _cisty(skup), "info": None, "fotky": []})
+            if soubor == "osoba.txt":
+                info = {"popis": "", "strana": ""}
+                for radek in z.read(n).decode("utf-8", "replace").splitlines():
+                    if ":" in radek:
+                        a, b = radek.split(":", 1)
+                        if a.strip().lower() in info:
+                            info[a.strip().lower()] = b.strip()
+                o["info"] = info
+            elif PurePosixPath(soubor).suffix.lower() in FOTO_PRIPONY:
+                o["fotky"].append(n)
+
+    for k, o in sorted(osoby_imp.items()):
+        if not o["jmeno"]:
+            continue
+        lok = db.osoby.get(k)
+        info = o["info"] or {"popis": "", "strana": ""}
+        if lok and lok.slozka:
+            slozka = lok.slozka
+            lok_info = cti_info(slozka)
+        else:
+            skup = lok.skupina if (lok and lok.skupina) else lok_skupiny.get(normalizuj(o["skupina"]), o["skupina"] or S.VYCHOZI_SKUPINA)
+            if normalizuj(skup) not in lok_skupiny:
+                lok_skupiny[normalizuj(skup)] = skup
+                r["skupiny"].append(skup)
+            slozka = N.TVARE / skup / (lok.jmeno if lok else o["jmeno"])
+            lok_info = {"popis": "", "strana": ""}
+            if not lok:
+                r["nove_osoby"].append(o["jmeno"])
+        # údaje – jen doplnit
+        nove_info = dict(lok_info)
+        for pole in ("popis", "strana"):
+            if info[pole] and not lok_info[pole]:
+                nove_info[pole] = info[pole]
+                if lok:
+                    r["doplneno"].append(f"{o['jmeno']}: {pole} = {info[pole]}")
+            elif info[pole] and normalizuj(info[pole]) != normalizuj(lok_info[pole]):
+                r["rozdily"].append(_("{o}: {p} – u tebe „{a}“, v importu „{b}“ (ponecháno tvoje)",
+                                      o=o["jmeno"], p=pole, a=lok_info[pole], b=info[pole]))
+        # fotky – bez duplicit
+        mistni = [_dhash_souboru(f) for f in (sorted(slozka.iterdir()) if slozka.exists() else [])
+                  if f.suffix.lower() in FOTO_PRIPONY]
+        pridat = []
+        for n in o["fotky"]:
+            data = z.read(n)
+            h = _dhash_bajtu(data)
+            if h is None or zahodit_tvar(o["jmeno"], h):
+                continue
+            if any(_stejne(h, m) for m in mistni):
+                r["duplicitni_fotky"] += 1
+                continue
+            mistni.append(h)
+            pridat.append((PurePosixPath(n).name, data))
+        r["nove_fotky"] += len(pridat)
+        if provest and (pridat or nove_info != lok_info or not slozka.exists()):
+            slozka.mkdir(parents=True, exist_ok=True)
+            if nove_info != lok_info or not (slozka / "osoba.txt").exists():
+                zapis_info(slozka, nove_info["popis"], nove_info["strana"])
+            for nazev, data in pridat:
+                cil = slozka / (_cisty(Path(nazev).stem) + ".jpg")
+                i = 2
+                while cil.exists():
+                    cil = slozka / f"{_cisty(Path(nazev).stem)}-{i}.jpg"
+                    i += 1
+                cil.write_bytes(data)
+
+    # ---------------- soupisky
+    for n in z.namelist():
+        p = PurePosixPath(n)
+        if len(p.parts) != 2 or p.parts[0] != "soupisky" or p.suffix.lower() != ".csv":
+            continue
+        klub_imp = _cisty(p.stem)
+        tmp = N.MEZIPAMET / "import_soupiska.csv"
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(z.read(n))
+        hraci_imp = nacti_soupisku(tmp)
+        tmp.unlink(missing_ok=True)
+        klub = S._najdi_klub(klub_imp)
+        if not klub:
+            r["nove_kluby"].append(klub_imp)
+            klub = klub_imp
+            lok_hraci = []
+        else:
+            lok_hraci = S._cti_soupisku(klub)
+        # kde už hráči jsou (ve kterémkoli klubu)
+        kde = {}
+        for kk in S._kluby():
+            for c, j, _p in S._cti_soupisku(kk):
+                kde[normalizuj(j)] = (kk, c)
+        vysledek = list(lok_hraci)
+        obsazena = {c: j for c, j, _p in lok_hraci}
+        for c, j, post in hraci_imp:
+            j = prevod(j)
+            if j is None:
+                continue
+            kj = normalizuj(j)
+            if kj in kde:
+                kk, cc = kde[kj]
+                if normalizuj(kk) != normalizuj(klub):
+                    r["rozdily"].append(_("{o}: u tebe v klubu {a}, v importu v klubu {b} (ponecháno tvoje)",
+                                          o=j, a=kk, b=klub))
+                elif cc != c:
+                    r["rozdily"].append(_("{o}: u tebe číslo {a}, v importu {b} (ponecháno tvoje)", o=j, a=cc, b=c))
+                continue
+            if c in obsazena:
+                r["rozdily"].append(_("{k}: číslo {c} má u tebe {a}, v importu {b} – nepřidáno",
+                                      k=klub, c=c, a=obsazena[c], b=j))
+                continue
+            vysledek.append((c, j, post))
+            obsazena[c] = j
+            kde[kj] = (klub, c)
+            r["novi_hraci"] += 1
+        if provest and (vysledek != lok_hraci or klub in r["nove_kluby"]):
+            S._zapis_soupisku(klub, vysledek)
+
+    # ---------------- naučené otisky
+    # výřezy naučených tváří – kopírují se vždy; u jiného modelu se z nich spočítají otisky
+    nove_vyrezy = {}
+    for n in z.namelist():
+        p = PurePosixPath(n)
+        if len(p.parts) == 4 and p.parts[0] == "vyrezy" and p.parts[2] in ("plus", "minus") and p.suffix == ".jpg":
+            jm_v = prevod(p.parts[1])
+            if jm_v is None or (p.parts[2] == "plus" and zahodit_tvar(jm_v, _dhash_bajtu(z.read(n)))):
+                continue
+            k = normalizuj(jm_v)
+            cil = slozka_vyrezu(k) / p.parts[2] / _cisty(p.name)
+            if cil.exists():
+                continue
+            nove_vyrezy.setdefault((k, jm_v, p.parts[2]), []).append((cil, n))
+    r["vyrezy"] = sum(len(v) for v in nove_vyrezy.values())
+    if provest:
+        for seznam_ in nove_vyrezy.values():
+            for cil, n in seznam_:
+                cil.parent.mkdir(parents=True, exist_ok=True)
+                cil.write_bytes(z.read(n))
+    if not model_shoda and nove_vyrezy:
+        from .tvare import TvarovyModel
+        model = TvarovyModel()
+        g = nacti_naucene()
+        for (k, jm, typ), seznam_ in nove_vyrezy.items():
+            cil_g = g.setdefault(k, {"jmeno": jm, "plus": [], "minus": []})
+            for _cil, n in seznam_:
+                img = cv2.imdecode(np.frombuffer(z.read(n), np.uint8), cv2.IMREAD_COLOR)
+                if img is not None:
+                    cil_g[typ].append(model.otisk_vyrezu(img))
+                    if typ == "plus":
+                        r["naucene"] += 1
+        if provest:
+            uloz_naucene(g)
+    if "naucene.json" in z.namelist() and model_shoda:
+        try:
+            imp = json.loads(z.read("naucene.json"))
+        except Exception:
+            imp = {}
+        g = nacti_naucene()
+        limit = N.nacti_nastaveni()["MAX_NAUCENYCH"]
+        for jm, d in imp.items():
+            jm = prevod(jm)
+            if jm is None or not isinstance(d, dict):
+                continue
+            k = normalizuj(jm)
+            cil = g.setdefault(k, {"jmeno": jm, "plus": [], "minus": []})
+            for typ in ("plus", "minus"):
+                for t in d.get(typ, []):
+                    try:
+                        e = _text_na_emb(t)
+                    except Exception:
+                        continue
+                    if cil[typ] and float(np.max(np.stack(cil[typ]) @ e)) > 0.995:
+                        continue
+                    cil[typ].append(e)
+                    if typ == "plus":
+                        r["naucene"] += 1
+                cil[typ] = cil[typ][-limit:]
+        if provest:
+            uloz_naucene(g)
+
+    # ---------------- zkratky a akce
+    if "zkratky.json" in z.namelist():
+        try:
+            imp = json.loads(z.read("zkratky.json"))
+        except Exception:
+            imp = {}
+        zk = nacti_zkratky()
+        for k, v in imp.items():
+            klub = S._najdi_klub(k) or _cisty(k)
+            if klub not in zk and isinstance(v, str):
+                zk[klub] = v[:5]
+                r["zkratky"] += 1
+        if provest and r["zkratky"]:
+            uloz_zkratky(zk)
+    for n in z.namelist():
+        p = PurePosixPath(n)
+        if len(p.parts) == 2 and p.parts[0] == "akce" and p.suffix == ".txt":
+            data = z.read(n)
+            nazev = _cisty(p.stem)
+            cil = N.AKCE / f"{nazev}.txt"
+            if cil.exists():
+                if cil.read_bytes() == data:
+                    continue
+                cil = N.AKCE / f"{nazev} (import).txt"
+                if cil.exists():
+                    continue
+            r["akce"].append(cil.stem)
+            if provest:
+                N.AKCE.mkdir(parents=True, exist_ok=True)
+                cil.write_bytes(data)
+    z.close()
+    return r

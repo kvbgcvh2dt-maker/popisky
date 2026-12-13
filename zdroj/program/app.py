@@ -1,0 +1,139 @@
+"""Spuštění aplikace Popisky – okno (pywebview), jinak prohlížeč."""
+import shutil
+import sys
+import threading
+import time
+import webbrowser
+from pathlib import Path
+
+PROGRAM = Path(__file__).resolve().parent
+sys.path.insert(0, str(PROGRAM))
+from popisky import server as SRV  # noqa: E402
+from popisky.server import OKNO, spust_server, spust_aktualizace_na_pozadi  # noqa: E402
+
+# spustitelný soubor uvnitř Popisky.app – běží na pozadí, bez okna Terminálu, předává parametry
+APP_SPOUSTEC = """#!/bin/bash
+DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+mkdir -p "$DIR/.aktualizace"
+exec /bin/bash "$DIR/.spoustec.sh" "$@" >> "$DIR/.aktualizace/aplikace.log" 2>&1 </dev/null
+"""
+
+
+def obnov_app_spoustec():
+    p = PROGRAM.parent / "Popisky.app" / "Contents" / "MacOS" / "Popisky"
+    try:
+        if p.exists() and p.read_text() != APP_SPOUSTEC:
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(APP_SPOUSTEC)
+            tmp.chmod(0o755)
+            tmp.replace(p)
+    except OSError:
+        pass
+
+
+def po_startu():
+    """Úspěšný start: smaž značku nové verze (spouštěč by jinak vracel starou) a obnov spouštěč."""
+    time.sleep(8)
+    (PROGRAM / ".nova_verze").unlink(missing_ok=True)
+    try:
+        from popisky.uklid import uklid_po_startu
+        uklid_po_startu()                 # stará verze programu, dokumentace exiftoolu, testy knihoven…
+    except Exception:
+        pass
+    try:
+        novy, stary = PROGRAM / "spoustec.sh", PROGRAM.parent / ".spoustec.sh"
+        if novy.exists() and (not stary.exists() or stary.read_bytes() != novy.read_bytes()):
+            tmp = stary.with_suffix(".tmp")
+            shutil.copy(novy, tmp)
+            tmp.chmod(0o755)
+            tmp.replace(stary)
+    except OSError:
+        pass
+    obnov_app_spoustec()
+    spust_aktualizace_na_pozadi()
+
+
+def velikost_okna(webview):
+    """Zapamatovaná velikost a poloha okna, jinak asi 90 % obrazovky uprostřed."""
+    from popisky import nastaveni as N
+    n = N.nacti_nastaveni()
+    try:
+        scr = webview.screens[0]
+        W, H = int(scr.width), int(scr.height)
+    except Exception:
+        W, H = 1440, 900
+    try:
+        sirka, vyska = int(n.get("OKNO_SIRKA") or 0), int(n.get("OKNO_VYSKA") or 0)
+        x, y = int(n.get("OKNO_X") or -1), int(n.get("OKNO_Y") or -1)
+    except (TypeError, ValueError):
+        sirka = vyska = 0
+        x = y = -1
+    if not (940 <= sirka <= W + 50 and 640 <= vyska <= H + 50):
+        sirka, vyska = max(1100, int(W * 0.9)), max(720, int(H * 0.9))
+        sirka, vyska = min(sirka, W), min(vyska, H)
+        x, y = -1, -1
+    if not (0 <= x <= W - 200 and 0 <= y <= H - 100):
+        x, y = max(0, (W - sirka) // 2), max(0, (H - vyska) // 2)
+    return sirka, vyska, x, y
+
+
+def hlidej_okno(w):
+    """Při změně velikosti nebo posunu si okno zapamatuje (uloží se chvíli po poslední změně)."""
+    from popisky import nastaveni as N
+    stav = {}
+    casovac = {"t": None}
+
+    def uloz():
+        for k, v in stav.items():
+            N.nastav_hodnotu(k, int(v))
+
+    def zmena(**kw):
+        stav.update(kw)
+        if casovac["t"]:
+            casovac["t"].cancel()
+        casovac["t"] = threading.Timer(1.0, uloz)
+        casovac["t"].daemon = True
+        casovac["t"].start()
+    try:
+        w.events.resized += lambda width, height: zmena(OKNO_SIRKA=width, OKNO_VYSKA=height)
+        w.events.moved += lambda x, y: zmena(OKNO_X=x, OKNO_Y=y)
+    except Exception:
+        pass
+
+
+def main():
+    srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
+    url = f"http://127.0.0.1:{port}/"
+    threading.Thread(target=po_startu, daemon=True).start()
+    try:
+        import webview
+    except Exception:
+        webview = None
+    if webview is not None and "--prohlizec" not in sys.argv:
+        sirka, vyska, x, y = velikost_okna(webview)
+        w = webview.create_window("Popisky", url, width=sirka, height=vyska, x=x, y=y, min_size=(940, 640),
+                                  background_color="#E9EEF6")
+        OKNO["window"] = w
+        hlidej_okno(w)
+        webview.start()
+        SRV.sdileni_pri_zavreni()          # okno zavřené → nahrát poslední změny pro kolegy
+    else:
+        # režim prohlížeče: program běží na pozadí a sám se ukončí, když zavřeš kartu (stránka se pravidelně hlásí)
+        print(f"Popisky běží na {url}")
+        webbrowser.open(url)
+        start = time.time()
+        try:
+            while True:
+                time.sleep(10)
+                posledni = SRV.POSLEDNI_ZNAMKA or start
+                limit = 90 if SRV.POSLEDNI_ZNAMKA else 300
+                if time.time() - posledni > limit and not SRV.ULOHA.bezi and not SRV.SYNC.bezi:
+                    break
+        except KeyboardInterrupt:
+            pass
+        SRV.sdileni_pri_zavreni()
+    srv.shutdown()
+
+
+if __name__ == "__main__":
+    main()

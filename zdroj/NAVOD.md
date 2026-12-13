@@ -1,0 +1,248 @@
+# Popisky – automatické popisky fotek s rozpoznáním osob
+
+© 2026 Lukáš Kaboň · **info@lukaskabon.cz** – chyby, nápady i dotazy piš sem (v aplikaci: *Nastavení → O aplikaci → Napsat e-mail*, verze programu se do e-mailu doplní sama).
+
+Návod v dalších jazycích: `NAVOD_EN.md` (English), `NAVOD_SK.md` (slovensky), `NAVOD_HU.md` (magyar).
+
+Program na Macu najde na fotkách (JPEG) lidi, pozná je podle **tváře** nebo **čísla dresu** a jejich jména doplní do připraveného popisku. Popisek, jména (IPTC *Person Shown*), klíčová slova a další údaje zapíše přímo do souboru, takže je hned uvidí Photo Mechanic.
+
+**Co zůstává u tebe a co se sdílí**
+
+- Rozpoznávání běží přímo v tvém Macu. **Fotky ani jejich popisky se nikam neposílají.**
+- Pokud zapneš **sdílení s kolegy**, posílá se do soukromého repozitáře na GitHubu **databáze lidí**: jména, skupina, strana a funkce, malé výřezy tváří, naučené tváře a soupisky klubů. Díky tomu kolegové poznají stejné lidi. Vybrané osoby můžeš ze sdílení vyloučit (kapitola 10).
+- Program se připojuje k internetu ještě kvůli **aktualizacím** (jen stahuje podepsané balíčky z GitHubu).
+
+---
+
+## 1. Instalace (jednou)
+
+1. Rozbal ZIP, například do složky Dokumenty. Složku `Popisky` pak už nepřesouvej, a pokud ano, spusť instalaci znovu.
+2. Otevři aplikaci **Terminál** (Spotlight → „Terminál“) a napiš `bash ` (s mezerou na konci).
+3. Přetáhni do okna Terminálu soubor **Instalace.command** a zmáčkni Enter.
+4. Instalace trvá pár minut. Stáhne Python, knihovny a exiftool (ověří jeho kontrolní součet) a vytvoří aplikaci **Popisky.app**. Na konci se okno Terminálu samo zavře.
+
+Pak Popisky.app spouštěj dvojklikem (běží bez okna Terminálu) a můžeš si ji přetáhnout do Docku. Potřebné: macOS 12 nebo novější, internet při instalaci. Rychlejší je Mac s čipem M1 a novějším.
+
+Při prvním spuštění se ukáže **průvodce** a volitelná **prohlídka** tlačítek. Spustíš je kdykoli znovu přes **?** vlevo dole.
+
+---
+
+## 2. Okno a ovládání
+
+- **Okno** se poprvé otevře na zhruba 90 % obrazovky. Když ho zvětšíš, zmenšíš nebo posuneš, program si to zapamatuje.
+- **Boxy** na všech stránkách můžeš **sbalit** (▾ vpravo nahoře v boxu) nebo **přetáhnout** jinam (úchyt ⋮⋮). Rozložení se pamatuje.
+- **Jazyk** přepneš vlevo dole: **CZ / SK / EN / HU**.
+- **Vzhled** – světlý ☀, podle systému ◐ nebo tmavý ☾ – přepneš vlevo dole pod jazykem.
+- Vlevo dole vidíš stav programu a **☁️ Synchronizováno …** (když máš zapnuté sdílení – kliknutím synchronizuješ hned).
+- *Nastavení → Program*: **Restartovat aplikaci** a **Výchozí nastavení** (vrátí prahy rozpoznávání, zobrazení, velikost okna a rozložení boxů; tvoje údaje, databáze, popisky a sdílení zůstanou).
+
+---
+
+## 3. Složky
+
+```
+Popisky/
+├── Popisky.app          ← aplikace (vznikne instalací)
+├── akce/                ← uložené popisky (text, formát jmen, týmy, údaje do fotky)
+├── databaze/
+│   ├── tvare/           ← referenční fotky lidí  (Skupina/Jméno/fotky.jpg)
+│   ├── soupisky/        ← soupisky týmů (Klub.csv: číslo;jméno)
+│   └── naucene/         ← co se program naučil z tvých oprav (nemazat)
+├── vstup/               ← výchozí složka s fotkami k popsání (můžeš vybrat jinou)
+├── hotovo/              ← přehled každého popisování (_prehled.csv), případně kopie fotek
+├── Zálohy/              ← zálohy databáze
+├── Ke smazání/          ← fotky, které jsi v Kontrole označil ke smazání
+├── export/              ← exporty pro Photo Mechanic a sdílení databáze souborem
+├── program/             ← samotný program (při aktualizaci se vymění celý)
+└── nastaveni.txt        ← pokročilé nastavení (citlivost)
+```
+
+Skryté složky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace` (stav programu) nemaž.
+
+**Kam se zapisuje:** ve výchozím nastavení program zapisuje **přímo do tvých JPEGů**, stejně jako Photo Mechanic – nevznikají kopie. Mění se jen metadata, ne obraz. Když přepínač *Zapisovat přímo do fotek* vypneš, popsané kopie vzniknou v `hotovo/<název popisku>/`.
+
+---
+
+## 4. Databáze: lidé, kluby, skupiny a strany
+
+Sekce **Databáze** má záložky:
+
+- **Osoby:** *+ Přidat osobu* (jméno, skupina, klub a číslo dresu, strana, funkce a 3–10 fotek tváře). Kliknutím na řádek osobu upravíš – přejmenování, jiná skupina i **přestup do jiného klubu**. Víc lidí najednou upravíš nebo smažeš přes zaškrtnutí. Když zakládáš novou osobu a podobná už existuje (bez diakritiky, obráceně, s překlepem), program se zeptá **„Podobná osoba už je v databázi“**.
+- **Kluby:** vytvořit, přejmenovat, smazat, soupiska hráčů, import a export code replacements pro Photo Mechanic (kapitola 9).
+- **Skupiny:** například Politici, Hokej, Fotbal.
+- **Strany:** vzniknou samy, když stranu napíšeš u osoby; jdou přejmenovat u všech najednou.
+- **Sdílení:** sdílení s kolegy, záloha, export a import (kapitola 10).
+
+Jména se ukládají ve tvaru **Jméno Příjmení** (např. „NOVÁK Jan“ se přepíše na „Jan Novák“). Smazané věci se přesouvají do `databaze/kos`, odkud je jde vrátit. Dole je velikost databáze, *Zmenšit databázi* a *Vysypat koš*.
+
+---
+
+## 5. Upravit popisek
+
+V bočním panelu **Upravit popisek** (nebo na stránce *Popsat fotky* tlačítko *Upravit* / *+ Nový popisek*).
+
+**Text popisku** napiš jako obvykle a vlož značky:
+
+- `<JMENA>` – jména zleva doprava, např. „(zleva) Jan Novák (ANO) a Eva Malá (ODS)“,
+- `<DATUM>` – datum pořízení fotky slovy („8. prosince 2026“), u vícedenní akce u každé fotky to správné,
+- `<MESTO>` – město z údajů do fotky.
+
+Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JMENA>.]]` → „Modernizace areálu Tatra Trucks, 8. prosince 2026, Kopřivnice. Na snímku (zleva) Jan Novák (ANO).“ Text v `[[ ]]` se vynechá, když na fotce program nikoho nepozná.
+
+**Styl značek** zvolíš nahoře vpravo v editoru: `<JMENA>`, `%JMENA%` nebo `#JMENA#`. Program rozumí všem třem, takže fungují i starší popisky. (Složené závorky `{ }` nepoužívej – ty má pro sebe Photo Mechanic.)
+
+**Jména:**
+
+- **Formát jména:** jen jméno; Jan Novák (strana); Jan Novák (funkce / klub); Jan Novák (klub); funkce Jan Novák; Jan Novák (klub, č. 17); **Jan Novák z HC Vítkovice Ridera**; nebo **Vlastní** – napíšeš si sám, např. `primátor <jmeno> (<strana>)`. Použít jde `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`. Prázdný údaj se vynechá i se spojkou před ním.
+- **„(zleva)“ a spojka „a“** – jak má začínat a spojovat výčet jmen.
+- **Koho program čeká:** skupiny (Politici, Hokej…) nebo všichni. Tváře se ale porovnávají se **všemi** lidmi v databázi: lidi ze skupin popisku zapíše při běžné shodě, ostatní (třeba politika na fotbale) jen při velmi jisté shodě, jinak je nabídne v Kontrole.
+- **Přepsat stávající popisek:** text z foťáku nebo starý popisek se nahradí; popisek z Photo Mechanicu se značkou `<JMENA>` se jen doplní.
+
+**Týmy a čísla dresů** (hokej, fotbal): přidej oba týmy, zapne se čtení čísel. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), nabírej ji **💧 kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě.
+
+**Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
+
+**Další pole:** používáš-li v Photo Mechanicu další kolonky (Headline, Sublocation, Job ID, Credit…), přidáš je tlačítkem *+ Přidat pole*. Když načteš šablonu .XMP kolegy (*Načíst popisek z PM*), jeho další pole se doplní sama. Zapisovat jde jen textová pole IPTC/XMP.
+
+**Jazyk data:** vpravo nahoře v editoru – „8. prosince 2026“, „8 December 2026“, „2026. december 8.“… Výchozí je jazyk aplikace.
+
+**Vzory:** Politika, Hokej, Fotbal a **Reportáž** (vše ostatní – formát jen jméno nebo „Jan Novák z klubu“). Vzor si otevři, uprav a ulož pod novým názvem. Vzory jsou v jazyce aplikace – po přepnutí jazyka se nezměněné vzory vymění za vzory v novém jazyce.
+
+**Můj výchozí popisek** (*Nastavení → Moje údaje*): nahraj svou šablonu z Photo Mechanicu (.XMP) a každý nový popisek se předvyplní podle tvé zvyklosti.
+
+---
+
+## 6. Popsat fotky
+
+1. Vyber **Popisek** a **Fotky** – klikni na cestu ke složce (nebo *Vybrat složku…*). Fotky do ní dej třeba exportem z Lightroomu.
+2. **Krok 1 · Načíst a rozpoznat:** program načte fotky z vybrané složky a ukáže, kdo je na nich. **Do fotek zatím nic nezapíše** (karty mají štítek NEZAPSÁNO).
+3. Případně oprav v **Kontrole** (kapitola 7).
+4. **Krok 2 · Zapsat popisky do fotek:** zapíše popisek, jména a údaje – i s tvými opravami. Krok 1 můžeš vynechat a kliknout rovnou sem.
+
+Pod výsledky je panel **co dál**: *Zkontrolovat*, *Zapsat popisky*, *🔎 Znovu rozpoznat* (když jsi mezitím přidal lidi), *↻ Obnovit*.
+
+**Hlídat složku:** když je zapnuté a aplikace běží, každá nová fotka, kterou do složky uložíš (např. průběžný export z Lightroomu během delší akce), se do pár sekund **sama rozpozná a popíše** – bez tvého zásahu. Nejisté fotky dostanou štítek KONTROLA.
+
+**Popsat i fotky, které už program jednou popsal:** normálně je přeskočí; zapni, když chceš popisky vytvořit znovu (např. po přidání lidí do databáze).
+
+Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na soupisce s jasným týmem → zapíše se; nejistá tvář → nezapíše se a fotka dostane **KONTROLA**; tvář a číslo si odporují → vyhraje tvář a fotka dostane KONTROLA. Jména se řadí zleva doprava, lidé v pozadí se ignorují. Důvody jsou i v `hotovo/<popisek>/_prehled.csv`.
+
+---
+
+## 7. Kontrola
+
+Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**):
+
+1. Klikni na fotku – uvidíš rámečky kolem tváří (zelený = poznaný, oranžový = rozhodni, čárkovaný = pozadí).
+2. **Klikni na tvář** → „Kdo je to?“: *Ano, je to …*, *Najít v databázi* (funguje i bez diakritiky), *Nový člověk*, *Ignorovat*, *Odebrat jméno*.
+3. Fotka se **hned opraví** (u načtených fotek se opraví náhled a zapíše se v kroku 2) a program si tvář zapamatuje.
+4. **Jednou určíš, všude se opraví:** program toho člověka hned hledá i na ostatních fotkách ke kontrole. Ručně tlačítkem *🔎 Znovu rozpoznat fotky ke kontrole*.
+5. **Nepotřebné fotky:** ✕ na kartě → *Přesunout do „Ke smazání“* (smažeš je sám) nebo *Jen odebrat ze seznamu*. Program sám žádnou fotku nemaže.
+
+---
+
+## 8. Učení
+
+Program se učí sám z každého rozhodnutí v Kontrole. Stránka **Učení** ti navíc sama nabídne, co dalšího se může naučit – stačí ji projít odshora:
+
+1. **Kdo je to? – opakující se neznámé tváře.** Program seskupí tváře, které viděl na více fotkách, ale nezná je. Napiš jméno (nabízí lidi z databáze) a klikni *Uložit* – jméno se doplní do všech těch fotek a příště ho program pozná sám. Nového člověka rovnou založí (zeptá se na skupinu). Nevíš-li, klikni *Nevím* a skupina zmizí.
+2. **Opravené v Photo Mechanicu.** Pokud jsi po popsání změnil jména v PM, klikni *Najít opravené fotky* – uvidíš, co program napsal a co jsi opravil. *Naučit se z těchto fotek* si opravy zapamatuje.
+3. **Lidé s málo fotkami.** Ty program pozná hůř – *Přidat fotky* otevře osobu, přidej 3–10 fotek obličeje.
+
+Nahoře vidíš souhrn: kolik lidí program zná, kolik tváří se naučil, kolik omylů si pamatuje a kolik fotek čeká v Kontrole.
+
+---
+
+## 9. Photo Mechanic (import / export)
+
+- **Šablona (.XMP):** *Upravit popisek → Uložit jako šablonu pro PM* vytvoří `export/<popisek>.XMP` (načteš ho v PM přes *Metadata Template → Load*). *Načíst popisek z PM* převezme popisek, klíčová slova a pole z tvé šablony nebo popsané fotky.
+- **Code Replacements:** *Databáze → Kluby → Import z PM / Export pro PM* (např. `=v17=` → Jan Novák). **Znak kódu** (např. `/v17/`) nastavíš tamtéž.
+
+---
+
+## 10. Sdílení s kolegy, záloha
+
+*Databáze → Sdílení*
+
+**Co se sdílí:** databáze lidí – jména, skupina, strana, funkce, výřezy tváří, naučené tváře, soupisky. **Nesdílí se** fotky ani jejich popisky.
+
+**Automaticky přes soukromý GitHub** (karta Sdílená databáze s kolegy):
+
+1. Repozitář je předvyplněný (`kvbgcvh2dt-maker/popisky-databaze`, soukromý).
+2. **Moje jméno ve sdílení** – každý kolega jiné.
+3. **Přístupový klíč** (`github_pat_…`) ti pošle správce. Ulož a *Ověřit spojení*.
+
+Program se pak synchronizuje sám: **při spuštění**, **každých 15 minut** stáhne novinky kolegů, **do minuty po tvé změně** ji nahraje a **při zavření** nahraje poslední změny. Když aplikace neběží, nesynchronizuje se – při dalším spuštění se dorovná. Hned to spustíš kliknutím na **☁️** vlevo dole.
+
+Nic se nepřepisuje, databáze se doplňují. Přejmenování, sloučení a mazání pro všechny dělají **správci** (kapitola 11); ostatní posílají návrhy.
+
+**Pokročilé – osoby, které nechci sdílet:** lidi z tohoto seznamu se kolegům neodešlou (ani jejich přejmenování). Co kolegové dostali dřív, u nich zůstane.
+
+**Souborem:** *Exportovat databázi* vytvoří `.zip` (poslat e-mailem, AirDropem…), *Vybrat soubor databáze…* ukáže náhled a *Sloučit*.
+
+**Záloha:** *Zálohovat databázi* uloží vše (tváře, soupisky, naučené, popisky, nastavení) do `Popisky/Zálohy`; program navíc zálohuje sám jednou denně (poslední 3). *Obnovit ze zálohy…* vrátí stav – současný se předtím sám zazálohuje. Zálohu si občas zkopíruj na externí disk.
+
+*Jak vytvořit přístupový klíč (správce):* GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token (přímo: github.com/settings/personal-access-tokens/new). *Repository access:* jen `popisky-databaze`; *Permissions → Contents:* **Read and write**.
+
+---
+
+## 11. Správa (správci)
+
+Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá – ukáže se jen správcům.
+
+- **Jak se stát správcem:** *Nastavení → Moje role ve sdílené databázi*. **Hlavní správce** se jednou ověří tlačítkem *Jsem hlavní správce – ověřit klíčem (.pem)* a souborem `Popisky-soukromy-klic.pem` (klíč se nikam neukládá ani neodesílá). **Kolega** klikne *Požádat o správcovství* (musí mít nastavené sdílení). Žádost se objeví správcům v *Editaci databáze*; jakmile ji kterýkoli správce schválí, aplikace kolegovi do minuty nabídne **restart** a sekce Správa se mu ukáže.
+- Kolega **nepotřebuje žádný další klíč** – stačí stejný přístupový klíč ke sdílení jako ostatní. Podpisový klíč správce si aplikace vytvoří sama a uloží do Klíčenky.
+- **Odebrání:** v *Editaci databáze → Správci* může kterýkoli správce zástupce odebrat (tlačítko *Odebrat*); hlavního správce odebrat nejde. Jeho další opravy pak už nikdo nepřijme; ty dřívější jde v *Historii oprav* vrátit. Pokud by šlo o zneužití sdílení, vytvoř na GitHubu nový přístupový klíč a pošli ho jen důvěryhodným kolegům.
+- **Opravy správce** (přejmenování, sloučení dvou osob, smazání osoby nebo jedné tváře) se **provedou u všech**. Ostatní posílají **návrhy ke schválení**.
+- **Možné duplicity:** stejný člověk zapsaný různě („Andrej Babis“ / „Babiš Andrej“); u lidí s fotkami program porovná i tváře.
+- **Historie oprav:** kdo, co a kdy; správce může opravu vrátit.
+- **Statistiky:** jak tým program využívá – popsané a načtené fotky, poznané tváře, rozhodnutí v Kontrole, opravy, přenesená data (tento týden / měsíc / celkem), grafy po týdnech, tabulka uživatelů s verzí programu (štítek *starší* = neaktualizoval) a poslední aktivitou, velikost sdílené databáze na GitHubu. Počítají se jen čísla – žádné fotky, popisky ani jména na nich.
+
+Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez práv ji nemůže podvrhnout, i když má přístup ke GitHubu.
+
+---
+
+## 12. Aktualizace a modely
+
+*Nastavení → Aktualizace*
+
+- Program sám hlídá nové verze (nejvýš jednou denně) a připraví je; vymění se při příštím spuštění, nebo hned tlačítkem *Restartovat a dokončit*.
+- Každá aktualizace je **digitálně podepsaná** a ověřená kontrolním součtem, stahuje se jen přes https.
+- **Přeskočené verze nevadí** – každá aktualizace obsahuje celý program. Po spuštění uvidíš **co je nového** ve všech přeskočených verzích (historie: *Nastavení → Průvodce → Co je nového*).
+- Když nová verze nenaběhne, spouštěč sám vrátí předchozí. Tvoje data se aktualizací nikdy nemění.
+- *Modely rozpoznávání:* výměna modelu tváří – program vše sám přepočítá a ke starému modelu se jde vrátit.
+- **Nové modely:** když vyjde lepší model rozpoznávání, přibalím ho k aktualizaci (podepsaný jako program). Aplikace ho u všech stáhne sama, přepočítá naučené tváře z uložených výřezů a o novince se dozvíš v okně *Co je nového*. Nic nemusíš dělat.
+
+---
+
+## 13. Nastavení
+
+- **Moje údaje:** autor, copyright a zdroj (redakce nebo agentura) – doplní se do každé fotky, pokud popisek neurčí jinak. **Můj výchozí popisek** z .XMP.
+- **Zápis do fotek**, **jazyk**, **průvodce**, **novinky**, **Restartovat aplikaci**, **Výchozí nastavení**.
+- **Místo na disku:** co kolik zabírá a tlačítko *Uvolnit místo* (smaže předchozí verzi programu, dokumentaci nástrojů a staré logy – nikdy fotky, databázi ani zálohy). Program uklízí i sám po každé aktualizaci. Většinu velikosti tvoří Python s knihovnami (~150 MB) a modely rozpoznávání (~40 MB) – to je v pořádku.
+- **Moje role ve sdílené databázi** (žádost o správcovství).
+- Pokročilé v `nastaveni.txt`: citlivost rozpoznávání (`JISTA_SHODA`, `MOZNA_SHODA`), jak dlouho držet záznamy (`ZAZNAMY_DNU`) a další.
+
+---
+
+## 14. Ochrana dat a zabezpečení
+
+**Tvoje data:** otisky tváří jsou biometrické údaje. Jsou ve složce `databaze/` (přístupná jen tvému účtu na Macu) a – pokud zapneš sdílení – v soukromém repozitáři kolegů. Člověka smažeš v aplikaci; správce ho smaže u všech.
+
+**Program:**
+
+- Okno komunikuje s programem jen uvnitř Macu (127.0.0.1) a webové stránky v prohlížeči se k němu nedostanou: náhodný tajný klíč pro každé spuštění, kontrola adresy a původu požadavku, přísná bezpečnostní politika stránky. Všechna rozhraní jsou otestovaná zlomyslnými daty.
+- Aktualizace i opravy správců jsou digitálně podepsané; vše ze sítě jen přes https s ověřeným certifikátem.
+- Balíčky (databáze, zálohy, aktualizace) se kontrolují proti nebezpečným cestám, „zip bombám“ a obřím souborům. Zpracují se jen skutečné JPEGy (ne odkazy na jiné soubory).
+- Přístupový klíč ke sdílení i podpisový klíč správce jsou v **Klíčence macOS**.
+- Program nikdy sám nemaže fotky a neotevírá programy ani skripty.
+
+**Na co dát pozor ty:** soukromý klíč `Popisky-soukromy-klic.pem` a přístupový klíč ke GitHubu nikdy nezveřejňuj; klíč posílej jen kolegům, kterým věříš, a když unikne, smaž ho na GitHubu a vytvoř nový. Aplikace není podepsaná u Applu (to vyžaduje placený účet Apple Developer), proto ji odblokuje instalace – instalačku ber jen od správce.
+
+---
+
+## 15. Když něco nefunguje
+
+- Napiš na **info@lukaskabon.cz** (v aplikaci *Nastavení → O aplikaci → Napsat e-mail*).
+- Přilož soubory `.aktualizace/aplikace.log` a `.aktualizace/spoustec.log` ze složky Popisky (skryté soubory zobrazíš ve Finderu klávesami ⌘⇧.).
+- Často pomůže *Nastavení → Program → Restartovat aplikaci*.

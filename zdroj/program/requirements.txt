@@ -1,0 +1,8 @@
+# minimální verze = otestované a bez známých zranitelností (pip-audit 2026-12-13)
+opencv-python-headless>=4.10
+numpy>=1.26
+pywebview>=5.3
+pyobjc-framework-Vision>=10.0; sys_platform == "darwin"
+keyring>=25.0; sys_platform == "darwin"
+cryptography>=44
+certifi>=2024.8.30

@@ -1,0 +1,312 @@
+"""Cesty, nastavení a čtení souborů akcí."""
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PROGRAM = Path(__file__).resolve().parent.parent          # .../Popisky/program
+KOREN = PROGRAM.parent                                     # .../Popisky
+DATABAZE = KOREN / "databaze"
+TVARE = DATABAZE / "tvare"
+SOUPISKY = DATABAZE / "soupisky"
+NAUCENE = DATABAZE / "naucene"
+ZAZNAMY = NAUCENE / "zaznamy"
+MEZIPAMET = DATABAZE / ".mezipamet"
+AKCE = KOREN / "akce"
+VSTUP = KOREN / "vstup"
+HOTOVO = KOREN / "hotovo"
+MODELY = PROGRAM / "modely"
+NASTAVENI_SOUBOR = KOREN / "nastaveni.txt"
+
+PRIPONY = {".jpg", ".jpeg"}
+
+
+def vytvor_slozky():
+    for p in (TVARE, SOUPISKY, NAUCENE, ZAZNAMY, MEZIPAMET, AKCE, VSTUP, HOTOVO):
+        p.mkdir(parents=True, exist_ok=True)
+    # biometrická data a nastavení – jen pro vlastníka účtu (ostatní uživatelé Macu je nepřečtou)
+    for p in (DATABAZE, KOREN / ".aktualizace", KOREN / "Zálohy", KOREN / "export"):
+        try:
+            if p.exists():
+                os.chmod(p, 0o700)
+        except OSError:
+            pass
+
+
+# ---------------------------------------------------------------- nastavení
+VYCHOZI = {
+    "JISTA_SHODA": 0.50,       # podobnost tváře, od které se jméno zapíše
+    "MOZNA_SHODA": 0.38,       # od této hodnoty je to jen návrh -> KONTROLA
+    "ODSTUP": 0.06,            # o kolik musí být nejlepší kandidát lepší než druhý
+    "NAVIC_MIMO_AKCI": 0.06,   # o kolik jistější musí být shoda u člověka mimo skupiny/kluby akce
+    "RELATIVNI_VELIKOST": 0.45,  # hlavní osoba = aspoň takový podíl velikosti největší osoby
+    "MIN_TVAR": 0.012,         # minimální šířka tváře (podíl šířky snímku)
+    "JISTOTA_CISLA": 0.45,     # minimální jistota přečtení čísla dresu
+    "KLICOVE_SLOVO_KONTROLA": "KONTROLA",
+    "MAX_NAUCENYCH": 300,
+    "ZNAK_KODU": "=",
+    "JAZYK": "cs",              # jazyk aplikace: cs, en, sk, hu
+    "ZMENSOVAT_FOTKY": "ano",   # referenční fotky v databázi nahrazovat malým výřezem tváře
+    "ZAZNAMY_DNU": 90,          # jak dlouho si pamatovat popsané fotky pro učení
+    "ZAPIS_DO_ORIGINALU": "ano",  # zapisovat metadata přímo do fotek (bez kopií v hotovo)
+    "MODEL_DETEKTOR": "",       # prázdné = výchozí model
+    "MODEL_TVARI": "",
+    "MODEL_CISLA": "",
+    "AKTUALIZACE_URL": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/manifest.json",  # adresa manifestu aktualizací
+    "AKTUALIZACE_AUTO": "ano",  # aktualizace instalovat samy
+    "PRUVODCE_HOTOVO": "ne",
+    "NOVINKY_VIDENE": "",
+    "VZORY_PRIDANE": "",        # které vzorové popisky z aktualizací už byly přidané
+    "OKNO_SIRKA": "", "OKNO_VYSKA": "", "OKNO_X": "", "OKNO_Y": "",   # zapamatovaná velikost a poloha okna
+    "VZHLED": "auto",           # auto / svetly / tmavy
+    "SPRAVCE_OZNAMENO": "",     # uživatel už viděl oznámení, že se stal správcem
+    "ZNACKY": "<>",             # jak se v okně píšou značky: <JMENA>, %JMENA% nebo #JMENA# (program rozumí všem)       # verze, jejíž novinky už uživatel viděl
+    "MOJE_AUTOR": "",           # moje údaje – doplní se do akcí, kde nejsou vyplněné
+    "MOJE_PRAVA": "",
+    "MOJE_ZDROJ": "",           # zdroj (redakce / agentura)
+    "SDILENI_REPO": "kvbgcvh2dt-maker/popisky-databaze",  # soukromý repozitář se sdílenou databází tváří
+    "SDILENI_JMENO": "",        # pod jakým jménem nahrávám svou databázi (každý kolega jiné)
+    "SDILENI_AUTO": "ano",      # synchronizovat samo na pozadí
+    "SDILENI_MINUT": 15,        # jak často stahovat změny kolegů (minuty); svoje změny se nahrají do minuty a při zavření
+}
+
+
+def nastav_hodnotu(klic, hodnota):
+    """Změní (nebo přidá) jeden řádek v nastaveni.txt a zachová ostatní."""
+    klic = klic.upper()
+    radky = NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines() if NASTAVENI_SOUBOR.exists() else []
+    novy = f"{klic} = {hodnota}"
+    for i, r in enumerate(radky):
+        if r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic:
+            radky[i] = novy
+            break
+    else:
+        radky.append(novy)
+    NASTAVENI_SOUBOR.write_text("\n".join(radky) + "\n", encoding="utf-8")
+
+
+def odeber_hodnotu(klic):
+    """Odebere řádek z nastaveni.txt – platí pak výchozí hodnota (u prahů ta, kterou má model)."""
+    klic = klic.upper()
+    if not NASTAVENI_SOUBOR.exists():
+        return
+    radky = [r for r in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines()
+             if not (r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic)]
+    NASTAVENI_SOUBOR.write_text("\n".join(radky) + "\n", encoding="utf-8")
+
+
+def nastaveni_explicitni():
+    """Klíče, které uživatel v nastaveni.txt opravdu nastavil (ne zakomentoval)."""
+    out = set()
+    if NASTAVENI_SOUBOR.exists():
+        for radek in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines():
+            r = radek.strip()
+            if r and not r.startswith("#") and "=" in r:
+                out.add(r.split("=", 1)[0].strip().upper())
+    return out
+
+
+def nacti_nastaveni():
+    n = dict(VYCHOZI)
+    if NASTAVENI_SOUBOR.exists():
+        for radek in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines():
+            radek = radek.strip()
+            if not radek or radek.startswith("#") or "=" not in radek:
+                continue
+            k, v = (s.strip() for s in radek.split("=", 1))
+            k = k.upper()
+            if k in n:
+                try:
+                    n[k] = type(n[k])(v.replace(",", ".")) if not isinstance(n[k], str) else v
+                except ValueError:
+                    pass
+    return n
+
+
+# ---------------------------------------------------------------- akce
+@dataclass
+class Akce:
+    nazev: str
+    soubor: Path | None = None
+    popisek: str = ""
+    format_jmena: str = "{jmeno} ({popis})"
+    zleva: str = "(zleva)"
+    spojka: str = "a"
+    skupiny: list = field(default_factory=lambda: ["vše"])
+    tymy: list = field(default_factory=list)          # [(klub, barva)]
+    klicova_slova: list = field(default_factory=list)
+    prepsat_popisek: bool = True     # popisek akce se zapíše vždy (kromě popisku se značkou %JMENA%)
+    mesto: str = ""
+    kraj: str = ""
+    zeme: str = ""
+    zdroj: str = ""
+    autor: str = ""
+    prava: str = ""
+    nalehavost: str = ""
+    instrukce: str = ""              # IPTC Special Instructions
+    jazyk: str = ""                  # jazyk data v popisku (cs/sk/en/hu), prázdné = jazyk aplikace
+    dalsi: dict = field(default_factory=dict)   # další pole z PM šablony: {"XMP-photoshop:Headline": "…"}
+
+    def pole(self):
+        return {"mesto": self.mesto, "kraj": self.kraj, "zeme": self.zeme, "zdroj": self.zdroj,
+                "autor": self.autor, "prava": self.prava, "nalehavost": self.nalehavost, "instrukce": self.instrukce}
+
+    @property
+    def cisla_dresu(self):
+        return bool(self.tymy)
+
+
+POLE_AKCE = {"MESTO": "mesto", "KRAJ": "kraj", "ZEME": "zeme", "ZDROJ": "zdroj", "AUTOR": "autor",
+             "COPYRIGHT": "prava", "NALEHAVOST": "nalehavost", "INSTRUKCE": "instrukce"}
+KLICE = {"JAZYK", "DALSI_POLE", "MESTO", "KRAJ", "ZEME", "ZDROJ", "AUTOR", "COPYRIGHT", "NALEHAVOST", "INSTRUKCE", "VERZE_AKCE", "POPISEK", "FORMAT_JMENA", "ZLEVA", "SPOJKA", "SKUPINY", "TYMY", "KLICOVA_SLOVA", "PREPSAT_POPISEK"}
+_KLIC_RE = re.compile(r"^([A-Z_]+):\s*(.*)$")
+
+
+def _seznam(s):
+    return [x.strip() for x in re.split(r"[,;]", s) if x.strip()]
+
+
+def nacti_akci(cesta: Path) -> Akce:
+    a = Akce(nazev=cesta.stem, soubor=cesta)
+    sekce, obsah = None, {}
+    for radek in cesta.read_text(encoding="utf-8-sig").splitlines():
+        m = _KLIC_RE.match(radek.strip())
+        if m and m.group(1) in KLICE:
+            sekce = m.group(1)
+            obsah[sekce] = [m.group(2)] if m.group(2) else []
+            continue
+        if radek.strip().startswith("#") or sekce is None:
+            continue
+        obsah[sekce].append(radek)
+
+    def text(k):
+        return "\n".join(obsah.get(k, [])).strip()
+
+    a.popisek = text("POPISEK")
+    if text("FORMAT_JMENA"):
+        a.format_jmena = text("FORMAT_JMENA")
+    if "ZLEVA" in obsah:
+        a.zleva = text("ZLEVA")
+    if text("SPOJKA"):
+        a.spojka = text("SPOJKA")
+    if text("SKUPINY"):
+        a.skupiny = _seznam(text("SKUPINY"))
+    a.klicova_slova = _seznam(text("KLICOVA_SLOVA"))
+    for klic, atr in POLE_AKCE.items():
+        setattr(a, atr, text(klic))
+    if text("JAZYK").lower() in ("cs", "sk", "en", "hu"):
+        a.jazyk = text("JAZYK").lower()
+    from .metadata import platny_tag
+    for r in obsah.get("DALSI_POLE", []):
+        if " = " in r:
+            tag, hod = r.split(" = ", 1)
+            tag = tag.strip()
+            if platny_tag(tag):
+                a.dalsi[tag] = hod.strip()
+    if text("VERZE_AKCE") and text("PREPSAT_POPISEK"):
+        a.prepsat_popisek = text("PREPSAT_POPISEK").lower() in ("ano", "a", "yes", "1", "true")
+    # akce ze starších verzí (bez VERZE_AKCE) měly „ne“ jen jako výchozí hodnotu -> platí nové „ano“
+    for r in obsah.get("TYMY", []):
+        r = r.strip()
+        if not r:
+            continue
+        if "=" in r:
+            k, b = (s.strip() for s in r.split("=", 1))
+        else:
+            k, b = r, ""
+        a.tymy.append((k, b))
+    return a
+
+
+def uloz_akci(a: Akce, cesta: Path):
+    radky = [
+        f"# Akce: {a.nazev}",
+        "VERZE_AKCE: 2",
+        "# Do popisku napiš %JMENA% tam, kam mají přijít jména.",
+        "# Text v [[ ]] se vynechá, když nikdo nebude rozpoznán.",
+        "POPISEK:", a.popisek, "",
+        f"FORMAT_JMENA: {a.format_jmena}",
+        f"ZLEVA: {a.zleva}",
+        f"SPOJKA: {a.spojka}",
+        f"SKUPINY: {', '.join(a.skupiny)}",
+        "TYMY:",
+    ]
+    radky += [f"{k} = {b}" for k, b in a.tymy]
+    radky += ["", f"KLICOVA_SLOVA: {', '.join(a.klicova_slova)}",
+              f"PREPSAT_POPISEK: {'ano' if a.prepsat_popisek else 'ne'}", "",
+              "# Údaje do fotky (jako v Photo Mechanicu)"]
+    radky += [f"{klic}: {getattr(a, atr)}" for klic, atr in POLE_AKCE.items()]
+    radky += [f"JAZYK: {a.jazyk}"]
+    if a.dalsi:
+        radky += ["# Další pole (z šablony Photo Mechanicu): TAG = hodnota", "DALSI_POLE:"]
+        radky += [f"{k} = {' '.join(str(v).replace(chr(10), ' ').split())}" for k, v in a.dalsi.items() if str(v).strip()]
+    radky += [""]
+    cesta.write_text("\n".join(radky), encoding="utf-8")
+
+
+def seznam_akci():
+    if not AKCE.exists():
+        return []
+    return sorted((p for p in AKCE.glob("*.txt") if not p.name.startswith(".")),
+                  key=lambda p: p.name.lower())
+
+
+_ZNACKA = re.compile(r"(?:<|%|#)\s*(JMENA|DATUM|MESTO)\s*(?:>|%|#)", re.I)
+
+
+def normalizuj_znacky(text):
+    """Značky v popisku lze psát <JMENA>, %JMENA% i #JMENA# – uvnitř programu se používá %JMENA%."""
+    return _ZNACKA.sub(lambda m: f"%{m.group(1).upper()}%", text or "")
+
+
+_ZNACKA_JMENA = re.compile(r"(?:<|%|#|\{)\s*(jmeno|jméno|popis|funkce|klub|cislo|číslo|strana)\s*(?:>|%|#|\})", re.I)
+_ZNACKA_JMENA_MAPA = {"jméno": "jmeno", "funkce": "popis", "číslo": "cislo"}
+
+
+def normalizuj_format(text):
+    """Formát jména: <jmeno> z <klub>, %jmeno%, #jmeno# i {jmeno} → vnitřní {jmeno}."""
+    def zam(m):
+        k = m.group(1).lower()
+        return "{" + _ZNACKA_JMENA_MAPA.get(k, k) + "}"
+    return _ZNACKA_JMENA.sub(zam, text or "")
+
+
+def normalizuj(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip().casefold()
+
+
+_MALE = {"ml.", "st.", "von", "van", "der", "de", "da", "di", "la", "le", "du"}
+_RIMSKE = {"II", "III", "IV", "VI", "VII", "VIII"}
+
+
+def _velke_pismeno(slovo):
+    if slovo.lower() in _MALE:
+        return slovo.lower()
+    if slovo in _RIMSKE:
+        return slovo
+    return "-".join(c[:1].upper() + c[1:].lower() for c in slovo.split("-"))
+
+
+def jmeno_prijmeni(text):
+    """Sjednotí zápis na „Jméno Příjmení“:
+    „NOVÁK Jan“ -> „Jan Novák“, „novák jan“ -> „Novák Jan“ (pořadí nelze poznat), „JAN NOVÁK“ -> „Jan Novák“."""
+    casti = " ".join(str(text or "").split()).split(" ")
+    if casti == [""]:
+        return ""
+    velka = [sum(ch.isalpha() for ch in c) > 1 and c.isupper() and c not in _RIMSKE and not c.endswith(".")
+             for c in casti]
+    if all(velka) or all(c.islower() for c in casti if c.lower() not in _MALE):
+        return " ".join(_velke_pismeno(c) for c in casti)
+    if any(velka):
+        # konvence soupisek: PŘÍJMENÍ velkými písmeny -> přesunout na konec
+        pripony = {"ml.", "st.", "jr.", "sr."}
+        prijmeni, jmena, konec = [], [], []
+        for i, (c, v) in enumerate(zip(casti, velka)):
+            if c.lower() in pripony:
+                konec.append(c.lower())
+            elif v or (c.lower() in _MALE and i + 1 < len(casti) and velka[i + 1]):
+                prijmeni.append(_velke_pismeno(c))           # i předložka „van/von/de“ před příjmením
+            else:
+                jmena.append(c)
+        return " ".join(jmena + prijmeni + konec)
+    return " ".join(casti)

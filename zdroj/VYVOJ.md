@@ -1,0 +1,88 @@
+# Popisky – dokumentace pro vývoj (pro Clauda i jiného vývojáře)
+
+Tenhle soubor je „paměť projektu“: co program dělá, jak je postavený, jak se testuje a vydává.
+Když se k projektu vracíš po delší době, přečti ho celý – a pak `program/novinky.json` (historie změn).
+
+## Kde co je
+
+| Co | Kde |
+|---|---|
+| Zdrojový kód, testy, tento soubor | veřejný repozitář **github.com/kvbgcvh2dt-maker/popisky**, složka `zdroj/` |
+| Vydané balíčky aktualizací | tentýž repozitář, `soubory/program-X.Y.Z.zip` + `manifest.json` v kořeni |
+| Sdílená databáze tváří týmu | SOUKROMÝ repozitář **kvbgcvh2dt-maker/popisky-databaze** (přístup jen s tokenem) |
+| Soukromý podpisový klíč | `Popisky-soukromy-klic.pem` – má JEN Lukáš. Nikdy do repozitáře, nikdy kolegům. Bez něj nejde vydat aktualizaci. |
+| Veřejný klíč (ověření aktualizací a hlavního správce) | `program/aktualizace_klic.pub` |
+| Kontakt | Lukáš Kaboň, info@lukaskabon.cz |
+
+**Jak navázat v novém sezení s Claudem:** napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/VYVOJ.md“.
+Na vydání aktualizace je potřeba nahrát `Popisky-soukromy-klic.pem` do konverzace (po vydání ho Claude nikam neukládá).
+
+## Co program dělá
+
+macOS aplikace pro fotoreportéry (Deník): rozpozná na JPEG fotkách lidi (tvář, číslo dresu) a zapíše popisek,
+jména (IPTC Person Shown), klíčová slova a pole IPTC/XMP přímo do fotek – jako Photo Mechanic.
+Tým sdílí databázi tváří přes soukromý GitHub repozitář; správci dělají podepsané opravy pro všechny.
+
+## Architektura
+
+- `program/app.py` – start: pywebview okno (nebo prohlížeč), lokální server, pamatuje velikost okna, úklid po startu.
+- `program/spoustec.sh` – spouštěč: nasadí `program_nova` → `program`, při selhání startu vrátí `program_stara`; při změně `requirements.txt` doinstaluje knihovny (uv).
+- `program/popisky/server.py` – ThreadingHTTPServer na 127.0.0.1, všechny `/api/...`. Bezpečnost: token v cookie (SameSite=Strict, HttpOnly) + hlavička X-Popisky-Token u POST, kontrola Host/Origin, CSP, limity těla, obecné mapování výjimek na 400/404.
+- `program/ui/index.html` – celé UI v jednom souboru (HTML+CSS+JS). Překlady: objekt `L` (klíč: [cs, en, sk, hu]), funkce `t()` (HTML) a `t_raw()` (text). Test `test_8` hlídá, že žádný klíč nechybí.
+- `popisky/i18n.py` – překlady hlášek serveru, klíčem je česká věta; `_()`.
+- `popisky/nastaveni.py` – cesty, `nastaveni.txt` (jen klíče z VYCHOZI!), třída `Akce` (= „popisek“ v UI; soubor `akce/<název>.txt`), značky `%JMENA% %DATUM% %MESTO%` (UI ukazuje `<JMENA>` / `#JMENA#` podle nastavení ZNACKY).
+- `popisky/zpracovani.py` – `Popisovac`: detekce (YuNet), otisky (SFace), čísla dresů (Apple Vision OCR), barvy týmů, zápis přes exiftool; záznamy pro Kontrolu/Učení v `databaze/naucene/zaznamy/*.json`.
+- `popisky/metadata.py` – exiftool v režimu stay_open; `POLE` (známá pole), `DALSI_ZNAME` + `platny_tag()` (další pole jen XMP-photoshop/iptcCore/iptcExt/dc/xmpRights/plus).
+- `popisky/kontrola.py` – Kontrola (ruční přiřazení tváří, přepis fotky, učení).
+- `popisky/uceni.py` – stránka Učení: shluky neznámých tváří, fotky opravené v PM, lidé s málo fotkami.
+- `popisky/databaze.py`, `sprava.py`, `kompakt.py` – databáze lidí (`databaze/tvare/Skupina/Jméno/*.jpg`), ukládání npz/JSON (žádný pickle).
+- `popisky/synchronizace.py` – sdílení přes GitHub git data API (orphan commity, `clenove/<jméno>/cast-NNN.bin`), opravy, návrhy, žádosti, statistiky.
+- `popisky/spravci.py`, `opravy.py` – správci (podepsaný `spravci.json`), podepsané opravy Ed25519.
+- `popisky/statistiky.py` – počítadla využití (jen čísla), nahrávají se do `statistiky/<jméno>.json` nejvýš po 3 h.
+- `popisky/aktualizace.py` – podepsaný manifest, stažení balíčku, modely; `sit.py` – https jen na povolené hosty.
+- `popisky/zaloha.py`, `uklid.py`, `pm.py` (šablony PM, výchozí popisek v jazyce aplikace), `duplicity.py`.
+- `program/vzory/<jazyk>/*.txt` – vzorové popisky; `server._dopln_vzory()` je vyměňuje podle jazyka (nezměněné).
+- `program/navod/<jazyk>.md` – návod v aplikaci (kopie NAVOD*.md z kořene – při změně zkopírovat!).
+- `program/modely/` – YuNet + SFace (ONNX, OpenCV Zoo). Nové modely: položka `modely` v manifestu (zip s `model.json`), viz `aktualizace.instaluj_model`.
+
+## Bezpečnostní zásady (nikdy neporušit)
+
+- Data z internetu jen podepsaná (aktualizace, správci, opravy) nebo validovaná (sdílená databáze: limity zipu, jen JPEG, cesty).
+- Žádný pickle, žádné spouštění stažených souborů, exiftool dostává jen absolutní cesty a vyčištěné hodnoty.
+- Program nikdy sám nemaže fotky (jen přesun do „Ke smazání“ na žádost). `uklid.py` maže jen svoje zbytečnosti a nesleduje odkazy.
+- Sdílená databáze jen do SOUKROMÉHO repozitáře; token a klíč správce v Klíčence (keyring).
+
+## Testy
+
+Testy jsou v `zdroj/testy/` (pytest + Playwright, Python 3.12+, OpenCV, exiftool v systému).
+Testovací fotky v `/home/claude/testdata` (obama.jpg, obama2.jpg, obama_small.jpg, biden.jpg, two_people.jpg, alex-lacamoire.png) –
+jsou to volně dostupné fotky veřejně známých osob; pokud chybí, stáhni si podobné portréty.
+
+```
+cd testy && python3 -m pytest -q -p no:cacheprovider --ignore=test_22_vsechna_tlacitka.py
+python3 -m pytest -q -p no:cacheprovider test_22_vsechna_tlacitka.py   # proklikání všech tlačítek ve 4 jazycích
+```
+`conftest.py` kopíruje program do `/tmp/ptest` a mezi testy čistí data. Před vydáním musí projít VŠECHNO.
+
+## Vydání nové verze
+
+1. Zvýšit `program/verze.txt`, přidat záznam na začátek `program/novinky.json` (cs/en/sk/hu), `CFBundleShortVersionString` v `Instalace.command`.
+2. Zkopírovat NAVOD*.md do `program/navod/`.
+3. Testy (výše).
+4. Podepsat a vydat:
+   ```
+   mkdir -p /tmp/vydani && cp <repo popisky>/manifest.json /tmp/vydani/
+   python3 program/nastroje/vydat_aktualizaci.py vydat --klic Popisky-soukromy-klic.pem --vystup /tmp/vydani \
+       --program <složka Popisky> --github kvbgcvh2dt-maker/popisky
+   ```
+5. Do repozitáře `popisky`: `soubory/program-X.Y.Z.zip`, `manifest.json`, aktualizovat `zdroj/`; commit, push.
+6. Ověřit `https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/manifest.json` (verze, podpis).
+7. Nový instalační ZIP: složka Popisky bez `__pycache__`, `.aktualizace`, `.sdileni_klic`, `.spravce_klic`, `muj_popisek.json`, `nesdilet.json`, `Zálohy`, `.prostredi`, `.nastroje`.
+
+Aplikace si aktualizaci najde sama (nejvýš jednou denně), uživatel vidí „Co je nového“ za všechny přeskočené verze.
+
+## Historie
+
+Podrobně v `program/novinky.json`. Stručně: 1.0 rozpoznávání + Kontrola; 1.1 modely a aktualizace; 1.2 sdílení přes GitHub;
+1.3 barvy týmů, vlastní výchozí popisek, zabezpečení; 1.4 správci, opravy, duplicity; 1.5 Upravit popisek, značky <>,
+formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa.

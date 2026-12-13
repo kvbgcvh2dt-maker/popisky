@@ -1,0 +1,25 @@
+# Minta képaláírás – módosítsd a szöveget, csapatokat és adatokat. Szerző, copyright és forrás: Beállítások → Saját adatok.
+VERZE_AKCE: 2
+POPISEK:
+Chance Liga mérkőzés: FC Baník Ostrava – SK Slavia Praha, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (balról)
+SPOJKA: és
+SKUPINY: Fotbal
+TYMY:
+FC Baník Ostrava = bílá
+SK Slavia Praha = červená
+
+KLICOVA_SLOVA: labdarúgás, bajnokság
+PREPSAT_POPISEK: ano
+
+MESTO: Ostrava
+KRAJ: Morva-sziléziai
+ZEME: Csehország
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: hu
