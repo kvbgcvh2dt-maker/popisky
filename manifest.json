@@ -3,14 +3,14 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.1.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.1.1.zip",
-  "sha256": "7d60b9946a5dc97efa10a84b305e98add9673e46ca7526ce09bf360d9f817c3e",
-  "velikost": 215955,
+  "verze": "1.2.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.2.0.zip",
+  "sha256": "6117f89bd4cf4d7d36deb89640bd5d37908e3854eeaf51509a44e4d09bbc768c",
+  "velikost": 230840,
   "poznamky": {
-   "cs": "Popisek akce se nyní vždy zapíše do Description/Caption (i když fotka už nějaký text měla). Persons shown bez duplicit."
+   "cs": "Kontrola fotek: klik na tvář, potvrzení, oprava, nový člověk. Popisky podle zvyklostí Photo Mechanicu: %DATUM%, %MESTO%, (zleva), strana; pole město, kraj, země, zdroj, autor, copyright, naléhavost; Moje údaje. Jména ve formátu Jméno Příjmení. O aplikaci a kontakt."
   }
  },
  "vydano": "2026-12-13",
- "podpis": "yltl+XYy5jdEYV2J18fZVAQEZjSdURLPb5oXgBL5cQsRUVUwUNz03w1UHEWjwt0uqbw7PtNuvksj4B3fg+wDAw=="
+ "podpis": "ZARO5T03eEoJqY6yaSGlfeKM/HeORcSchzynRegwqE+ojazUsYqTrSUsenzggDM6j7akD6pmNkd8YqUa4LnKAw=="
 }

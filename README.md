@@ -7,3 +7,5 @@ sama stahuje nové verze a nové modely rozpoznávání.
 - `soubory/` – balíčky programu a modelů (aplikace každý ověří kontrolním součtem a podpisem)
 
 Soubory tady needituj ručně – nepodepsaný nebo změněný manifest aplikace odmítne.
+
+© 2026 Lukáš Kaboň · info@lukaskabon.cz – chyby, nápady a dotazy
