@@ -3,14 +3,14 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.1.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.1.0.zip",
-  "sha256": "839f669c88cb44c7e14d59c3690d5d9e038061bc15a722107378b81d73462b65",
-  "velikost": 215637,
+  "verze": "1.1.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.1.1.zip",
+  "sha256": "7d60b9946a5dc97efa10a84b305e98add9673e46ca7526ce09bf360d9f817c3e",
+  "velikost": 215955,
   "poznamky": {
-   "cs": "První veřejné vydání: průvodce prvním spuštěním, výměnné modely rozpoznávání, automatické aktualizace, sdílení databáze, úspora místa."
+   "cs": "Popisek akce se nyní vždy zapíše do Description/Caption (i když fotka už nějaký text měla). Persons shown bez duplicit."
   }
  },
  "vydano": "2026-12-13",
- "podpis": "nJxrbxJkBZLilxKGiVgwL8YIX1mpz7tuvQEv/A+bGWGLX0KNVqZz50A3Q7N74G8FFHkz8sVn8FImkcva8BN+AQ=="
+ "podpis": "yltl+XYy5jdEYV2J18fZVAQEZjSdURLPb5oXgBL5cQsRUVUwUNz03w1UHEWjwt0uqbw7PtNuvksj4B3fg+wDAw=="
 }
