@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.3.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.3.zip",
-  "sha256": "dee3497df74f43a1dff454046e55b9818327a4a5d49053e68d7fbda8923dee27",
-  "velikost": 274083,
+  "verze": "1.4.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.4.0.zip",
+  "sha256": "c2b9cea4f0833863a0c1bf661408e1a53390c6e38259b0f56f16e89675c82407",
+  "velikost": 294256,
   "poznamky": {
-   "cs": "• Zabezpečení: přístupový klíč ke sdílení v Klíčence macOS, ochrana proti zip bombám a obřím obrázkům, zpracují se jen skutečné JPEGy (bez odkazů), soukromé složky jen pro tvůj účet, adresa aktualizací jen https.\n• Odolnost: všechna rozhraní otestovaná zlomyslnými daty, knihovny bez známých zranitelností.\n• Prázdný soubor (např. ještě nahrávaný přes FTP) se přeskočí a zpracuje později.",
-   "en": "• Security: sharing token in the macOS Keychain, protection against zip bombs and huge images, only real JPEGs are processed (no symlinks), private folders for your account only, update address https only.\n• Robustness: all interfaces tested with malicious data, libraries without known vulnerabilities.\n• An empty file (e.g. still uploading via FTP) is skipped and processed later.",
-   "sk": "• Zabezpečenie: kľúč k zdieľaniu v Kľúčenke macOS, ochrana proti zip bombám a obrovským obrázkom, spracujú sa len skutočné JPEGy, súkromné priečinky len pre tvoj účet, adresa aktualizácií len https.\n• Odolnosť: všetky rozhrania otestované škodlivými dátami.\n• Prázdny súbor sa preskočí a spracuje neskôr.",
-   "hu": "• Biztonság: a megosztási token a macOS Kulcskarikában, védelem zip-bombák és óriási képek ellen, csak valódi JPEG-ek, privát mappák csak a te fiókodnak, frissítési cím csak https.\n• Ellenállóság: minden felület rosszindulatú adatokkal tesztelve.\n• Az üres fájl kimarad, és később dolgozódik fel."
+   "cs": "• Nová záložka Databáze → Správa: hlavní správce + zástupci; opravy správců (přejmenování, sloučení, smazání osoby či tváře) se provedou u všech; ostatní posílají návrhy ke schválení; historie s možností vrátit. Vše chráněné digitálním podpisem.\n• Hledání duplicit (bez diakritiky, obráceně, překlepy + porovnání tváří) a sloučení osob.\n• „Nemyslíš…?“ při zakládání osoby.\n• Pokročilé: osoby, které nechceš sdílet.\n• Oprava: chybný požadavek už nemůže zablokovat popisování.",
+   "en": "• New tab Database → Management: main administrator + deputies; administrators' fixes (rename, merge, delete person or face) apply for everyone; others send proposals; history with undo. Protected by digital signatures.\n• Duplicate finder (no diacritics, reversed, typos + face comparison) and merging people.\n• “Did you mean…?” when adding a person.\n• Advanced: people you don't want to share.\n• Fix: a bad request can no longer block captioning.",
+   "sk": "• Nová záložka Databáza → Správa: hlavný správca + zástupcovia; opravy správcov sa vykonajú u všetkých; ostatní posielajú návrhy; história s možnosťou vrátiť. Chránené digitálnym podpisom.\n• Hľadanie duplicít a zlúčenie osôb.\n• „Nemyslíš…?“ pri zakladaní osoby.\n• Pokročilé: osoby, ktoré nechceš zdieľať.",
+   "hu": "• Új fül Adatbázis → Kezelés: fő kezelő + helyettesek; a kezelők javításai mindenkinél érvényesek; mások javaslatot küldenek; előzmények visszavonással. Digitális aláírással védve.\n• Duplikátumkeresés és személyek összevonása.\n• „Erre gondoltál…?” új személynél.\n• Haladó: nem megosztott személyek."
   }
  },
  "vydano": "2026-12-13",
  "historie": [
+  {
+   "verze": "1.4.0",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Nová záložka Databáze → Správa: hlavní správce + zástupci; opravy správců (přejmenování, sloučení, smazání osoby či tváře) se provedou u všech; ostatní posílají návrhy ke schválení; historie s možností vrátit. Vše chráněné digitálním podpisem.\n• Hledání duplicit (bez diakritiky, obráceně, překlepy + porovnání tváří) a sloučení osob.\n• „Nemyslíš…?“ při zakládání osoby.\n• Pokročilé: osoby, které nechceš sdílet.\n• Oprava: chybný požadavek už nemůže zablokovat popisování.",
+    "en": "• New tab Database → Management: main administrator + deputies; administrators' fixes (rename, merge, delete person or face) apply for everyone; others send proposals; history with undo. Protected by digital signatures.\n• Duplicate finder (no diacritics, reversed, typos + face comparison) and merging people.\n• “Did you mean…?” when adding a person.\n• Advanced: people you don't want to share.\n• Fix: a bad request can no longer block captioning.",
+    "sk": "• Nová záložka Databáza → Správa: hlavný správca + zástupcovia; opravy správcov sa vykonajú u všetkých; ostatní posielajú návrhy; história s možnosťou vrátiť. Chránené digitálnym podpisom.\n• Hľadanie duplicít a zlúčenie osôb.\n• „Nemyslíš…?“ pri zakladaní osoby.\n• Pokročilé: osoby, ktoré nechceš zdieľať.",
+    "hu": "• Új fül Adatbázis → Kezelés: fő kezelő + helyettesek; a kezelők javításai mindenkinél érvényesek; mások javaslatot küldenek; előzmények visszavonással. Digitális aláírással védve.\n• Duplikátumkeresés és személyek összevonása.\n• „Erre gondoltál…?” új személynél.\n• Haladó: nem megosztott személyek."
+   }
+  },
   {
    "verze": "1.3.3",
    "datum": "2026-12-13",
@@ -87,5 +97,5 @@
    }
   }
  ],
- "podpis": "WlVVqU6fEFawheM2PMZRxWGT4CvtmzQpxTGaD2kvFpDFTksZdAXh1lES3sbZ4XoyL7rAf4MB/Fy9MB8l7OiDCA=="
+ "podpis": "JHXpCt2/1UmiBrvzzzbKtU0fvFd+JCieZUfEYs+Pbd3GiyxKg9tUINiCM3DA+ASWdNMMbY9XyJrEgMNIfdFFDw=="
 }
