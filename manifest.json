@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.4.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.4.0.zip",
-  "sha256": "c2b9cea4f0833863a0c1bf661408e1a53390c6e38259b0f56f16e89675c82407",
-  "velikost": 294256,
+  "verze": "1.5.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.5.0.zip",
+  "sha256": "5864bba7d134a8d75eda0c4ee3e2d616ab52eb0f0571b483add94d22d1486ec4",
+  "velikost": 335807,
   "poznamky": {
-   "cs": "• Nová záložka Databáze → Správa: hlavní správce + zástupci; opravy správců (přejmenování, sloučení, smazání osoby či tváře) se provedou u všech; ostatní posílají návrhy ke schválení; historie s možností vrátit. Vše chráněné digitálním podpisem.\n• Hledání duplicit (bez diakritiky, obráceně, překlepy + porovnání tváří) a sloučení osob.\n• „Nemyslíš…?“ při zakládání osoby.\n• Pokročilé: osoby, které nechceš sdílet.\n• Oprava: chybný požadavek už nemůže zablokovat popisování.",
-   "en": "• New tab Database → Management: main administrator + deputies; administrators' fixes (rename, merge, delete person or face) apply for everyone; others send proposals; history with undo. Protected by digital signatures.\n• Duplicate finder (no diacritics, reversed, typos + face comparison) and merging people.\n• “Did you mean…?” when adding a person.\n• Advanced: people you don't want to share.\n• Fix: a bad request can no longer block captioning.",
-   "sk": "• Nová záložka Databáza → Správa: hlavný správca + zástupcovia; opravy správcov sa vykonajú u všetkých; ostatní posielajú návrhy; história s možnosťou vrátiť. Chránené digitálnym podpisom.\n• Hľadanie duplicít a zlúčenie osôb.\n• „Nemyslíš…?“ pri zakladaní osoby.\n• Pokročilé: osoby, ktoré nechceš zdieľať.",
-   "hu": "• Új fül Adatbázis → Kezelés: fő kezelő + helyettesek; a kezelők javításai mindenkinél érvényesek; mások javaslatot küldenek; előzmények visszavonással. Digitális aláírással védve.\n• Duplikátumkeresés és személyek összevonása.\n• „Erre gondoltál…?” új személynél.\n• Haladó: nem megosztott személyek."
+   "cs": "• „Akce“ se teď jmenuje „Upravit popisek“.\n• Značky v popisku <JMENA>, <DATUM>, <MESTO> – styl (<>, %%, ##) zvolíš nahoře v editoru, staré popisky fungují dál.\n• Nové formáty jmen: „Jan Novák z HC Vítkovice Ridera“ a Vlastní (napíšeš si sám, např. primátor <jmeno> (<strana>)).\n• Nový vzor Reportáž.\n• Klíčová slova jsou v Údajích do fotky, nově i Special Instructions.\n• Boxy jde sbalit (▾) a přetáhnout jinam (⋮⋮) – rozložení se pamatuje.\n• Okno se otevře na ~90 % obrazovky a pamatuje si velikost i polohu.\n• Popsat fotky: jasné kroky 1 Načíst a rozpoznat → 2 Zapsat popisky.\n• Správci mají vlastní položku Editace databáze.\n• Nastavení: Restartovat aplikaci, Výchozí nastavení a 📖 Návod ve všech jazycích.\n• Upřesněné texty o tom, co se sdílí (databáze lidí ano, fotky a popisky ne).",
+   "en": "• “Events” are now “Edit caption”.\n• Placeholders <JMENA>, <DATUM>, <MESTO> – choose the style (<>, %%, ##) in the editor; old captions still work.\n• New name formats: “Jan Novák from club” and Custom.\n• New Reportage template.\n• Keywords moved to Photo fields, plus Special Instructions.\n• Boxes can be collapsed and moved; the layout is remembered.\n• The window opens at ~90 % of the screen and remembers its size.\n• Caption photos: clear steps 1 Load and recognise → 2 Write captions.\n• Administrators have their own Database editing page.\n• Settings: Restart, Default settings and 📖 Manual in all languages.\n• Clearer texts on what is shared (people database yes, photos and captions no).",
+   "sk": "• „Akcie“ sa teraz volajú „Upraviť popis“.\n• Značky <JMENA>, <DATUM>, <MESTO> – štýl (<>, %%, ##) zvolíš v editore, staré popisy fungujú ďalej.\n• Nové formáty mien: „Jan Novák z klubu“ a Vlastný.\n• Nový vzor Reportáž.\n• Kľúčové slová sú v Údajoch do fotky, novo aj Special Instructions.\n• Boxy sa dajú zbaliť a presunúť, rozloženie sa pamätá.\n• Okno sa otvorí na ~90 % obrazovky a pamätá si veľkosť.\n• Popísať fotky: jasné kroky 1 Načítať a rozpoznať → 2 Zapísať popisy.\n• Správcovia majú vlastnú položku Editácia databázy.\n• Nastavenia: Reštart, Predvolené nastavenia a 📖 Návod vo všetkých jazykoch.",
+   "hu": "• Az „Események“ neve mostantól „Képaláírás szerkesztése“.\n• Jelölők <JMENA>, <DATUM>, <MESTO> – a stílus (<>, %%, ##) a szerkesztőben választható.\n• Új névformátumok: „Jan Novák klubból“ és Egyéni.\n• Új Riport minta.\n• Kulcsszavak a Fotóadatoknál, új: Special Instructions.\n• A dobozok összecsukhatók és áthelyezhetők.\n• Az ablak a képernyő ~90 %-án nyílik és megjegyzi a méretét.\n• Fotók feliratozása: 1. Betöltés és felismerés → 2. Feliratok beírása.\n• A kezelőknek saját Adatbázis szerkesztése oldaluk van.\n• Beállítások: Újraindítás, Alapbeállítások és 📖 Útmutató minden nyelven."
   }
  },
  "vydano": "2026-12-13",
  "historie": [
+  {
+   "verze": "1.5.0",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• „Akce“ se teď jmenuje „Upravit popisek“.\n• Značky v popisku <JMENA>, <DATUM>, <MESTO> – styl (<>, %%, ##) zvolíš nahoře v editoru, staré popisky fungují dál.\n• Nové formáty jmen: „Jan Novák z HC Vítkovice Ridera“ a Vlastní (napíšeš si sám, např. primátor <jmeno> (<strana>)).\n• Nový vzor Reportáž.\n• Klíčová slova jsou v Údajích do fotky, nově i Special Instructions.\n• Boxy jde sbalit (▾) a přetáhnout jinam (⋮⋮) – rozložení se pamatuje.\n• Okno se otevře na ~90 % obrazovky a pamatuje si velikost i polohu.\n• Popsat fotky: jasné kroky 1 Načíst a rozpoznat → 2 Zapsat popisky.\n• Správci mají vlastní položku Editace databáze.\n• Nastavení: Restartovat aplikaci, Výchozí nastavení a 📖 Návod ve všech jazycích.\n• Upřesněné texty o tom, co se sdílí (databáze lidí ano, fotky a popisky ne).",
+    "en": "• “Events” are now “Edit caption”.\n• Placeholders <JMENA>, <DATUM>, <MESTO> – choose the style (<>, %%, ##) in the editor; old captions still work.\n• New name formats: “Jan Novák from club” and Custom.\n• New Reportage template.\n• Keywords moved to Photo fields, plus Special Instructions.\n• Boxes can be collapsed and moved; the layout is remembered.\n• The window opens at ~90 % of the screen and remembers its size.\n• Caption photos: clear steps 1 Load and recognise → 2 Write captions.\n• Administrators have their own Database editing page.\n• Settings: Restart, Default settings and 📖 Manual in all languages.\n• Clearer texts on what is shared (people database yes, photos and captions no).",
+    "sk": "• „Akcie“ sa teraz volajú „Upraviť popis“.\n• Značky <JMENA>, <DATUM>, <MESTO> – štýl (<>, %%, ##) zvolíš v editore, staré popisy fungujú ďalej.\n• Nové formáty mien: „Jan Novák z klubu“ a Vlastný.\n• Nový vzor Reportáž.\n• Kľúčové slová sú v Údajoch do fotky, novo aj Special Instructions.\n• Boxy sa dajú zbaliť a presunúť, rozloženie sa pamätá.\n• Okno sa otvorí na ~90 % obrazovky a pamätá si veľkosť.\n• Popísať fotky: jasné kroky 1 Načítať a rozpoznať → 2 Zapísať popisy.\n• Správcovia majú vlastnú položku Editácia databázy.\n• Nastavenia: Reštart, Predvolené nastavenia a 📖 Návod vo všetkých jazykoch.",
+    "hu": "• Az „Események“ neve mostantól „Képaláírás szerkesztése“.\n• Jelölők <JMENA>, <DATUM>, <MESTO> – a stílus (<>, %%, ##) a szerkesztőben választható.\n• Új névformátumok: „Jan Novák klubból“ és Egyéni.\n• Új Riport minta.\n• Kulcsszavak a Fotóadatoknál, új: Special Instructions.\n• A dobozok összecsukhatók és áthelyezhetők.\n• Az ablak a képernyő ~90 %-án nyílik és megjegyzi a méretét.\n• Fotók feliratozása: 1. Betöltés és felismerés → 2. Feliratok beírása.\n• A kezelőknek saját Adatbázis szerkesztése oldaluk van.\n• Beállítások: Újraindítás, Alapbeállítások és 📖 Útmutató minden nyelven."
+   }
+  },
   {
    "verze": "1.4.0",
    "datum": "2026-12-13",
@@ -97,5 +107,5 @@
    }
   }
  ],
- "podpis": "JHXpCt2/1UmiBrvzzzbKtU0fvFd+JCieZUfEYs+Pbd3GiyxKg9tUINiCM3DA+ASWdNMMbY9XyJrEgMNIfdFFDw=="
+ "podpis": "h0Bl03MTDBQeleeNJANo2TFRvCkV3zu7JEbZnwQm0zE/KnCEN2a6li6k/PardfUd00ueKcAWB3PDsSkHA7AgAg=="
 }
