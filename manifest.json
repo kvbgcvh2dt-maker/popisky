@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.3.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.0.zip",
-  "sha256": "b5ee1e98c919a4bba8050f0c454f505caea11aaf51bcf8dee9aae5b35b832232",
-  "velikost": 263641,
+  "verze": "1.3.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.1.zip",
+  "sha256": "7c2f697862d3018d12bb883e698ac251bf25923bdd1de51bbf8e72895238b1cf",
+  "velikost": 266379,
   "poznamky": {
-   "cs": "• Sdílená databáze tváří s kolegy přes soukromý GitHub – automaticky, nic se nepřepisuje.\n• Barvy dresů: libovolný odstín, 💧 kapátko z fotky a „Automaticky“ – program se barvu týmu naučí sám.\n• Můj výchozí popisek: každý fotograf si nahraje svůj .XMP z Photo Mechanicu a nové akce se předvyplní podle jeho zvyklosti.\n• Po aktualizaci se ukáže, co je nového (i u přeskočených verzí).\n• Zabezpečení: chráněný místní server, bezpečné ukládání dat, ověřené stahování.",
-   "en": "• Shared face database with colleagues via private GitHub – automatic, nothing is overwritten.\n• Jersey colours: any shade, 💧 eyedropper from a photo and “Automatic” – the app learns team colours itself.\n• My default caption: each photographer uploads their Photo Mechanic .XMP and new events follow their style.\n• After an update you see what's new (including skipped versions).\n• Security: protected local server, safe data storage, verified downloads.",
-   "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
-   "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
+   "cs": "• Dva kroky: „1 · Načíst fotky“ jen rozpozná, kdo je na fotkách (nic nezapíše) → zkontroluješ v Kontrole → „2 · Popsat fotky“ zapíše popisky i s opravami.\n• Klik na cestu u Fotek otevře výběr složky.\n• Srozumitelnější volba „Popsat i fotky, které už program jednou popsal“.",
+   "en": "• Two steps: “1 · Load photos” only recognises who is in the photos (writes nothing) → review → “2 · Caption photos” writes captions including your fixes.\n• Click the folder path to choose a folder.\n• Clearer option “Also caption photos the app has captioned before”.",
+   "sk": "• Dva kroky: „1 · Načítať fotky“ len rozpozná (nič nezapíše) → Kontrola → „2 · Popísať fotky“ zapíše popisy aj s opravami.\n• Klik na cestu otvorí výber priečinka.\n• Zrozumiteľnejšia voľba „Popísať aj fotky, ktoré už program raz popísal“.",
+   "hu": "• Két lépés: „1 · Fotók betöltése” csak felismer (semmit sem ír be) → Ellenőrzés → „2 · Feliratozás” beírja a feliratokat a javításokkal.\n• Az útvonalra kattintva mappát választhatsz.\n• Érthetőbb opció: „A már feliratozott fotókat is”."
   }
  },
  "vydano": "2026-12-13",
  "historie": [
+  {
+   "verze": "1.3.1",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Dva kroky: „1 · Načíst fotky“ jen rozpozná, kdo je na fotkách (nic nezapíše) → zkontroluješ v Kontrole → „2 · Popsat fotky“ zapíše popisky i s opravami.\n• Klik na cestu u Fotek otevře výběr složky.\n• Srozumitelnější volba „Popsat i fotky, které už program jednou popsal“.",
+    "en": "• Two steps: “1 · Load photos” only recognises who is in the photos (writes nothing) → review → “2 · Caption photos” writes captions including your fixes.\n• Click the folder path to choose a folder.\n• Clearer option “Also caption photos the app has captioned before”.",
+    "sk": "• Dva kroky: „1 · Načítať fotky“ len rozpozná (nič nezapíše) → Kontrola → „2 · Popísať fotky“ zapíše popisy aj s opravami.\n• Klik na cestu otvorí výber priečinka.\n• Zrozumiteľnejšia voľba „Popísať aj fotky, ktoré už program raz popísal“.",
+    "hu": "• Két lépés: „1 · Fotók betöltése” csak felismer (semmit sem ír be) → Ellenőrzés → „2 · Feliratozás” beírja a feliratokat a javításokkal.\n• Az útvonalra kattintva mappát választhatsz.\n• Érthetőbb opció: „A már feliratozott fotókat is”."
+   }
+  },
   {
    "verze": "1.3.0",
    "datum": "2026-12-13",
@@ -57,5 +67,5 @@
    }
   }
  ],
- "podpis": "nCIGRWrszacAureE8DTZBmO2LE3Mb3NV2WnRjUc7x5HSusq+7ELx80kcpd+VJmTQjZ0DyAhrq6BcKy2gz4OFBg=="
+ "podpis": "5ZtH5/nCQ6TKTTpdcWczaTuwdhtgc/55y8PpIKiT9Y6roNqzs9QmGfp7NgCAsP5YLmxBCZViHFSH2KjKePyBDw=="
 }
