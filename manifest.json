@@ -1,0 +1,16 @@
+{
+ "format": "popisky-aktualizace",
+ "verze_formatu": 1,
+ "modely": [],
+ "aplikace": {
+  "verze": "1.1.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.1.0.zip",
+  "sha256": "839f669c88cb44c7e14d59c3690d5d9e038061bc15a722107378b81d73462b65",
+  "velikost": 215637,
+  "poznamky": {
+   "cs": "První veřejné vydání: průvodce prvním spuštěním, výměnné modely rozpoznávání, automatické aktualizace, sdílení databáze, úspora místa."
+  }
+ },
+ "vydano": "2026-12-13",
+ "podpis": "nJxrbxJkBZLilxKGiVgwL8YIX1mpz7tuvQEv/A+bGWGLX0KNVqZz50A3Q7N74G8FFHkz8sVn8FImkcva8BN+AQ=="
+}
