@@ -3,14 +3,59 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.2.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.2.0.zip",
-  "sha256": "6117f89bd4cf4d7d36deb89640bd5d37908e3854eeaf51509a44e4d09bbc768c",
-  "velikost": 230840,
+  "verze": "1.3.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.3.0.zip",
+  "sha256": "b5ee1e98c919a4bba8050f0c454f505caea11aaf51bcf8dee9aae5b35b832232",
+  "velikost": 263641,
   "poznamky": {
-   "cs": "Kontrola fotek: klik na tvář, potvrzení, oprava, nový člověk. Popisky podle zvyklostí Photo Mechanicu: %DATUM%, %MESTO%, (zleva), strana; pole město, kraj, země, zdroj, autor, copyright, naléhavost; Moje údaje. Jména ve formátu Jméno Příjmení. O aplikaci a kontakt."
+   "cs": "• Sdílená databáze tváří s kolegy přes soukromý GitHub – automaticky, nic se nepřepisuje.\n• Barvy dresů: libovolný odstín, 💧 kapátko z fotky a „Automaticky“ – program se barvu týmu naučí sám.\n• Můj výchozí popisek: každý fotograf si nahraje svůj .XMP z Photo Mechanicu a nové akce se předvyplní podle jeho zvyklosti.\n• Po aktualizaci se ukáže, co je nového (i u přeskočených verzí).\n• Zabezpečení: chráněný místní server, bezpečné ukládání dat, ověřené stahování.",
+   "en": "• Shared face database with colleagues via private GitHub – automatic, nothing is overwritten.\n• Jersey colours: any shade, 💧 eyedropper from a photo and “Automatic” – the app learns team colours itself.\n• My default caption: each photographer uploads their Photo Mechanic .XMP and new events follow their style.\n• After an update you see what's new (including skipped versions).\n• Security: protected local server, safe data storage, verified downloads.",
+   "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
+   "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
   }
  },
  "vydano": "2026-12-13",
- "podpis": "ZARO5T03eEoJqY6yaSGlfeKM/HeORcSchzynRegwqE+ojazUsYqTrSUsenzggDM6j7akD6pmNkd8YqUa4LnKAw=="
+ "historie": [
+  {
+   "verze": "1.3.0",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Sdílená databáze tváří s kolegy přes soukromý GitHub – automaticky, nic se nepřepisuje.\n• Barvy dresů: libovolný odstín, 💧 kapátko z fotky a „Automaticky“ – program se barvu týmu naučí sám.\n• Můj výchozí popisek: každý fotograf si nahraje svůj .XMP z Photo Mechanicu a nové akce se předvyplní podle jeho zvyklosti.\n• Po aktualizaci se ukáže, co je nového (i u přeskočených verzí).\n• Zabezpečení: chráněný místní server, bezpečné ukládání dat, ověřené stahování.",
+    "en": "• Shared face database with colleagues via private GitHub – automatic, nothing is overwritten.\n• Jersey colours: any shade, 💧 eyedropper from a photo and “Automatic” – the app learns team colours itself.\n• My default caption: each photographer uploads their Photo Mechanic .XMP and new events follow their style.\n• After an update you see what's new (including skipped versions).\n• Security: protected local server, safe data storage, verified downloads.",
+    "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
+    "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
+   }
+  },
+  {
+   "verze": "1.2.0",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Kontrola fotek: klikneš na tvář a potvrdíš, opravíš nebo přidáš nového člověka.\n• Popisky podle zvyklostí Photo Mechanicu: datum, město, „Na snímku (zleva)“, strana; pole město, kraj, země, zdroj, autor, copyright, naléhavost.\n• Moje údaje, jména ve tvaru Jméno Příjmení, O aplikaci a kontakt.",
+    "en": "• Photo review: click a face to confirm, correct or add a new person.\n• Captions following Photo Mechanic conventions: date, city, “(from left)”, party; IPTC fields.\n• My details, names as First Last, About and contact.",
+    "sk": "• Kontrola fotiek: klikneš na tvár a potvrdíš, opravíš alebo pridáš nového človeka.\n• Popisy podľa zvyklostí Photo Mechanicu; polia IPTC.\n• Moje údaje, mená v tvare Meno Priezvisko, O aplikácii a kontakt.",
+    "hu": "• Fotók ellenőrzése: kattints egy arcra, és erősítsd meg, javítsd vagy adj hozzá új személyt.\n• Feliratok a Photo Mechanic szokásai szerint; IPTC mezők.\n• Saját adatok, nevek Keresztnév Vezetéknév formában, névjegy és kapcsolat."
+   }
+  },
+  {
+   "verze": "1.1.1",
+   "datum": "2026-12-13",
+   "poznamky": {
+    "cs": "• Popisek se zapíše i do fotek, které už nějaký popisek mají.",
+    "en": "• The caption is written even to photos that already have one.",
+    "sk": "• Popis sa zapíše aj do fotiek, ktoré už nejaký popis majú.",
+    "hu": "• A felirat akkor is beíródik, ha a fotónak már van felirata."
+   }
+  },
+  {
+   "verze": "1.1.0",
+   "datum": "2026-12-12",
+   "poznamky": {
+    "cs": "• Úvodní průvodce, automatické aktualizace a vyměnitelné modely rozpoznávání.",
+    "en": "• Welcome tour, automatic updates and swappable recognition models.",
+    "sk": "• Úvodný sprievodca, automatické aktualizácie a vymeniteľné modely.",
+    "hu": "• Bemutató, automatikus frissítések és cserélhető felismerő modellek."
+   }
+  }
+ ],
+ "podpis": "nCIGRWrszacAureE8DTZBmO2LE3Mb3NV2WnRjUc7x5HSusq+7ELx80kcpd+VJmTQjZ0DyAhrq6BcKy2gz4OFBg=="
 }
