@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.7.1",
+  "datum": "2026-12-14",
+  "poznamky": {
+   "cs": "• Opravené ukázky v polích Caption Writer a Job ID.",
+   "en": "• Fixed example hints in Caption Writer and Job ID.",
+   "sk": "• Opravené ukážky v poliach Caption Writer a Job ID.",
+   "hu": "• Javított minták a Caption Writer és Job ID mezőkben."
+  }
+ },
+ {
   "verze": "1.7.0",
   "datum": "2026-12-14",
   "poznamky": {

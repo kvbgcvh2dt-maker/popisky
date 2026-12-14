@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.7.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.0.zip",
-  "sha256": "9b2e9b95cca59b4e40593d9d7485110ee7e07f8ee7e377afff6fd65a89294d02",
-  "velikost": 417160,
+  "verze": "1.7.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.1.zip",
+  "sha256": "ac15f086bee67d737688c91120ad5d19a0e85f48508c630bddf87afd727e453e",
+  "velikost": 417231,
   "poznamky": {
-   "cs": "• Jazyk programu a jazyk popisků jsou oddělené: program můžeš mít česky a popisky psát anglicky (Nastavení → Moje údaje → Jazyk popisků). Jednotlivý popisek může mít i vlastní jazyk.\n• Funkce osob jsou ve společné databázi pro každý jazyk zvlášť (předseda vlády / Czech Prime Minister). Do popisku se vezme jen funkce v jazyce popisku; když chybí, nedá se tam nic a fotka se označí ke kontrole.\n• Synchronizace s kolegy doplňuje každý jazyk zvlášť, takže se české a anglické funkce už nemíchají.\n• U osoby můžeš zadat funkce v dalších jazycích i jinou podobu jména (např. maďarsky Babiš Andrej). Nový filtr Chybí funkce a hromadný přesun funkce zadané ve špatném jazyce.",
-   "en": "• App language and caption language are now separate: keep the app in Czech and caption in English (Settings → My details → Caption language). A single caption can have its own language.\n• People's roles are stored per language in the shared database. Only the role in the caption's language is used; if it is missing, nothing is inserted and the photo is flagged.\n• Syncing fills in each language separately – Czech and English roles no longer mix.\n• Roles in other languages and a name form per language (e.g. Hungarian order). New “Missing role” filter and bulk move of roles entered in the wrong language.",
-   "sk": "• Jazyk programu a jazyk popisov sú oddelené. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť a už sa nemiešajú.",
-   "hu": "• Az alkalmazás nyelve és a feliratok nyelve külön állítható. A tisztségek nyelvenként külön vannak a közös adatbázisban, már nem keverednek."
+   "cs": "• Opravené ukázky v polích Caption Writer a Job ID.",
+   "en": "• Fixed example hints in Caption Writer and Job ID.",
+   "sk": "• Opravené ukážky v poliach Caption Writer a Job ID.",
+   "hu": "• Javított minták a Caption Writer és Job ID mezőkben."
   }
  },
  "vydano": "2026-12-14",
  "historie": [
+  {
+   "verze": "1.7.1",
+   "datum": "2026-12-14",
+   "poznamky": {
+    "cs": "• Opravené ukázky v polích Caption Writer a Job ID.",
+    "en": "• Fixed example hints in Caption Writer and Job ID.",
+    "sk": "• Opravené ukážky v poliach Caption Writer a Job ID.",
+    "hu": "• Javított minták a Caption Writer és Job ID mezőkben."
+   }
+  },
   {
    "verze": "1.7.0",
    "datum": "2026-12-14",
@@ -167,5 +177,5 @@
    }
   }
  ],
- "podpis": "R5zudR9jRnBDhWEdXSj7oX51e+MjYvhVOsMspo9vtqE4/EzEvgdkCPS335jdomk4Uyj1SsMtFSfyJneUrMkQBg=="
+ "podpis": "6k39SPDprO5qy3o2pnKmfYUjcnDlCO+MS0ff1EeDB7H6qaHCiUOTU5ryb2hwB1yTAqsZdiRw/jU9ym04+bamCg=="
 }

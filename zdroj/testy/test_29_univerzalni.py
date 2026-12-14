@@ -328,8 +328,8 @@ def test_sablony_agentur_ap_a_epa():
     finally:
         et.zavri()
     assert d["XMP-photoshop:Credit"] == d["IPTC:Credit"] == "AP Photo/Jan Fotograf"
-    assert d["XMP-photoshop:CaptionWriter"] == "PJ" and d["IPTC:Writer-Editor"] == "PJ"
-    assert d["XMP-photoshop:TransmissionReference"] == "PDJ103" == d["IPTC:OriginalTransmissionReference"]
+    assert d["XMP-photoshop:CaptionWriter"] == "LK" and d["IPTC:Writer-Editor"] == "LK"
+    assert d["XMP-photoshop:TransmissionReference"] == "LK103" == d["IPTC:OriginalTransmissionReference"]
     assert d["XMP-photoshop:SupplementalCategories"] == ["DIPLOMACY", "POLITICS"] == d["IPTC:SupplementalCategories"]
     assert d["XMP-iptcCore:CountryCode"] == "CZE" and d["IPTC:By-lineTitle"] == "STF"
     assert not any("ImageSupplierImageID" in k or "Registry" in k for k in d)
