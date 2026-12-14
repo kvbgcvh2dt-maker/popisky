@@ -202,7 +202,7 @@ XMP_KOLEGA = """<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="XMP Core 6.0.0">
    plus:DataMining="http://ns.useplus.org/ldf/vocab/DMI-UNSPECIFIED" photomechanic:Prefs="-1:-1:-1:-00001" photomechanic:PMVersion="2026.6.9175">
    <dc:subject><rdf:Bag><rdf:li>ZOO</rdf:li><rdf:li>hroch</rdf:li></rdf:Bag></dc:subject>
    <dc:description><rdf:Alt><rdf:li xml:lang="x-default">V pražské ZOO se 8. listopadu 2026 narodilo mládě hrocha. Na snímku z 9. prosince je Hroch obojživelný ve svém vnitřním výběhu.</rdf:li></rdf:Alt></dc:description>
-   <dc:creator><rdf:Seq><rdf:li>Jan Handrejch</rdf:li></rdf:Seq></dc:creator>
+   <dc:creator><rdf:Seq><rdf:li>Petr Fotograf</rdf:li></rdf:Seq></dc:creator>
   </rdf:Description></rdf:RDF></x:xmpmeta>"""
 
 
@@ -219,7 +219,7 @@ def test_sablona_kolegy_z_pm(tmp_path):
     finally:
         et.zavri()
     assert "se 8. listopadu 2026 narodilo" in r["popisek"] and "%DATUM%" not in r["popisek"]
-    assert r["pole"] == {"mesto": "Praha", "zeme": "Česká republika", "autor": "Jan Handrejch"}
+    assert r["pole"] == {"mesto": "Praha", "zeme": "Česká republika", "autor": "Petr Fotograf"}
     assert r["dalsi"]["XMP-photoshop:Headline"] == "Mládě hrocha, ZOO Praha" and "XMP-plus:DataMining" in r["dalsi"]
     assert not any(k.startswith("XMP-photomech") for k in r["dalsi"])          # interní pole PM se nepřebírají
     a = akce("Kolega ZOO", popisek=r["popisek"] + " [[Na snímku %JMENA%.]]", dalsi=r["dalsi"], mesto="Praha", zeme="Česká republika")
