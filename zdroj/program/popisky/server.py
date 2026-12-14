@@ -187,10 +187,14 @@ def spust_aktualizace_na_pozadi():
     pricti(spusteni=1)
 
     def beh():
-        try:
-            A.automaticky()
-        except Exception:
-            traceback.print_exc()
+        # po startu a pak každou hodinu (aplikace bývá otevřená celý den); samotná kontrola proběhne
+        # nejvýš jednou za A.INTERVAL
+        while True:
+            try:
+                A.automaticky()
+            except Exception:
+                traceback.print_exc()
+            time.sleep(3600)
     threading.Thread(target=beh, daemon=True).start()
     threading.Thread(target=_sdileni_smycka, daemon=True).start()
 
@@ -586,7 +590,11 @@ def _mistni_souhrn():
         posledni = float(S.nacti_stav().get("posledni", 0) or 0)
     except Exception:
         posledni = 0
-    return {"osob": len(db.osoby), "fotek": sum(len(o.reference) for o in db.osoby.values()), "ke_kontrole": ke_kontrole,
+    try:
+        jmeno = S.nastaveni().get("jmeno", "")
+    except Exception:
+        jmeno = ""
+    return {"jmeno": jmeno, "osob": len(db.osoby), "fotek": sum(len(o.reference) for o in db.osoby.values()), "ke_kontrole": ke_kontrole,
             "verze": (N.PROGRAM / "verze.txt").read_text().strip(), "posledni_sync": posledni}
 
 

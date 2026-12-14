@@ -225,3 +225,34 @@ def test_klic_spravce_se_cte_jednou(monkeypatch):
     volani["selhat"] = True                                  # po čase znovu – ale Klíčenka zrovna selže
     assert SP.muj_klic() is not None
     SP._MUJ_CACHE.update(k=None, t=0.0)
+
+
+def test_databaze_ukazuje_synchronizaci():
+    from playwright.sync_api import sync_playwright
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    osoba("Joe Biden", "Politici", DATA / "biden.jpg")
+    srv, port = server.spust_server(0)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page()
+            chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
+            pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(600)
+            pg.click("nav a[data-p=db]"); pg.wait_for_timeout(600)
+            assert pg.inner_text("#dbSync") == ""                     # bez sdílení nic
+            pg.evaluate("SYNC={nastaveno:true,bezi:true}; kresliSyncDb()")
+            assert "synchronizuji" in pg.inner_text("#dbSync") and pg.is_visible("#dbSync .tocka")
+            pg.evaluate("SYNC={nastaveno:true,bezi:false,posledni:Date.now()/1000}; kresliSyncDb()")
+            assert "synchronizováno" in pg.inner_text("#dbSync") and "V databázi je" in pg.inner_text("#dbPocet")
+            assert not chyby, chyby
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+def test_statistiky_po_aktualizaci_nahraji_hned():
+    ST.nahrano()
+    assert not ST.je_cas_nahrat()
+    d = ST.nacti(); d["nahrano_verze"] = "1.0.0"; ST._uloz(d)     # předchozí verze
+    assert ST.je_cas_nahrat()
+    from popisky import aktualizace as A
+    assert A.INTERVAL <= 6 * 3600

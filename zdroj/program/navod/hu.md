@@ -89,6 +89,8 @@ Az oldalsávban **Képaláírás szerkesztése** (vagy a *Fotók feliratozása* 
 
 A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
+**Headline (cím):** mező a képaláírás szövege fölött; jelölőket is tartalmazhat. A szöveg a **Description / Caption** mező.
+
 **Jelölőstílus** a szerkesztő jobb felső sarkában: `<JMENA>`, `%JMENA%`, `#JMENA#` vagy **Egyéni…** – karakter elé és mögé (pl. `$JMENA$`). A program minden stílust ért. (Kapcsos zárójelet `{ }` ne használj – azt a Photo Mechanic használja.)
 
 **Nevek:**
@@ -209,7 +211,7 @@ Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 
 *Beállítások → Frissítések*
 
-- A program figyeli az új verziókat (legfeljebb naponta egyszer) és előkészíti őket; a következő indításkor lépnek életbe, vagy azonnal az *Újraindítás és befejezés* gombbal.
+- A program figyeli az új verziókat (néhány óránként, futás közben is) és előkészíti őket; a következő indításkor lépnek életbe, vagy azonnal az *Újraindítás és befejezés* gombbal.
 - Minden frissítés **digitálisan aláírt** és ellenőrzőösszeggel ellenőrzött, csak https-en töltődik le.
 - **A kihagyott verziók nem gond** – minden frissítés a teljes programot tartalmazza. Indítás után látod az összes kihagyott verzió **újdonságait** (előzmények: *Beállítások → Bemutató → Újdonságok*).
 - Ha az új verzió nem indul el, az indító visszaállítja az előzőt. Az adataidat a frissítés soha nem módosítja.

@@ -105,6 +105,16 @@ def formatuj_jmeno(fmt, osoba, jmeno):
     return t
 
 
+def vypln_dalsi(dalsi, nahrady, jmena_text=""):
+    """Další pole (Headline…) smí obsahovat značky <DATUM>, <MESTO> i <JMENA> – vyplní se jako v popisku."""
+    return {k: vypln_popisek(v, jmena_text, nahrady) if "%" in N_normalizuj(v) else v for k, v in (dalsi or {}).items()}
+
+
+def N_normalizuj(v):
+    from .nastaveni import normalizuj_znacky
+    return normalizuj_znacky(str(v))
+
+
 def _omez_vlakna():
     """Jedno jádro procesoru nechá volné – při popisování velké dávky Mac dál plynule reaguje."""
     import os
@@ -116,6 +126,9 @@ def _omez_vlakna():
 
 class Popisovac:
     """Připraví modely a galerie pro jednu akci a popisuje snímky."""
+
+    def _dalsi_vyplnena(self, nahrady, jmena_text):
+        return vypln_dalsi(self.akce.dalsi, nahrady, jmena_text)
 
     def __init__(self, akce: Akce, hlaseni=print, na_miste=False):
         _omez_vlakna()
@@ -413,7 +426,7 @@ class Popisovac:
         if not nanecisto:
             self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
                           pridat_slova=slova, odebrat_slova=[] if problemy else [kontrola], pole=self.pole,
-                          dalsi=self.akce.dalsi)
+                          dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
 
         # záznam pro Kontrolu a pozdější učení – jen hlavní osoby, otisky ve float16 (pár stovek bajtů)
         zapsana_slova = [self.jmeno(k) for k in klice] + list(dict.fromkeys(

@@ -127,15 +127,24 @@ def souhrn_pro_sdileni(jmeno):
     }
 
 
+def _verze():
+    try:
+        return (N.PROGRAM / "verze.txt").read_text().strip()
+    except OSError:
+        return ""
+
+
 def je_cas_nahrat(vynutit=False):
     d = nacti()
-    return vynutit or time.time() - float(d.get("nahrano_ts", 0)) >= INTERVAL_NAHRANI
+    # po aktualizaci hned (aby správci viděli správnou verzi), jinak nejvýš jednou za pár hodin
+    return vynutit or d.get("nahrano_verze") != _verze() or time.time() - float(d.get("nahrano_ts", 0)) >= INTERVAL_NAHRANI
 
 
 def nahrano():
     with _ZAMEK:
         d = nacti()
         d["nahrano_ts"] = time.time()
+        d["nahrano_verze"] = _verze()
         try:
             _uloz(d)
         except OSError:

@@ -89,6 +89,8 @@ V bočním panelu **Upravit popisek** (nebo na stránce *Popsat fotky* tlačítk
 
 Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JMENA>.]]` → „Modernizace areálu Tatra Trucks, 8. prosince 2026, Kopřivnice. Na snímku (zleva) Jan Novák (ANO).“ Text v `[[ ]]` se vynechá, když na fotce program nikoho nepozná.
 
+**Headline (titulek):** pole nahoře nad textem popisku; může obsahovat i značky (např. „Návštěva prezidenta, <MESTO>“). Zapíše se do XMP i IPTC jako v Photo Mechanicu. Text popisku je pole **Description / Caption**.
+
 **Styl značek** zvolíš nahoře vpravo v editoru: `<JMENA>`, `%JMENA%`, `#JMENA#` nebo **Vlastní…** – vybereš si znak před a za (např. `$JMENA$`, `«JMENA»`). Program rozumí všem stylům, takže fungují i starší popisky. (Složené závorky `{ }` nepoužívej – ty používá Photo Mechanic.)
 
 **Jména:**
@@ -211,7 +213,7 @@ Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez pr
 
 *Nastavení → Aktualizace*
 
-- Program sám hlídá nové verze (nejvýš jednou denně) a připraví je; vymění se při příštím spuštění, nebo hned tlačítkem *Restartovat a dokončit*.
+- Program sám hlídá nové verze (každých pár hodin, i když je zapnutý) a připraví je; vymění se při příštím spuštění, nebo hned tlačítkem *Restartovat a dokončit*.
 - Každá aktualizace je **digitálně podepsaná** a ověřená kontrolním součtem, stahuje se jen přes https.
 - **Přeskočené verze nevadí** – každá aktualizace obsahuje celý program. Po spuštění uvidíš **co je nového** ve všech přeskočených verzích (historie: *Nastavení → Průvodce → Co je nového*).
 - Když nová verze nenaběhne, spouštěč sám vrátí předchozí. Tvoje data se aktualizací nikdy nemění.

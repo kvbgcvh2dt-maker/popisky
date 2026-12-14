@@ -85,7 +85,7 @@ python3 -m pytest -q -p no:cacheprovider test_22_vsechna_tlacitka.py   # proklik
 6. Ověřit `https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/manifest.json` (verze, podpis).
 7. Nový instalační ZIP: složka Popisky bez `__pycache__`, `.aktualizace`, `.sdileni_klic`, `.spravce_klic`, `muj_popisek.json`, `nesdilet.json`, `Zálohy`, `.prostredi`, `.nastroje`.
 
-Aplikace si aktualizaci najde sama (nejvýš jednou denně), uživatel vidí „Co je nového“ za všechny přeskočené verze.
+Aplikace si aktualizaci najde sama (nejpozději za pár hodin), uživatel vidí „Co je nového“ za všechny přeskočené verze.
 
 ## Historie
 

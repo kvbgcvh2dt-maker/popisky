@@ -89,7 +89,42 @@ _NA_SNIMKU = re.compile(
 _SPOJKY = {"na snímku": "a", "na snímke": "a", "pictured": "and", "in the photo": "and", "a képen": "és"}
 
 
-def preved_popisek(popisek):
+def _datum_foceni(datum):
+    """„2026:12:09 10:50:59“ / „2026-12-09T…“ → (2026, 12, 9), jinak None."""
+    m = re.match(r"\s*(\d{4})[:\-](\d{2})[:\-](\d{2})", str(datum or ""))
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def _mesic_cislo(slovo):
+    slovo = slovo.lower()
+    for seznam in (_MESICE.split("|"), _MESICE_EN.lower().split("|"), _MESICE_HU.split("|")):
+        if slovo in seznam:
+            return seznam.index(slovo) % 12 + 1
+    return None
+
+
+def _nahrad_data(popisek, datum):
+    """Datum v textu nahradí značkou %DATUM% – ale když je známé datum focení, jen to, které mu odpovídá.
+    („V ZOO se 8. listopadu narodilo mládě…“ na fotce z 9. prosince zůstane, jak je.)"""
+    df = _datum_foceni(datum)
+
+    def nahrad(m):
+        d = m.groupdict()
+        try:
+            text = (int(d["r"]), _mesic_cislo(d["m"]), int(d["d"]))
+        except (TypeError, ValueError):
+            return m.group(0)
+        return "%DATUM%" if df is None or text == df else m.group(0)
+    vzory = (rf"\b(?P<d>\d{{1,2}})\.\s*(?P<m>{_MESICE})\s+(?P<r>\d{{4}})",
+             rf"\b(?P<d>\d{{1,2}})\s+(?P<m>{_MESICE_EN})\s+(?P<r>\d{{4}})",
+             rf"\b(?P<m>{_MESICE_EN})\s+(?P<d>\d{{1,2}}),?\s+(?P<r>\d{{4}})",
+             rf"\b(?P<r>\d{{4}})\.\s*(?P<m>{_MESICE_HU})\s+(?P<d>\d{{1,2}})\.")
+    for v in vzory:
+        popisek = re.sub(v, nahrad, popisek, flags=re.I)
+    return popisek
+
+
+def preved_popisek(popisek, datum=None):
     """Převede běžný „vzorový“ popisek z PM na šablonu programu.
     „… 8. prosince 2026 … Na snímku (zleva) Jméno Příjmení (strana).“
       -> „… %DATUM% … [[Na snímku %JMENA%.]]“ + formát jména {jmeno} ({strana})"""
@@ -109,9 +144,7 @@ def preved_popisek(popisek):
         vysledek["spojka"] = _SPOJKY.get(uvod.lower(), "a")
         dvojtecka = ":" if m.group(1).endswith(":") else ""
         popisek = popisek[:m.start()] + f"[[{uvod}{dvojtecka} %JMENA%.]]" + popisek[m.end():]
-    popisek = re.sub(rf"\b\d{{1,2}}\.\s*(?:{_MESICE})\s+\d{{4}}", "%DATUM%", popisek)
-    popisek = re.sub(rf"\b\d{{1,2}}\s+(?:{_MESICE_EN})\s+\d{{4}}|\b(?:{_MESICE_EN})\s+\d{{1,2}},?\s+\d{{4}}", "%DATUM%", popisek)
-    popisek = re.sub(rf"\b\d{{4}}\.\s*(?:{_MESICE_HU})\s+\d{{1,2}}\.", "%DATUM%", popisek)
+    popisek = _nahrad_data(popisek, datum)
     vysledek["popisek"] = re.sub(r"\s{2,}", " ", popisek).strip()
     return vysledek
 
@@ -124,7 +157,7 @@ def import_sablony(soubor: Path, et):
         r["dalsi"] = et.precti_dalsi(soubor)
     except Exception:
         r["dalsi"] = {}
-    r.update(preved_popisek(m["popisek"]))
+    r.update(preved_popisek(m["popisek"], m.get("datum")))
     mesto = str(r["pole"].get("mesto", "") or "").strip()
     if mesto and "%MESTO%" not in r["popisek"]:
         r["popisek"] = re.sub(rf"(?<!\w){re.escape(mesto)}(?!\w)", "%MESTO%", r["popisek"], count=1)

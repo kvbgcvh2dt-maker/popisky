@@ -89,6 +89,8 @@ V bočnom paneli **Upraviť popis** (alebo na stránke *Popísať fotky* tlačid
 
 Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <JMENA>.]]` Text v `[[ ]]` sa vynechá, keď na fotke program nikoho nespozná.
 
+**Headline (titulok):** pole hore nad textom popisu; môže obsahovať aj značky. Text popisu je pole **Description / Caption**.
+
 **Štýl značiek** zvolíš vpravo hore v editore: `<JMENA>`, `%JMENA%`, `#JMENA#` alebo **Vlastné…** – vyberieš si znak pred a za (napr. `$JMENA$`). Program rozumie všetkým štýlom. (Zložené zátvorky `{ }` nepoužívaj – tie používa Photo Mechanic.)
 
 **Mená:**
@@ -209,7 +211,7 @@ Každá oprava je **digitálne podpísaná** kľúčom správcu.
 
 *Nastavenia → Aktualizácie*
 
-- Program sám sleduje nové verzie (najviac raz denne) a pripraví ich; vymenia sa pri ďalšom spustení, alebo hneď tlačidlom *Reštartovať a dokončiť*.
+- Program sám sleduje nové verzie (každých pár hodín, aj počas behu) a pripraví ich; vymenia sa pri ďalšom spustení, alebo hneď tlačidlom *Reštartovať a dokončiť*.
 - Každá aktualizácia je **digitálne podpísaná** a overená kontrolným súčtom, sťahuje sa len cez https.
 - **Preskočené verzie nevadia** – každá aktualizácia obsahuje celý program. Po spustení uvidíš **čo je nové** vo všetkých preskočených verziách (história: *Nastavenia → Sprievodca → Čo je nové*).
 - Keď nová verzia nenabehne, spúšťač sám vráti predchádzajúcu. Tvoje dáta sa aktualizáciou nikdy nemenia.

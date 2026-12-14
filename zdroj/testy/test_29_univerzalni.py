@@ -189,3 +189,92 @@ def test_soubezny_zapis_nastaveni_nic_neztrati():
     assert not list(N.NASTAVENI_SOUBOR.parent.glob("nastaveni.txt.*.tmp"))
     for i in range(12):
         N.odeber_hodnotu(f"TEST_{i}")
+
+
+XMP_KOLEGA = """<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="XMP Core 6.0.0">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"
+    xmlns:photomechanic="http://ns.camerabits.com/photomechanic/1.0/"
+   photoshop:City="Praha" photoshop:Country="Česká republika" photoshop:Headline="Mládě hrocha, ZOO Praha"
+   photoshop:DateCreated="2026-12-09T10:50:59+01:00" xmp:CreateDate="2026-12-09T10:50:59+01:00"
+   plus:DataMining="http://ns.useplus.org/ldf/vocab/DMI-UNSPECIFIED" photomechanic:Prefs="-1:-1:-1:-00001" photomechanic:PMVersion="2026.6.9175">
+   <dc:subject><rdf:Bag><rdf:li>ZOO</rdf:li><rdf:li>hroch</rdf:li></rdf:Bag></dc:subject>
+   <dc:description><rdf:Alt><rdf:li xml:lang="x-default">V pražské ZOO se 8. listopadu 2026 narodilo mládě hrocha. Na snímku z 9. prosince je Hroch obojživelný ve svém vnitřním výběhu.</rdf:li></rdf:Alt></dc:description>
+   <dc:creator><rdf:Seq><rdf:li>Jan Handrejch</rdf:li></rdf:Seq></dc:creator>
+  </rdf:Description></rdf:RDF></x:xmpmeta>"""
+
+
+def test_sablona_kolegy_z_pm(tmp_path):
+    """Skutečná šablona kolegy: datum v textu, které není datem focení, zůstane; další pole se zapíšou."""
+    from popisky import pm
+    from popisky.metadata import ExifTool
+    from popisky.zpracovani import Popisovac
+    f = tmp_path / "PM_Metadata.XMP"
+    f.write_text(XMP_KOLEGA, encoding="utf-8")
+    et = ExifTool()
+    try:
+        r = pm.import_sablony(f, et)
+    finally:
+        et.zavri()
+    assert "se 8. listopadu 2026 narodilo" in r["popisek"] and "%DATUM%" not in r["popisek"]
+    assert r["pole"] == {"mesto": "Praha", "zeme": "Česká republika", "autor": "Jan Handrejch"}
+    assert r["dalsi"]["XMP-photoshop:Headline"] == "Mládě hrocha, ZOO Praha" and "XMP-plus:DataMining" in r["dalsi"]
+    assert not any(k.startswith("XMP-photomech") for k in r["dalsi"])          # interní pole PM se nepřebírají
+    a = akce("Kolega ZOO", popisek=r["popisek"] + " [[Na snímku %JMENA%.]]", dalsi=r["dalsi"], mesto="Praha", zeme="Česká republika")
+    do_vstupu(DATA / "biden.jpg")
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    try:
+        p.zpracuj(N.VSTUP / "biden.jpg")
+    finally:
+        p.zavri()
+    et = ExifTool()
+    try:
+        d = json.loads(et.spust("-j", "-G1", "-XMP-photoshop:Headline", "-IPTC:Headline", "-XMP-plus:DataMining", "-XMP-dc:Description",
+                                str(N.VSTUP / "biden.jpg")))[0]
+    finally:
+        et.zavri()
+    assert d["XMP-photoshop:Headline"] == "Mládě hrocha, ZOO Praha" == d["IPTC:Headline"]
+    assert "Unspecified" in d["XMP-plus:DataMining"] and "8. listopadu 2026" in d["XMP-dc:Description"]
+    # datum, které odpovídá dni focení, se značkou nahradí
+    assert pm.preved_popisek("Akce, 9. prosince 2026, Praha.", "2026:12:09 10:50:59")["popisek"] == "Akce, %DATUM%, Praha."
+
+
+def test_headline_nahore_a_se_znackami():
+    """Headline je stálé pole nad textem popisku; smí obsahovat <MESTO>, <DATUM> i <JMENA>."""
+    from popisky.zpracovani import Popisovac
+    from popisky.metadata import ExifTool
+    from playwright.sync_api import sync_playwright
+    osoba("Joe Biden", "Politici", DATA / "biden.jpg")
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    srv, port = server.spust_server(0)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 950})
+            pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(600)
+            pg.click("text=+ Nový popisek"); pg.wait_for_timeout(600)
+            pg.fill("#aNazev", "S titulkem"); pg.fill("#aHeadline", "Návštěva, <MESTO>"); pg.fill("#pMesto", "Praha")
+            pg.fill("#aPopisek", "Text <DATUM>. [[Na snímku <JMENA>.]]"); pg.dispatch_event("#aPopisek", "input")
+            assert "Návštěva, Praha" in pg.inner_text("#nahled")
+            assert "Headline" not in pg.eval_on_selector_all("#aDalsiVyber option", "e=>e.map(x=>x.textContent).join()")
+            # pořadí polí jako v PM: klíčová slova, autor, copyright, město…
+            poradi = pg.eval_on_selector_all("#aSlova, #pAutor, #pPrava, #pMesto, #pNal, #pInstr", "e=>e.map(x=>x.id)")
+            assert poradi == ["aSlova", "pAutor", "pPrava", "pMesto", "pNal", "pInstr"]
+            pg.click("text=Uložit popisek"); pg.wait_for_timeout(600)
+            b.close()
+    finally:
+        srv.shutdown()
+    a = N.nacti_akci(N.AKCE / "S titulkem.txt")
+    assert a.dalsi == {"XMP-photoshop:Headline": "Návštěva, %MESTO%"}
+    do_vstupu(DATA / "biden.jpg")
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    try:
+        p.zpracuj(N.VSTUP / "biden.jpg")
+    finally:
+        p.zavri()
+    et = ExifTool()
+    try:
+        d = json.loads(et.spust("-j", "-G1", "-XMP-photoshop:Headline", "-IPTC:Headline", str(N.VSTUP / "biden.jpg")))[0]
+    finally:
+        et.zavri()
+    assert d["XMP-photoshop:Headline"] == d["IPTC:Headline"] == "Návštěva, Praha"

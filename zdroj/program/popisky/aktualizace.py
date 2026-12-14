@@ -34,7 +34,7 @@ STAV = N.KOREN / ".aktualizace" / "stav.json"
 NOVA = N.KOREN / "program_nova"
 KLIC = N.PROGRAM / "aktualizace_klic.pub"
 MAX_STAHOVANI = 2 * 1024 ** 3
-INTERVAL = 20 * 3600
+INTERVAL = 3 * 3600          # nová verze se najde nejpozději za pár hodin (manifest má jen pár kB)
 
 
 class ChybaAktualizace(Exception):

@@ -89,6 +89,8 @@ In the sidebar **Edit caption** (or on *Caption photos* the buttons *Edit* / *+ 
 
 Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured: <JMENA>.]]` Text in `[[ ]]` is left out when nobody is recognised.
 
+**Headline:** a field at the top above the caption text; it may contain placeholders too. Written to XMP and IPTC like in Photo Mechanic. The caption text is the **Description / Caption** field.
+
 **Placeholder style** – choose at the top right of the editor: `<JMENA>`, `%JMENA%`, `#JMENA#` or **Custom…** – pick a character before and after (e.g. `$JMENA$`, `«JMENA»`). The app understands all styles, so older captions keep working. (Don't use curly braces `{ }` – Photo Mechanic uses them.)
 
 **Names:**
@@ -211,7 +213,7 @@ Every fix is **digitally signed** with the administrator's key – a colleague w
 
 *Settings → Updates*
 
-- The app checks for new versions (at most once a day) and prepares them; they are applied at the next start, or right away with *Restart and finish*.
+- The app checks for new versions (every few hours, also while the app is running) and prepares them; they are applied at the next start, or right away with *Restart and finish*.
 - Every update is **digitally signed** and checksum-verified, downloaded only over https.
 - **Skipped versions are fine** – every update contains the whole program. After the start you see **what's new** in all skipped versions (history: *Settings → Guide → What's new*).
 - If a new version fails to start, the launcher restores the previous one. Your data are never changed by updates.
