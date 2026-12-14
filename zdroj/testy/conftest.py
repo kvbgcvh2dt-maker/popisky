@@ -30,6 +30,7 @@ def cisto():
     N.nastav_hodnotu("SDILENI_REPO", "")
     N.nastav_hodnotu("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())   # okno novinek testuje test_21
     N.nastav_hodnotu("MOJE_DOTAZ", "ano")        # jednorázové okno „Tvoje údaje“ testuje test_30
+    N.nastav_hodnotu("JAZYK_POPISKU_DOTAZ", "ano")  # jednorázový dotaz na jazyk popisků testuje test_31
     for f in (N.KOREN / "muj_popisek.json", N.KOREN / ".sdileni_klic", N.KOREN / ".spravce_klic"):
         f.unlink(missing_ok=True)
     i18n.nastav_jazyk("cs")
@@ -53,7 +54,7 @@ def osoba(jmeno, skupina, *fotky, popis="", strana=""):
     for i, f in enumerate(fotky):
         shutil.copy(f, d / f"{i}{Path(f).suffix}")
     if popis or strana:
-        zapis_info(d, popis, strana)
+        zapis_info(d, {"strana": strana, "popisy": {"cs": popis} if popis else {}, "jmena": {}})
     return d
 
 

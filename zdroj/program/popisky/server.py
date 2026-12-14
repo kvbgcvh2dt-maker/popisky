@@ -426,7 +426,7 @@ def _zaloz_skupiny():
         pass
 
 
-PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY", "MOJE_DOTAZ"}
+PONECHAT_PRI_RESETU = {"JAZYK", "JAZYK_POPISKU", "JAZYK_POPISKU_DOTAZ", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY", "MOJE_DOTAZ"}
 
 
 def _vychozi_nastaveni():
@@ -769,6 +769,8 @@ class Handler(BaseHTTPRequestHandler):
                             "kluby": list(db.soupisky), "vstup": str(N.VSTUP),
                             "mac": sys.platform == "darwin",
                             "jazyk": N.nacti_nastaveni()["JAZYK"],
+                            "jazyk_popisku": N.jazyk_popisku(),
+                            "jazyk_popisku_dotaz": str(N.nacti_nastaveni().get("JAZYK_POPISKU_DOTAZ", "")) == "ano",
                             "na_miste": str(N.nacti_nastaveni()["ZAPIS_DO_ORIGINALU"]).lower() in ("ano", "a", "yes", "1", "true"),
                             "pruvodce": str(N.nacti_nastaveni()["PRUVODCE_HOTOVO"]).lower() in ("ano", "a", "yes", "1", "true"),
                             "aktualizace": _je_aktualizace(),
@@ -1091,7 +1093,9 @@ class Handler(BaseHTTPRequestHandler):
                         from .synchronizace import prejmenuj_v_nesdilenych
                         prejmenuj_v_nesdilenych(str(d["z"]), r["jmeno"])
                     elif op == "hromadne":
-                        r = S.hromadne(d["jmena"], d["zmeny"])
+                        r = S.hromadne([str(j) for j in d["jmena"]], dict(d["zmeny"]))
+                    elif op == "presun_funkce":
+                        r = S.presun_funkce([str(j) for j in d["jmena"]], str(d.get("z", "")), str(d.get("do", "")))
                     elif op == "pridej_fotku":
                         import base64
                         r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"))}
@@ -1193,10 +1197,24 @@ class Handler(BaseHTTPRequestHandler):
                 from .i18n import JAZYKY, nastav_jazyk
                 j = str(d.get("hodnota", "cs")).lower()
                 if j in JAZYKY:
+                    puvodni_jp = N.jazyk_popisku()
                     N.nastav_hodnotu("JAZYK", j)
                     nastav_jazyk(j)
-                    _dopln_vzory(j)               # vzorové popisky v novém jazyce
+                    if not str(N.nacti_nastaveni().get("JAZYK_POPISKU") or "").strip():
+                        N.nastav_hodnotu("JAZYK_POPISKU", puvodni_jp)   # jazyk popisků se změnou menu nemění
                 self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "JAZYK_POPISKU":
+                j = str(d.get("hodnota", "")).lower()
+                if j not in N.JAZYKY_POPISKU:
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                prvne = str(N.nacti_nastaveni().get("JAZYK_POPISKU_DOTAZ", "")) != "ano"
+                N.nastav_hodnotu("JAZYK_POPISKU", j)
+                N.nastav_hodnotu("JAZYK_POPISKU_DOTAZ", "ano")
+                if prvne:
+                    from . import sprava as S
+                    S.preved_stare_funkce(j)      # funkce ze starších verzí dostanou jazyk
+                _dopln_vzory(j)                   # vzorové popisky v jazyce popisků
+                self._json({"ok": True, "jazyk_popisku": j})
             elif u.path == "/api/nastaveni":
                 if d.get("klic") != "ZNAK_KODU":
                     return self._json({"chyba": "Nepovolené nastavení."}, 400)
@@ -1441,11 +1459,11 @@ def _otisk_vzoru(p: Path):
 
 
 def _dopln_vzory(jazyk=None):
-    """Vzorové popisky v jazyce aplikace.
+    """Vzorové popisky v jazyce popisků (nezávisle na jazyce menu).
     - Nové vzory se přidají jen jednou (když je uživatel smaže, už se nevrátí).
     - Při změně jazyka se nezměněné vzory jiného jazyka nahradí vzory nového jazyka."""
     try:
-        jazyk = jazyk or str(N.nacti_nastaveni().get("JAZYK", "cs")).lower()
+        jazyk = jazyk or N.jazyk_popisku()
         if jazyk not in JAZYKY_VZORU:
             jazyk = "cs"
         koren = N.PROGRAM / "vzory"

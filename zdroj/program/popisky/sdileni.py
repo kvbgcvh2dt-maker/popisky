@@ -3,7 +3,7 @@
 Pravidla sloučení (nic se nepřepisuje):
 - osoba se páruje podle jména (bez ohledu na velikost písmen a mezery);
 - nové fotky se přidají, duplicitní (i v jiném rozlišení) se přeskočí;
-- popis/strana se doplní jen tam, kde u mě chybí; rozdíl se nahlásí;
+- funkce (pro každý jazyk zvlášť), jména pro jazyky a strana se doplní jen tam, kde u mě chybí; rozdíl se nahlásí;
 - hráči na soupiskách se doplní; jiné číslo / jiný klub / obsazené číslo = rozdíl, zůstává moje verze;
 - naučené otisky tváří se spojí (bez duplicit);
 - zkratky pro PM a akce se doplní, existující se nemění.
@@ -18,8 +18,8 @@ import cv2
 import numpy as np
 
 from . import nastaveni as N
-from .databaze import (FOTO_PRIPONY, Databaze, cti_info, nacti_naucene, nacti_soupisku, slozka_vyrezu,
-                       uloz_naucene, zapis_info)
+from .databaze import (FOTO_PRIPONY, Databaze, cti_info, nacti_naucene, nacti_soupisku, prazdne_info, rozeber_info,
+                       sluc_info, slozka_vyrezu, text_info, uloz_naucene, zapis_info)
 from .i18n import _
 from .nastaveni import normalizuj
 
@@ -107,7 +107,7 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
             if not o.slozka:
                 continue
             zaklad = f"tvare/{o.skupina}/{o.jmeno}"
-            z.writestr(f"{zaklad}/osoba.txt", f"popis: {o.vlastni_popis}\nstrana: {o.strana}\n")
+            z.writestr(f"{zaklad}/osoba.txt", text_info({"strana": o.strana, "popisy": o.popisy, "jmena": o.jmena}))
             pocty["osob"] += 1
             vlastnich = 0
             for f in o.reference:
@@ -227,13 +227,8 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
             k = normalizuj(jm)
             o = osoby_imp.setdefault(k, {"jmeno": _cisty(jm), "skupina": _cisty(skup), "info": None, "fotky": []})
             if soubor == "osoba.txt":
-                info = {"popis": "", "strana": ""}
-                for radek in z.read(n).decode("utf-8", "replace").splitlines():
-                    if ":" in radek:
-                        a, b = radek.split(":", 1)
-                        if a.strip().lower() in info:
-                            info[a.strip().lower()] = b.strip()
-                o["info"] = info
+                # export ze starší verze nemá jazyk funkce – odhadne se (kolegové dosud popisovali česky)
+                o["info"] = rozeber_info(z.read(n)[:64 * 1024].decode("utf-8", "replace"), vychozi="cs")
             elif PurePosixPath(soubor).suffix.lower() in FOTO_PRIPONY:
                 o["fotky"].append(n)
 
@@ -241,7 +236,7 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
         if not o["jmeno"]:
             continue
         lok = db.osoby.get(k)
-        info = o["info"] or {"popis": "", "strana": ""}
+        info = o["info"] or prazdne_info()
         if lok and lok.slozka:
             slozka = lok.slozka
             lok_info = cti_info(slozka)
@@ -251,19 +246,20 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 lok_skupiny[normalizuj(skup)] = skup
                 r["skupiny"].append(skup)
             slozka = N.TVARE / skup / (lok.jmeno if lok else o["jmeno"])
-            lok_info = {"popis": "", "strana": ""}
+            lok_info = prazdne_info()
             if not lok:
                 r["nove_osoby"].append(o["jmeno"])
         # údaje – jen doplnit
-        nove_info = dict(lok_info)
-        for pole in ("popis", "strana"):
-            if info[pole] and not lok_info[pole]:
-                nove_info[pole] = info[pole]
-                if lok:
-                    r["doplneno"].append(f"{o['jmeno']}: {pole} = {info[pole]}")
-            elif info[pole] and normalizuj(info[pole]) != normalizuj(lok_info[pole]):
-                r["rozdily"].append(_("{o}: {p} – u tebe „{a}“, v importu „{b}“ (ponecháno tvoje)",
-                                      o=o["jmeno"], p=pole, a=lok_info[pole], b=info[pole]))
+        nove_info, rozdily = sluc_info(lok_info, info)
+        if lok:
+            for j, v in nove_info["popisy"].items():
+                if not lok_info["popisy"].get(j):
+                    r["doplneno"].append(f"{o['jmeno']}: popis ({j}) = {v}")
+            if nove_info["strana"] and not lok_info["strana"]:
+                r["doplneno"].append(f"{o['jmeno']}: strana = {nove_info['strana']}")
+        for pole, a, b in rozdily:
+            r["rozdily"].append(_("{o}: {p} – u tebe „{a}“, v importu „{b}“ (ponecháno tvoje)",
+                                  o=o["jmeno"], p=pole, a=a, b=b))
         # fotky – bez duplicit
         mistni = [_dhash_souboru(f) for f in (sorted(slozka.iterdir()) if slozka.exists() else [])
                   if f.suffix.lower() in FOTO_PRIPONY]
@@ -282,7 +278,7 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
         if provest and (pridat or nove_info != lok_info or not slozka.exists()):
             slozka.mkdir(parents=True, exist_ok=True)
             if nove_info != lok_info or not (slozka / "osoba.txt").exists():
-                zapis_info(slozka, nove_info["popis"], nove_info["strana"])
+                zapis_info(slozka, nove_info)
             for nazev, data in pridat:
                 cil = slozka / (_cisty(Path(nazev).stem) + ".jpg")
                 i = 2

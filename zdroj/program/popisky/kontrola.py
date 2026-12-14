@@ -254,7 +254,7 @@ def hotovo_zbytek_ignorovat(zid):
 
 def _prepis_fotku(z, foto):
     from .metadata import ExifTool
-    from .zpracovani import formatuj_jmeno, spoj_jmena, vypln_popisek
+    from .zpracovani import chybejici_funkce, formatuj_jmeno, spoj_jmena, vypln_popisek
     db = Databaze()
     n = N.nacti_nastaveni()
     kontrola = n["KLICOVE_SLOVO_KONTROLA"]
@@ -265,13 +265,15 @@ def _prepis_fotku(z, foto):
         if s.get("osoba") and s.get("hlavni") and s["osoba"] not in klice:
             klice.append(s["osoba"])
     jmena = [db.osoby[k].jmeno if k in db.osoby else k for k in klice]
-    formatovana = [formatuj_jmeno(akce.format_jmena, db.osoby.get(k), j) for k, j in zip(klice, jmena)]
+    jf = N.jazyk_funkci(akce.jazyk)
+    formatovana = [formatuj_jmeno(akce.format_jmena, db.osoby.get(k), j, jf) for k, j in zip(klice, jmena)]
     popisek = vypln_popisek(z["sablona"], spoj_jmena(formatovana, akce.zleva, akce.spojka), z.get("nahrady")) \
         if z.get("sablona") else None
     kluby = list(dict.fromkeys(db.osoby[k].klub for k in klice if k in db.osoby and db.osoby[k].klub))
     nova_slova = jmena + kluby
     stara = [s for s in z.get("slova", []) if s not in nova_slova]
-    zbyva = any(s.get("problem") and s.get("hlavni") for s in z["subjekty"])
+    zbyva = any(s.get("problem") and s.get("hlavni") for s in z["subjekty"]) \
+        or bool(chybejici_funkce(akce.format_jmena, [db.osoby.get(k) for k in klice], jf))
     if z.get("nanecisto"):                 # jen načtená fotka – zapíše se až při „Popsat fotky“
         if popisek is not None:
             z["popisek"] = popisek

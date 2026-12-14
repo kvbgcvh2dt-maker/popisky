@@ -2,6 +2,8 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'chybí funkce ({j}): {o}': ('missing role ({j}): {o}', 'chýba funkcia ({j}): {o}', 'hiányzó tisztség ({j}): {o}'),
+    'Vyber dva různé jazyky.': ('Choose two different languages.', 'Vyber dva rôzne jazyky.', 'Válassz két különböző nyelvet.'),
     'Napiš jméno.': ('Type the name.', 'Napíš meno.', 'Írd be a nevet.'),
     'smazání osoby {a}': ('deletion of person {a}', 'zmazanie osoby {a}', '{a} személy törlése'),
     'Oprava nenalezena.': ('Fix not found.', 'Oprava sa nenašla.', 'A javítás nem található.'),

@@ -77,6 +77,12 @@ A nevek **Keresztnév Vezetéknév** formában tárolódnak („NOVÁK Jan“ �
 
 ---
 
+### Az alkalmazás nyelve és a feliratok nyelve
+
+Ez két külön beállítás. Az **alkalmazás nyelvét** bal lent váltod (CZ / SK / EN / HU), a **feliratok nyelve** a *Beállítások → Saját adatok* alatt van. A tisztségek a közös adatbázisban nyelvenként külön vannak. A feliratba a felirat nyelvén megadott tisztség kerül; ha hiányzik, nem kerül be semmi, és a fotó ellenőrzésre kerül. Más nyelvet a program sosem használ. A személy szerkesztésénél: **Tisztség más nyelveken és a név alakja**.
+
+---
+
 ## 5. Képaláírás szerkesztése
 
 Az oldalsávban **Képaláírás szerkesztése** (vagy a *Fotók feliratozása* oldalon a *Szerkesztés* / *+ Új képaláírás* gomb).

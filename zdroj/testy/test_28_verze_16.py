@@ -233,12 +233,12 @@ def test_vzory_se_meni_s_jazykem():
 
 
 def test_vychozi_popisek_v_jazyce_a_datum_podle_popisku():
-    i18n.nastav_jazyk("en")
+    N.nastav_hodnotu("JAZYK_POPISKU", "en")          # od 1.7.0 rozhoduje jazyk popisků, ne jazyk menu
     try:
         v = pm.muj_popisek()
         assert v["popisek"].startswith("Event description") and "Pictured" in v["popisek"] and v["spojka"] == "and"
     finally:
-        i18n.nastav_jazyk("cs")
+        N.nastav_hodnotu("JAZYK_POPISKU", "")
     osoba("Barack Obama", "Politici", DATA / "obama.jpg")
     a = akce("Hu", popisek="Ülés, %DATUM%. [[A képen: %JMENA%.]]", format_jmena="{jmeno}", jazyk="hu")
     do_vstupu(DATA / "obama2.jpg")
@@ -334,7 +334,9 @@ def test_api_popisek_s_jazykem_a_dalsimi_poli_a_vzhled():
             post("/api/nastaveni", {"klic": "VZHLED", "hodnota": "<script>"})
         r = json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/misto", headers=hlavicky_aplikace(False))).read())
         assert r["celkem"] > 0 and {x["co"] for x in r["polozky"]} >= {"program", "databaze"}
-        post("/api/nastaveni", {"klic": "JAZYK", "hodnota": "en"})
+        post("/api/nastaveni", {"klic": "JAZYK", "hodnota": "en"})          # jazyk menu vzory nemění (1.7.0)
+        assert not (N.AKCE / "Template – politics.txt").exists()
+        post("/api/nastaveni", {"klic": "JAZYK_POPISKU", "hodnota": "en"})  # jazyk popisků ano
         assert (N.AKCE / "Template – politics.txt").exists()
     finally:
         i18n.nastav_jazyk("cs")

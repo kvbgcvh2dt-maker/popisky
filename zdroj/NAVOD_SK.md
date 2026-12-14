@@ -77,6 +77,12 @@ Mená sa ukladajú v tvare **Meno Priezvisko** („NOVÁK Jan“ sa prepíše na
 
 ---
 
+### Jazyk programu a jazyk popisov
+
+Sú to dve rôzne nastavenia. **Jazyk programu** prepneš vľavo dole (CZ / SK / EN / HU), **jazyk popisov** je v *Nastavenia → Moje údaje*. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť. Do popisu sa vezme funkcia v jazyku popisu; keď chýba, nedá sa tam nič a fotka sa označí na kontrolu. Iný jazyk sa nikdy nepoužije. V úprave osoby je časť **Funkcia v ďalších jazykoch a podoba mena**.
+
+---
+
 ## 5. Upraviť popis
 
 V bočnom paneli **Upraviť popis** (alebo na stránke *Popísať fotky* tlačidlo *Upraviť* / *+ Nový popis*).

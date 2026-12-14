@@ -129,7 +129,7 @@ def test_stary_popis_txt_kompatibilita():
     (d / "popis.txt").write_text("primátor\n", encoding="utf-8")
     assert Databaze().osoba("Starý").popis == "primátor"
     S.uloz_osobu("Starý", {"strana": "X"}, cast=["strana"])
-    assert cti_info(d) == {"popis": "primátor", "strana": "X"} and not (d / "popis.txt").exists()
+    assert cti_info(d) == {"popisy": {"cs": "primátor"}, "jmena": {}, "strana": "X"} and not (d / "popis.txt").exists()
 
 
 # ------------------------------------------------------------ Photo Mechanic

@@ -45,7 +45,9 @@ VYCHOZI = {
     "KLICOVE_SLOVO_KONTROLA": "KONTROLA",
     "MAX_NAUCENYCH": 300,
     "ZNAK_KODU": "=",
-    "JAZYK": "cs",              # jazyk aplikace: cs, en, sk, hu
+    "JAZYK": "cs",              # jazyk aplikace (menu, tlačítka): cs, en, sk, hu
+    "JAZYK_POPISKU": "",        # jazyk popisků a funkcí osob: cs, sk, en, hu; prázdné = stejný jako jazyk aplikace
+    "JAZYK_POPISKU_DOTAZ": "",  # aplikace se už zeptala, v jakém jazyce fotograf popisuje
     "ZMENSOVAT_FOTKY": "ano",   # referenční fotky v databázi nahrazovat malým výřezem tváře
     "ZAZNAMY_DNU": 90,          # jak dlouho si pamatovat popsané fotky pro učení
     "ZAPIS_DO_ORIGINALU": "ano",  # zapisovat metadata přímo do fotek (bez kopií v hotovo)
@@ -159,7 +161,7 @@ class Akce:
     prava: str = ""
     nalehavost: str = ""
     instrukce: str = ""              # IPTC Special Instructions
-    jazyk: str = ""                  # jazyk data v popisku (cs/sk/en/hu), prázdné = jazyk aplikace
+    jazyk: str = ""                  # jazyk popisku (cs/sk/en/hu/ap = angličtina ve stylu AP), prázdné = jazyk popisků z nastavení
     dalsi: dict = field(default_factory=dict)   # další pole z PM šablony: {"XMP-photoshop:Headline": "…"}
     dresy: bool = False              # sportovní popisek – číst čísla dresů (týmy se doplní při focení)
 
@@ -345,3 +347,22 @@ def jmeno_prijmeni(text):
                 jmena.append(c)
         return " ".join(jmena + prijmeni + konec)
     return " ".join(casti)
+
+
+# ---------------------------------------------------------------- jazyk popisků
+JAZYKY_POPISKU = ("cs", "sk", "en", "hu")
+
+
+def jazyk_popisku():
+    """V jakém jazyce fotograf popisuje (nezávisle na jazyce menu). Prázdné nastavení = jazyk aplikace."""
+    n = nacti_nastaveni()
+    j = str(n.get("JAZYK_POPISKU") or n.get("JAZYK") or "cs").strip().lower()
+    return j if j in JAZYKY_POPISKU else "cs"
+
+
+def jazyk_funkci(jazyk_akce=""):
+    """Jazyk, ve kterém se berou funkce a jména osob pro danou akci (AP = angličtina)."""
+    j = str(jazyk_akce or "").strip().lower()
+    if j == "ap":
+        return "en"
+    return j if j in JAZYKY_POPISKU else jazyk_popisku()

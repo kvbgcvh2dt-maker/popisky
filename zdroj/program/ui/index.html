@@ -528,7 +528,7 @@ nav a .badge.on{display:block}
           <select id="fSkupina" onchange="kresliOsoby()"></select>
           <select id="fKlub" onchange="kresliOsoby()"></select>
           <select id="fStrana" onchange="kresliOsoby()"></select>
-          <select id="fPuvod" onchange="kresliOsoby()"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option></select>
+          <select id="fPuvod" onchange="kresliOsoby()"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option><option value="bez_funkce" id="optBezFunkce"></option></select>
           <div style="flex:1"></div>
           <button class="btn sm pri" onclick="editOsoba(null)" data-t="pridat_osobu"></button>
         </div>
@@ -717,6 +717,9 @@ nav a .badge.on{display:block}
           <div><label class="f" data-t="f_prava"></label><input type="text" id="mPrava" onchange="ulozMoje('MOJE_PRAVA',this.value)" data-tp="ph_autor"></div>
           <div><label class="f" data-t="f_zdroj"></label><input type="text" id="mZdroj" onchange="ulozMoje('MOJE_ZDROJ',this.value)" data-tp="ph_zdroj"></div>
         </div>
+        <label class="f" data-t="jp_lbl"></label>
+        <select id="mJazykPopisku" style="width:auto;min-width:180px" onchange="ulozJazykPopisku(this.value)"><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English</option><option value="hu">Magyar</option></select>
+        <p class="hint" style="margin:4px 0 0" data-t="jp_hint"></p>
         <h3 style="margin-top:18px" data-t="h_muj_popisek"></h3>
         <p class="hint" style="margin-top:0" data-t="muj_popisek_hint"></p>
         <div class="log" id="mujPopisekNahled" style="white-space:pre-wrap;min-height:0"></div>
@@ -1047,8 +1050,18 @@ pole_vlastni:["Jiné pole (podle názvu v exiftoolu)…", "Other field (exiftool
 pole_vlastni_hint:["Napiš název pole tak, jak ho zná exiftool, např. XMP-photoshop:Headline nebo XMP-iptcCore:Location. Povolená jsou jen textová pole IPTC/XMP.", "Type the field name as exiftool knows it, e.g. XMP-photoshop:Headline or XMP-iptcCore:Location. Only IPTC/XMP text fields are allowed.", "Napíš názov poľa tak, ako ho pozná exiftool, napr. XMP-photoshop:Headline. Povolené sú len textové polia IPTC/XMP.", "Írd be a mező exiftool szerinti nevét, pl. XMP-photoshop:Headline. Csak IPTC/XMP szöveges mezők engedélyezettek."],
 pole_neplatne:["Takové pole zapisovat nejde (povolená jsou jen textová pole IPTC/XMP).", "This field can't be written (only IPTC/XMP text fields are allowed).", "Také pole zapisovať nejde (povolené sú len textové polia IPTC/XMP).", "Ez a mező nem írható (csak IPTC/XMP szöveges mezők)."],
 dalsi_nacteno:["Načtena další pole: {n}.", "Extra fields loaded: {n}.", "Načítané ďalšie polia: {n}.", "Betöltött további mezők: {n}."],
-jazyk_data_lbl:["Jazyk data:", "Date language:", "Jazyk dátumu:", "Dátum nyelve:"],
-jazyk_data_app:["podle aplikace", "as the app", "podľa aplikácie", "az alkalmazás szerint"],
+jazyk_data_lbl:["Jazyk popisku:", "Caption language:", "Jazyk popisu:", "Képaláírás nyelve:"],
+jazyk_data_app:["podle nastavení ({j})", "as in Settings ({j})", "podľa nastavení ({j})", "a beállítás szerint ({j})"],
+jp_lbl:["Jazyk popisků","Caption language","Jazyk popisov","Képaláírások nyelve"],
+jp_hint:["Nezávisle na jazyce programu (CZ / SK / EN / HU vlevo dole). Podle něj se ze společné databáze berou funkce osob a výchozí texty nových popisků. Jednotlivý popisek může mít i jiný jazyk (Upravit popisek → Jazyk popisku).","Independent of the app language (CZ / SK / EN / HU bottom left). It decides which language of people's roles is taken from the shared database and the default texts of new captions. A single caption can still use another language (Edit caption → Caption language).","Nezávisle od jazyka programu (CZ / SK / EN / HU vľavo dole). Podľa neho sa zo spoločnej databázy berú funkcie osôb a predvolené texty nových popisov. Jednotlivý popis môže mať aj iný jazyk.","Független az alkalmazás nyelvétől (CZ / SK / EN / HU bal lent). Ez dönti el, milyen nyelvű tisztséget vesz a program a közös adatbázisból, és milyen nyelvűek az új feliratok alapszövegei. Egy-egy felirat más nyelvű is lehet."],
+jp_dotaz_h:["V jakém jazyce popisuješ fotky?","Which language do you caption in?","V akom jazyku popisuješ fotky?","Milyen nyelven feliratozol?"],
+jp_dotaz_p:["Program můžeš mít česky a popisky psát třeba anglicky pro agenturu. Funkce osob (předseda vlády / Prime Minister) jsou ve společné databázi pro každý jazyk zvlášť, takže se nikdy nesmíchají. Když funkce v tvém jazyce chybí, do popisku se nedá nic a fotka se označí ke kontrole. Změníš to kdykoli v Nastavení → Moje údaje.","You can have the app in Czech and write captions in English for an agency. People's roles are stored separately for each language in the shared database, so they never get mixed. If a role is missing in your language, nothing is inserted and the photo is flagged for checking. You can change this any time in Settings → My details.","Program môžeš mať po slovensky a popisy písať napríklad po anglicky pre agentúru. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť, takže sa nikdy nepomiešajú. Keď funkcia v tvojom jazyku chýba, do popisu sa nedá nič a fotka sa označí na kontrolu.","Az alkalmazás lehet magyarul, a feliratok pedig például angolul egy ügynökségnek. A tisztségek a közös adatbázisban nyelvenként külön vannak, így sosem keverednek. Ha a te nyelveden hiányzik, a feliratba nem kerül semmi, és a fotó ellenőrzésre kerül."],
+preklady_h:["Funkce v dalších jazycích a podoba jména","Role in other languages and name form","Funkcia v ďalších jazykoch a podoba mena","Tisztség más nyelveken és a név alakja"],
+preklady_hint:["Každý kolega vidí funkci ve svém jazyce popisků. Jméno vyplň jen tam, kde se v daném jazyce píše jinak (např. maďarsky „Babiš Andrej“).","Each colleague sees the role in their caption language. Fill in the name only where it is written differently in that language (e.g. Hungarian “Babiš Andrej”).","Každý kolega vidí funkciu vo svojom jazyku popisov. Meno vyplň len tam, kde sa v danom jazyku píše inak.","Minden kolléga a saját feliratnyelvén látja a tisztséget. A nevet csak ott töltsd ki, ahol az adott nyelven másképp írják (pl. „Babiš Andrej“)."],
+f_funkce_j:["Funkce","Role","Funkcia","Tisztség"],
+bez_funkce:["Chybí funkce ({j})","Missing role ({j})","Chýba funkcia ({j})","Hiányzó tisztség ({j})"],
+presun_lbl:["Funkce je zadaná ve špatném jazyce – přesunout:","Role entered in the wrong language – move:","Funkcia je zadaná v zlom jazyku – presunúť:","Rossz nyelven megadott tisztség – áthelyezés:"],
+presun_ok:["Funkce přesunuta u {n} osob.","Role moved for {n} people.","Funkcia presunutá pri {n} osobách.","{n} személynél áthelyezve."],
 nav_sprava_h:["Správa", "Administration", "Správa", "Kezelés"],
 nav_statistiky:["Statistiky", "Statistics", "Štatistiky", "Statisztika"],
 obnovit:["↻ Obnovit", "↻ Refresh", "↻ Obnoviť", "↻ Frissítés"],
@@ -1440,6 +1453,8 @@ const FMT=[ // [hodnota, popisky]
 ];
 const BARVY={"bílá":["bílá","white","biela","fehér","#f0f0f0"],"černá":["černá","black","čierna","fekete","#191919"],"červená":["červená","red","červená","piros","#c8191f"],"vínová":["vínová","maroon","bordová","bordó","#73142d"],"modrá":["modrá","blue","modrá","kék","#1446b4"],"tmavě modrá":["tmavě modrá","navy","tmavomodrá","sötétkék","#0f1e50"],"světle modrá":["světle modrá","light blue","svetlomodrá","világoskék","#64aae6"],"zelená":["zelená","green","zelená","zöld","#14823c"],"žlutá":["žlutá","yellow","žltá","sárga","#f5d214"],"oranžová":["oranžová","orange","oranžová","narancs","#f07814"],"šedá":["šedá","grey","sivá","szürke","#828282"],"fialová":["fialová","purple","fialová","lila","#6e2896"],"zlatá":["zlatá","gold","zlatá","arany","#c8a032"],"hnědá":["hnědá","brown","hnedá","barna","#643c1e"],"tyrkysová":["tyrkysová","turquoise","tyrkysová","türkiz","#009696"],"růžová":["růžová","pink","ružová","rózsaszín","#e65a96"],"béžová":["béžová","beige","béžová","bézs","#d7c396"],"limetková":["limetková","lime","limetková","lime","#aadc28"],"stříbrná":["stříbrná","silver","strieborná","ezüst","#bec3c8"],"tmavě zelená":["tmavě zelená","dark green","tmavozelená","sötétzöld","#0a4628"]};
 const LI={cs:0,en:1,sk:2,hu:3};
+const JMENA_JAZYKU={cs:"Čeština",sk:"Slovenčina",en:"English",hu:"Magyar"}; function JP(){return (STAV&&STAV.jazyk_popisku)||"cs"}
+
 let LANG="cs";
 function t_raw(k,v){const r=L[k];let s=r?(r[LI[LANG]]??r[0]):k; if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]); return s}
 function stylZnacek(){try{return (STAV&&STAV.znacky)||"<>"}catch(e){return "<>"}}
@@ -1629,7 +1644,7 @@ function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$(
     .map(([j,p,k,c,s])=>f.replace("{jmeno}",j).replace("{popis}",p).replace("{klub}",k).replace("{cislo}",c).replace("{strana}",s));
   const txt=(z?z+" ":"")+jm.join(` ${sp} `); let p=naVnitrni($("#aPopisek").value)||"%JMENA%";
   const hl=($("#aHeadline").value||"").trim();
-  const jz=$("#aJazyk").value, dat=jz==="ap"?"Tuesday, Dec. 8, 2026":(jz&&L.datum_ukazka&&LI[jz]!==undefined?L.datum_ukazka[LI[jz]]:t("datum_ukazka"));
+  const jz=$("#aJazyk").value, dat=datumUkazka(jz);
   p=esc(p).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`)
     .replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
   const h=esc(naVnitrni(hl)).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
@@ -1672,16 +1687,16 @@ let RAZENI={k:"jmeno",smer:1};
 const velikostTxt=b=>!b?"—":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" kB";
 function filtrovane(){if(!DB)return[]; const q=$("#fHledat").value.trim().toLowerCase(), fs=$("#fSkupina").value, fk=$("#fKlub").value, fp=$("#fStrana").value, fu=$("#fPuvod").value;
   const os=DB.osoby.filter(o=>(!q||[o.jmeno,o.popis,o.strana,o.klub].join(" ").toLowerCase().includes(q))&&(fs==="*"||o.skupina===fs)&&(fk==="*"||o.klub===fk)&&(fp==="*"||o.strana===fp)
-    &&(fu==="*"||(fu==="moje"?o.puvod!=="sdilene":o.puvod!=="moje")));
+    &&(fu==="*"||(fu==="bez_funkce"?!o.popis:fu==="moje"?o.puvod!=="sdilene":o.puvod!=="moje")));
   const k=RAZENI.k, cis=["fotek","nauceno","velikost"].includes(k);
   return os.sort((a,b)=>RAZENI.smer*(cis?((a[k]||0)-(b[k]||0)):String(a[k]||"").localeCompare(String(b[k]||""),undefined,{sensitivity:"base"}))||a.jmeno.localeCompare(b.jmeno))}
-function kresliOsoby(){if(!DB)return; const os=filtrovane(); const vse=os.length&&os.every(o=>VYBER.has(o.jmeno));
+function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.textContent=t_raw("bez_funkce").replace("{j}",JP().toUpperCase()); const os=filtrovane(); const vse=os.length&&os.every(o=>VYBER.has(o.jmeno));
   const moje=DB.osoby.filter(o=>o.puvod!=="sdilene").length, cizi=DB.osoby.filter(o=>o.puvod!=="moje").length, vel=DB.osoby.reduce((a,o)=>a+(o.velikost||0),0);
   $("#dbPocet").innerHTML=t("db_pocet",{n:DB.osoby.length,m:moje,s:cizi,z:os.length,v:velikostTxt(vel)});
   const th=(k,l,c="")=>`<th class="raz ${c}" data-raz="${k}">${t(l)}${RAZENI.k===k?(RAZENI.smer>0?" ▲":" ▼"):""}</th>`;
   $("#selbar").classList.toggle("on",VYBER.size>0); $("#selPocet").textContent=t("vybrano",{n:VYBER.size});
   $("#dbOsoby").innerHTML=!DB.osoby.length?`<div class="empty">${t("prazdne")}</div>`:!os.length?`<div class="empty">${t("nic_nenalezeno")}</div>`:
-  `<table class="tbl"><tr><th class="c"><input type="checkbox" id="chkVse" ${vse?"checked":""}></th>${th("jmeno","col_jmeno")}${th("skupina","col_skupina")}${th("klub","col_klub")}${th("strana","col_strana")}${th("popis","col_popis")}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr>
+  `<table class="tbl"><tr><th class="c"><input type="checkbox" id="chkVse" ${vse?"checked":""}></th>${th("jmeno","col_jmeno")}${th("skupina","col_skupina")}${th("klub","col_klub")}${th("strana","col_strana")}${th("popis","col_popis").replace("</th>",` <span class="muted">${JP().toUpperCase()}</span></th>`)}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr>
   ${os.map(o=>`<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
    <td><b>${esc(o.jmeno)}</b>${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
    <td>${o.klub?`${esc(o.klub)} <span class="muted">#${esc(o.cislo)}</span>`:'<span class="muted">—</span>'}</td>
@@ -1695,13 +1710,18 @@ function kresliOsoby(){if(!DB)return; const os=filtrovane(); const vse=os.length
 function datalist(id,hodn){return `<datalist id="${id}">${hodn.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>`}
 
 // --- editace osoby
-async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(x=>x.jmeno===jmeno):{jmeno:"",skupina:$("#fSkupina").value.replace("*",""),klub:"",cislo:"",strana:"",popis:""};
+async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(x=>x.jmeno===jmeno):{jmeno:"",skupina:$("#fSkupina").value.replace("*",""),klub:"",cislo:"",strana:"",popis:"",popisy:{},jmena:{}};
   let fotky=jmeno?(await api("/api/fotky?jmeno="+encodeURIComponent(jmeno))).fotky:[]; const nove=[], smazane=[];
   const html=`<h2>${jmeno?t("m_upravit_osobu"):t("m_nova_osoba")}</h2>
    <label class="f">${t("f_jmeno")}</label><input type="text" id="eJm" value="${esc(o.jmeno)}" placeholder="${t("ph_jmeno")}"><div class="podobna" id="ePodobna"></div>
    <div class="g2"><div><label class="f">${t("col_skupina")}</label><input type="text" id="eSk" list="dlSk" value="${esc(o.skupina)}" placeholder="${t("ph_skupina")}"></div>
    <div><label class="f">${t("col_strana")}</label><input type="text" id="eSt" list="dlSt" value="${esc(o.strana)}" placeholder="${t("ph_strana")}"></div></div>
-   <label class="f">${t("col_popis")}</label><input type="text" id="ePo" value="${esc(o.popis)}" placeholder="${t("ph_popis")}">
+   <label class="f">${t("col_popis")} <span class="muted">· ${JMENA_JAZYKU[JP()]}</span></label><input type="text" id="ePo" value="${esc(o.popis)}" placeholder="${t("ph_popis")}">
+   <details id="ePreklady" style="margin-top:8px"${Object.keys(o.popisy||{}).some(j=>j!==JP())||Object.keys(o.jmena||{}).length?" open":""}><summary class="hint" style="cursor:pointer">${t("preklady_h")}</summary>
+     <p class="hint" style="margin:4px 0 2px">${t("preklady_hint")}</p>
+     ${Object.keys(JMENA_JAZYKU).map(j=>`<div class="g2"><div>${j!==JP()?`<label class="f">${t("f_funkce_j")} · ${JMENA_JAZYKU[j]}</label><input type="text" data-popis="${j}" value="${esc((o.popisy||{})[j]||"")}">`:`<label class="f">${t("f_funkce_j")} · ${JMENA_JAZYKU[j]}</label><input type="text" disabled value="${esc(o.popis||"")}" title="↑">`}</div>
+       <div><label class="f">${t("f_jmeno")} · ${JMENA_JAZYKU[j]}</label><input type="text" data-jmeno="${j}" value="${esc((o.jmena||{})[j]||"")}" placeholder="${esc(o.jmeno||"")}"></div></div>`).join("")}
+   </details>
    <div class="g2"><div><label class="f">${t("col_klub")}</label><select id="eKl"><option value="">${t("no_klub")}</option>${DB.kluby.map(k=>`<option ${k.nazev===o.klub?"selected":""}>${esc(k.nazev)}</option>`).join("")}</select></div>
    <div><label class="f">${t("col_cislo")}</label><input type="text" id="eCi" value="${esc(o.cislo)}" inputmode="numeric"></div></div>
    ${jmeno&&o.klub?`<p class="hint" style="margin:6px 0 0">${t("prestup_hint")}</p>`:""}
@@ -1715,7 +1735,9 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
     box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f)smazane.push(x.dataset.f);else nove.splice(+x.dataset.n,1);kresliFotky()});};
   const tl=[]; if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
   tl.push("|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{
-    const data={jmeno:d.querySelector("#eJm").value,skupina:d.querySelector("#eSk").value,strana:d.querySelector("#eSt").value,popis:d.querySelector("#ePo").value,klub:d.querySelector("#eKl").value,cislo:d.querySelector("#eCi").value};
+    const data={jmeno:d.querySelector("#eJm").value,skupina:d.querySelector("#eSk").value,strana:d.querySelector("#eSt").value,popis:d.querySelector("#ePo").value,klub:d.querySelector("#eKl").value,cislo:d.querySelector("#eCi").value,
+      jazyk:JP(),popisy:Object.fromEntries([...d.querySelectorAll("[data-popis]")].map(i=>[i.dataset.popis,i.value.trim()])),
+      jmena:Object.fromEntries([...d.querySelectorAll("[data-jmeno]")].map(i=>[i.dataset.jmeno,i.value.trim()]))};
     try{const r=await api("/api/sprava",{op:"uloz_osobu",puvodni:jmeno,data}); jmeno=r.jmeno;
       for(const f of [...smazane]){await api("/api/sprava",{op:"smaz_fotku",jmeno:r.jmeno,soubor:f}); fotky=fotky.filter(x=>x!==f); smazane.splice(smazane.indexOf(f),1)}
       for(const n of [...nove]){await api("/api/sprava",{op:"pridej_fotku",jmeno:r.jmeno,nazev:n.nazev,data:n.data,skupina:data.skupina}); nove.splice(nove.indexOf(n),1)}
@@ -1735,7 +1757,10 @@ async function hromadneDlg(){const jm=[...VYBER]; if(!jm.length)return;
    <div class="g2"><div><label class="f">${t("col_skupina")}</label><input type="text" id="hSk" list="dlSk2" placeholder="${t("beze_zmeny")}"></div>
    <div><label class="f">${t("col_klub")}</label><select id="hKl"><option value="*">${t("beze_zmeny")}</option><option value="">${t("odebrat_z_klubu")}</option>${DB.kluby.map(k=>`<option>${esc(k.nazev)}</option>`).join("")}</select></div></div>
    <div class="g2"><div><label class="f">${t("col_strana")}</label><input type="text" id="hSt" list="dlSt2" placeholder="${t("beze_zmeny")}"><label class="chk"><input type="checkbox" id="hStX">${t("vymazat")}</label></div>
-   <div><label class="f">${t("col_popis")}</label><input type="text" id="hPo" placeholder="${t("beze_zmeny")}"><label class="chk"><input type="checkbox" id="hPoX">${t("vymazat")}</label></div></div>
+   <div><label class="f">${t("col_popis")} <span class="muted">· ${JMENA_JAZYKU[JP()]}</span></label><input type="text" id="hPo" placeholder="${t("beze_zmeny")}"><label class="chk"><input type="checkbox" id="hPoX">${t("vymazat")}</label></div></div>
+   <label class="chk" style="margin-top:8px"><input type="checkbox" id="hPresun">${t("presun_lbl")}</label>
+   <div class="row" style="margin:4px 0 0 26px"><select id="hPresunZ" style="width:auto">${Object.entries(JMENA_JAZYKU).map(([j,n])=>`<option value="${j}"${j==="cs"?" selected":""}>${n}</option>`).join("")}</select> →
+     <select id="hPresunDo" style="width:auto">${Object.entries(JMENA_JAZYKU).map(([j,n])=>`<option value="${j}"${j===(JP()==="cs"?"en":JP())?" selected":""}>${n}</option>`).join("")}</select></div>
    <p class="hint">${t("prestup_hint")}</p>${datalist("dlSk2",DB.skupiny.map(s=>s.nazev))}${datalist("dlSt2",DB.strany.map(s=>s.nazev))}`;
   const ceka=dialog(html,["|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{const z={};
     const sk=d.querySelector("#hSk").value.trim(); if(sk&&sk!==spol("skupina"))z.skupina=sk;
@@ -1745,8 +1770,10 @@ async function hromadneDlg(){const jm=[...VYBER]; if(!jm.length)return;
     if(z.strana!==undefined&&z.strana===spol("strana")&&z.strana!=="")delete z.strana;
     if(z.popis!==undefined&&z.popis===spol("popis")&&z.popis!=="")delete z.popis;
     if(z.klub!==undefined&&z.klub===spol("klub"))delete z.klub;
+    if(d.querySelector("#hPresun").checked){try{const r=await api("/api/sprava",{op:"presun_funkce",jmena:jm,z:d.querySelector("#hPresunZ").value,do:d.querySelector("#hPresunDo").value});
+      toast(t("presun_ok",{n:r.upraveno})); if(!Object.keys(z).length){nactiDb();return}}catch(e){toast(e.message);return false}}
     if(!Object.keys(z).length)return;
-    try{const r=await api("/api/sprava",{op:"hromadne",jmena:jm,zmeny:z}); toast(t("upraveno",{n:r.upraveno})+(r.chyby.length?" · "+r.chyby[0]+(r.chyby.length>1?` (+${r.chyby.length-1})`:""):""));
+    try{const r=await api("/api/sprava",{op:"hromadne",jmena:jm,zmeny:{...z,jazyk:JP()}}); toast(t("upraveno",{n:r.upraveno})+(r.chyby.length?" · "+r.chyby[0]+(r.chyby.length>1?` (+${r.chyby.length-1})`:""):""));
       nactiDb()}catch(e){toast(e.message);return false}}}]);
   // shodné hodnoty všech vybraných rovnou vyplnit
   const d=$("#dlg"); if(spol("skupina"))d.querySelector("#hSk").value=spol("skupina"); if(spol("klub")!==null&&spol("klub"))d.querySelector("#hKl").value=spol("klub");
@@ -1989,7 +2016,8 @@ async function pouzijModel(id){try{await api("/api/model/aktivovat",{id})}catch(
 async function restart(){try{await api("/api/restart",{})}catch(e){toast(e.message)}}
 
 let MUJ=null;
-function ukazMujPopisek(m){MUJ=m; const pr=vypln=>vypln.replace("%DATUM%",t("ukazka_datum")).replace("%MESTO%",(m.pole&&m.pole.mesto)||t_raw("ukazka_mesto"));
+function datumUkazka(jz){jz=jz||JP(); return jz==="ap"?"Tuesday, Dec. 8, 2026":L.datum_ukazka[LI[jz]??0]}
+function ukazMujPopisek(m){MUJ=m; const pr=vypln=>vypln.replace("%DATUM%",datumUkazka(m.jazyk)).replace("%MESTO%",(m.pole&&m.pole.mesto)||t_raw("ukazka_mesto"));
   const fmt=(m.format_jmena||"{jmeno}").replace("{jmeno}","Jan Novák").replace("{strana}","ANO").replace("{klub}","HC Domácí").replace("{popis}","primátor").replace("{cislo}","17");
   const ukazka=pr(m.popisek).replace(/\[\[(.*?)\]\]/,(_,x)=>x.replace("%JMENA%",(m.zleva?m.zleva+" ":"")+fmt+" "+(m.spojka||"a")+" Petr Svoboda"));
   $("#mujPopisekNahled").textContent=zobrazZnacky(m.popisek)+"\n→ "+ukazka; $("#mujPopisekStav").textContent=t(m.vlastni?"muj_vlastni":"muj_vychozi");
@@ -2320,7 +2348,15 @@ async function ukazNavod(){let r; try{r=await api("/api/navod?jazyk="+LANG)}catc
   await dialog(`<div class="navod" style="max-height:68vh;overflow:auto;padding-right:8px">${mdNaHtml(r.text)}</div>`,["|",{t:t("zavrit"),cls:"pri",v:true}]);}
 async function kontakt(){try{const r=await api("/api/kontakt",{}); if(!STAV.mac)location.href=r.url}catch(e){toast(e.message)}}
 async function ulozMoje(k,v){try{await api("/api/nastaveni",{klic:k,hodnota:v});STAV.moje[k]=v;toast(t("ulozeno"))}catch(e){toast(e.message)}}
-function mojeDoFormulare(){const m=STAV.moje||{};
+async function ulozJazykPopisku(j){try{await api("/api/nastaveni",{klic:"JAZYK_POPISKU",hodnota:j}); STAV.jazyk_popisku=j; STAV.jazyk_popisku_dotaz=true;
+  toast(t("ulozeno")); jazykDoFormulare(); if(DB)nactiDb(); nactiMujPopisek(); if($("#p-akce").classList.contains("on"))nahled()}catch(e){toast(e.message)}}
+function jazykDoFormulare(){const s=$("#mJazykPopisku"); if(s)s.value=JP(); const o=$("#aJazyk option[value='']"); if(o)o.textContent=t_raw("jazyk_data_app").replace("{j}",JMENA_JAZYKU[JP()])}
+// Jednorázově (1.7.0): v jakém jazyce fotograf popisuje – nezávisle na jazyce programu.
+async function zeptejSeNaJazyk(){if(!STAV||STAV.jazyk_popisku_dotaz)return;
+  let v=null; await dialog(`<h2>${t("jp_dotaz_h")}</h2><p>${t("jp_dotaz_p")}</p><select id="jpDotaz" style="width:auto;min-width:200px">${Object.entries(JMENA_JAZYKU).map(([j,n])=>`<option value="${j}"${j===JP()?" selected":""}>${n}</option>`).join("")}</select>`,
+    ["|",{t:t("ulozit"),cls:"pri",fn:d=>{v=d.querySelector("#jpDotaz").value}}]);
+  await ulozJazykPopisku(typeof v==="string"&&JMENA_JAZYKU[v]?v:JP())}
+function mojeDoFormulare(){const m=STAV.moje||{}; jazykDoFormulare();
   [["mAutor","MOJE_AUTOR"],["mPrava","MOJE_PRAVA"],["mZdroj","MOJE_ZDROJ"]].forEach(([id,k])=>$("#"+id).value=m[k]||"");
   [["pAutor","MOJE_AUTOR"],["pPrava","MOJE_PRAVA"],["pZdroj","MOJE_ZDROJ"]].forEach(([id,k])=>$("#"+id).placeholder=m[k]?t("ph_z_nastaveni",{v:m[k]}):(id==="pZdroj"?t("ph_zdroj"):""));}
 
@@ -2395,7 +2431,8 @@ setInterval(()=>{fetch("/api/zije",{credentials:"same-origin"}).catch(()=>{})},2
   LANG=(STAV.jazyk&&LI[STAV.jazyk]!==undefined)?STAV.jazyk:(ul&&LI[ul]!==undefined?ul:"cs"); prelozStranku(); infoAkce();
   $("#badgeAkt").classList.toggle("on",!!STAV.aktualizace);
   api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
-  if(!STAV.pruvodce)setTimeout(pruvodce,400); else setTimeout(async()=>{await zeptejSeNaMoje(); await ukazNovinky(); setTimeout(hlidejRoli,3000)},600);
+  jazykDoFormulare();
+  if(!STAV.pruvodce)setTimeout(async()=>{await zeptejSeNaJazyk(); pruvodce()},400); else setTimeout(async()=>{await zeptejSeNaJazyk(); await zeptejSeNaMoje(); await ukazNovinky(); setTimeout(hlidejRoli,3000)},600);
   const s=await api("/api/prubeh");if(s.bezi){bezi(true);sleduj()}})();
 </script>
 </body>

@@ -209,8 +209,9 @@ _VYCHOZI = {
 
 
 def _jazyk():
-    from .i18n import jazyk
-    j = jazyk()
+    """Výchozí texty nového popisku jsou v jazyce popisků (ne v jazyce menu)."""
+    from .nastaveni import jazyk_popisku
+    j = jazyk_popisku()
     return j if j in _VYCHOZI else "cs"
 
 

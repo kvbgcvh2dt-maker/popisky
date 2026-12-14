@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.7.0",
+  "datum": "2026-12-14",
+  "poznamky": {
+   "cs": "• Jazyk programu a jazyk popisků jsou oddělené: program můžeš mít česky a popisky psát anglicky (Nastavení → Moje údaje → Jazyk popisků). Jednotlivý popisek může mít i vlastní jazyk.\n• Funkce osob jsou ve společné databázi pro každý jazyk zvlášť (předseda vlády / Czech Prime Minister). Do popisku se vezme jen funkce v jazyce popisku; když chybí, nedá se tam nic a fotka se označí ke kontrole.\n• Synchronizace s kolegy doplňuje každý jazyk zvlášť, takže se české a anglické funkce už nemíchají.\n• U osoby můžeš zadat funkce v dalších jazycích i jinou podobu jména (např. maďarsky Babiš Andrej). Nový filtr Chybí funkce a hromadný přesun funkce zadané ve špatném jazyce.",
+   "en": "• App language and caption language are now separate: keep the app in Czech and caption in English (Settings → My details → Caption language). A single caption can have its own language.\n• People's roles are stored per language in the shared database. Only the role in the caption's language is used; if it is missing, nothing is inserted and the photo is flagged.\n• Syncing fills in each language separately – Czech and English roles no longer mix.\n• Roles in other languages and a name form per language (e.g. Hungarian order). New “Missing role” filter and bulk move of roles entered in the wrong language.",
+   "sk": "• Jazyk programu a jazyk popisov sú oddelené. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť a už sa nemiešajú.",
+   "hu": "• Az alkalmazás nyelve és a feliratok nyelve külön állítható. A tisztségek nyelvenként külön vannak a közös adatbázisban, már nem keverednek."
+  }
+ },
+ {
   "verze": "1.6.4",
   "datum": "2026-12-14",
   "poznamky": {

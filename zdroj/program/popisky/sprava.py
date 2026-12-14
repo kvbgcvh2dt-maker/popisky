@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from . import nastaveni as N
-from .databaze import (Databaze, FOTO_PRIPONY, cti_info, nacti_naucene,
+from .databaze import (Databaze, FOTO_PRIPONY, cti_info, nacti_naucene, prazdne_info, sluc_info,
                        nacti_soupisku, uloz_naucene, zapis_info)
 from .nastaveni import DATABAZE, SOUPISKY, TVARE, ZAZNAMY, normalizuj
 from .i18n import _
@@ -169,7 +169,7 @@ def prehled():
         vlastnich = len(o.reference) - od_kolegu
         osoby.append({
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo,
-            "strana": o.strana, "popis": o.vlastni_popis, "fotek": len(o.reference),
+            "strana": o.strana, "popis": o.vlastni_popis, "popisy": o.popisy, "jmena": o.jmena, "fotek": len(o.reference),
             "nauceno": len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
             "puvod": "sdilene" if od_kolegu and not vlastnich else ("obe" if od_kolegu else "moje"),
         })
@@ -209,12 +209,14 @@ def _slozka_osoby(jmeno):
 def uloz_osobu(puvodni, d, cast=None):
     """Vytvoří nebo upraví osobu.
     puvodni: dosavadní jméno (None = nová osoba)
-    d: {jmeno, skupina, klub, cislo, strana, popis}
+    d: {jmeno, skupina, klub, cislo, strana, popis, jazyk, popisy, jmena}
+       popis = funkce v jazyce „jazyk“ (výchozí: jazyk popisků); ostatní jazyky zůstanou.
+       popisy / jmena = {jazyk: text} – úprava překladů (prázdný text jazyk smaže).
     cast: pokud je zadáno (hromadná úprava), mění se jen tato pole."""
-    pole = set(cast) if cast is not None else {"jmeno", "skupina", "klub", "cislo", "strana", "popis"}
+    pole = set(cast) if cast is not None else {"jmeno", "skupina", "klub", "cislo", "strana", "popis", "popisy", "jmena"}
     stare = puvodni.strip() if puvodni else None
     slozka = _slozka_osoby(stare) if stare else None
-    info = cti_info(slozka) if slozka else {"popis": "", "strana": ""}
+    info = cti_info(slozka) if slozka else prazdne_info()
     stare_kluby = []
     if stare:
         k = normalizuj(stare)
@@ -232,11 +234,29 @@ def uloz_osobu(puvodni, d, cast=None):
             raise Chyba(_("Osoba {o} už v databázi je.", o=jmeno))
 
     skupina = _cisty(d.get("skupina", "")) if "skupina" in pole else (slozka.parent.name if slozka else "")
-    popis = (d.get("popis") or "").strip() if "popis" in pole else info["popis"]
+    jazyk = str(d.get("jazyk") or "").lower()
+    jazyk = jazyk if jazyk in N.JAZYKY_POPISKU else N.jazyk_popisku()
+    popisy, jmena = dict(info["popisy"]), dict(info["jmena"])
+    for druh, cil_dict in (("popisy", popisy), ("jmena", jmena)):
+        if druh in pole and isinstance(d.get(druh), dict):
+            for j, v in d[druh].items():
+                if j in N.JAZYKY_POPISKU:
+                    v = " ".join(str(v or "").split())[:200]
+                    if v:
+                        cil_dict[j] = v
+                    else:
+                        cil_dict.pop(j, None)
+    if "popis" in pole and d.get("popis") is not None:
+        v = " ".join(str(d.get("popis") or "").split())[:200]
+        if v:
+            popisy[jazyk] = v
+        else:
+            popisy.pop(jazyk, None)
     strana = (d.get("strana") or "").strip() if "strana" in pole else info["strana"]
+    nove_info = {"strana": strana, "popisy": popisy, "jmena": jmena}
 
     # --- složka s fotkami
-    potreba_slozky = bool(skupina or popis or strana or slozka)
+    potreba_slozky = bool(skupina or popisy or jmena or strana or slozka)
     if potreba_slozky:
         skupina = skupina or VYCHOZI_SKUPINA
         cil = TVARE / skupina / jmeno
@@ -251,7 +271,7 @@ def uloz_osobu(puvodni, d, cast=None):
             if stara_skup.exists() and not any(stara_skup.iterdir()):
                 pass  # prázdnou skupinu nemažeme – smaže ji uživatel
         cil.mkdir(parents=True, exist_ok=True)
-        zapis_info(cil, popis, strana)
+        zapis_info(cil, nove_info)
 
     # --- klub / soupiska
     if "klub" in pole or "cislo" in pole or (stare and jmeno != stare):
@@ -324,7 +344,7 @@ def slouc_osoby(zdroj, cil):
                 i += 1
             shutil.move(str(f), str(c))
             mistni.append(h)
-        zapis_info(sc, info_c["popis"] or info_z["popis"], info_c["strana"] or info_z["strana"])
+        zapis_info(sc, sluc_info(info_c, info_z)[0])
         _do_kose(sz)
     # soupisky: cíl si nechá svoje, zdroj se odebere (když cíl na soupisce není, převezme místo zdroje)
     stare = [(kl, c, p) for kl in _kluby() for c, j, p in _cti_soupisku(kl) if normalizuj(j) == normalizuj(zdroj)]
@@ -337,18 +357,61 @@ def slouc_osoby(zdroj, cil):
 
 
 def hromadne(jmena, zmeny):
-    """zmeny: dict jen s poli, která se mají změnit (skupina, klub, strana, popis)."""
+    """zmeny: dict jen s poli, která se mají změnit (skupina, klub, strana, popis; jazyk = jazyk funkce)."""
     povolene = {k: v for k, v in zmeny.items() if k in ("skupina", "klub", "strana", "popis")}
     if not povolene:
         raise Chyba(_("Není co změnit."))
+    jazyk = zmeny.get("jazyk")
     chyby, ok = [], 0
     for j in jmena:
         try:
-            uloz_osobu(j, povolene, cast=povolene.keys())
+            uloz_osobu(j, dict(povolene, jazyk=jazyk), cast=povolene.keys())
             ok += 1
         except Chyba as e:
             chyby.append(str(e))
     return {"upraveno": ok, "chyby": chyby}
+
+
+def preved_stare_funkce(jazyk):
+    """Jednorázově: funkce ze starších verzí (bez jazyka) dostanou jazyk – odhadem, jinak jazyk popisků."""
+    n = 0
+    if not TVARE.exists():
+        return 0
+    for skup in TVARE.iterdir():
+        if not skup.is_dir():
+            continue
+        for oso in skup.iterdir():
+            p = oso / "osoba.txt"
+            try:
+                stary = (oso / "popis.txt").exists() or (p.exists() and "popis_" not in p.read_text(encoding="utf-8", errors="replace")
+                                                         and any(r.split(":", 1)[1].strip() for r in p.read_text(encoding="utf-8", errors="replace").splitlines()
+                                                                 if r.lower().startswith("popis:")))
+                if oso.is_dir() and stary:
+                    zapis_info(oso, cti_info(oso, jazyk))
+                    n += 1
+            except (OSError, IndexError):
+                pass
+    return n
+
+
+def presun_funkce(jmena, z, do):
+    """Funkce byla uložená pod špatným jazykem (např. anglický text jako čeština) – přesune ji.
+    Když už v cílovém jazyce funkce je, nechá se a jen se smaže ta ve špatném jazyce."""
+    if z not in N.JAZYKY_POPISKU or do not in N.JAZYKY_POPISKU or z == do:
+        raise Chyba(_("Vyber dva různé jazyky."))
+    n = 0
+    for j in jmena:
+        s = _slozka_osoby(j)
+        if not s:
+            continue
+        info = cti_info(s)
+        if not info["popisy"].get(z):
+            continue
+        hodnota = info["popisy"].pop(z)
+        info["popisy"].setdefault(do, hodnota)
+        zapis_info(s, info)
+        n += 1
+    return {"upraveno": n}
 
 
 # ------------------------------------------------------------------ fotky
@@ -372,7 +435,7 @@ def pridej_fotku(jmeno, nazev, data: bytes, skupina=None):
     if not s:
         s = TVARE / (_cisty(skupina or "") or VYCHOZI_SKUPINA) / _cisty(jmeno)
         s.mkdir(parents=True, exist_ok=True)
-        zapis_info(s, "", "")
+        zapis_info(s, prazdne_info())
     nazev = _cisty(Path(nazev).name) or "foto.jpg"
     if Path(nazev).suffix.lower() not in FOTO_PRIPONY:
         raise Chyba(_("Podporované jsou fotky JPG a PNG."))
@@ -513,6 +576,7 @@ def _pro_stranu(stara, nova):
                 if oso.is_dir():
                     info = cti_info(oso)
                     if normalizuj(info["strana"]) == normalizuj(stara):
-                        zapis_info(oso, info["popis"], nova())
+                        info["strana"] = nova()
+                        zapis_info(oso, info)
                         n += 1
     return n

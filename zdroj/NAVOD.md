@@ -77,6 +77,16 @@ Jména se ukládají ve tvaru **Jméno Příjmení** (např. „NOVÁK Jan“ se
 
 ---
 
+### Jazyk programu a jazyk popisků
+
+Jsou to dvě různá nastavení. **Jazyk programu** (menu a tlačítka) přepneš vlevo dole: CZ / SK / EN / HU. **Jazyk popisků** je v *Nastavení → Moje údaje*. Program tak můžeš mít česky a popisky psát anglicky pro agenturu. Jednotlivý popisek může mít i vlastní jazyk (*Upravit popisek → Jazyk popisku*), třeba Deník česky a AP anglicky.
+
+**Funkce osob jsou ve společné databázi pro každý jazyk zvlášť** („předseda vlády“ / „Czech Prime Minister“ / „predseda vlády“ / „miniszterelnök“). Do popisku se vezme funkce v jazyce popisku. Když v něm chybí, **nedá se tam nic** a fotka se označí ke kontrole („chybí funkce (EN)“). Jiný jazyk se nikdy nepoužije. Při synchronizaci s kolegy se doplňuje každý jazyk zvlášť, takže tvoje česká funkce se anglickou kolegy nepřepíše a naopak.
+
+V úpravě osoby je pod funkcí rozbalovací část **Funkce v dalších jazycích a podoba jména**. Jméno pro jazyk vyplň jen tam, kde se píše jinak (třeba maďarsky „Babiš Andrej“). Filtr **Chybí funkce (EN)** ukáže, komu funkce v tvém jazyce chybí. Funkce ze starších verzí dostaly jazyk automaticky; když je některá ve špatném jazyce, označ osoby a v *Upravit vybrané* použij **Funkce je zadaná ve špatném jazyce – přesunout**.
+
+---
+
 ## 5. Upravit popisek
 
 V bočním panelu **Upravit popisek** (nebo na stránce *Popsat fotky* tlačítko *Upravit* / *+ Nový popisek*).

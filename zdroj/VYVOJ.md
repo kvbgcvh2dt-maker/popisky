@@ -94,3 +94,12 @@ Podrobně v `program/novinky.json`. Stručně: 1.0 rozpoznávání + Kontrola; 1
 formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa;
 1.6.1 univerzální texty a vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, přepínač čísel dresů, skupina Reportáž, nový průvodce;
 1.6.2 jednorázové okno Moje údaje, přehled osob na GitHubu (info.json má seznam `osoby`), nové Statistiky (mezipaměť `prehled_repa.json`), databáze s původem/velikostí/řazením, výkon (LRU náhledů, hlídání složky, vlákna), klíč správce v mezipaměti.
+
+## Jazyky popisků (od 1.7.0)
+
+- `JAZYK` = jazyk menu (i18n), `JAZYK_POPISKU` = jazyk popisků (prázdné = jako `JAZYK`). `N.jazyk_popisku()`, `N.jazyk_funkci(akce.jazyk)` (ap → en).
+- `osoba.txt`: `popis_cs: …`, `popis_en: …`, `jmeno_hu: …`, `strana: …` a navíc `popis:` = česká funkce pro starší verze programu.
+  Řádek `popis:` bez jazykových řádků = starý formát → jazyk se odhadne (`databaze.odhad_jazyka`).
+- Do popisku jde jen funkce v jazyce akce (`Osoba.funkce(j)`, záloha jen klub). Chybějící funkce → problém „chybí funkce (XX)“ a KONTROLA.
+- Sloučení (import, synchronizace, sloučení osob): `databaze.sluc_info` – každý jazyk se doplňuje zvlášť, nic se nepřepisuje.
+- Jednorázový dotaz na jazyk popisků (`JAZYK_POPISKU_DOTAZ`) převede staré funkce (`sprava.preved_stare_funkce`).

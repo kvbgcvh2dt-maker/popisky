@@ -77,6 +77,16 @@ Names are stored as **First Last** (“NOVÁK Jan” becomes “Jan Novák”). 
 
 ---
 
+### App language and caption language
+
+These are two separate settings. The **app language** (menus and buttons) is switched bottom left: CZ / SK / EN / HU. The **caption language** is in *Settings → My details*. You can have the app in Czech and write captions in English for an agency. A single caption can also have its own language (*Edit caption → Caption language*).
+
+**People's roles are stored separately for each language in the shared database** (“předseda vlády” / “Czech Prime Minister”…). The caption uses the role in the caption's language. If it is missing, **nothing is inserted** and the photo is flagged for checking (“missing role (EN)”). Another language is never used. Syncing with colleagues fills in each language separately, so nothing gets overwritten.
+
+When editing a person, open **Role in other languages and name form**. Fill in a name for a language only where it is written differently (e.g. Hungarian “Babiš Andrej”). The **Missing role (EN)** filter shows who has no role in your language. Roles from older versions got their language automatically; if one is wrong, select the people and use **Role entered in the wrong language – move** in *Edit selected*.
+
+---
+
 ## 5. Edit caption
 
 In the sidebar **Edit caption** (or on *Caption photos* the buttons *Edit* / *+ New caption*).

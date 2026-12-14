@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 from . import dresy
+from . import nastaveni as N
 from .databaze import Databaze, nacti_naucene, uloz_naucene, uloz_vyrez, vyrezy_osoby
 from .metadata import ExifTool
 from .nastaveni import (HOTOVO, MEZIPAMET, PRIPONY, ZAZNAMY, Akce, nacti_nastaveni, nastaveni_explicitni, normalizuj,
@@ -102,9 +103,15 @@ def vypln_popisek(sablona, jmena_text, nahrady=None):
     return t.strip()
 
 
-def formatuj_jmeno(fmt, osoba, jmeno):
+def formatuj_jmeno(fmt, osoba, jmeno, jazyk=None):
+    """jazyk = jazyk popisku: funkce i podoba jména se vezmou v něm (chybějící funkce zůstane prázdná)."""
     t = normalizuj_format(fmt)
-    for k, v in (("jmeno", jmeno), ("popis", osoba.popis if osoba else ""), ("strana", osoba.strana if osoba else ""),
+    if osoba and jazyk:
+        jmeno = osoba.jmena.get(jazyk) or jmeno
+        funkce = osoba.funkce(jazyk)
+    else:
+        funkce = osoba.popis if osoba else ""
+    for k, v in (("jmeno", jmeno), ("popis", funkce), ("strana", osoba.strana if osoba else ""),
                  ("klub", osoba.klub if osoba else ""), ("cislo", osoba.cislo if osoba else "")):
         if not v:   # prázdný údaj vezme s sebou i spojku před ním („Jan Novák z {klub}“ → „Jan Novák“)
             t = re.sub(r"\s+(?:z|ze|zo|from|of|for|č\.|no\.|#|,|–|-)\s*\{" + k + r"\}", "", t, flags=re.I)
@@ -114,6 +121,17 @@ def formatuj_jmeno(fmt, osoba, jmeno):
     t = re.sub(r"\(\s*\)|\[\s*\]", "", t)
     t = re.sub(r"\s{2,}", " ", t).strip(" ,–-")
     return t
+
+
+def chybejici_funkce(fmt, osoby, jazyk):
+    """Jména osob, kterým v jazyce popisku chybí funkce, ačkoli ji formát jmen chce."""
+    if "{popis}" not in normalizuj_format(fmt):
+        return []
+    return [o.jmeno for o in osoby if o is not None and not o.funkce(jazyk)]
+
+
+def text_chybi_funkce(jmena, jazyk):
+    return _("chybí funkce ({j}): {o}", j=jazyk.upper(), o=", ".join(jmena))
 
 
 def vypln_dalsi(dalsi, nahrady, jmena_text=""):
@@ -413,7 +431,10 @@ class Popisovac:
                 problemy.append(s["problem"])
             if s.get("osoba") and s["osoba"] not in klice and s.get("hlavni"):
                 klice.append(s["osoba"])
-        jmena = [formatuj_jmeno(self.akce.format_jmena, self.db.osoby.get(k), self.jmeno(k)) for k in klice]
+        jf = N.jazyk_funkci(self.akce.jazyk)
+        jmena = [formatuj_jmeno(self.akce.format_jmena, self.db.osoby.get(k), self.jmeno(k), jf) for k in klice]
+        if (chybi := chybejici_funkce(self.akce.format_jmena, [self.db.osoby.get(k) for k in klice], jf)):
+            problemy.append(text_chybi_funkce(chybi, jf))
         jmena_text = spoj_jmena(jmena, self.akce.zleva, self.akce.spojka)
 
         zdroj_foto = soubor if nanecisto else cil
@@ -425,8 +446,7 @@ class Popisovac:
             sablona = normalizuj_znacky(puvodni["popisek"])
         elif self.akce.popisek and (self.akce.prepsat_popisek or not puvodni["popisek"].strip()):
             sablona = self.akce.popisek
-        from .i18n import jazyk
-        nahrady = {"%DATUM%": datum_slovy(puvodni.get("datum"), self.akce.jazyk or jazyk()), "%MESTO%": self.akce.mesto}
+        nahrady = {"%DATUM%": datum_slovy(puvodni.get("datum"), self.akce.jazyk or N.jazyk_popisku()), "%MESTO%": self.akce.mesto}
         popisek = vypln_popisek(sablona, jmena_text, nahrady) if sablona is not None else None
 
         kontrola = self.n["KLICOVE_SLOVO_KONTROLA"]
