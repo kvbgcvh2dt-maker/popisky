@@ -15,6 +15,7 @@ Do veřejného repozitáře program nic nenahraje.
 import base64
 import hashlib
 import json
+import unicodedata
 import os
 import re
 import sys
@@ -567,29 +568,116 @@ def _synchronizovat(hlaseni, vynutit):
     return souhrn
 
 
-_STAT_CACHE = {"t": 0.0, "d": None}
+_PREHLED_CACHE = {"t": 0.0, "d": None}
+PREHLED_SOUBOR = N.KOREN / ".aktualizace" / "prehled_repa.json"
 
 
-def statistiky_tymu(obnovit=False):
-    """Přehled využití za celý tým (pro správce). Výsledek se drží 5 minut."""
-    from . import statistiky as ST
-    if not obnovit and _STAT_CACHE["d"] is not None and time.time() - _STAT_CACHE["t"] < 300:
-        return _STAT_CACHE["d"]
+def prehled_repa(obnovit=False, jen_mezipamet=False):
+    """Souhrn sdíleného repozitáře: velikosti souborů, info.json všech kolegů a jejich statistiky.
+    Stahuje se paralelně a drží 5 minut (a na disku, aby se po spuštění hned něco ukázalo)."""
+    if not obnovit and _PREHLED_CACHE["d"] is not None and time.time() - _PREHLED_CACHE["t"] < 300:
+        return _PREHLED_CACHE["d"]
+    if jen_mezipamet:
+        if _PREHLED_CACHE["d"] is not None:
+            return _PREHLED_CACHE["d"]
+        try:
+            d = json.loads(PREHLED_SOUBOR.read_text(encoding="utf-8"))
+            if isinstance(d, dict) and isinstance(d.get("soubory"), dict):
+                return d
+        except (OSError, ValueError):
+            pass
+        return None
     nas = nastaveni()
     if not nas["repo"] or not ma_klic():
         raise ChybaSynchronizace(_("Sdílení není nastavené – otevři Databáze → Sdílení."))
     p = over_pristup(nas["repo"])
     _c, strom_sha = _hlava(p["repo"], p["vetev"])
     soubory = _strom(p["repo"], strom_sha)
+    potreba = {c: e for c, e in soubory.items()
+               if (c.startswith("statistiky/") and c.endswith(".json") and c.count("/") == 1)
+               or (c.startswith(SLOZKA + "/") and c.endswith("/info.json") and c.count("/") == 2)}
+
+    def nacti(polozka):
+        cesta, e = polozka
+        try:
+            raw = _blob(p["repo"], e["sha"])
+            if len(raw) > MAX_INFO:
+                return cesta, None
+            d = json.loads(raw)
+            return cesta, d if isinstance(d, dict) else None
+        except Exception:
+            return cesta, None
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        obsah = dict(ex.map(nacti, list(potreba.items())))
+    d = {"soubory": {c: {"size": e.get("size", 0)} for c, e in soubory.items()},
+         "obsah": {c: v for c, v in obsah.items() if v is not None}, "cas": time.time()}
+    _PREHLED_CACHE.update(t=time.time(), d=d)
+    try:
+        PREHLED_SOUBOR.parent.mkdir(parents=True, exist_ok=True)
+        tmp = PREHLED_SOUBOR.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(PREHLED_SOUBOR)
+    except OSError:
+        pass
+    return d
+
+
+def _z_prehledu(d):
+    from . import statistiky as ST
 
     def nacti_json(e):
-        raw = _blob(p["repo"], e["sha"])
-        if len(raw) > MAX_MALY:
+        v = d["obsah"].get(e["_cesta"])
+        if v is None:
             raise ValueError
-        d = json.loads(raw)
-        if not isinstance(d, dict):
-            raise ValueError
-        return d
+        return v
+    soubory = {c: {**e, "_cesta": c} for c, e in d["soubory"].items()}
+    out = ST.prehled_z_repa(soubory, nacti_json)
+    out["cas"] = d.get("cas", 0)
+    return out
+
+
+def statistiky_tymu(obnovit=False, jen_mezipamet=False):
+    """Přehled využití za celý tým (pro správce)."""
+    d = prehled_repa(obnovit, jen_mezipamet)
+    return _z_prehledu(d) if d else None
+
+
+def sdilene_osoby(obnovit=False, jen_mezipamet=False):
+    """Všechny osoby ve sdílené databázi: kdo je sdílí a kolik fotek přidal (z info.json kolegů)."""
+    d = prehled_repa(obnovit, jen_mezipamet)
+    if not d:
+        return None
+    osoby, bez_seznamu = {}, []
+    for c, v in d["obsah"].items():
+        cc = c.split("/")
+        if len(cc) != 3 or cc[0] != SLOZKA:
+            continue
+        clen = cisty_clen(cc[1])
+        seznam = v.get("osoby")
+        if not isinstance(seznam, list):
+            bez_seznamu.append(clen)
+            continue
+        for x in seznam[:5000]:
+            if not isinstance(x, dict):
+                continue
+            jm = " ".join(str(x.get("j", "")).split())[:80]
+            if not jm:
+                continue
+            k = "".join(c for c in unicodedata.normalize("NFD", N.normalizuj(jm)) if not unicodedata.combining(c))
+            o = osoby.setdefault(k, {"jmeno": jm, "skupina": " ".join(str(x.get("s", "")).split())[:60], "kdo": [], "fotek": 0})
+            try:
+                f = max(0, int(x.get("f", 0)))
+            except (TypeError, ValueError):
+                f = 0
+            o["kdo"].append({"clen": clen, "fotek": f})
+            o["fotek"] += f
+    seznam = sorted(osoby.values(), key=lambda o: o["jmeno"].casefold())
+    skupiny = {}
+    for o in seznam:
+        skupiny[o["skupina"] or "—"] = skupiny.get(o["skupina"] or "—", 0) + 1
+    return {"osoby": seznam, "celkem": len(seznam), "skupiny": skupiny, "bez_seznamu": sorted(bez_seznamu),
+            "cas": d.get("cas", 0)}
     d = ST.prehled_z_repa(soubory, nacti_json)
     _STAT_CACHE.update(t=time.time(), d=d)
     return d
@@ -627,8 +715,10 @@ def zapis_do_repa(repo, vetev, soubory, zprava, smazat_s_predponou=None):
 
 
 def _nahraj(repo, vetev, jmeno, casti, otisk, pocty):
+    pocty = dict(pocty)
+    seznam = pocty.pop("seznam", [])
     info = {"casti": [], "otisk": hashlib.sha256(b"".join(casti)).hexdigest(), "zdroj": otisk,
-            "datum": time.strftime("%Y-%m-%d %H:%M"), "verze_programu": _verze(), "pocty": pocty}
+            "datum": time.strftime("%Y-%m-%d %H:%M"), "verze_programu": _verze(), "pocty": pocty, "osoby": seznam}
     moje = f"{SLOZKA}/{jmeno}/"
     soubory = {}
     for i, kus in enumerate(casti, 1):

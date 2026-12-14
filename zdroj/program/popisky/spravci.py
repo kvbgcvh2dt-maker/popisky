@@ -65,7 +65,27 @@ def _klicenka():
     return k()
 
 
+_MUJ_CACHE = {"k": None, "t": 0.0}
+
+
 def _muj_soukromy():
+    """Klíč se z Klíčenky čte jen jednou za čas – Klíčenka bývá pomalá a při souběžném čtení
+    z více vláken občas selže (pak by aplikace na chvíli „zapomněla“, že jsem správce).
+    Bez Klíčenky (soubor) se čte vždy přímo – je to rychlé a změna se projeví hned."""
+    import time as _t
+    if _klicenka() is None:
+        return _muj_soukromy_nacti()
+    if _MUJ_CACHE["k"] is not None and _t.time() - _MUJ_CACHE["t"] < 600:
+        return _MUJ_CACHE["k"]
+    k = _muj_soukromy_nacti()
+    if k is not None:
+        _MUJ_CACHE.update(k=k, t=_t.time())
+    elif _MUJ_CACHE["k"] is not None:
+        return _MUJ_CACHE["k"]            # Klíčenka teď neodpověděla – platí naposledy načtený klíč
+    return k
+
+
+def _muj_soukromy_nacti():
     kr = _klicenka()
     t = None
     if kr:
@@ -84,6 +104,7 @@ def _muj_soukromy():
 
 
 def _uloz_muj(k: Ed25519PrivateKey):
+    _MUJ_CACHE.update(k=None, t=0.0)
     raw = k.private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption())
     kr = _klicenka()
     if kr:

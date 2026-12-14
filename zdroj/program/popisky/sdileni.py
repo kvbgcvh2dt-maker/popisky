@@ -101,7 +101,7 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
     if not cil_slozka:
         slozka.chmod(0o700)
     cil = slozka / (nazev or f"Popisky databáze {time.strftime('%Y-%m-%d %H-%M')}.zip")
-    pocty = {"osob": 0, "fotek": 0, "klubu": len(kluby_ven), "hracu": 0, "naucenych": 0, "akci": 0}
+    pocty = {"osob": 0, "fotek": 0, "klubu": len(kluby_ven), "hracu": 0, "naucenych": 0, "akci": 0, "seznam": []}
     with zipfile.ZipFile(cil, "w", zipfile.ZIP_DEFLATED) as z:
         for k, o in sorted(osoby_ven.items()):
             if not o.slozka:
@@ -109,6 +109,7 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
             zaklad = f"tvare/{o.skupina}/{o.jmeno}"
             z.writestr(f"{zaklad}/osoba.txt", f"popis: {o.vlastni_popis}\nstrana: {o.strana}\n")
             pocty["osob"] += 1
+            vlastnich = 0
             for f in o.reference:
                 if str(Path(f)) in vynechat:
                     continue
@@ -123,6 +124,9 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                 if ok:
                     z.writestr(f"{zaklad}/{Path(f).stem}.jpg", buf.tobytes())
                     pocty["fotek"] += 1
+                    vlastnich += 1
+            if len(pocty["seznam"]) < 5000:            # přehled pro správce (jen jméno, skupina, počet fotek)
+                pocty["seznam"].append({"j": o.jmeno, "s": o.skupina, "f": vlastnich})
         for k in kluby_ven:
             if bez_osob:                                   # nesdílení hráči se ze soupisky vynechají
                 import csv as _csv

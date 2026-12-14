@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.6.2",
+  "datum": "2026-12-14",
+  "poznamky": {
+   "cs": "• Po aktualizaci se aplikace jednou zeptá na tvoje údaje (autor, copyright, zdroj) – doplní se do každé fotky.\n• Databáze: počet osob, filtr Moje / Od kolegů, velikost každé osoby, řazení kliknutím na sloupec. Upravit vybrané u jedné osoby otevře její údaje, u více osob předvyplní shodné hodnoty.\n• Editace databáze (správci): přehled všech osob ve sdílené databázi na GitHubu – kdo je sdílí a kolik fotek přidal.\n• Statistiky přepracované: hned ukazují poslední známý stav (už nebliká jiná stránka), osoby ve sdílené databázi i u tebe, skupiny, poslední synchronizace a kolegy se starší verzí.\n• Rychlejší a úspornější: náhledy fotek se pamatují, hlídání složky nečte znovu hotové fotky a nečeká na každou zvlášť, Učení načítá tváře v menším rozlišení, jedno jádro procesoru zůstává při popisování volné.\n• Opraveno: role správce se občas na chvíli „ztratila“ (pomalá Klíčenka), souběžné ukládání nastavení.",
+   "en": "• After the update the app asks once for your details (author, copyright, source).\n• Database: people count, Mine / From colleagues filter, size per person, sorting by column. Edit selected with one person opens their details; with several, common values are prefilled.\n• Database editing (admins): all people in the shared database on GitHub – who shares them and how many photos.\n• Statistics reworked: shows the last known state immediately, people in the shared and your database, groups, last sync and colleagues on older versions.\n• Faster and lighter: thumbnails cached, folder watching doesn't re-read finished photos, Learning decodes faces at lower resolution, one CPU core stays free.\n• Fixed: administrator role occasionally lost for a moment (slow Keychain).",
+   "sk": "• Po aktualizácii sa aplikácia raz spýta na tvoje údaje.\n• Databáza: počet osôb, filter Moje / Od kolegov, veľkosť osoby, radenie podľa stĺpca, predvyplnená úprava.\n• Editácia databázy: všetky osoby v zdieľanej databáze na GitHube.\n• Prepracované štatistiky.\n• Rýchlejšie a úspornejšie.\n• Opravené: rola správcu sa občas na chvíľu stratila.",
+   "hu": "• Frissítés után az alkalmazás egyszer megkérdezi az adataidat.\n• Adatbázis: létszám, Saját / Kollégáktól szűrő, méret, rendezés oszlop szerint, előre kitöltött szerkesztés.\n• Adatbázis szerkesztése: a közös adatbázis minden személye a GitHubon.\n• Átdolgozott statisztika.\n• Gyorsabb és takarékosabb.\n• Javítva: a kezelői szerep néha egy pillanatra elveszett."
+  }
+ },
+ {
   "verze": "1.6.1",
   "datum": "2026-12-13",
   "poznamky": {

@@ -29,6 +29,7 @@ def cisto():
     N.nastav_hodnotu("AKTUALIZACE_URL", "")          # testy nesmí sahat na skutečný GitHub
     N.nastav_hodnotu("SDILENI_REPO", "")
     N.nastav_hodnotu("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())   # okno novinek testuje test_21
+    N.nastav_hodnotu("MOJE_DOTAZ", "ano")        # jednorázové okno „Tvoje údaje“ testuje test_30
     for f in (N.KOREN / "muj_popisek.json", N.KOREN / ".sdileni_klic", N.KOREN / ".spravce_klic"):
         f.unlink(missing_ok=True)
     i18n.nastav_jazyk("cs")

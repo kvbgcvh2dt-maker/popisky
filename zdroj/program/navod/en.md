@@ -67,7 +67,7 @@ Do not delete the hidden folders `.prostredi` (Python), `.nastroje` (exiftool) a
 
 The **Database** section has tabs:
 
-- **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**.
+- **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**. Above the table you see the **number of people** (mine / from colleagues) and a **Mine / From colleagues** filter. Click a column name to sort (e.g. by photos or size); **Size** shows how much disk space a person takes. *Edit selected* with one person opens their details; with several, it prefills what they have in common.
 - **Clubs:** create, rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9).
 - **Groups:** by default Politicians, Ice hockey, Football and Reportage (like the caption templates); add your own.
 - **Parties:** created when you type a party at a person; can be renamed for everyone at once.
@@ -200,7 +200,8 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **Administrators' fixes** (rename, merge two people, delete a person or one face) are **applied for everyone**. Others send **proposals to approve**.
 - **Possible duplicates:** the same person written differently; for people with photos the faces are compared too.
 - **History of fixes:** who, what and when; an administrator can undo a fix.
-- **Statistics:** how the team uses the app – captioned and loaded photos, recognised faces, Review decisions, fixes, data transferred (this week / month / total), weekly charts, a users table with app version (*older* = not updated) and last activity, size of the shared database on GitHub. Only numbers are counted – no photos, captions or names.
+- **Statistics:** at the top the current state – people in the shared and your database, sharing colleagues (and who is on an older version), photos to review, size on GitHub, last sync. Below usage per week / month / total, a chart of captioned photos, the shared database by group and a colleagues table. The last known state appears immediately; fresh data from GitHub load by themselves. Only numbers and database names are counted.
+- **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos and whether the person is in your database too; with search and group filter.
 
 Every fix is **digitally signed** with the administrator's key – a colleague without rights cannot forge it, even with access to GitHub.
 

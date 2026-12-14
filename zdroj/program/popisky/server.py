@@ -85,6 +85,32 @@ def bezpecna_akce(nazev):
     return p
 
 
+class _LRU:
+    """Malá mezipaměť náhledů (aby se při překreslení mřížky znovu nedekódovaly velké fotky)."""
+
+    def __init__(self, max_bajtu=24 * 1024 * 1024):
+        from collections import OrderedDict
+        self.d, self.max, self.bajtu, self.z = OrderedDict(), max_bajtu, 0, threading.Lock()
+
+    def get(self, k):
+        with self.z:
+            v = self.d.get(k)
+            if v is not None:
+                self.d.move_to_end(k)
+            return v
+
+    def put(self, k, v):
+        with self.z:
+            if k in self.d:
+                return
+            self.d[k] = v
+            self.bajtu += len(v)
+            while self.bajtu > self.max and self.d:
+                _k, s = self.d.popitem(last=False)
+                self.bajtu -= len(s)
+
+
+_NAHLEDY = _LRU()
 POVOLENE_NAHLEDY = set()
 POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlížeče se po zavření karty sám ukončí)     # cesty popsaných fotek, jejichž náhled smí okno zobrazit
 
@@ -99,14 +125,22 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         hotove = set()
         try:
             while True:
-                soubory = [f for f in soubory_ve_slozce(vstup) if f.name not in hotove]
-                if hlidat:   # počkej, až se soubor dopíše (FTP)
-                    stabilni = []
+                soubory = soubory_ve_slozce(vstup, vynechat=hotove)
+                if hlidat and soubory:   # počkej, až se soubory dopíšou (export z Lightroomu, kopírování) – všechny najednou
+                    velikosti = {}
                     for f in soubory:
-                        s1 = f.stat().st_size
-                        time.sleep(0.3)
-                        if f.exists() and f.stat().st_size == s1 and s1 > 0:
-                            stabilni.append(f)
+                        try:
+                            velikosti[f] = f.stat().st_size
+                        except OSError:
+                            pass
+                    time.sleep(0.5)
+                    stabilni = []
+                    for f, s1 in velikosti.items():
+                        try:
+                            if s1 > 0 and f.stat().st_size == s1:
+                                stabilni.append(f)
+                        except OSError:
+                            pass
                     soubory = stabilni
                 with u.zamek:
                     u.celkem += len(soubory)
@@ -388,7 +422,7 @@ def _zaloz_skupiny():
         pass
 
 
-PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY"}
+PONECHAT_PRI_RESETU = {"JAZYK", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY", "MOJE_DOTAZ"}
 
 
 def _vychozi_nastaveni():
@@ -538,6 +572,24 @@ def _akce_dict(a: N.Akce):
             "jazyk": a.jazyk, "dalsi": a.dalsi, "dresy": bool(a.dresy or a.tymy)}
 
 
+def _mistni_souhrn():
+    """Co je teď u mě: osoby, fotky, ke kontrole, verze, poslední synchronizace."""
+    from .databaze import Databaze
+    from . import kontrola as K
+    from . import synchronizace as S
+    db = Databaze()
+    try:
+        ke_kontrole = len(K.seznam(jen_kontrola=True))
+    except Exception:
+        ke_kontrole = 0
+    try:
+        posledni = float(S.nacti_stav().get("posledni", 0) or 0)
+    except Exception:
+        posledni = 0
+    return {"osob": len(db.osoby), "fotek": sum(len(o.reference) for o in db.osoby.values()), "ke_kontrole": ke_kontrole,
+            "verze": (N.PROGRAM / "verze.txt").read_text().strip(), "posledni_sync": posledni}
+
+
 def _dalsi_z_pozadavku(d):
     from .metadata import cista_hodnota, platny_tag
     dalsi = d.get("dalsi") if isinstance(d.get("dalsi"), dict) else {}
@@ -615,21 +667,26 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def _obrazek(self, p, velikost):
-        img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_8 if p.stat().st_size > 2_000_000 else cv2.IMREAD_COLOR)
-        if img is None:
-            return self._json({"chyba": "nelze načíst"}, 404)
-        h, w = img.shape[:2]
-        s = velikost / max(h, w)
-        if s < 1:
-            img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
-        b = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
-        self.send_response(200)
-        self.send_header("Content-Type", "image/jpeg")
-        self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store")
-        self._hlavicky()
-        self.end_headers()
-        self.wfile.write(b)
+        st = p.stat()
+        klic = (str(p), st.st_size, st.st_mtime_ns, velikost)
+        b = _NAHLEDY.get(klic)
+        if b is None:
+            # velké fotky (Z8 = 45 Mpx) se dekódují rovnou zmenšené – je to mnohem rychlejší i úspornější
+            redukce = cv2.IMREAD_REDUCED_COLOR_8 if st.st_size > 2_000_000 else (
+                cv2.IMREAD_REDUCED_COLOR_4 if st.st_size > 600_000 else cv2.IMREAD_COLOR)
+            img = cv2.imread(str(p), redukce)
+            if img is None:
+                return self._json({"chyba": "nelze načíst"}, 404)
+            h, w = img.shape[:2]
+            if max(h, w) < velikost and redukce != cv2.IMREAD_COLOR:       # příliš malé – načíst ostřeji
+                img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2) if redukce == cv2.IMREAD_REDUCED_COLOR_8 else cv2.imread(str(p))
+                h, w = img.shape[:2]
+            s = velikost / max(h, w)
+            if s < 1:
+                img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+            b = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
+            _NAHLEDY.put(klic, b)
+        self._jpeg(b)
 
     def _jpeg(self, b):
         self.send_response(200)
@@ -711,7 +768,8 @@ class Handler(BaseHTTPRequestHandler):
                             "znacky": str(N.nacti_nastaveni().get("ZNACKY", "<>")),
                             "spravce": _jsem_spravce(), "k_vyrizeni": _k_vyrizeni(),
                             "vzhled": str(N.nacti_nastaveni().get("VZHLED", "auto")),
-                            "spravce_oznameno": str(N.nacti_nastaveni().get("SPRAVCE_OZNAMENO", "")) == "ano"})
+                            "spravce_oznameno": str(N.nacti_nastaveni().get("SPRAVCE_OZNAMENO", "")) == "ano",
+                            "moje_dotaz": str(N.nacti_nastaveni().get("MOJE_DOTAZ", "")) == "ano"})
             elif u.path == "/api/akce":
                 self._json(_akce_dict(N.nacti_akci(bezpecna_akce(q.get("nazev")))))
             elif u.path == "/api/velikost":
@@ -819,18 +877,22 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/misto":
                 from . import uklid
                 self._json(uklid.prehled())
-            elif u.path == "/api/statistiky":
+            elif u.path in ("/api/statistiky", "/api/sdilene_osoby"):
                 from . import synchronizace as S
                 from . import statistiky as ST
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                rychle, obnovit = q.get("rychle") == "1", q.get("obnovit") == "1"
                 try:
-                    tym = S.statistiky_tymu(obnovit=q.get("obnovit") == "1")
-                    chyba = ""
+                    if u.path.endswith("sdilene_osoby"):
+                        return self._json({"data": S.sdilene_osoby(obnovit, jen_mezipamet=rychle), "chyba": ""})
+                    tym, chyba = S.statistiky_tymu(obnovit, jen_mezipamet=rychle), ""
+                    sdilene = S.sdilene_osoby(False, jen_mezipamet=True)
                 except S.ChybaSynchronizace as e:
-                    tym, chyba = None, str(e)
+                    tym, sdilene, chyba = None, None, str(e)
                 ST.uloz_ted()
-                self._json({"tym": tym, "chyba": chyba, "ja": ST.nacti()})
+                self._json({"tym": tym, "chyba": chyba, "ja": ST.nacti(), "mistni": _mistni_souhrn(),
+                            "sdilene": {k: sdilene[k] for k in ("celkem", "skupiny", "bez_seznamu")} if sdilene else None})
             elif u.path == "/api/nahled":
                 if q.get("cesta"):
                     p = Path(q["cesta"]).resolve()
@@ -933,7 +995,8 @@ class Handler(BaseHTTPRequestHandler):
                 if d.get("cesta"):
                     cil = Path(str(d["cesta"])).expanduser()
                     # otevírají se jen složky (ne programy, .app ani skripty)
-                    if not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command"):
+                    if (not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command", ".prefpane", ".saver", ".workflow", ".plugin", ".kext", ".framework", ".mpkg")
+                            or (cil / "Contents" / "Info.plist").exists()):    # žádné balíčky (aplikace, rozšíření)
                         cil = None
                 if cil:
                     _otevri(cil)
@@ -1159,6 +1222,9 @@ class Handler(BaseHTTPRequestHandler):
                 from . import uklid
                 b = uklid.uklid()
                 self._json({"ok": True, "usetreno": b, "misto": uklid.prehled()})
+            elif u.path == "/api/moje_dotaz":
+                N.nastav_hodnotu("MOJE_DOTAZ", "ano")
+                self._json({"ok": True})
             elif u.path == "/api/role/oznameno":
                 N.nastav_hodnotu("SPRAVCE_OZNAMENO", "ano" if d.get("hodnota", True) else "")
                 self._json({"ok": True})
@@ -1251,6 +1317,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": True})
             elif u.path == "/api/pruvodce":
                 N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano" if d.get("hotovo", True) else "ne")
+                N.nastav_hodnotu("MOJE_DOTAZ", "ano")          # průvodce se na údaje už zeptal
                 if not str(N.nacti_nastaveni().get("NOVINKY_VIDENE", "") or "").strip():
                     from . import aktualizace as A
                     N.nastav_hodnotu("NOVINKY_VIDENE", A.verze_programu())

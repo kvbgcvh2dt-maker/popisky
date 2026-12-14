@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.6.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.1.zip",
-  "sha256": "1f47d7c54fad388a48f63fb701d7e4eb35e6b2f746bc55b65c177f77016a26d9",
-  "velikost": 392389,
+  "verze": "1.6.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.2.zip",
+  "sha256": "272dbcfb62485d05708d938bcff690f81b46589b47dfa013a7e05d6b8a70dc1e",
+  "velikost": 401881,
   "poznamky": {
-   "cs": "• Program je univerzální pro celý tým: vzory, příklady a výchozí hodnoty neobsahují konkrétní jména, redakce, města ani týmy – každý si nastaví své údaje (průvodce se na ně rovnou zeptá).\n• Upravit popisek si pamatuje rozpracovaný text i po zavření aplikace.\n• Oblíbené hodnoty: Město, Kraj, Zemi a Zdroj označíš ☆ – program je nabízí jako první; po výběru města doplní kraj a zemi; nový popisek převezme kraj, zemi a zdroj z posledního.\n• Čísla dresů jsou přepínač – u sportu ho zapneš, u politiky a reportáže zůstane vypnutý.\n• Značky v popisku i s vlastními znaky (např. $JMENA$, «JMENA»).\n• Skupina Reportáž a v exportu databáze volba Vše.\n• Nový průvodce a prohlídka podle aktuální verze.",
-   "en": "• The app is universal for the whole team: templates, examples and defaults contain no specific names, newsrooms, cities or teams – everyone sets their own details (the guide asks right away).\n• Edit caption remembers unfinished text even after closing the app.\n• Favourite values: mark City, Region, Country and Source ☆ – offered first; picking a city fills region and country; a new caption takes region, country and source from the last one.\n• Jersey numbers are a switch – on for sport, off for politics and reportage.\n• Placeholders with your own characters (e.g. $JMENA$, «JMENA»).\n• Reportage group and All in database export.\n• New guide and tour.",
-   "sk": "• Program je univerzálny pre celý tím – vzory a príklady neobsahujú konkrétne mená, redakcie, mestá ani tímy.\n• Upraviť popis si pamätá rozpracovaný text aj po zatvorení.\n• Obľúbené hodnoty pre Mesto, Kraj, Krajinu a Zdroj (☆).\n• Čísla dresov sú prepínač.\n• Značky aj s vlastnými znakmi.\n• Skupina Reportáž a v exporte voľba Všetko.\n• Nový sprievodca.",
-   "hu": "• A program univerzális az egész csapatnak – a minták és példák nem tartalmaznak konkrét neveket, szerkesztőségeket, városokat, csapatokat.\n• A képaláírás-szerkesztő bezárás után is megjegyzi a félkész szöveget.\n• Kedvenc értékek a Város, Megye, Ország és Forrás mezőkhöz (☆).\n• A mezszámok kapcsolóval állíthatók.\n• Jelölők saját karakterekkel is.\n• Riport csoport és Mind az exportban.\n• Új bemutató."
+   "cs": "• Po aktualizaci se aplikace jednou zeptá na tvoje údaje (autor, copyright, zdroj) – doplní se do každé fotky.\n• Databáze: počet osob, filtr Moje / Od kolegů, velikost každé osoby, řazení kliknutím na sloupec. Upravit vybrané u jedné osoby otevře její údaje, u více osob předvyplní shodné hodnoty.\n• Editace databáze (správci): přehled všech osob ve sdílené databázi na GitHubu – kdo je sdílí a kolik fotek přidal.\n• Statistiky přepracované: hned ukazují poslední známý stav (už nebliká jiná stránka), osoby ve sdílené databázi i u tebe, skupiny, poslední synchronizace a kolegy se starší verzí.\n• Rychlejší a úspornější: náhledy fotek se pamatují, hlídání složky nečte znovu hotové fotky a nečeká na každou zvlášť, Učení načítá tváře v menším rozlišení, jedno jádro procesoru zůstává při popisování volné.\n• Opraveno: role správce se občas na chvíli „ztratila“ (pomalá Klíčenka), souběžné ukládání nastavení.",
+   "en": "• After the update the app asks once for your details (author, copyright, source).\n• Database: people count, Mine / From colleagues filter, size per person, sorting by column. Edit selected with one person opens their details; with several, common values are prefilled.\n• Database editing (admins): all people in the shared database on GitHub – who shares them and how many photos.\n• Statistics reworked: shows the last known state immediately, people in the shared and your database, groups, last sync and colleagues on older versions.\n• Faster and lighter: thumbnails cached, folder watching doesn't re-read finished photos, Learning decodes faces at lower resolution, one CPU core stays free.\n• Fixed: administrator role occasionally lost for a moment (slow Keychain).",
+   "sk": "• Po aktualizácii sa aplikácia raz spýta na tvoje údaje.\n• Databáza: počet osôb, filter Moje / Od kolegov, veľkosť osoby, radenie podľa stĺpca, predvyplnená úprava.\n• Editácia databázy: všetky osoby v zdieľanej databáze na GitHube.\n• Prepracované štatistiky.\n• Rýchlejšie a úspornejšie.\n• Opravené: rola správcu sa občas na chvíľu stratila.",
+   "hu": "• Frissítés után az alkalmazás egyszer megkérdezi az adataidat.\n• Adatbázis: létszám, Saját / Kollégáktól szűrő, méret, rendezés oszlop szerint, előre kitöltött szerkesztés.\n• Adatbázis szerkesztése: a közös adatbázis minden személye a GitHubon.\n• Átdolgozott statisztika.\n• Gyorsabb és takarékosabb.\n• Javítva: a kezelői szerep néha egy pillanatra elveszett."
   }
  },
- "vydano": "2026-12-13",
+ "vydano": "2026-12-14",
  "historie": [
+  {
+   "verze": "1.6.2",
+   "datum": "2026-12-14",
+   "poznamky": {
+    "cs": "• Po aktualizaci se aplikace jednou zeptá na tvoje údaje (autor, copyright, zdroj) – doplní se do každé fotky.\n• Databáze: počet osob, filtr Moje / Od kolegů, velikost každé osoby, řazení kliknutím na sloupec. Upravit vybrané u jedné osoby otevře její údaje, u více osob předvyplní shodné hodnoty.\n• Editace databáze (správci): přehled všech osob ve sdílené databázi na GitHubu – kdo je sdílí a kolik fotek přidal.\n• Statistiky přepracované: hned ukazují poslední známý stav (už nebliká jiná stránka), osoby ve sdílené databázi i u tebe, skupiny, poslední synchronizace a kolegy se starší verzí.\n• Rychlejší a úspornější: náhledy fotek se pamatují, hlídání složky nečte znovu hotové fotky a nečeká na každou zvlášť, Učení načítá tváře v menším rozlišení, jedno jádro procesoru zůstává při popisování volné.\n• Opraveno: role správce se občas na chvíli „ztratila“ (pomalá Klíčenka), souběžné ukládání nastavení.",
+    "en": "• After the update the app asks once for your details (author, copyright, source).\n• Database: people count, Mine / From colleagues filter, size per person, sorting by column. Edit selected with one person opens their details; with several, common values are prefilled.\n• Database editing (admins): all people in the shared database on GitHub – who shares them and how many photos.\n• Statistics reworked: shows the last known state immediately, people in the shared and your database, groups, last sync and colleagues on older versions.\n• Faster and lighter: thumbnails cached, folder watching doesn't re-read finished photos, Learning decodes faces at lower resolution, one CPU core stays free.\n• Fixed: administrator role occasionally lost for a moment (slow Keychain).",
+    "sk": "• Po aktualizácii sa aplikácia raz spýta na tvoje údaje.\n• Databáza: počet osôb, filter Moje / Od kolegov, veľkosť osoby, radenie podľa stĺpca, predvyplnená úprava.\n• Editácia databázy: všetky osoby v zdieľanej databáze na GitHube.\n• Prepracované štatistiky.\n• Rýchlejšie a úspornejšie.\n• Opravené: rola správcu sa občas na chvíľu stratila.",
+    "hu": "• Frissítés után az alkalmazás egyszer megkérdezi az adataidat.\n• Adatbázis: létszám, Saját / Kollégáktól szűrő, méret, rendezés oszlop szerint, előre kitöltött szerkesztés.\n• Adatbázis szerkesztése: a közös adatbázis minden személye a GitHubon.\n• Átdolgozott statisztika.\n• Gyorsabb és takarékosabb.\n• Javítva: a kezelői szerep néha egy pillanatra elveszett."
+   }
+  },
   {
    "verze": "1.6.1",
    "datum": "2026-12-13",
@@ -127,5 +137,5 @@
    }
   }
  ],
- "podpis": "G1sH96D2WSN4UEKIJabsMpyKbt/7xaC2i/hsINE745duv3IWneBLUbW7z4MfY0/A4fTQkvvjI7by4hkYJ7kLBQ=="
+ "podpis": "s04n2m5Izun9tCftPqQ2vHbkaw1A4xU+fzvm6wNup7lUN4iYYQPoclj3VQgETdq/FSma5zyH9ubdlAYAAjcfBA=="
 }

@@ -54,6 +54,10 @@ Tým sdílí databázi tváří přes soukromý GitHub repozitář; správci dě
 - Program nikdy sám nemaže fotky (jen přesun do „Ke smazání“ na žádost). `uklid.py` maže jen svoje zbytečnosti a nesleduje odkazy.
 - Sdílená databáze jen do SOUKROMÉHO repozitáře; token a klíč správce v Klíčence (keyring).
 
+## Výkon (měřeno 2026-12-14, 2 jádra)
+
+Fotka 45 Mpx (Nikon Z8) ≈ 0,3 s, načtení modelů ≈ 0,9 s, špička paměti ≈ 480 MB. Měřicí skript: `testy/mereni_vykonu.py`.
+
 ## Testy
 
 Testy jsou v `zdroj/testy/` (pytest + Playwright, Python 3.12+, OpenCV, exiftool v systému).
@@ -88,4 +92,5 @@ Aplikace si aktualizaci najde sama (nejvýš jednou denně), uživatel vidí „
 Podrobně v `program/novinky.json`. Stručně: 1.0 rozpoznávání + Kontrola; 1.1 modely a aktualizace; 1.2 sdílení přes GitHub;
 1.3 barvy týmů, vlastní výchozí popisek, zabezpečení; 1.4 správci, opravy, duplicity; 1.5 Upravit popisek, značky <>,
 formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa;
-1.6.1 univerzální texty a vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, přepínač čísel dresů, skupina Reportáž, nový průvodce.
+1.6.1 univerzální texty a vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, přepínač čísel dresů, skupina Reportáž, nový průvodce;
+1.6.2 jednorázové okno Moje údaje, přehled osob na GitHubu (info.json má seznam `osoby`), nové Statistiky (mezipaměť `prehled_repa.json`), databáze s původem/velikostí/řazením, výkon (LRU náhledů, hlídání složky, vlákna), klíč správce v mezipaměti.

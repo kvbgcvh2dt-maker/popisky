@@ -22,18 +22,36 @@ MAX_ZAZNAMU = 5000
 MIN_FOTEK_OSOBY = 3
 
 
+_CACHE_ZAZNAMU = {}           # cesta → (mtime_ns, záznam) – při dalším otevření Učení se čte jen to, co se změnilo
+
+
 def _zaznamy(limit=MAX_ZAZNAMU):
     if not ZAZNAMY.exists():
         return []
-    soubory = sorted(ZAZNAMY.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
-    out = []
-    for p in soubory:
+    polozky = []
+    for p in ZAZNAMY.glob("*.json"):
         try:
-            z = json.loads(p.read_text(encoding="utf-8"))
-            z["id"] = p.stem
-            out.append(z)
-        except Exception:
-            continue
+            polozky.append((p.stat().st_mtime_ns, p))
+        except OSError:
+            pass
+    polozky.sort(reverse=True)
+    out, platne = [], set()
+    for mt, p in polozky[:limit]:
+        platne.add(p)
+        c = _CACHE_ZAZNAMU.get(p)
+        if c and c[0] == mt:
+            z = c[1]
+        else:
+            try:
+                z = json.loads(p.read_text(encoding="utf-8"))
+                z["id"] = p.stem
+            except Exception:
+                continue
+            _CACHE_ZAZNAMU[p] = (mt, z)
+        out.append(dict(z))
+    for p in list(_CACHE_ZAZNAMU):
+        if p not in platne:
+            del _CACHE_ZAZNAMU[p]
     return out
 
 
@@ -93,7 +111,7 @@ def nezname_shluky(limit=24):
         navrh = max(set(navrhy), key=navrhy.count) if navrhy else ""
         clenove = [[t[0], t[1]] for t in sh][:200]
         out.append({
-            "id": hashlib.sha1(json.dumps(sorted(clenove)).encode()).hexdigest()[:12],
+            "id": hashlib.sha256(json.dumps(sorted(clenove)).encode()).hexdigest()[:12],
             "tvari": len(sh), "fotek": len(fotky), "clenove": clenove, "vzorky": clenove[:5],
             "navrh": db.osoby[navrh].jmeno if navrh in db.osoby else "",
             "akce": sorted({t[4] for t in sh if t[4]})[:3],
@@ -252,11 +270,24 @@ def vyrez_jpeg(zid, i, strana=128):
     from .zpracovani import je_jpeg
     if not je_jpeg(f):
         raise K.ChybaKontroly(_("Fotka už na disku není."))
-    img = cv2.imread(str(f), cv2.IMREAD_REDUCED_COLOR_4)
+    x, y, w, h = subj[int(i)]["b"]
+    klic = (str(f), f.stat().st_mtime_ns, x, y, w, h, strana)
+    if klic in _CACHE_VYREZU:
+        return _CACHE_VYREZU[klic]
+    # dekódovat jen v takovém rozlišení, aby tvář měla aspoň ~strana px (u 45 Mpx fotky šetří čas i paměť)
+    sirka = _sirka_jpeg(f)
+    redukce = cv2.IMREAD_REDUCED_COLOR_4
+    if sirka:
+        for faktor, r in ((8, cv2.IMREAD_REDUCED_COLOR_8), (4, cv2.IMREAD_REDUCED_COLOR_4), (2, cv2.IMREAD_REDUCED_COLOR_2)):
+            if w * sirka / faktor >= strana * 0.8:
+                redukce = r
+                break
+        else:
+            redukce = cv2.IMREAD_COLOR
+    img = cv2.imread(str(f), redukce)
     if img is None:
         raise K.ChybaKontroly(_("Fotka už na disku není."))
     H, W = img.shape[:2]
-    x, y, w, h = subj[int(i)]["b"]
     cx, cy, r = (x + w / 2) * W, (y + h / 2) * H, max(w * W, h * H) * 0.85
     x0, y0, x1, y1 = int(max(0, cx - r)), int(max(0, cy - r)), int(min(W, cx + r)), int(min(H, cy + r))
     kus = img[y0:y1, x0:x1]
@@ -266,4 +297,32 @@ def vyrez_jpeg(zid, i, strana=128):
     ok, buf = cv2.imencode(".jpg", kus, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not ok:
         raise K.ChybaKontroly(_("Neplatná tvář."))
-    return buf.tobytes()
+    if len(_CACHE_VYREZU) > 300:
+        _CACHE_VYREZU.clear()
+    _CACHE_VYREZU[klic] = buf.tobytes()
+    return _CACHE_VYREZU[klic]
+
+
+_CACHE_VYREZU = {}
+
+
+def _sirka_jpeg(f):
+    """Šířka JPEGu z hlavičky (bez dekódování obrázku); 0 = nepodařilo se."""
+    try:
+        with open(f, "rb") as h:
+            data = h.read(256 * 1024)
+    except OSError:
+        return 0
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            return 0
+        znacka = data[i + 1]
+        if znacka in (0xD8, 0x01) or 0xD0 <= znacka <= 0xD7:
+            i += 2
+            continue
+        delka = int.from_bytes(data[i + 2:i + 4], "big")
+        if znacka in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return int.from_bytes(data[i + 7:i + 9], "big")
+        i += 2 + delka
+    return 0

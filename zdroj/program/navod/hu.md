@@ -67,7 +67,7 @@ A rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktualizace` (prog
 
 Az **Adatbázis** rész fülei:
 
-- **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**.
+- **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**. A táblázat fölött a **személyek száma** (saját / kollégáktól) és **Saját / Kollégáktól** szűrő. Oszlopnévre kattintva rendezhetsz; a **Méret** oszlop a lemezhelyet mutatja. A *Kijelöltek szerkesztése* egy személynél megnyitja az adatait, többnél előre kitölti a közös értékeket.
 - **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
 - **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
 - **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.
@@ -198,7 +198,8 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 - A kollégának **nem kell külön kulcs** – ugyanaz a hozzáférési token elég. Az aláírókulcsot az alkalmazás maga hozza létre.
 - **Eltávolítás:** az *Adatbázis szerkesztése → Kezelők* részben bármely kezelő eltávolíthat helyettest; a fő kezelő nem távolítható el. További javításait senki sem fogadja el; a korábbiak a *Javítások története* részben visszavonhatók.
 - A **kezelői javítások mindenkinél érvényesülnek**, mások **javaslatot** küldenek. **Lehetséges duplikátumok**, **Javítások története**.
-- **Statisztika:** hogyan használja a csapat – feliratozott fotók, felismert arcok, döntések, javítások, átvitt adat (hét / hónap / összesen), heti grafikonok, felhasználók verzióval és utolsó aktivitással, a közös adatbázis mérete. Csak számok.
+- **Statisztika:** fent az aktuális állapot – személyek a közös és a saját adatbázisban, kollégák (és ki használ régebbi verziót), ellenőrzésre váró fotók, méret a GitHubon, utolsó szinkronizálás. Lent használat időszakonként, grafikon, csoportok és kollégák táblázata. Az utolsó ismert állapot azonnal megjelenik.
+- **Személyek a közös adatbázisban** (Adatbázis szerkesztése): mindenki, akit a kollégák megosztanak, ki és hány fotóval.
 
 Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 

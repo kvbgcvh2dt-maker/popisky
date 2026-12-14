@@ -67,7 +67,7 @@ Skryté priečinky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace
 
 Sekcia **Databáza** má záložky:
 
-- **Osoby:** *+ Pridať osobu* (meno, skupina, klub a číslo dresu, strana, funkcia a 3–10 fotiek tváre). Kliknutím na riadok osobu upravíš – premenovanie, iná skupina aj **prestup do iného klubu**. Viac ľudí naraz upravíš alebo zmažeš cez zaškrtnutie. Keď zakladáš novú osobu a podobná už existuje (bez diakritiky, obrátene, s preklepom), program sa spýta **„Podobná osoba už je v databáze“**.
+- **Osoby:** *+ Pridať osobu* (meno, skupina, klub a číslo dresu, strana, funkcia a 3–10 fotiek tváre). Kliknutím na riadok osobu upravíš – premenovanie, iná skupina aj **prestup do iného klubu**. Viac ľudí naraz upravíš alebo zmažeš cez zaškrtnutie. Keď zakladáš novú osobu a podobná už existuje (bez diakritiky, obrátene, s preklepom), program sa spýta **„Podobná osoba už je v databáze“**. Nad tabuľkou je **počet osôb** (moje / od kolegov) a filter **Moje / Od kolegov**. Kliknutím na stĺpec radíš; stĺpec **Veľkosť** ukazuje miesto na disku. *Upraviť vybrané* pri jednej osobe otvorí jej údaje, pri viacerých predvyplní spoločné hodnoty.
 - **Kluby:** vytvoriť, premenovať, zmazať, súpiska hráčov, import a export code replacements pre Photo Mechanic (kapitola 9).
 - **Skupiny:** štandardne Politici, Hokej, Futbal a Reportáž (ako vzory popisov); ďalšie si môžeš pridať.
 - **Strany:** vzniknú samy, keď stranu napíšeš pri osobe; dajú sa premenovať u všetkých naraz.
@@ -198,7 +198,8 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - Kolega **nepotrebuje žiadny ďalší kľúč** – stačí rovnaký prístupový kľúč ako ostatní. Podpisový kľúč správcu si aplikácia vytvorí sama.
 - **Odobratie:** v *Editácii databázy → Správcovia* môže ktorýkoľvek správca zástupcu odobrať; hlavného správcu odobrať nejde. Jeho ďalšie opravy už nikto neprijme; skoršie sa dajú vrátiť v *Histórii opráv*.
 - **Opravy správcu** sa **vykonajú u všetkých**, ostatní posielajú **návrhy**. **Možné duplicity**, **História opráv**.
-- **Štatistiky:** ako tím program využíva – popísané fotky, spoznané tváre, rozhodnutia, opravy, prenesené dáta (týždeň / mesiac / spolu), grafy, používatelia s verziou programu a poslednou aktivitou, veľkosť databázy na GitHube. Počítajú sa len čísla.
+- **Štatistiky:** hore aktuálny stav – osoby v zdieľanej databáze aj u teba, kolegovia (a kto má staršiu verziu), fotky na kontrolu, veľkosť na GitHube, posledná synchronizácia. Nižšie využitie za obdobie, graf, skupiny a tabuľka kolegov. Hneď sa ukáže posledný známy stav.
+- **Osoby v zdieľanej databáze** (v Editácii databázy): všetci ľudia, ktorých kolegovia zdieľajú, kto a koľko fotiek.
 
 Každá oprava je **digitálne podpísaná** kľúčom správcu.
 

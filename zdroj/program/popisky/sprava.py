@@ -144,12 +144,34 @@ def _smaz_z_naucenych(jmeno):
 def prehled():
     db = Databaze()
     nau = nacti_naucene()
+    try:                                             # soubory převzaté od kolegů (sdílení)
+        from .synchronizace import nacti_stav
+        cizi = set(nacti_stav().get("cizi", []))
+    except Exception:
+        cizi = set()
+    from .nastaveni import DATABAZE
     osoby = []
     for k, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
+        velikost, od_kolegu = 0, 0
+        if o.slozka and Path(o.slozka).is_dir():
+            for f in Path(o.slozka).iterdir():
+                try:
+                    if f.is_file() and not f.is_symlink():
+                        velikost += f.stat().st_size
+                except OSError:
+                    pass
+        for f in o.reference:
+            try:
+                if str(Path(f).relative_to(DATABAZE)) in cizi:
+                    od_kolegu += 1
+            except ValueError:
+                pass
+        vlastnich = len(o.reference) - od_kolegu
         osoby.append({
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo,
             "strana": o.strana, "popis": o.vlastni_popis, "fotek": len(o.reference),
-            "nauceno": len(nau.get(k, {}).get("plus", [])),
+            "nauceno": len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
+            "puvod": "sdilene" if od_kolegu and not vlastnich else ("obe" if od_kolegu else "moje"),
         })
     skupiny = {s: 0 for s in db.skupiny()}
     strany, kluby = {}, {k: 0 for k in db.soupisky}

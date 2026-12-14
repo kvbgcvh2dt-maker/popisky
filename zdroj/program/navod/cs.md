@@ -67,7 +67,7 @@ Skryté složky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace` (
 
 Sekce **Databáze** má záložky:
 
-- **Osoby:** *+ Přidat osobu* (jméno, skupina, klub a číslo dresu, strana, funkce a 3–10 fotek tváře). Kliknutím na řádek osobu upravíš – přejmenování, jiná skupina i **přestup do jiného klubu**. Víc lidí najednou upravíš nebo smažeš přes zaškrtnutí. Když zakládáš novou osobu a podobná už existuje (bez diakritiky, obráceně, s překlepem), program se zeptá **„Podobná osoba už je v databázi“**.
+- **Osoby:** *+ Přidat osobu* (jméno, skupina, klub a číslo dresu, strana, funkce a 3–10 fotek tváře). Kliknutím na řádek osobu upravíš – přejmenování, jiná skupina i **přestup do jiného klubu**. Víc lidí najednou upravíš nebo smažeš přes zaškrtnutí. Když zakládáš novou osobu a podobná už existuje (bez diakritiky, obráceně, s překlepem), program se zeptá **„Podobná osoba už je v databázi“**. Nad tabulkou je **počet osob** (moje / od kolegů) a filtr **Moje / Od kolegů**. Kliknutím na název sloupce řadíš (třeba podle počtu fotek nebo velikosti); sloupec **Velikost** ukazuje, kolik osoba zabírá na disku. *Upravit vybrané* u jedné osoby otevře její údaje, u více osob předvyplní, co mají společné.
 - **Kluby:** vytvořit, přejmenovat, smazat, soupiska hráčů, import a export code replacements pro Photo Mechanic (kapitola 9).
 - **Skupiny:** standardně Politici, Hokej, Fotbal a Reportáž (jako vzory popisků); další si můžeš přidat.
 - **Strany:** vzniknou samy, když stranu napíšeš u osoby; jdou přejmenovat u všech najednou.
@@ -200,7 +200,8 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
 - **Opravy správce** (přejmenování, sloučení dvou osob, smazání osoby nebo jedné tváře) se **provedou u všech**. Ostatní posílají **návrhy ke schválení**.
 - **Možné duplicity:** stejný člověk zapsaný různě („Andrej Babis“ / „Babiš Andrej“); u lidí s fotkami program porovná i tváře.
 - **Historie oprav:** kdo, co a kdy; správce může opravu vrátit.
-- **Statistiky:** jak tým program využívá – popsané a načtené fotky, poznané tváře, rozhodnutí v Kontrole, opravy, přenesená data (tento týden / měsíc / celkem), grafy po týdnech, tabulka uživatelů s verzí programu (štítek *starší* = neaktualizoval) a poslední aktivitou, velikost sdílené databáze na GitHubu. Počítají se jen čísla – žádné fotky, popisky ani jména na nich.
+- **Statistiky:** nahoře aktuální stav – osoby ve sdílené databázi i u tebe, sdílející kolegové (a kdo má starší verzi), fotky ke kontrole, velikost na GitHubu, poslední synchronizace. Níž využití za týden / měsíc / celkem, graf popsaných fotek, sdílená databáze podle skupin a tabulka kolegů. Hned se ukáže poslední známý stav, čerstvá data z GitHubu se dotáhnou samy. Počítají se jen čísla a jména osob z databáze – žádné fotky ani popisky.
+- **Osoby ve sdílené databázi** (v Editaci databáze): všichni lidé, které kolegové sdílejí, kdo je sdílí, kolik fotek přidal a jestli je osoba i u tebe; s hledáním a filtrem skupin.
 
 Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez práv ji nemůže podvrhnout, i když má přístup ke GitHubu.
 

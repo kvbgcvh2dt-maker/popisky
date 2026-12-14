@@ -60,7 +60,8 @@ VYCHOZI = {
     "OKNO_SIRKA": "", "OKNO_VYSKA": "", "OKNO_X": "", "OKNO_Y": "",   # zapamatovaná velikost a poloha okna
     "VZHLED": "auto",           # auto / svetly / tmavy
     "SPRAVCE_OZNAMENO": "",
-    "SKUPINY_ZALOZENY": "",     # standardní skupiny (Politici, Hokej, Fotbal, Reportáž) už byly založeny     # uživatel už viděl oznámení, že se stal správcem
+    "SKUPINY_ZALOZENY": "",
+    "MOJE_DOTAZ": "",           # aplikace se už zeptala na Moje údaje (průvodce nebo jednorázové okno po aktualizaci)     # standardní skupiny (Politici, Hokej, Fotbal, Reportáž) už byly založeny     # uživatel už viděl oznámení, že se stal správcem
     "ZNACKY": "<>",             # jak se v okně píšou značky: <JMENA>, %JMENA% nebo #JMENA# (program rozumí všem)       # verze, jejíž novinky už uživatel viděl
     "MOJE_AUTOR": "",           # moje údaje – doplní se do akcí, kde nejsou vyplněné
     "MOJE_PRAVA": "",

@@ -105,10 +105,20 @@ def formatuj_jmeno(fmt, osoba, jmeno):
     return t
 
 
+def _omez_vlakna():
+    """Jedno jádro procesoru nechá volné – při popisování velké dávky Mac dál plynule reaguje."""
+    import os
+    try:
+        cv2.setNumThreads(max(1, (os.cpu_count() or 2) - 1))
+    except Exception:
+        pass
+
+
 class Popisovac:
     """Připraví modely a galerie pro jednu akci a popisuje snímky."""
 
     def __init__(self, akce: Akce, hlaseni=print, na_miste=False):
+        _omez_vlakna()
         self.akce = akce
         self.na_miste = na_miste       # True = zapisovat přímo do fotek, bez kopií v hotovo
         n0 = nacti_nastaveni()
@@ -460,10 +470,11 @@ def je_jpeg(p: Path):
         return False
 
 
-def soubory_ve_slozce(slozka: Path):
-    # odkazy (symlinky) se přeskakují – program nesmí přes ně zapisovat mimo vybranou složku
+def soubory_ve_slozce(slozka: Path, vynechat=()):
+    # odkazy (symlinky) se přeskakují – program nesmí přes ně zapisovat mimo vybranou složku;
+    # už zpracované (vynechat) se ani neotevírají – hlídání složky pak nezatěžuje disk
     return sorted(p for p in slozka.iterdir()
-                  if p.suffix.lower() in PRIPONY and not p.name.startswith(".") and je_jpeg(p))
+                  if p.name not in vynechat and p.suffix.lower() in PRIPONY and not p.name.startswith(".") and je_jpeg(p))
 
 
 # ================================================================ učení
