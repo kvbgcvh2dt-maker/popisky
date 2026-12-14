@@ -177,6 +177,28 @@ def sluc_info(moje, cizi):
     return nove, rozdily
 
 
+def pocty_tvari(slozka: Path) -> dict:
+    """{soubor: počet tváří} pro fotky osoby podle mezipaměti otisků (bez nové detekce).
+    Fotky, které mezipaměť nezná (nebo se od té doby změnily), ve výsledku nejsou."""
+    vysledek = {}
+    try:
+        if not CACHE_SOUBOR.exists() or not slozka or not slozka.is_dir():
+            return vysledek
+        meta, _p = _nacti_npz(CACHE_SOUBOR)
+        aktualni = {}
+        for f in slozka.iterdir():
+            if f.suffix.lower() in FOTO_PRIPONY:
+                st = f.stat()
+                aktualni[f"{f}|{st.st_mtime_ns}|{st.st_size}"] = f.name
+        for klic, pocet, _i in meta:
+            zbytek = str(klic).split("|", 1)[-1]
+            if zbytek in aktualni:
+                vysledek[aktualni[zbytek]] = max(int(pocet), vysledek.get(aktualni[zbytek], 0))
+    except Exception:
+        return {}
+    return vysledek
+
+
 def _cti_text(p: Path) -> str:
     data = p.read_bytes()
     for kod in ("utf-8-sig", "cp1250", "mac_roman"):
@@ -346,7 +368,7 @@ class Databaze:
                 else:
                     embs.append(np.asarray(zaznam["emb"], np.float32))
                     if zaznam["pocet"] > 1:
-                        problemy.append(_("{o}: na fotce {f} je víc tváří ({n}) – použita největší", o=o.jmeno, f=f.name, n=zaznam["pocet"]))
+                        problemy.append(_("{o}: na fotce {f} je víc tváří ({n}) – použita největší; správnou vyber v úpravě osoby", o=o.jmeno, f=f.name, n=zaznam["pocet"]))
             if embs:
                 vysledek[k] = np.stack(embs)
         try:

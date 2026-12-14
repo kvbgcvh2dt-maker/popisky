@@ -68,6 +68,7 @@ A rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktualizace` (prog
 Az **Adatbázis** rész fülei:
 
 - **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**. A táblázat fölött a **személyek száma** (saját / kollégáktól) és **Saját / Kollégáktól** szűrő. Oszlopnévre kattintva rendezhetsz; a **Méret** oszlop a lemezhelyet mutatja. A *Kijelöltek szerkesztése* egy személynél megnyitja az adatait, többnél előre kitölti a közös értékeket.
+- **Több ember a képen:** ha a hozzáadott fotón több arc van, a program egymás mellett mutatja őket, és rákattintasz a helyesre. A többi arcot az adatbázisbeli másolatból kivágja és letakarja. A már mentett, több arcot tartalmazó fotókon sárga **2× arc** címke van.
 - **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
 - **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
 - **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.

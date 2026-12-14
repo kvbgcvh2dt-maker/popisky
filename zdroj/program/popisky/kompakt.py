@@ -41,7 +41,9 @@ def vyrez_tvare(img, tvar_box):
 
 
 def zmensi(p: Path, img=None, tvare=None, model=None) -> Path:
-    """Nahradí soubor malým výřezem největší tváře. Vrátí novou cestu (vždy .jpg)."""
+    """Nahradí soubor malým výřezem tváře. Vrátí novou cestu (vždy .jpg).
+    Fotka s víc obličeji se nezmenšuje – nejdřív musí uživatel vybrat, který obličej patří k osobě
+    (sprava.vyber_tvar); jinak by se mohl navždy ponechat špatný."""
     if img is None:
         img = cv2.imread(str(p), cv2.IMREAD_COLOR)
         if img is None:
@@ -51,8 +53,10 @@ def zmensi(p: Path, img=None, tvare=None, model=None) -> Path:
             from .tvare import TvarovyModel
             model = TvarovyModel()
         tvare = model.najdi(img, max_strana=1600)
+    if len(tvare) > 1:
+        return p
     if tvare:
-        nej = max(tvare, key=lambda t: t["box"][2] * t["box"][3])
+        nej = tvare[0]
         vystup = vyrez_tvare(img, nej["box"])
     else:
         s = min(1.0, STRANA_BEZ_TVARE / max(img.shape[:2]))
@@ -108,8 +112,10 @@ def zmensi_vse(hlaseni=None):
             model = model or TvarovyModel()
             if hlaseni:
                 hlaseni(p.parent.name + " – " + p.name)
-            zmensi(p, model=model)
-            pocet += 1
+            puvodne = p.stat().st_size
+            novy = zmensi(p, model=model)
+            if novy != p or novy.stat().st_size != puvodne:
+                pocet += 1
     return pocet, max(0, pred - velikost(N.TVARE))
 
 

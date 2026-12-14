@@ -251,6 +251,12 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .fotky div{aspect-ratio:1;border-radius:12px;background:rgba(120,120,128,.15) center/cover;position:relative;border:1px solid var(--edge)}
 .fotky div .x{position:absolute;top:4px;right:4px;width:22px;height:22px;font-size:11px;background:rgba(0,0,0,.55);color:#fff}
 .fotky div.nova{outline:2px dashed var(--accent);outline-offset:-2px}
+.fotky div .vice{position:absolute;left:4px;bottom:4px;right:4px;padding:2px 6px;border-radius:8px;font-size:10.5px;font-weight:600;background:var(--warn);color:#1d1d1f;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fotky div .vice.ok{background:var(--ok);color:#fff;cursor:default}
+.vyber-tvare{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
+.vyber-tvare .tv{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.vyber-tvare .tv button{width:96px;height:96px;border-radius:14px;border:2px solid var(--edge);background:#111 center/cover;cursor:pointer;padding:0}
+.vyber-tvare .tv button:hover,.vyber-tvare .tv button:focus-visible{border-color:var(--accent);outline:none;transform:scale(1.03)}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-top:5px}
 .btn.dng{color:var(--bad)}
 /* kontrola */
@@ -920,6 +926,15 @@ m_upravit_osobu:["Upravit osobu","Edit person","Upraviť osobu","Személy szerke
 ph_skupina:["např. Politici, Hokej","e.g. Politicians, Hockey","napr. Politici, Hokej","pl. Politikusok, Jégkorong"],
 ph_strana:["např. název strany","e.g. party name","napr. názov strany","pl. a párt neve"],
 ph_popis:["např. primátor, ministr, trenér", "e.g. mayor, minister, coach", "napr. primátor, minister, tréner", "pl. polgármester, miniszter, edző"],
+vice_tvari:["{n}× obličej","{n}× face","{n}× tvár","{n}× arc"],
+vice_tvari_ok:["✓ vybráno","✓ chosen","✓ vybraná","✓ kész"],
+vyber_tvar_h:["Na fotce je víc obličejů. Klikni na ten, který patří k osobě {o}.","There are several faces in the photo. Click the one that belongs to {o}.","Na fotke je viac tvárí. Klikni na tú, ktorá patrí osobe {o}.","Több arc van a képen. Kattints arra, amelyik {o} arca."],
+vyber_tvar_info:["Ostatní obličeje program z fotky vyřízne a zakryje, aby se nenaučil špatnou tvář.","The other faces are cut off and covered so the program doesn't learn the wrong one.","Ostatné tváre program z fotky vyreže a zakryje, aby sa nenaučil zlú tvár.","A többi arcot a program kivágja és letakarja, hogy ne rossz arcot tanuljon meg."],
+vyber_tvar_chybi:["U fotky {f} nejdřív vyber, který obličej patří k osobě.","First choose which face in {f} belongs to the person.","Pri fotke {f} najprv vyber, ktorá tvár patrí osobe.","Előbb válaszd ki, melyik arc tartozik a személyhez a(z) {f} képen."],
+vice_tvari_info:["U některých fotek je víc obličejů ({n}) – klikni na žlutý štítek a vyber správný.","Some photos contain several faces ({n}) – click the yellow label and choose the right one.","Pri niektorých fotkách je viac tvárí ({n}) – klikni na žltý štítok a vyber správnu.","Néhány fotón több arc van ({n}) – kattints a sárga címkére, és válaszd ki a helyeset."],
+hledam_tvare:["Hledám obličeje…","Looking for faces…","Hľadám tváre…","Arcok keresése…"],
+bez_tvare:["Na fotce {f} jsem nenašel obličej – k rozpoznání nepomůže.","No face found in {f} – it won't help recognition.","Na fotke {f} som nenašiel tvár – k rozpoznaniu nepomôže.","A(z) {f} képen nincs arc – a felismerésben nem segít."],
+tvar_vybran:["Obličej vybrán.","Face chosen.","Tvár vybraná.","Arc kiválasztva."],
 h_fotky_osoby:["Fotky tváře","Face photos","Fotky tváre","Arcfotók"],
 pridat_fotky:["+ Přidat fotky","+ Add photos","+ Pridať fotky","+ Fotók hozzáadása"],
 fotky_hint:["3–10 fotek, různé úhly a světlo.","3–10 photos, different angles and light.","3–10 fotiek, rôzne uhly a svetlo.","3–10 fotó, különböző szögekből és fényben."],
@@ -1730,7 +1745,8 @@ function datalist(id,hodn){return `<datalist id="${id}">${hodn.map(h=>`<option v
 
 // --- editace osoby
 async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(x=>x.jmeno===jmeno):{jmeno:"",skupina:$("#fSkupina").value.replace("*",""),klub:"",cislo:"",strana:"",popis:"",popisy:{},jmena:{}};
-  let fotky=jmeno?(await api("/api/fotky?jmeno="+encodeURIComponent(jmeno))).fotky:[]; const nove=[], smazane=[];
+  const fr=jmeno?await api("/api/fotky?jmeno="+encodeURIComponent(jmeno)):{fotky:[],tvari:{}};
+  let fotky=fr.fotky; const tvari=fr.tvari||{}, verze={}, nove=[], smazane=[];
   const html=`<h2>${jmeno?t("m_upravit_osobu"):t("m_nova_osoba")}</h2>
    <label class="f">${t("f_jmeno")}</label><input type="text" id="eJm" value="${esc(o.jmeno)}" placeholder="${t("ph_jmeno")}"><div class="podobna" id="ePodobna"></div>
    <div class="g2"><div><label class="f">${t("col_skupina")}</label><input type="text" id="eSk" list="dlSk" value="${esc(o.skupina)}" placeholder="${t("ph_skupina")}"></div>
@@ -1745,27 +1761,52 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
    <div><label class="f">${t("col_cislo")}</label><input type="text" id="eCi" value="${esc(o.cislo)}" inputmode="numeric"></div></div>
    ${jmeno&&o.klub?`<p class="hint" style="margin:6px 0 0">${t("prestup_hint")}</p>`:""}
    <label class="f" style="margin-top:16px">${t("h_fotky_osoby")} <span class="hint">· ${t("fotky_hint")}</span></label>
-   <div class="fotky" id="eFotky"></div>
+   <div class="fotky" id="eFotky"></div><div id="eVyberTvar"></div>
    <div class="row" style="margin-top:8px"><button class="btn sm" id="ePridat">${t("pridat_fotky")}</button><input type="file" id="eFile" accept=".jpg,.jpeg,.png,.JPG,.JPEG,.PNG" multiple style="display:none"></div>
    ${datalist("dlSk",DB.skupiny.map(s=>s.nazev))}${datalist("dlSt",DB.strany.map(s=>s.nazev))}`;
+  // Víc obličejů na fotce: štítek u fotky → výběr správného obličeje (nové fotky před uložením, uložené hned).
+  const viceUlozenych=()=>fotky.filter(f=>!smazane.includes(f)&&(tvari[f]||0)>1).length;
   const kresliFotky=()=>{const box=$("#eFotky");if(!box)return;
-    box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}')"><span class="x" data-f="${esc(f)}">✕</span></div>`).join("")
-      +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span></div>`).join("");
-    box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f)smazane.push(x.dataset.f);else nove.splice(+x.dataset.n,1);kresliFotky()});};
+    box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}${verze[f]?"&v="+verze[f]:""}')"><span class="x" data-f="${esc(f)}">✕</span>${(tvari[f]||0)>1?`<span class="vice" data-vf="${esc(f)}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:tvari[f]})}</span>`:verze[f]?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:""}</div>`).join("")
+      +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span>${n.tvare&&n.tvare.length>1?(n.box?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:`<span class="vice" data-vn="${i}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:n.tvare.length})}</span>`):""}</div>`).join("");
+    box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f)smazane.push(x.dataset.f);else nove.splice(+x.dataset.n,1);$("#eVyberTvar").innerHTML="";kresliFotky()});
+    box.querySelectorAll(".vice[data-vf]").forEach(v=>v.onclick=()=>vyberTvar({f:v.dataset.vf}));
+    box.querySelectorAll(".vice[data-vn]").forEach(v=>v.onclick=()=>vyberTvar({n:nove[+v.dataset.vn]}));
+    const vt=$("#eVyberTvar"); if(vt&&!vt.innerHTML&&viceUlozenych())vt.innerHTML=`<p class="hint" style="margin:8px 0 0">${t("vice_tvari_info",{n:viceUlozenych()})}</p>`;};
+  const vyberTvar=async cil=>{const vt=$("#eVyberTvar"); if(!vt)return;
+    let tv=cil.n?cil.n.tvare:null;
+    if(!tv){vt.innerHTML=`<div class="vyber-tvare"><span class="tocka"></span>${t("hledam_tvare")}</div>`;
+      try{tv=(await api("/api/sprava",{op:"tvare_fotky",jmeno,soubor:cil.f})).tvare}catch(e){vt.innerHTML="";toast(e.message);return}}
+    const kdo=esc(($("#eJm")&&$("#eJm").value.trim())||o.jmeno||"—");
+    vt.innerHTML=`<div class="vyber-tvare"><b>${t("vyber_tvar_h",{o:kdo})}</b><div class="hint">${t("vyber_tvar_info")}</div>
+      <div class="tv">${tv.map((x,i)=>`<button type="button" data-i="${i}" style="background-image:url('data:image/jpeg;base64,${x.nahled}')" aria-label="${i+1}"></button>`).join("")}</div></div>`;
+    vt.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{const box=tv[+b.dataset.i].box;
+      if(cil.n){cil.n.box=box; vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran")); const dalsi=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box); if(dalsi)vyberTvar({n:dalsi}); return}
+      try{await api("/api/sprava",{op:"vyber_tvar",jmeno,soubor:cil.f,box}); tvari[cil.f]=1; verze[cil.f]=Date.now(); vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran"));
+        const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message)}});
+    vt.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const tl=[]; if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
   tl.push("|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{
+    const nevybrana=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box);
+    if(nevybrana){toast(t("vyber_tvar_chybi",{f:esc(nevybrana.nazev)})); vyberTvar({n:nevybrana}); return false}
     const data={jmeno:d.querySelector("#eJm").value,skupina:d.querySelector("#eSk").value,strana:d.querySelector("#eSt").value,popis:d.querySelector("#ePo").value,klub:d.querySelector("#eKl").value,cislo:d.querySelector("#eCi").value,
       jazyk:JP(),popisy:Object.fromEntries([...d.querySelectorAll("[data-popis]")].map(i=>[i.dataset.popis,i.value.trim()])),
       jmena:Object.fromEntries([...d.querySelectorAll("[data-jmeno]")].map(i=>[i.dataset.jmeno,i.value.trim()]))};
     try{const r=await api("/api/sprava",{op:"uloz_osobu",puvodni:jmeno,data}); jmeno=r.jmeno;
       for(const f of [...smazane]){await api("/api/sprava",{op:"smaz_fotku",jmeno:r.jmeno,soubor:f}); fotky=fotky.filter(x=>x!==f); smazane.splice(smazane.indexOf(f),1)}
-      for(const n of [...nove]){await api("/api/sprava",{op:"pridej_fotku",jmeno:r.jmeno,nazev:n.nazev,data:n.data,skupina:data.skupina}); nove.splice(nove.indexOf(n),1)}
+      for(const n of [...nove]){await api("/api/sprava",{op:"pridej_fotku",jmeno:r.jmeno,nazev:n.nazev,data:n.data,skupina:data.skupina,box:n.box||null}); nove.splice(nove.indexOf(n),1)}
       if(puvodni&&VYBER.has(puvodni)&&r.jmeno!==puvodni){VYBER.delete(puvodni);VYBER.add(r.jmeno)}
       toastSdileni(r,"ulozeno"); nactiDb(); nactiStav($("#selAkce").value);}catch(e){toast(e.message);return false}}});
   const p=dialog(html,tl); kresliFotky();
   hlidejPodobna($("#eJm"),$("#ePodobna"),j=>{zavriDlg();editOsoba(j)});
   $("#ePridat").onclick=()=>$("#eFile").click();
-  $("#eFile").onchange=async e=>{for(const f of e.target.files){const x=await ctiSoubor(f,false);nove.push({nazev:x.nazev,data:x.data,url:"data:image/jpeg;base64,"+x.data})} e.target.value="";kresliFotky()};
+  $("#eFile").onchange=async e=>{const pridane=[];
+    for(const f of e.target.files){const x=await ctiSoubor(f,false);const n={nazev:x.nazev,data:x.data,url:"data:image/jpeg;base64,"+x.data};nove.push(n);pridane.push(n)}
+    e.target.value=""; kresliFotky();
+    const vt=$("#eVyberTvar"); if(vt&&pridane.length)vt.innerHTML=`<div class="vyber-tvare"><span class="tocka"></span>${t("hledam_tvare")}</div>`;
+    for(const n of pridane){try{n.tvare=(await api("/api/sprava",{op:"tvare_fotky",data:n.data})).tvare; if(!n.tvare.length)toast(t("bez_tvare",{f:esc(n.nazev)}))}catch(e){n.tvare=null}}
+    if(vt)vt.innerHTML=""; kresliFotky();
+    const prvni=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box); if(prvni)vyberTvar({n:prvni})};
   await p;}
 
 // --- hromadné

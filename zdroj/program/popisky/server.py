@@ -853,8 +853,8 @@ class Handler(BaseHTTPRequestHandler):
                 d["znak_kodu"] = N.nacti_nastaveni()["ZNAK_KODU"]
                 self._json(d)
             elif u.path == "/api/fotky":
-                from .sprava import fotky_osoby
-                self._json({"fotky": fotky_osoby(q["jmeno"])})
+                from .sprava import fotky_s_pocty
+                self._json(fotky_s_pocty(q["jmeno"]))
             elif u.path == "/api/foto":
                 from .sprava import cesta_fotky
                 p = cesta_fotky(q["jmeno"], q["soubor"])
@@ -1017,7 +1017,6 @@ class Handler(BaseHTTPRequestHandler):
                 _ukaz_soubor(cil)
                 self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
             elif u.path == "/api/import_popisek":
-                import base64
                 from .metadata import ExifTool
                 from .pm import import_sablony
                 pripona = Path(d.get("nazev_souboru", "x.xmp")).suffix.lower() or ".xmp"
@@ -1035,7 +1034,6 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("V souboru jsem nenašel popisek ani klíčová slova.")}, 400)
                 self._json(r)
             elif u.path == "/api/muj_popisek":
-                import base64
                 from .metadata import ExifTool
                 from .pm import import_sablony, nastav_muj_popisek
                 pripona = Path(d.get("nazev_souboru", "x.xmp")).suffix.lower() or ".xmp"
@@ -1097,8 +1095,16 @@ class Handler(BaseHTTPRequestHandler):
                     elif op == "presun_funkce":
                         r = S.presun_funkce([str(j) for j in d["jmena"]], str(d.get("z", "")), str(d.get("do", "")))
                     elif op == "pridej_fotku":
-                        import base64
-                        r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"))}
+                        r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"),
+                                                      box=_box(d.get("box")))}
+                    elif op == "tvare_fotky":
+                        r = {"tvare": S.tvare_na_fotce(base64.b64decode(d["data"])) if d.get("data")
+                             else S.tvare_na_fotce(jmeno=str(d["jmeno"]), soubor=str(d["soubor"]))}
+                    elif op == "vyber_tvar":
+                        box = _box(d.get("box"))
+                        if not box:
+                            return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                        r = {"soubor": S.vyber_tvar(str(d["jmeno"]), str(d["soubor"]), box)}
                     elif op == "smaz_fotku":
                         from .sdileni import _dhash_souboru
                         f = S.cesta_fotky(d["jmeno"], d["soubor"])
@@ -1456,6 +1462,17 @@ def _otisk_vzoru(p: Path):
         return None
     return (N.normalizuj_znacky(a.popisek).split(), a.format_jmena, a.zleva, a.spojka, sorted(a.skupiny), a.tymy,
             a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi, a.dresy)
+
+
+def _box(b):
+    """Box obličeje z UI: 4 čísla 0–1, jinak None."""
+    if not isinstance(b, (list, tuple)) or len(b) != 4:
+        return None
+    try:
+        v = [float(x) for x in b]
+    except (TypeError, ValueError):
+        return None
+    return v if all(-0.1 <= x <= 1.1 for x in v) and v[2] > 0 and v[3] > 0 else None
 
 
 def _dopln_vzory(jazyk=None):

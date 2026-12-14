@@ -88,10 +88,13 @@ _T = {
     "Učím se tvář: {o} – {f}": ("Learning face: {o} – {f}", "Učím sa tvár: {o} – {f}", "Arc tanulása: {o} – {f}"),
     "{o}: na fotce {f} nebyla nalezena tvář": ("{o}: no face found in {f}", "{o}: na fotke {f} sa nenašla tvár",
                                                "{o}: a(z) {f} képen nincs arc"),
-    "{o}: na fotce {f} je víc tváří ({n}) – použita největší":
-        ("{o}: {f} contains several faces ({n}) – the largest was used",
-         "{o}: na fotke {f} je viac tvárí ({n}) – použitá najväčšia",
-         "{o}: a(z) {f} képen több arc van ({n}) – a legnagyobb lett használva"),
+    "{o}: na fotce {f} je víc tváří ({n}) – použita největší; správnou vyber v úpravě osoby":
+        ("{o}: {f} contains several faces ({n}) – the largest was used; choose the right one when editing the person",
+         "{o}: na fotke {f} je viac tvárí ({n}) – použitá najväčšia; správnu vyber v úprave osoby",
+         "{o}: a(z) {f} képen több arc van ({n}) – a legnagyobb lett használva; a helyeset a személy szerkesztésénél válaszd ki"),
+    "Na fotce jsem nenašel žádný obličej.": ("No face found in the photo.", "Na fotke som nenašiel žiadnu tvár.", "A képen nem találtam arcot."),
+    "Vybraný obličej už na fotce není.": ("The chosen face is no longer in the photo.", "Vybraná tvár už na fotke nie je.", "A kiválasztott arc már nincs a képen."),
+    "Fotku se nepodařilo načíst.": ("The photo could not be read.", "Fotku sa nepodarilo načítať.", "A fotót nem sikerült beolvasni."),
     "tvář = {a}, ale číslo {c} = {b}": ("face = {a}, but number {c} = {b}", "tvár = {a}, ale číslo {c} = {b}",
                                         "arc = {a}, de a(z) {c}. szám = {b}"),
     "nejistá shoda: možná {a}": ("uncertain match: maybe {a}", "neistá zhoda: možno {a}", "bizonytalan egyezés: talán {a}"),

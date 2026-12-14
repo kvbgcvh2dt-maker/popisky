@@ -430,7 +430,130 @@ def cesta_fotky(jmeno, soubor):
     return p if p.parent == s.resolve() and p.exists() else None
 
 
-def pridej_fotku(jmeno, nazev, data: bytes, skupina=None):
+# ------------------------------------------------------------------ víc tváří na referenční fotce
+import threading as _vl
+_MODEL, _ZAMEK_MODELU = None, _vl.Lock()
+
+
+def _model_tvari():
+    global _MODEL
+    with _ZAMEK_MODELU:
+        if _MODEL is None:
+            from .tvare import TvarovyModel
+            _MODEL = TvarovyModel()
+        return _MODEL
+
+
+def _dekoduj(data: bytes):
+    import cv2
+    import numpy as np
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        raise Chyba(_("Fotku se nepodařilo načíst."))
+    return img
+
+
+def _najdi_tvare(img):
+    tv = _model_tvari().najdi(img, max_strana=1600)
+    return sorted(tv, key=lambda t: t["box"][0])          # zleva doprava
+
+
+def tvare_na_fotce(data: bytes = None, jmeno=None, soubor=None):
+    """Obličeje na fotce (nové = data, nebo už uložené u osoby) pro výběr: [{box: [x,y,w,h] 0–1, nahled: base64 JPEG}]."""
+    import base64
+    import cv2
+    if data is None:
+        p = cesta_fotky(jmeno, soubor)
+        if not p:
+            raise Chyba(_("Fotku se nepodařilo načíst."))
+        data = p.read_bytes()
+    img = _dekoduj(data)
+    H, W = img.shape[:2]
+    vysledek = []
+    for t in _najdi_tvare(img):
+        x, y, w, h = t["box"]
+        m = 0.35 * max(w, h)
+        x0, y0 = max(0, int(x - m)), max(0, int(y - m))
+        x1, y1 = min(W, int(x + w + m)), min(H, int(y + h + m))
+        vyrez = img[y0:y1, x0:x1]
+        if vyrez.size == 0:
+            continue
+        k = 160 / max(vyrez.shape[:2])
+        if k < 1:
+            vyrez = cv2.resize(vyrez, (max(1, round(vyrez.shape[1] * k)), max(1, round(vyrez.shape[0] * k))), interpolation=cv2.INTER_AREA)
+        ok, b = cv2.imencode(".jpg", vyrez, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        vysledek.append({"box": [x / W, y / H, w / W, h / H], "nahled": base64.b64encode(b.tobytes()).decode() if ok else ""})
+    return vysledek
+
+
+def _orizni_na_tvar(img, box):
+    """Výřez kolem vybraného obličeje; ostatní obličeje ve výřezu se zakryjí, aby na referenci zůstal jen jeden."""
+    import numpy as np
+    H, W = img.shape[:2]
+    tvare = _najdi_tvare(img)
+    if not tvare:
+        raise Chyba(_("Na fotce jsem nenašel žádný obličej."))
+    bx, by, bw, bh = (float(v) for v in box)
+    cx, cy = (bx + bw / 2) * W, (by + bh / 2) * H
+
+    def vzdalenost(t):
+        x, y, w, h = t["box"]
+        return (x + w / 2 - cx) ** 2 + (y + h / 2 - cy) ** 2
+    vybrana = min(tvare, key=vzdalenost)
+    x, y, w, h = vybrana["box"]
+    if vzdalenost(vybrana) ** 0.5 > max(w, h):
+        raise Chyba(_("Vybraný obličej už na fotce není."))
+    m = 0.9 * max(w, h)
+    x0, y0 = max(0, int(x - m)), max(0, int(y - m))
+    x1, y1 = min(W, int(x + w + m)), min(H, int(y + h + m * 1.3))
+    vyrez = img[y0:y1, x0:x1].copy()
+    puvodni = vyrez.copy()
+    barva = tuple(int(c) for c in np.median(vyrez.reshape(-1, 3), axis=0))
+    for t in tvare:
+        if t is vybrana:
+            continue
+        ox, oy, ow, oh = t["box"]
+        r = 0.25 * max(ow, oh)
+        a0, b0 = int(ox - r) - x0, int(oy - r) - y0
+        a1, b1 = int(ox + ow + r) - x0, int(oy + oh + r) - y0
+        a0, b0, a1, b1 = max(0, a0), max(0, b0), min(vyrez.shape[1], a1), min(vyrez.shape[0], b1)
+        if a1 > a0 and b1 > b0:
+            vyrez[b0:b1, a0:a1] = barva
+    # vybraný obličej (s malou rezervou) vždy zůstane celý
+    r = 0.08 * max(w, h)
+    a0, b0 = max(0, int(x - r) - x0), max(0, int(y - r) - y0)
+    a1, b1 = min(vyrez.shape[1], int(x + w + r) - x0), min(vyrez.shape[0], int(y + h + r) - y0)
+    vyrez[b0:b1, a0:a1] = puvodni[b0:b1, a0:a1]
+    return vyrez
+
+
+def _zapis_obrazek(cesta: Path, img):
+    import cv2
+    pripona = ".png" if cesta.suffix.lower() == ".png" else ".jpg"
+    ok, b = cv2.imencode(pripona, img, [cv2.IMWRITE_JPEG_QUALITY, 93] if pripona == ".jpg" else [])
+    if not ok:
+        raise Chyba(_("Fotku se nepodařilo načíst."))
+    tmp = cesta.with_name(cesta.name + ".tmp")
+    tmp.write_bytes(b.tobytes())
+    tmp.replace(cesta)
+
+
+def vyber_tvar(jmeno, soubor, box):
+    """Fotka osoby s víc obličeji: nechá jen vybraný (výřez kolem něj). Jde o kopii v databázi, ne o originál."""
+    p = cesta_fotky(jmeno, soubor)
+    if not p:
+        raise Chyba(_("Fotku se nepodařilo načíst."))
+    _zapis_obrazek(p, _orizni_na_tvar(_dekoduj(p.read_bytes()), box))
+    return p.name
+
+
+def fotky_s_pocty(jmeno):
+    from .databaze import pocty_tvari
+    s = _slozka_osoby(jmeno)
+    return {"fotky": fotky_osoby(jmeno), "tvari": pocty_tvari(s) if s else {}}
+
+
+def pridej_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
     s = _slozka_osoby(jmeno)
     if not s:
         s = TVARE / (_cisty(skupina or "") or VYCHOZI_SKUPINA) / _cisty(jmeno)
@@ -444,7 +567,13 @@ def pridej_fotku(jmeno, nazev, data: bytes, skupina=None):
     while cil.exists():
         cil = s / f"{Path(nazev).stem}-{i}{Path(nazev).suffix}"
         i += 1
-    cil.write_bytes(data)
+    if box:                                              # víc obličejů – uloží se jen výřez s vybraným
+        img = _orizni_na_tvar(_dekoduj(data), box)
+        if cil.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+            cil = cil.with_suffix(".jpg")
+        _zapis_obrazek(cil, img)
+    else:
+        cil.write_bytes(data)
     from .nastaveni import nacti_nastaveni
     from . import kompakt
     if str(nacti_nastaveni()["ZMENSOVAT_FOTKY"]).lower() in ("ano", "a", "yes", "1", "true") and kompakt.potrebuje_zmensit(cil):
