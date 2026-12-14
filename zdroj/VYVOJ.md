@@ -94,6 +94,8 @@ Podrobně v `program/novinky.json`. Stručně: 1.0 rozpoznávání + Kontrola; 1
 formáty jmen, boxy, návod ve 4 jazycích; 1.6 vzhled, Správa + Statistiky, nové Učení, vzory v jazyce aplikace, další pole z XMP, úklid místa;
 1.6.1 univerzální texty a vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, přepínač čísel dresů, skupina Reportáž, nový průvodce;
 1.6.2 jednorázové okno Moje údaje, přehled osob na GitHubu (info.json má seznam `osoby`), nové Statistiky (mezipaměť `prehled_repa.json`), databáze s původem/velikostí/řazením, výkon (LRU náhledů, hlídání složky, vlákna), klíč správce v mezipaměti.
+1.6.3 čas synchronizace a ukazatel; 1.6.4 agenturní pole AP/EPA, styl data AP, jedinečná ID se nepřebírají;
+1.7.0 jazyk programu ≠ jazyk popisků, funkce osob po jazycích; 1.7.1 ukázky polí s iniciálami LK; 1.7.2 tabulka osob s vlastním rolováním, pevnou hlavičkou a po 200 řádcích.
 
 ## Jazyky popisků (od 1.7.0)
 

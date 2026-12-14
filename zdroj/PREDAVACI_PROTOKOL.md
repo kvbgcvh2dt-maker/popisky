@@ -1,0 +1,46 @@
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.7.2)
+
+Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
+
+## Jak navázat
+
+1. Do konverzace přilož **„Popisky 1.7.2 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
+3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
+   Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
+
+## Kdo a k čemu
+
+- **Lukáš Kaboň** (fotograf Deníku, Ostrava), info@lukaskabon.cz. Píše česky, chce odpovědi česky, stručně, s jasným výsledkem.
+- Program používá on a pár kolegů fotografů; jsou Češi, někteří posílají anglicky (AP, EPA), jiní slovensky, jeden kolega je z Maďarska.
+- GitHub: `kvbgcvh2dt-maker`. Veřejný repozitář `popisky` (aktualizace + `zdroj/`), soukromý `popisky-databaze` (sdílené tváře).
+- Lukáš je hlavní správce databáze; zástupci správců se přidávají v aplikaci (podepsaný `spravci.json`).
+
+## Zásady, které Lukáš chce (dodržovat)
+
+- Program univerzální pro celý tým: žádná jména kolegů, redakce ani jejich zkratky ve vzorech, ukázkách a testech ve veřejném repozitáři. V ukázkách používat jeho iniciály **LK** (např. Caption Writer „LK“, Job ID „LK103“).
+- Testovací data od kolegů anonymizovat (`testy/data_xmp`: „Jan Fotograf“, „Petr Fotograf“, falešná ID).
+- Fotky program nikdy nemaže; v databázi žádné originální fotky (jen malé výřezy tváří).
+- Sdílená databáze jen v soukromém repozitáři; aktualizace jen podepsané (Ed25519) a přes https.
+- Jazyk programu a jazyk popisků jsou nezávislé; funkce osob po jazycích se nesmí míchat; chybějící funkce = nic do popisku + KONTROLA.
+- Vydávat po malých verzích, vždy: novinky cs/en/sk/hu, návody NAVOD*.md (+ kopie do `program/navod/`), plné testy, podpis, ověření manifestu a sha256 na GitHubu.
+
+## Průběh vývoje (zkráceně)
+
+1.0–1.5: rozpoznávání tváří a čísel dresů, Kontrola, Učení, sdílení přes GitHub, správci a podepsané opravy, Upravit popisek, PM šablony.
+1.6.x: vzhled (světlý/tmavý), Správa + Statistiky, univerzální vzory, oblíbené hodnoty, rozpracovaný popisek, vlastní značky, jednorázové okno Moje údaje, přehled osob ze sdílené databáze, výkon, čas synchronizace.
+1.6.4: agenturní pole (AP/EPA): Pozice autora, Credit, Caption Writer, Title, Job ID, kategorie, kód země; styl data AP „Thursday, Dec. 10, 2026“; jedinečná ID fotky se ze šablon nepřebírají.
+1.7.0: jazyk popisků zvlášť (Nastavení → Moje údaje), funkce a jména osob po jazycích v `osoba.txt`, odhad jazyka starých funkcí, slučování po jazycích, filtr „Chybí funkce“, hromadný přesun jazyka, jednorázový dotaz na jazyk.
+1.7.1: ukázky polí s iniciálami LK. 1.7.2: tabulka osob s vlastním rolováním, pevnou hlavičkou, po 200 řádcích, rychlé zaškrtávání.
+
+## Otevřené nápady (nezačato, čeká na Lukášovo rozhodnutí)
+
+- **Šíření přejmenování / smazání klubů, skupin a stran mezi kolegy** (přes podepsané opravy jako u osob). Dnes se šíří jen osoby; kluby/skupiny/strany se jen doplňují (nic se nepřepisuje). Nabídnuto 14. 12. 2026, bez odpovědi.
+- **Vlastní aplikace pro iPhone** (jen pro Lukáše): vybrat fotky z Fotek/Souborů, upravit VŠECHNA IPTC/XMP pole (jako PM, stejná pole jako v Popiscích), uložit do fotky bez přepočtu obrazu, odeslat na FTP do práce (fronta, opakování). BEZ rozpoznávání tváří, BEZ šablon se značkami, BEZ ořezu/otočení. Fotky do telefonu stahuje jinou aplikací (NX MobileAir nechce kvůli kabelu). Swift/SwiftUI, ImageIO (CGImageDestinationCopyImageSource), FTP knihovna; Lukáš sestaví v Xcode na Macu, nejdřív bez placeného Apple Developer účtu (7denní podpis). Odhad: příprava 1–2 h, první verze 2–4 h, ladění 1–2 sezení. Před začátkem zjistit typ FTP (FTP/FTPS/SFTP) a údaje.
+
+## Praktické poznámky k prostředí (pro Clauda)
+
+- Nespouštět skripty importující `conftest` souběžně s testy (sdílí `/tmp/ptest`).
+- Playwright: `page.evaluate("…")` čeká na Promise – funkce s dialogem volat jako `"()=>{fn()}"`; CSP nepovoluje eval (`wait_for_function` s řetězcem nejde, použít `wait_for_selector`).
+- Push tagů přes proxy nefunguje – vydání jsou v `soubory/` a v historii commitů.
+- Model OpenCV v sandboxu: cv2 5.x; u uživatele běží přes uv v `.prostredi`.
