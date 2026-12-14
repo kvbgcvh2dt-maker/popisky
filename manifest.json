@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.7.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.1.zip",
-  "sha256": "ac15f086bee67d737688c91120ad5d19a0e85f48508c630bddf87afd727e453e",
-  "velikost": 417231,
+  "verze": "1.7.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.2.zip",
+  "sha256": "5bb6228c9f27159c49dc2d0746e2e7f6e18c9dcd9edfdb034724b342c3fc7292",
+  "velikost": 418373,
   "poznamky": {
-   "cs": "• Opravené ukázky v polích Caption Writer a Job ID.",
-   "en": "• Fixed example hints in Caption Writer and Job ID.",
-   "sk": "• Opravené ukážky v poliach Caption Writer a Job ID.",
-   "hu": "• Javított minták a Caption Writer és Job ID mezőkben."
+   "cs": "• Tabulka osob v Databázi má vlastní rolování a hlavička se sloupci zůstává pořád nahoře.\n• U velké databáze se ukazuje po 200 řádcích (tlačítko Zobrazit další); hledání, filtry i Vybrat vše dál pracují s celou databází.\n• Zaškrtávání je rychlé i u tisíců osob.",
+   "en": "• The people table has its own scrolling with a fixed header.\n• Large databases show 200 rows at a time (Show more); search, filters and Select all still cover everything.\n• Ticking rows stays fast even with thousands of people.",
+   "sk": "• Tabuľka osôb má vlastné rolovanie a hlavička zostáva hore. Pri veľkej databáze sa ukazuje po 200 riadkoch.",
+   "hu": "• A személyek táblázata külön görgethető, a fejléc fent marad. Nagy adatbázisnál 200 soronként jelenik meg."
   }
  },
  "vydano": "2026-12-14",
  "historie": [
+  {
+   "verze": "1.7.2",
+   "datum": "2026-12-14",
+   "poznamky": {
+    "cs": "• Tabulka osob v Databázi má vlastní rolování a hlavička se sloupci zůstává pořád nahoře.\n• U velké databáze se ukazuje po 200 řádcích (tlačítko Zobrazit další); hledání, filtry i Vybrat vše dál pracují s celou databází.\n• Zaškrtávání je rychlé i u tisíců osob.",
+    "en": "• The people table has its own scrolling with a fixed header.\n• Large databases show 200 rows at a time (Show more); search, filters and Select all still cover everything.\n• Ticking rows stays fast even with thousands of people.",
+    "sk": "• Tabuľka osôb má vlastné rolovanie a hlavička zostáva hore. Pri veľkej databáze sa ukazuje po 200 riadkoch.",
+    "hu": "• A személyek táblázata külön görgethető, a fejléc fent marad. Nagy adatbázisnál 200 soronként jelenik meg."
+   }
+  },
   {
    "verze": "1.7.1",
    "datum": "2026-12-14",
@@ -177,5 +187,5 @@
    }
   }
  ],
- "podpis": "6k39SPDprO5qy3o2pnKmfYUjcnDlCO+MS0ff1EeDB7H6qaHCiUOTU5ryb2hwB1yTAqsZdiRw/jU9ym04+bamCg=="
+ "podpis": "20XW6DJU5gaJ5tZ6VPKAP6mRgp2EDQNrG1u8W2+KU/HoX9jH/FmpsvkEnQ/e0QnY+Hqt5im5YhuxSfmbj2TbAw=="
 }

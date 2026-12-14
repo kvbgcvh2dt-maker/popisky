@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.7.2",
+  "datum": "2026-12-14",
+  "poznamky": {
+   "cs": "• Tabulka osob v Databázi má vlastní rolování a hlavička se sloupci zůstává pořád nahoře.\n• U velké databáze se ukazuje po 200 řádcích (tlačítko Zobrazit další); hledání, filtry i Vybrat vše dál pracují s celou databází.\n• Zaškrtávání je rychlé i u tisíců osob.",
+   "en": "• The people table has its own scrolling with a fixed header.\n• Large databases show 200 rows at a time (Show more); search, filters and Select all still cover everything.\n• Ticking rows stays fast even with thousands of people.",
+   "sk": "• Tabuľka osôb má vlastné rolovanie a hlavička zostáva hore. Pri veľkej databáze sa ukazuje po 200 riadkoch.",
+   "hu": "• A személyek táblázata külön görgethető, a fejléc fent marad. Nagy adatbázisnál 200 soronként jelenik meg."
+  }
+ },
+ {
   "verze": "1.7.1",
   "datum": "2026-12-14",
   "poznamky": {

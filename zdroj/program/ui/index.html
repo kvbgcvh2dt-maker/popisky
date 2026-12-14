@@ -11,14 +11,14 @@
   --glass:rgba(255,255,255,.52); --glass2:rgba(255,255,255,.36); --glass-strong:rgba(255,255,255,.72);
   --edge:rgba(255,255,255,.75); --edge2:rgba(0,0,0,.06); --shadow:0 10px 40px rgba(30,40,80,.14),0 1px 2px rgba(30,40,80,.08);
   --accent:#0a84ff; --accent2:#5e5ce6; --ok:#30b158; --warn:#ff9f0a; --bad:#ff453a;
-  --field:rgba(255,255,255,.6); --hover:rgba(0,0,0,.05); --sel:rgba(10,132,255,.14);
+  --field:rgba(255,255,255,.6); --hover:rgba(0,0,0,.05); --sel:rgba(10,132,255,.14); --th:rgba(244,247,253,.95);
   --bg1:#dfe8f7; --b1:#8ec5ff; --b2:#c8a8ff; --b3:#7fe0d2; --b4:#ffd29a;
 }
 :root[data-vzhled="tmavy"]{
     --text:#f5f5f7; --text2:rgba(245,245,247,.66); --text3:rgba(245,245,247,.4);
     --glass:rgba(40,42,52,.48); --glass2:rgba(40,42,52,.32); --glass-strong:rgba(48,50,62,.72);
     --edge:rgba(255,255,255,.14); --edge2:rgba(255,255,255,.04); --shadow:0 12px 44px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
-    --field:rgba(255,255,255,.08); --hover:rgba(255,255,255,.07); --sel:rgba(10,132,255,.26);
+    --field:rgba(255,255,255,.08); --hover:rgba(255,255,255,.07); --sel:rgba(10,132,255,.26); --th:rgba(38,41,56,.95);
     --bg1:#0e1220; --b1:#1f4fa8; --b2:#5a2f9e; --b3:#0f6f68; --b4:#7a4a1a;
   }
 @media (prefers-color-scheme: dark){
@@ -26,7 +26,7 @@
     --text:#f5f5f7; --text2:rgba(245,245,247,.66); --text3:rgba(245,245,247,.4);
     --glass:rgba(40,42,52,.48); --glass2:rgba(40,42,52,.32); --glass-strong:rgba(48,50,62,.72);
     --edge:rgba(255,255,255,.14); --edge2:rgba(255,255,255,.04); --shadow:0 12px 44px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
-    --field:rgba(255,255,255,.08); --hover:rgba(255,255,255,.07); --sel:rgba(10,132,255,.26);
+    --field:rgba(255,255,255,.08); --hover:rgba(255,255,255,.07); --sel:rgba(10,132,255,.26); --th:rgba(38,41,56,.95);
     --bg1:#0e1220; --b1:#1f4fa8; --b2:#5a2f9e; --b3:#0f6f68; --b4:#7a4a1a;
   }
 }
@@ -234,6 +234,10 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .tbl tr.klik{cursor:default}
 .tbl tr.vyb td{background:var(--sel)}
 .tbl .akc{text-align:right;white-space:nowrap}
+.tblScroll{max-height:max(320px,calc(100vh - 330px));overflow:auto;margin:-6px -8px;padding:0 8px;scrollbar-width:thin}
+#dbOsoby .tbl thead th{position:sticky;top:0;z-index:2;background:var(--th);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#dbOsoby .tbl thead th:first-child{border-radius:10px 0 0 10px}#dbOsoby .tbl thead th:last-child{border-radius:0 10px 10px 0}
+.dalsi-radky{text-align:center;padding:12px 0 6px}
 .muted{color:var(--text3)}
 .ovl{position:fixed;inset:0;background:rgba(10,14,30,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
@@ -1213,6 +1217,7 @@ f_doplnkat:["Doplňkové kategorie (Supplemental Categories)", "Supplemental Cat
 f_kodzeme:["Kód země (Country Code)", "Country Code", "Kód krajiny (Country Code)", "Országkód (Country Code)"],
 ph_pozice:["např. STF, Staff, Stringer", "e.g. STF, Staff, Stringer", "napr. STF, Staff", "pl. STF, Staff"],
 ph_credit:["např. AP Photo/Jméno Příjmení", "e.g. AP Photo/First Last", "napr. AP Photo/Meno Priezvisko", "pl. AP Photo/Név"],
+zobrazit_dalsi:["Zobrazit dalších {n} (zbývá {z})","Show {n} more ({z} left)","Zobraziť ďalších {n} (zostáva {z})","További {n} megjelenítése (még {z})"],
 ph_pisatel:["iniciály, např. LK", "initials, e.g. LK", "iniciály, napr. LK", "monogram, pl. LK"],
 ph_title:["např. Czech Republic Prague", "e.g. Czech Republic Prague", "napr. Czech Republic Prague", "pl. Czech Republic Prague"],
 ph_jobid:["např. LK103", "e.g. LK103", "napr. LK103", "pl. LK103"],
@@ -1690,23 +1695,37 @@ function filtrovane(){if(!DB)return[]; const q=$("#fHledat").value.trim().toLowe
     &&(fu==="*"||(fu==="bez_funkce"?!o.popis:fu==="moje"?o.puvod!=="sdilene":o.puvod!=="moje")));
   const k=RAZENI.k, cis=["fotek","nauceno","velikost"].includes(k);
   return os.sort((a,b)=>RAZENI.smer*(cis?((a[k]||0)-(b[k]||0)):String(a[k]||"").localeCompare(String(b[k]||""),undefined,{sensitivity:"base"}))||a.jmeno.localeCompare(b.jmeno))}
-function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.textContent=t_raw("bez_funkce").replace("{j}",JP().toUpperCase()); const os=filtrovane(); const vse=os.length&&os.every(o=>VYBER.has(o.jmeno));
-  const moje=DB.osoby.filter(o=>o.puvod!=="sdilene").length, cizi=DB.osoby.filter(o=>o.puvod!=="moje").length, vel=DB.osoby.reduce((a,o)=>a+(o.velikost||0),0);
-  $("#dbPocet").innerHTML=t("db_pocet",{n:DB.osoby.length,m:moje,s:cizi,z:os.length,v:velikostTxt(vel)});
-  const th=(k,l,c="")=>`<th class="raz ${c}" data-raz="${k}">${t(l)}${RAZENI.k===k?(RAZENI.smer>0?" ▲":" ▼"):""}</th>`;
-  $("#selbar").classList.toggle("on",VYBER.size>0); $("#selPocet").textContent=t("vybrano",{n:VYBER.size});
-  $("#dbOsoby").innerHTML=!DB.osoby.length?`<div class="empty">${t("prazdne")}</div>`:!os.length?`<div class="empty">${t("nic_nenalezeno")}</div>`:
-  `<table class="tbl"><tr><th class="c"><input type="checkbox" id="chkVse" ${vse?"checked":""}></th>${th("jmeno","col_jmeno")}${th("skupina","col_skupina")}${th("klub","col_klub")}${th("strana","col_strana")}${th("popis","col_popis").replace("</th>",` <span class="muted">${JP().toUpperCase()}</span></th>`)}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr>
-  ${os.map(o=>`<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
+// Tabulka osob: vlastní rolování s pevnou hlavičkou; u velké databáze po 200 řádcích; zaškrtnutí nepřekresluje tabulku.
+const OS_KROK=200; let OS_LIMIT=OS_KROK, OS_PODPIS="", OS_SEZNAM=[];
+function aktualizujVyber(){$("#selbar").classList.toggle("on",VYBER.size>0); $("#selPocet").textContent=t("vybrano",{n:VYBER.size});
+  const cv=$("#chkVse"); if(cv)cv.checked=OS_SEZNAM.length>0&&OS_SEZNAM.every(o=>VYBER.has(o.jmeno))}
+function radekOsoby(o){return `<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
    <td><b>${esc(o.jmeno)}</b>${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
    <td>${o.klub?`${esc(o.klub)} <span class="muted">#${esc(o.cislo)}</span>`:'<span class="muted">—</span>'}</td>
    <td>${o.strana?`<span class="tag">${esc(o.strana)}</span>`:'<span class="muted">—</span>'}</td><td>${esc(o.popis)}</td>
-   <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">–</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`).join("")}</table>`;
+   <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">–</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`}
+function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.textContent=t_raw("bez_funkce").replace("{j}",JP().toUpperCase());
+  const os=filtrovane(); OS_SEZNAM=os;
+  const podpis=[$("#fHledat").value,$("#fSkupina").value,$("#fKlub").value,$("#fStrana").value,$("#fPuvod").value,RAZENI.k,RAZENI.smer].join("|");
+  if(podpis!==OS_PODPIS){OS_PODPIS=podpis;OS_LIMIT=OS_KROK}
+  const stary=$("#osScroll"), scroll=stary?stary.scrollTop:0;
+  const zobr=os.slice(0,OS_LIMIT), zbyva=os.length-zobr.length;
+  const moje=DB.osoby.filter(o=>o.puvod!=="sdilene").length, cizi=DB.osoby.filter(o=>o.puvod!=="moje").length, vel=DB.osoby.reduce((a,o)=>a+(o.velikost||0),0);
+  $("#dbPocet").innerHTML=t("db_pocet",{n:DB.osoby.length,m:moje,s:cizi,z:os.length,v:velikostTxt(vel)});
+  const th=(k,l,c="")=>`<th class="raz ${c}" data-raz="${k}">${t(l)}${RAZENI.k===k?(RAZENI.smer>0?" ▲":" ▼"):""}</th>`;
+  $("#dbOsoby").innerHTML=!DB.osoby.length?`<div class="empty">${t("prazdne")}</div>`:!os.length?`<div class="empty">${t("nic_nenalezeno")}</div>`:
+  `<div class="tblScroll" id="osScroll"><table class="tbl"><thead><tr><th class="c"><input type="checkbox" id="chkVse"></th>${th("jmeno","col_jmeno")}${th("skupina","col_skupina")}${th("klub","col_klub")}${th("strana","col_strana")}${th("popis","col_popis").replace("</th>",` <span class="muted">${JP().toUpperCase()}</span></th>`)}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr></thead>
+  <tbody>${zobr.map(radekOsoby).join("")}</tbody></table>
+  ${zbyva>0?`<div class="dalsi-radky"><button class="btn sm" id="osDalsi">${t("zobrazit_dalsi",{n:Math.min(OS_KROK,zbyva),z:zbyva})}</button></div>`:""}</div>`;
+  const sc=$("#osScroll"); if(sc)sc.scrollTop=scroll;
+  aktualizujVyber();
   $("#dbOsoby").querySelectorAll("th[data-raz]").forEach(h=>h.onclick=()=>{const k=h.dataset.raz; RAZENI=RAZENI.k===k?{k,smer:-RAZENI.smer}:{k,smer:["fotek","nauceno","velikost"].includes(k)?-1:1}; kresliOsoby()});
-  const cv=$("#chkVse"); if(cv)cv.onchange=()=>{os.forEach(o=>cv.checked?VYBER.add(o.jmeno):VYBER.delete(o.jmeno));kresliOsoby()};
-  $("#dbOsoby").querySelectorAll("tr[data-j]").forEach(tr=>{const j=tr.dataset.j;
-    tr.querySelector("input").onclick=e=>{e.stopPropagation();e.target.checked?VYBER.add(j):VYBER.delete(j);kresliOsoby()};
-    tr.onclick=e=>{if(e.target.closest("td.c")){const c=tr.querySelector("input");c.checked=!c.checked;c.checked?VYBER.add(j):VYBER.delete(j);kresliOsoby();return} editOsoba(j)}});}
+  const cv=$("#chkVse"); if(cv)cv.onchange=()=>{OS_SEZNAM.forEach(o=>cv.checked?VYBER.add(o.jmeno):VYBER.delete(o.jmeno));   // vše vyfiltrované, i nezobrazené
+    $("#dbOsoby").querySelectorAll("tr[data-j]").forEach(tr=>{tr.classList.toggle("vyb",cv.checked);tr.querySelector("input").checked=cv.checked}); aktualizujVyber()};
+  const dal=$("#osDalsi"); if(dal)dal.onclick=()=>{OS_LIMIT+=OS_KROK; kresliOsoby()};
+  const tb=$("#dbOsoby tbody"); if(tb)tb.onclick=e=>{const tr=e.target.closest("tr[data-j]"); if(!tr)return; const j=tr.dataset.j, c=tr.querySelector("input");
+    if(e.target===c||e.target.closest("td.c")){if(e.target!==c)c.checked=!c.checked; c.checked?VYBER.add(j):VYBER.delete(j); tr.classList.toggle("vyb",c.checked); aktualizujVyber(); return}
+    editOsoba(j)};}
 function datalist(id,hodn){return `<datalist id="${id}">${hodn.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>`}
 
 // --- editace osoby
