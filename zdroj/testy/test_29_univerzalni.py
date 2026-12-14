@@ -306,7 +306,7 @@ def test_sablony_agentur_ap_a_epa():
     assert epa["dalsi"]["XMP-iptcCore:CountryCode"] == "CZE" and epa["dalsi"]["XMP-dc:Title"] == "CZECH REPUBLIC SLOVAKIA DIPLOMACY"
     # zápis do fotky
     dalsi = dict(ap["dalsi"], **{"XMP-photoshop:SupplementalCategories": "DIPLOMACY, POLITICS", "XMP-iptcCore:CountryCode": "CZE",
-                                 "XMP-plus:ImageSupplierImageID": "be4d6d54", "XMP-iptcExt:RegistryItemID": "x"})
+                                 "XMP-plus:ImageSupplierImageID": "00000000", "XMP-iptcExt:RegistryItemID": "x"})
     a = akce("AP", popisek=ap["popisek"], dalsi=dalsi, jazyk="ap", mesto="Prague")
     assert "XMP-plus:ImageSupplierImageID" not in N.nacti_akci(N.AKCE / "AP.txt").dalsi
     do_vstupu(DATA / "biden.jpg")
