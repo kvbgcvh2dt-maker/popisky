@@ -104,6 +104,8 @@ A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 **Fotóadatok** (mint a Photo Mechanicban): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions** (utasítások a szerkesztőségnek). Az üres mezők nem változnak. Az üres szerzőt, copyrightot és forrást a *Saját adatok* tölti ki.
 
+**Ügynökségi mezők** (AP, EPA…) állandók: szerző beosztása, Credit, Caption Writer, Title, Job ID, kategóriák és országkód. A fotó egyedi azonosítói nem kerülnek át. **English AP** dátumstílus = „Thursday, Dec. 10, 2026“.
+
 **További mezők:** ha a Photo Mechanicben további mezőket használsz (Headline, Sublocation, Job ID, Credit…), add hozzá a *+ Mező hozzáadása* gombbal. Ha betöltöd egy kolléga .XMP sablonját, a további mezői maguktól megjelennek. Csak IPTC/XMP szöveges mezők írhatók.
 
 **Dátum nyelve:** a szerkesztő jobb felső sarkában. Alapértelmezés: az alkalmazás nyelve.

@@ -59,6 +59,10 @@ MESICE = {
 }
 
 
+MESICE_AP = "Jan. Feb. March April May June July Aug. Sept. Oct. Nov. Dec.".split()
+DNY_EN = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+
+
 def datum_slovy(exif, jazyk="cs"):
     """'2026:12:08 09:08:04' -> '8. prosince 2026' (podle jazyka). Prázdné, když datum chybí."""
     m = re.match(r"(\d{4})[:-](\d{2})[:-](\d{2})", str(exif or ""))
@@ -67,6 +71,13 @@ def datum_slovy(exif, jazyk="cs"):
     r, mes, den = int(m.group(1)), int(m.group(2)), int(m.group(3))
     if not 1 <= mes <= 12:
         return ""
+    if jazyk == "ap":                    # styl agentury AP: „Thursday, Dec. 10, 2026“
+        import datetime as _dt
+        try:
+            den_tydne = DNY_EN[_dt.date(r, mes, den).weekday()]
+        except ValueError:
+            return ""
+        return f"{den_tydne}, {MESICE_AP[mes - 1]} {den}, {r}"
     nazev = MESICE.get(jazyk, MESICE["cs"])[mes - 1]
     if jazyk == "en":
         return f"{den} {nazev} {r}"

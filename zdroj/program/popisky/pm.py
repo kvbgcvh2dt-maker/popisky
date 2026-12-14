@@ -103,25 +103,54 @@ def _mesic_cislo(slovo):
     return None
 
 
-def _nahrad_data(popisek, datum):
+_MESICE_AP = r"Jan\.|Feb\.|Aug\.|Sept\.|Oct\.|Nov\.|Dec\.|March|April|May|June|July"
+_AP_ZKRATKY = {"jan": "January", "feb": "February", "aug": "August", "sept": "September", "oct": "October",
+               "nov": "November", "dec": "December"}
+
+
+def _jazyk_data(text):
+    """Podle zápisu data odhadne styl data (cs, sk, en, hu, ap)."""
+    t = text.lower()
+    if re.match(r"\d{4}\.", t):
+        return "hu"
+    if re.search(r"(jan|feb|aug|sept|oct|nov|dec)\.|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday),", t) or re.search(r"[a-z]+ \d{1,2}, \d{4}", t):
+        return "ap"
+    if re.search(_MESICE_EN.lower(), t):
+        return "en"
+    if re.search(_MESICE_HU, t):
+        return "hu"
+    if re.search("januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra", t):
+        return "sk"
+    return "cs"
+
+
+def _nahrad_data(popisek, datum, vrat_jazyk=False):
     """Datum v textu nahradí značkou %DATUM% – ale když je známé datum focení, jen to, které mu odpovídá.
     („V ZOO se 8. listopadu narodilo mládě…“ na fotce z 9. prosince zůstane, jak je.)"""
     df = _datum_foceni(datum)
+    nalezeno, styly = [], []
 
     def nahrad(m):
         d = m.groupdict()
+        if d["m"].lower().rstrip(".") in _AP_ZKRATKY:
+            d = dict(d, m=_AP_ZKRATKY[d["m"].lower().rstrip(".")])
         try:
             text = (int(d["r"]), _mesic_cislo(d["m"]), int(d["d"]))
         except (TypeError, ValueError):
             return m.group(0)
-        return "%DATUM%" if df is None or text == df else m.group(0)
-    vzory = (rf"\b(?P<d>\d{{1,2}})\.\s*(?P<m>{_MESICE})\s+(?P<r>\d{{4}})",
+        styly.append(_jazyk_data(m.group(0)))       # styl data se pozná i z data, které zůstane (třeba EPA)
+        if df is None or text == df:
+            nalezeno.append(styly[-1])
+            return "%DATUM%"
+        return m.group(0)
+    vzory = (rf"\b(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+)?(?P<m>{_MESICE_AP})\s+(?P<d>\d{{1,2}}),\s+(?P<r>\d{{4}})",
+             rf"\b(?P<d>\d{{1,2}})\.\s*(?P<m>{_MESICE})\s+(?P<r>\d{{4}})",
              rf"\b(?P<d>\d{{1,2}})\s+(?P<m>{_MESICE_EN})\s+(?P<r>\d{{4}})",
              rf"\b(?P<m>{_MESICE_EN})\s+(?P<d>\d{{1,2}}),?\s+(?P<r>\d{{4}})",
              rf"\b(?P<r>\d{{4}})\.\s*(?P<m>{_MESICE_HU})\s+(?P<d>\d{{1,2}})\.")
     for v in vzory:
         popisek = re.sub(v, nahrad, popisek, flags=re.I)
-    return popisek
+    return (popisek, (nalezeno or styly or [None])[0]) if vrat_jazyk else popisek
 
 
 def preved_popisek(popisek, datum=None):
@@ -144,7 +173,9 @@ def preved_popisek(popisek, datum=None):
         vysledek["spojka"] = _SPOJKY.get(uvod.lower(), "a")
         dvojtecka = ":" if m.group(1).endswith(":") else ""
         popisek = popisek[:m.start()] + f"[[{uvod}{dvojtecka} %JMENA%.]]" + popisek[m.end():]
-    popisek = _nahrad_data(popisek, datum)
+    popisek, jaz = _nahrad_data(popisek, datum, vrat_jazyk=True)
+    if jaz:
+        vysledek["jazyk"] = jaz
     vysledek["popisek"] = re.sub(r"\s{2,}", " ", popisek).strip()
     return vysledek
 

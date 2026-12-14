@@ -1,6 +1,7 @@
 """1.6.1: univerzální program – oblíbené hodnoty, rozpracovaný popisek, vlastní značky, čísla dresů jako volba,
 standardní skupiny, univerzální vzory (a výměna starých), export „Vše“, žádné osobní údaje v programu."""
 import json
+from pathlib import Path
 import re
 import shutil
 import urllib.error
@@ -278,3 +279,57 @@ def test_headline_nahore_a_se_znackami():
     finally:
         et.zavri()
     assert d["XMP-photoshop:Headline"] == d["IPTC:Headline"] == "Návštěva, Praha"
+
+
+SABLONY = Path(__file__).parent / "data_xmp"
+
+
+def test_sablony_agentur_ap_a_epa():
+    """Skutečné šablony z AP a EPA: agenturní pole se převezmou, jedinečná ID fotky nikdy, datum ve stylu agentury."""
+    from popisky import pm
+    from popisky.metadata import ExifTool
+    from popisky.zpracovani import Popisovac
+    et = ExifTool()
+    try:
+        ap = pm.import_sablony(SABLONY / "ap.XMP", et)
+        epa = pm.import_sablony(SABLONY / "epa.XMP", et)
+    finally:
+        et.zavri()
+    # AP: datum „Thursday, Dec. 10, 2026“ = den focení → značka, styl AP; jedinečná ID ani rozpadlé struktury ne
+    assert "%DATUM%" in ap["popisek"] and "Dec. 10" not in ap["popisek"] and ap["jazyk"] == "ap"
+    assert "in %MESTO%, Czech Republic" in ap["popisek"]
+    assert set(ap["dalsi"]) == {"XMP-photoshop:Category", "XMP-photoshop:AuthorsPosition", "XMP-photoshop:Credit",
+                                "XMP-photoshop:CaptionWriter", "XMP-photoshop:Headline", "XMP-photoshop:TransmissionReference", "XMP-dc:Title"}
+    assert ap["pole"]["prava"].startswith("Copyright 2026 The Associated Press")
+    # EPA: datum v textu není dnem focení (starší šablona) → zůstane, ale styl data se pozná
+    assert epa["jazyk"] == "en" and epa["dalsi"]["XMP-photoshop:SupplementalCategories"] == "DIPLOMACY"
+    assert epa["dalsi"]["XMP-iptcCore:CountryCode"] == "CZE" and epa["dalsi"]["XMP-dc:Title"] == "CZECH REPUBLIC SLOVAKIA DIPLOMACY"
+    # zápis do fotky
+    dalsi = dict(ap["dalsi"], **{"XMP-photoshop:SupplementalCategories": "DIPLOMACY, POLITICS", "XMP-iptcCore:CountryCode": "CZE",
+                                 "XMP-plus:ImageSupplierImageID": "be4d6d54", "XMP-iptcExt:RegistryItemID": "x"})
+    a = akce("AP", popisek=ap["popisek"], dalsi=dalsi, jazyk="ap", mesto="Prague")
+    assert "XMP-plus:ImageSupplierImageID" not in N.nacti_akci(N.AKCE / "AP.txt").dalsi
+    do_vstupu(DATA / "biden.jpg")
+    et = ExifTool()
+    try:
+        et.spust("-overwrite_original", "-DateTimeOriginal=2026:12:10 18:21:33", str(N.VSTUP / "biden.jpg"))
+    finally:
+        et.zavri()
+    p = Popisovac(N.nacti_akci(N.AKCE / "AP.txt"), hlaseni=lambda *_: None, na_miste=True)
+    try:
+        v = p.zpracuj(N.VSTUP / "biden.jpg")
+    finally:
+        p.zavri()
+    assert "meet in Prague, Czech Republic, Thursday, Dec. 10, 2026. (AP Photo" in v["popisek"], v["popisek"]
+    et = ExifTool()
+    try:
+        d = json.loads(et.spust("-j", "-G1", "-XMP-photoshop:all", "-IPTC:all", "-XMP-plus:all", "-XMP-iptcExt:all", "-XMP-iptcCore:CountryCode",
+                                str(N.VSTUP / "biden.jpg")))[0]
+    finally:
+        et.zavri()
+    assert d["XMP-photoshop:Credit"] == d["IPTC:Credit"] == "AP Photo/Jan Fotograf"
+    assert d["XMP-photoshop:CaptionWriter"] == "PJ" and d["IPTC:Writer-Editor"] == "PJ"
+    assert d["XMP-photoshop:TransmissionReference"] == "PDJ103" == d["IPTC:OriginalTransmissionReference"]
+    assert d["XMP-photoshop:SupplementalCategories"] == ["DIPLOMACY", "POLITICS"] == d["IPTC:SupplementalCategories"]
+    assert d["XMP-iptcCore:CountryCode"] == "CZE" and d["IPTC:By-lineTitle"] == "STF"
+    assert not any("ImageSupplierImageID" in k or "Registry" in k for k in d)

@@ -104,6 +104,8 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured:
 
 **Photo fields** (as in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions**. Empty fields leave the photo unchanged. Empty author, copyright and source are taken from *My details*.
 
+**Agency fields** (AP, EPA, Reuters…) are permanent in Photo fields, ordered like in Photo Mechanic: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Category, Supplemental Categories (comma-separated) and Country Code. They fill in from an agency template; unique IDs of a specific photo (AP Item Id etc.) are never copied. Date style **English AP** writes “Thursday, Dec. 10, 2026”, **English** “10 December 2026” (EPA).
+
 **More fields:** if you use extra Photo Mechanic fields (Headline, Sublocation, Job ID, Credit…), add them with *+ Add field*. When you load a colleague's .XMP template (*Load caption from PM*), their extra fields appear automatically. Only IPTC/XMP text fields can be written.
 
 **Date language:** top right of the editor – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.

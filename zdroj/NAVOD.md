@@ -104,6 +104,8 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 **Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
 
+**Agenturní pole** (AP, EPA, Reuters…) jsou v Údajích do fotky stálá a seřazená jako v Photo Mechanicu: Pozice autora (Creator's Job Title), Credit, Autor popisku (Caption Writer), Title / Object Name, Job ID (Transmission Reference), Kategorie, Doplňkové kategorie (oddělené čárkou) a Kód země. Při načtení šablony agentury se vyplní sama; jedinečná ID konkrétní fotky (AP Item Id apod.) se nikdy nepřebírají. Styl data **English AP** píše „Thursday, Dec. 10, 2026“, **English** „10 December 2026“ (EPA).
+
 **Další pole:** používáš-li v Photo Mechanicu další kolonky (Headline, Sublocation, Job ID, Credit…), přidáš je tlačítkem *+ Přidat pole*. Když načteš šablonu .XMP kolegy (*Načíst popisek z PM*), jeho další pole se doplní sama. Zapisovat jde jen textová pole IPTC/XMP.
 
 **Jazyk data:** vpravo nahoře v editoru – „8. prosince 2026“, „8 December 2026“, „2026. december 8.“… Výchozí je jazyk aplikace.

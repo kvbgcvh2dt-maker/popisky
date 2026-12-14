@@ -943,7 +943,7 @@ class Handler(BaseHTTPRequestHandler):
                            tymy=[(t["klub"], t.get("barva", "")) for t in d.get("tymy", []) if t.get("klub")],
                            klicova_slova=d.get("klicova_slova", []),
                            prepsat_popisek=bool(d.get("prepsat_popisek", True)),
-                           jazyk=str(d.get("jazyk") or "") if str(d.get("jazyk") or "") in ("cs", "sk", "en", "hu") else "",
+                           jazyk=str(d.get("jazyk") or "") if str(d.get("jazyk") or "") in ("cs", "sk", "en", "hu", "ap") else "",
                            dalsi=_dalsi_z_pozadavku(d), dresy=bool(d.get("dresy")),
                            **{k: str((d.get("pole") or {}).get(k, "")).strip() for k in
                               ("mesto", "kraj", "zeme", "zdroj", "autor", "prava", "nalehavost", "instrukce")})

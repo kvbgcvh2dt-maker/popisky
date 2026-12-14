@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.6.4",
+  "datum": "2026-12-14",
+  "poznamky": {
+   "cs": "• Agenturní pole (AP, EPA…) jsou v Údajích do fotky stálá: pozice autora, Credit, autor popisku (Caption Writer), Title / Object Name, Job ID, kategorie a doplňkové kategorie, kód země. Seřazená jako v Photo Mechanicu, zapisují se do XMP i IPTC.\n• Šablony agentur: jedinečná ID fotky (AP Item Id, ImageSupplierImageID…) se nikdy nepřeberou, aby se stejné ID nezapsalo do všech fotek.\n• Nový styl data AP: „Thursday, Dec. 10, 2026“ – při načtení šablony AP ho program pozná sám (EPA: „10 December 2026“).\n• Doplňkové kategorie oddělené čárkou se zapíšou jako samostatné položky.",
+   "en": "• Agency fields (AP, EPA…) are now permanent in Photo fields: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID, Category, Supplemental Categories, Country Code – written to XMP and IPTC.\n• Agency templates: unique photo IDs (AP Item Id…) are never copied.\n• New AP date style “Thursday, Dec. 10, 2026”, detected automatically from AP templates.\n• Comma-separated supplemental categories are written as separate items.",
+   "sk": "• Agentúrne polia (AP, EPA…) sú stále: Credit, Caption Writer, Title, Job ID, kategórie, kód krajiny.\n• Jedinečné ID fotky sa zo šablón nepreberajú.\n• Nový štýl dátumu AP.",
+   "hu": "• Az ügynökségi mezők (AP, EPA…) állandók: Credit, Caption Writer, Title, Job ID, kategóriák, országkód.\n• A fotó egyedi azonosítói nem kerülnek át a sablonokból.\n• Új AP dátumstílus."
+  }
+ },
+ {
   "verze": "1.6.3",
   "datum": "2026-12-14",
   "poznamky": {

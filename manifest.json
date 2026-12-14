@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.6.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.3.zip",
-  "sha256": "76b5a58921cd7d3fd6670e5ea7b8cec4c349603ccfddd47cb99a3cd37fc45f1d",
-  "velikost": 404912,
+  "verze": "1.6.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.6.4.zip",
+  "sha256": "0e53eddc7d3b9f7b6189a4779b600ebe03a257d0b3e04d1639d15abc37ded184",
+  "velikost": 408545,
   "poznamky": {
-   "cs": "• Upravit popisek: nové pole Headline (titulek) nahoře nad textem popisku – může obsahovat i <MESTO>, <DATUM> a <JMENA>; text popisku se jmenuje Description / Caption. Údaje do fotky jsou seřazené jako v Photo Mechanicu.\n• Načtení popisku z Photo Mechanicu: datum v textu se nahradí značkou jen tehdy, když odpovídá dni focení (třeba „mládě se narodilo 8. listopadu“ zůstane, jak je).\n• Databáze: za počtem osob je vidět, kdy byla databáze naposledy synchronizovaná; během synchronizace se točí ukazatel (i vlevo dole). Kliknutím synchronizuješ hned a nové osoby od kolegů se v seznamu objeví samy.\n• Aktualizace: aplikace hledá novou verzi každých pár hodin (i když je celý den zapnutá), ne jen jednou denně.\n• Statistiky: po aktualizaci se hned ukáže správná verze (dřív ještě pár hodin visela předchozí se štítkem „starší“).",
-   "en": "• Edit caption: new Headline field at the top above the caption text (may contain <MESTO>, <DATUM>, <JMENA>); photo fields ordered like in Photo Mechanic.\n• Loading a caption from Photo Mechanic: a date in the text is replaced by the placeholder only when it matches the shooting date.\n• Database: shows when it was last synced; a spinner turns while syncing. Click to sync now; new people from colleagues appear automatically.\n• Updates: the app looks for a new version every few hours (also while running).\n• Statistics: the correct version shows right after updating.",
-   "sk": "• Upraviť popis: nové pole Headline nad textom popisu; polia zoradené ako v Photo Mechanicu.\n• Načítanie popisu z Photo Mechanicu: dátum v texte sa nahradí značkou len vtedy, keď zodpovedá dňu fotenia.\n• Databáza: ukazuje, kedy bola naposledy synchronizovaná, a počas synchronizácie sa točí ukazovateľ.\n• Aktualizácie: aplikácia hľadá novú verziu každých pár hodín.\n• Štatistiky: po aktualizácii sa hneď ukáže správna verzia.",
-   "hu": "• Képaláírás szerkesztése: új Headline mező a szöveg fölött; a mezők a Photo Mechanic sorrendjében.\n• Képaláírás betöltése a Photo Mechanicből: a szövegben lévő dátum csak akkor lesz jelölő, ha megegyezik a fotózás napjával.\n• Adatbázis: mutatja az utolsó szinkronizálás idejét, szinkronizálás közben forgó jelző.\n• Frissítések: az alkalmazás néhány óránként keres új verziót.\n• Statisztika: frissítés után azonnal a helyes verzió látszik."
+   "cs": "• Agenturní pole (AP, EPA…) jsou v Údajích do fotky stálá: pozice autora, Credit, autor popisku (Caption Writer), Title / Object Name, Job ID, kategorie a doplňkové kategorie, kód země. Seřazená jako v Photo Mechanicu, zapisují se do XMP i IPTC.\n• Šablony agentur: jedinečná ID fotky (AP Item Id, ImageSupplierImageID…) se nikdy nepřeberou, aby se stejné ID nezapsalo do všech fotek.\n• Nový styl data AP: „Thursday, Dec. 10, 2026“ – při načtení šablony AP ho program pozná sám (EPA: „10 December 2026“).\n• Doplňkové kategorie oddělené čárkou se zapíšou jako samostatné položky.",
+   "en": "• Agency fields (AP, EPA…) are now permanent in Photo fields: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID, Category, Supplemental Categories, Country Code – written to XMP and IPTC.\n• Agency templates: unique photo IDs (AP Item Id…) are never copied.\n• New AP date style “Thursday, Dec. 10, 2026”, detected automatically from AP templates.\n• Comma-separated supplemental categories are written as separate items.",
+   "sk": "• Agentúrne polia (AP, EPA…) sú stále: Credit, Caption Writer, Title, Job ID, kategórie, kód krajiny.\n• Jedinečné ID fotky sa zo šablón nepreberajú.\n• Nový štýl dátumu AP.",
+   "hu": "• Az ügynökségi mezők (AP, EPA…) állandók: Credit, Caption Writer, Title, Job ID, kategóriák, országkód.\n• A fotó egyedi azonosítói nem kerülnek át a sablonokból.\n• Új AP dátumstílus."
   }
  },
  "vydano": "2026-12-14",
  "historie": [
+  {
+   "verze": "1.6.4",
+   "datum": "2026-12-14",
+   "poznamky": {
+    "cs": "• Agenturní pole (AP, EPA…) jsou v Údajích do fotky stálá: pozice autora, Credit, autor popisku (Caption Writer), Title / Object Name, Job ID, kategorie a doplňkové kategorie, kód země. Seřazená jako v Photo Mechanicu, zapisují se do XMP i IPTC.\n• Šablony agentur: jedinečná ID fotky (AP Item Id, ImageSupplierImageID…) se nikdy nepřeberou, aby se stejné ID nezapsalo do všech fotek.\n• Nový styl data AP: „Thursday, Dec. 10, 2026“ – při načtení šablony AP ho program pozná sám (EPA: „10 December 2026“).\n• Doplňkové kategorie oddělené čárkou se zapíšou jako samostatné položky.",
+    "en": "• Agency fields (AP, EPA…) are now permanent in Photo fields: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID, Category, Supplemental Categories, Country Code – written to XMP and IPTC.\n• Agency templates: unique photo IDs (AP Item Id…) are never copied.\n• New AP date style “Thursday, Dec. 10, 2026”, detected automatically from AP templates.\n• Comma-separated supplemental categories are written as separate items.",
+    "sk": "• Agentúrne polia (AP, EPA…) sú stále: Credit, Caption Writer, Title, Job ID, kategórie, kód krajiny.\n• Jedinečné ID fotky sa zo šablón nepreberajú.\n• Nový štýl dátumu AP.",
+    "hu": "• Az ügynökségi mezők (AP, EPA…) állandók: Credit, Caption Writer, Title, Job ID, kategóriák, országkód.\n• A fotó egyedi azonosítói nem kerülnek át a sablonokból.\n• Új AP dátumstílus."
+   }
+  },
   {
    "verze": "1.6.3",
    "datum": "2026-12-14",
@@ -147,5 +157,5 @@
    }
   }
  ],
- "podpis": "GtqweAKk7eDc/UhheEBZtIAajCz7NfOCiaJ9hE3JuNS4R4AeJSEaDyhyi5ZyORD3rP61p31KgcMa++o0RJG3DA=="
+ "podpis": "M74SUMKzlQxKDX8BwZtBbmZopQdD3Ytkv+Svm/bOWM6uazzITAxPD53IMaHTTEbxAqS0K54mVHvyy4RG50yjBQ=="
 }

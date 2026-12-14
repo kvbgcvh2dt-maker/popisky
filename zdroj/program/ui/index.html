@@ -432,7 +432,7 @@ nav a .badge.on{display:block}
         <div class="row" style="justify-content:flex-end;margin-bottom:-6px"><label class="hint" style="margin:0" data-t="znacky_lbl"></label>
           <select id="aZnacky" style="width:auto;min-width:150px" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option><option value="*" data-t="znacky_vlastni"></option></select>
           <label class="hint" style="margin:0 0 0 12px" data-t="jazyk_data_lbl"></label>
-          <select id="aJazyk" style="width:auto;min-width:150px" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English</option><option value="hu">Magyar</option></select></div>
+          <select id="aJazyk" style="width:auto;min-width:150px" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English – 10 December 2026</option><option value="ap">English AP – Thursday, Dec. 10, 2026</option><option value="hu">Magyar</option></select></div>
         <label class="f" data-t="a_nazev"></label>
         <input type="text" id="aNazev" data-tp="a_nazev_ph">
         <label class="f" data-t="f_headline"></label>
@@ -480,11 +480,19 @@ nav a .badge.on{display:block}
         <input type="text" id="aSlova" data-tp="ph_slova">
         <div class="grid2" style="gap:0 14px">
           <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
+          <div><label class="f" data-t="f_pozice"></label><input type="text" id="pPozice" data-tp="ph_pozice"></div>
           <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
+          <div><label class="f" data-t="f_credit"></label><input type="text" id="pCredit" data-tp="ph_credit"></div>
+          <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
+          <div><label class="f" data-t="f_pisatel"></label><input type="text" id="pPisatel" data-tp="ph_pisatel"></div>
+          <div><label class="f" data-t="f_title"></label><input type="text" id="pTitle" data-tp="ph_title"></div>
+          <div><label class="f" data-t="f_jobid"></label><input type="text" id="pJobId" data-tp="ph_jobid"></div>
+          <div><label class="f" data-t="f_kategorie"></label><input type="text" id="pKategorie" data-tp="ph_kategorie"></div>
+          <div><label class="f" data-t="f_doplnkat"></label><input type="text" id="pDoplnKat" data-tp="ph_doplnkat"></div>
           <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
           <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
           <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
-          <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
+          <div><label class="f" data-t="f_kodzeme"></label><input type="text" id="pKodZeme" data-tp="ph_kodzeme"></div>
           <div><label class="f" data-t="f_nalehavost"></label><select id="pNal"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
         </div>
         <label class="f" data-t="f_instrukce"></label>
@@ -1033,7 +1041,7 @@ misto_ok:["Nic zbytečného tu není.", "Nothing unnecessary here.", "Nič zbyto
 misto_uvolneno:["Uvolněno {m}.", "Freed {m}.", "Uvoľnené {m}.", "Felszabadítva: {m}."],
 otevrit_zalohy:["Otevřít zálohy", "Open backups", "Otvoriť zálohy", "Mentések megnyitása"],
 f_dalsi:["Další pole", "More fields", "Ďalšie polia", "További mezők"],
-dalsi_hint:["Pole, která používáš v Photo Mechanicu navíc (Headline, Sublocation, Job ID…). Když načteš šablonu .XMP kolegy, jeho další pole se sem doplní sama. Prázdná pole se nezapisují.", "Extra fields you use in Photo Mechanic (Headline, Sublocation, Job ID…). When you load a colleague's .XMP template, their extra fields appear here automatically. Empty fields are not written.", "Polia, ktoré v Photo Mechanicu používaš navyše (Headline, Sublocation, Job ID…). Keď načítaš šablónu .XMP kolegu, jeho ďalšie polia sa sem doplnia samy. Prázdne polia sa nezapisujú.", "A Photo Mechanicben használt további mezők (Headline, Sublocation, Job ID…). Ha betöltöd egy kolléga .XMP sablonját, a további mezői maguktól megjelennek itt. Az üres mezők nem íródnak be."],
+dalsi_hint:["Další pole, která používáš v Photo Mechanicu (Sublocation, Event, Usage Terms…). Když načteš šablonu .XMP kolegy, jeho další pole se sem doplní sama. Jedinečná ID fotky (např. AP Item Id) se z šablon nikdy nepřebírají. Prázdná pole se nezapisují.", "Other Photo Mechanic fields (Sublocation, Event, Usage Terms…). When you load a colleague's .XMP template, their fields appear here. Unique photo IDs (e.g. AP Item Id) are never taken from templates. Empty fields are not written.", "Ďalšie polia z Photo Mechanicu (Sublocation, Event…). Jedinečné ID fotky (napr. AP Item Id) sa zo šablón nikdy nepreberajú.", "További Photo Mechanic mezők (Sublocation, Event…). A fotó egyedi azonosítóit (pl. AP Item Id) a sablonokból sosem veszi át."],
 pridat_pole:["+ Přidat pole", "+ Add field", "+ Pridať pole", "+ Mező hozzáadása"],
 pole_vlastni:["Jiné pole (podle názvu v exiftoolu)…", "Other field (exiftool name)…", "Iné pole (podľa názvu v exiftoole)…", "Más mező (exiftool név szerint)…"],
 pole_vlastni_hint:["Napiš název pole tak, jak ho zná exiftool, např. XMP-photoshop:Headline nebo XMP-iptcCore:Location. Povolená jsou jen textová pole IPTC/XMP.", "Type the field name as exiftool knows it, e.g. XMP-photoshop:Headline or XMP-iptcCore:Location. Only IPTC/XMP text fields are allowed.", "Napíš názov poľa tak, ako ho pozná exiftool, napr. XMP-photoshop:Headline. Povolené sú len textové polia IPTC/XMP.", "Írd be a mező exiftool szerinti nevét, pl. XMP-photoshop:Headline. Csak IPTC/XMP szöveges mezők engedélyezettek."],
@@ -1182,6 +1190,22 @@ db_sync_chyba:["synchronizace selhala – klikni pro nový pokus", "sync failed 
 db_sync_nikdy:["zatím nesynchronizováno – klikni pro synchronizaci", "not synced yet – click to sync", "zatiaľ nesynchronizované", "még nincs szinkronizálva"],
 f_headline:["Headline (titulek)", "Headline", "Headline (titulok)", "Headline (cím)"],
 ph_headline:["např. Otevření nové haly, %MESTO% – nepovinné", "e.g. Opening of the new hall, %MESTO% – optional", "napr. Otvorenie novej haly – nepovinné", "pl. Az új csarnok megnyitása – nem kötelező"],
+f_pozice:["Pozice autora (Creator's Job Title)", "Creator's Job Title", "Pozícia autora (Creator's Job Title)", "Szerző beosztása (Creator's Job Title)"],
+f_credit:["Credit (Credit Line)", "Credit Line", "Credit (Credit Line)", "Credit (Credit Line)"],
+f_pisatel:["Autor popisku (Caption Writer)", "Caption Writer", "Autor popisu (Caption Writer)", "Képaláírás írója (Caption Writer)"],
+f_title:["Title / Object Name", "Title / Object Name", "Title / Object Name", "Title / Object Name"],
+f_jobid:["Job ID (Transmission Reference)", "Job ID (Transmission Reference)", "Job ID (Transmission Reference)", "Job ID (Transmission Reference)"],
+f_kategorie:["Kategorie (Category)", "Category", "Kategória (Category)", "Kategória (Category)"],
+f_doplnkat:["Doplňkové kategorie (Supplemental Categories)", "Supplemental Categories", "Doplnkové kategórie (Supplemental Categories)", "Kiegészítő kategóriák (Supplemental Categories)"],
+f_kodzeme:["Kód země (Country Code)", "Country Code", "Kód krajiny (Country Code)", "Országkód (Country Code)"],
+ph_pozice:["např. STF, Staff, Stringer", "e.g. STF, Staff, Stringer", "napr. STF, Staff", "pl. STF, Staff"],
+ph_credit:["např. AP Photo/Jméno Příjmení", "e.g. AP Photo/First Last", "napr. AP Photo/Meno Priezvisko", "pl. AP Photo/Név"],
+ph_pisatel:["iniciály, např. PJ", "initials, e.g. PJ", "iniciály, napr. PJ", "monogram, pl. PJ"],
+ph_title:["např. Czech Republic Prague", "e.g. Czech Republic Prague", "napr. Czech Republic Prague", "pl. Czech Republic Prague"],
+ph_jobid:["např. PDJ103", "e.g. PDJ103", "napr. PDJ103", "pl. PDJ103"],
+ph_kategorie:["např. I, POL, SPO", "e.g. I, POL, SPO", "napr. I, POL, SPO", "pl. I, POL, SPO"],
+ph_doplnkat:["oddělené čárkou, např. DIPLOMACY", "comma-separated, e.g. DIPLOMACY", "oddelené čiarkou", "vesszővel elválasztva"],
+ph_kodzeme:["např. CZE", "e.g. CZE", "napr. SVK", "pl. HUN"],
 zavrit:["Zavřít","Close","Zavrieť","Bezárás"],
 h_sync:["Sdílená databáze s kolegy (soukromý GitHub)","Shared database with colleagues (private GitHub)","Zdieľaná databáza s kolegami (súkromný GitHub)","Közös adatbázis a kollégákkal (privát GitHub)"],
 sync_hint:["Každý kolega nahrává své tváře do společného soukromého repozitáře a program si od ostatních sám stahuje, co přibylo. Nic se nepřepisuje – databáze se jen doplňují. Do veřejného repozitáře program nic nenahraje.","Each colleague uploads their faces to a shared private repository and the app downloads what others have added. Nothing is overwritten – databases only complement each other. The app never uploads to a public repository.","Každý kolega nahráva svoje tváre do spoločného súkromného repozitára a program si od ostatných sám sťahuje, čo pribudlo. Nič sa neprepisuje – databázy sa len dopĺňajú. Do verejného repozitára program nič nenahrá.","Minden kolléga feltölti az arcait a közös privát tárolóba, a program pedig magától letölti, ami a többiektől érkezett. Semmi sem íródik felül – az adatbázisok csak kiegészülnek. Nyilvános tárolóba a program semmit nem tölt fel."],
@@ -1551,7 +1575,7 @@ function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new
   $("#aSkupiny").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{if(c.dataset.s==="vše"){$("#aSkupiny").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c))}
     else{c.classList.toggle("on");$('#aSkupiny .chip[data-s="vše"]').classList.toggle("on",!$("#aSkupiny").querySelector('.chip.on:not([data-s="vše"])'))}});
   const pl=a.pole||{}; [["pMesto","mesto"],["pKraj","kraj"],["pZeme","zeme"],["pZdroj","zdroj"],["pAutor","autor"],["pPrava","prava"],["pNal","nalehavost"],["pInstr","instrukce"]].forEach(([id,k])=>$("#"+id).value=pl[k]||"");
-  $("#aJazyk").value=a.jazyk||""; const dl={...(a.dalsi||{})}; $("#aHeadline").value=zobrazZnacky(dl[HEADLINE]||""); delete dl[HEADLINE]; dalsiDoFormulare(dl);
+  $("#aJazyk").value=a.jazyk||""; Object.values(STALA_POLE).forEach(id=>$("#"+id).value=""); dalsiDoFormulare(a.dalsi);
   $("#aDresy").checked=a.dresy??((a.tymy||[]).length>0);
   mojeDoFormulare();
   $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; dresyZmena(false);
@@ -1605,7 +1629,7 @@ function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$(
     .map(([j,p,k,c,s])=>f.replace("{jmeno}",j).replace("{popis}",p).replace("{klub}",k).replace("{cislo}",c).replace("{strana}",s));
   const txt=(z?z+" ":"")+jm.join(` ${sp} `); let p=naVnitrni($("#aPopisek").value)||"%JMENA%";
   const hl=($("#aHeadline").value||"").trim();
-  const jz=$("#aJazyk").value, dat=jz&&L.datum_ukazka?L.datum_ukazka[LI[jz]]:t("datum_ukazka");
+  const jz=$("#aJazyk").value, dat=jz==="ap"?"Tuesday, Dec. 8, 2026":(jz&&L.datum_ukazka&&LI[jz]!==undefined?L.datum_ukazka[LI[jz]]:t("datum_ukazka"));
   p=esc(p).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`)
     .replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
   const h=esc(naVnitrni(hl)).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
@@ -1626,7 +1650,7 @@ async function importPopisek(inp){const f0=inp.files[0];inp.value="";if(!f0)retu
   if(r.popisek)$("#aPopisek").value=zobrazZnacky(r.popisek); if(r.klicova_slova.length)$("#aSlova").value=r.klicova_slova.join(", ");
   if(r.format_jmena)formatyVyber(r.format_jmena); if(r.zleva)$("#aZleva").value=r.zleva;
   const pl=r.pole||{}; [["pMesto","mesto"],["pKraj","kraj"],["pZeme","zeme"],["pZdroj","zdroj"],["pAutor","autor"],["pPrava","prava"],["pNal","nalehavost"],["pInstr","instrukce"]].forEach(([id,k])=>{if(pl[k])$("#"+id).value=pl[k]});
-  const nd=Object.keys(r.dalsi||{}).length; if(nd)dalsiDoFormulare(r.dalsi,true);
+  const nd=Object.keys(r.dalsi||{}).length; if(nd)dalsiDoFormulare(r.dalsi,true); if(r.jazyk)$("#aJazyk").value=r.jazyk;
   if(!$("#aNazev").value)$("#aNazev").value=f.nazev.replace(/\.[^.]+$/,""); nahled();
   toast((r.popisek&&!r.popisek.includes("%JMENA%")?t("nacteno_dopln"):t("popisek_nacten"))+(nd?" "+t("dalsi_nacteno",{n:nd}):""))}catch(e){toast(e.message)}}
 async function exportPopisek(){if(!$("#aNazev").value.trim()){toast(t("zadej_nazev"));return}
@@ -2147,17 +2171,20 @@ function dalsiRadek(tag,hod){const d=document.createElement("div"); d.className=
   d.innerHTML=`<label title="${esc(tag)}">${esc(DALSI_ZNAME[tag]||tag.split(":")[1])}</label><input type="text"><div class="x" title="${t("odebrat")}">✕</div>`;
   d.querySelector("input").value=hod||""; d.querySelector(".x").onclick=()=>{d.remove();dalsiVyber()}; $("#aDalsi").appendChild(d)}
 function dalsiVyber(){const uz=new Set([...$("#aDalsi").children].map(d=>d.dataset.tag));
-  $("#aDalsiVyber").innerHTML=Object.entries(DALSI_ZNAME).filter(([k])=>!uz.has(k)&&k!==HEADLINE).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")+`<option value="*">${t("pole_vlastni")}</option>`}
+  $("#aDalsiVyber").innerHTML=Object.entries(DALSI_ZNAME).filter(([k])=>!uz.has(k)&&!STALA_POLE[k]).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")+`<option value="*">${t("pole_vlastni")}</option>`}
 async function pridejDalsiPole(){let tag=$("#aDalsiVyber").value;
-  if(tag===HEADLINE){$("#aHeadline").focus();return}
+  if(STALA_POLE[tag]){$("#"+STALA_POLE[tag]).focus();return}
   if(tag==="*"){tag=await dialog(`<h2>${t("pole_vlastni")}</h2><p class="hint">${t("pole_vlastni_hint")}</p><input type="text" id="dlgTag" placeholder="XMP-photoshop:Headline">`,
       ["|",{t:t("zrusit"),v:""},{t:t("pridat_pole"),cls:"pri",v:"*"}]); if(tag!=="*")return; tag=($("#dlgTag").value||"").trim();
     if(!TAG_RE.test(tag)){toast(t("pole_neplatne"));return}}
   if(!tag||[...$("#aDalsi").children].some(d=>d.dataset.tag===tag))return; dalsiRadek(tag,""); dalsiVyber(); $("#aDalsi").lastChild.querySelector("input").focus()}
 const HEADLINE="XMP-photoshop:Headline";
-function dalsiZFormulare(){const o={}; const h=naVnitrni($("#aHeadline").value.trim()); if(h)o[HEADLINE]=h; [...$("#aDalsi").children].forEach(d=>{const v=d.querySelector("input").value.trim(); if(v)o[d.dataset.tag]=v}); return o}
+const STALA_POLE={"XMP-photoshop:Headline":"aHeadline","XMP-photoshop:AuthorsPosition":"pPozice","XMP-photoshop:Credit":"pCredit",
+  "XMP-photoshop:CaptionWriter":"pPisatel","XMP-dc:Title":"pTitle","XMP-photoshop:TransmissionReference":"pJobId","XMP-photoshop:Category":"pKategorie",
+  "XMP-photoshop:SupplementalCategories":"pDoplnKat","XMP-iptcCore:CountryCode":"pKodZeme"};
+function dalsiZFormulare(){const o={}; Object.entries(STALA_POLE).forEach(([tag,id])=>{const v=naVnitrni($("#"+id).value.trim()); if(v)o[tag]=v}); [...$("#aDalsi").children].forEach(d=>{const v=d.querySelector("input").value.trim(); if(v)o[d.dataset.tag]=v}); return o}
 function dalsiDoFormulare(obj,jenDoplnit){if(!jenDoplnit)$("#aDalsi").innerHTML="";
-  obj={...(obj||{})}; if(obj[HEADLINE]!==undefined){$("#aHeadline").value=zobrazZnacky(obj[HEADLINE]); delete obj[HEADLINE]}
+  obj={...(obj||{})}; Object.entries(STALA_POLE).forEach(([tag,id])=>{if(obj[tag]!==undefined){$("#"+id).value=zobrazZnacky(obj[tag]); delete obj[tag]}});
   Object.entries(obj||{}).forEach(([k,v])=>{const ex=[...$("#aDalsi").children].find(d=>d.dataset.tag===k); if(ex)ex.querySelector("input").value=v; else dalsiRadek(k,v)}); dalsiVyber()}
 
 // =================================================================== UČENÍ

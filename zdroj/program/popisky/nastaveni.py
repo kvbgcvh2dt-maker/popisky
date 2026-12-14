@@ -211,7 +211,7 @@ def nacti_akci(cesta: Path) -> Akce:
     for klic, atr in POLE_AKCE.items():
         setattr(a, atr, text(klic))
     a.dresy = text("CISLA_DRESU").lower() in ("ano", "a", "yes", "1", "true")
-    if text("JAZYK").lower() in ("cs", "sk", "en", "hu"):
+    if text("JAZYK").lower() in ("cs", "sk", "en", "hu", "ap"):
         a.jazyk = text("JAZYK").lower()
     from .metadata import platny_tag
     for r in obsah.get("DALSI_POLE", []):

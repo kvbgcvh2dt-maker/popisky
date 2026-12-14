@@ -1,0 +1,40 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="XMP Core 6.0.0">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"
+    xmlns:photomechanic="http://ns.camerabits.com/photomechanic/1.0/"
+   photoshop:City="Praha"
+   photoshop:Country="Česká republika"
+   photoshop:Headline="Mládě hrocha, ZOO Praha"
+   photoshop:DateCreated="2026-12-09T10:50:59+01:00"
+   xmp:CreateDate="2026-12-09T10:50:59+01:00"
+   plus:DataMining="http://ns.useplus.org/ldf/vocab/DMI-UNSPECIFIED"
+   photomechanic:Prefs="-1:-1:-1:-00001"
+   photomechanic:PMVersion="2026.6.9175">
+   <dc:subject>
+    <rdf:Bag>
+     <rdf:li>ZOO</rdf:li>
+     <rdf:li>zoologická zahrada</rdf:li>
+     <rdf:li>hroch</rdf:li>
+     <rdf:li>Hroch obojživelný</rdf:li>
+     <rdf:li>mládě</rdf:li>
+     <rdf:li>kopytník</rdf:li>
+     <rdf:li>hroše</rdf:li>
+    </rdf:Bag>
+   </dc:subject>
+   <dc:description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">V pražské ZOO se 8. listopadu 2026 narodilo mládě hrocha. Na snímku z 9. prosince je Hroch obojživelný ve svém vnitřním výběhu.</rdf:li>
+    </rdf:Alt>
+   </dc:description>
+   <dc:creator>
+    <rdf:Seq>
+     <rdf:li>Petr Fotograf</rdf:li>
+    </rdf:Seq>
+   </dc:creator>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

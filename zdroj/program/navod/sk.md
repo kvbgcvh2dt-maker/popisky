@@ -104,6 +104,8 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions** (pokyny pre redakciu). Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 
+**Agentúrne polia** (AP, EPA…) sú v Údajoch do fotky stále: Pozícia autora, Credit, Autor popisu (Caption Writer), Title, Job ID, Kategória, Doplnkové kategórie a Kód krajiny. Jedinečné ID fotky sa zo šablón nepreberajú. Štýl dátumu **English AP** = „Thursday, Dec. 10, 2026“.
+
 **Ďalšie polia:** ak v Photo Mechanicu používaš ďalšie kolónky (Headline, Sublocation, Job ID, Credit…), pridáš ich tlačidlom *+ Pridať pole*. Keď načítaš šablónu .XMP kolegu (*Načítať popis z PM*), jeho ďalšie polia sa doplnia samy. Zapisovať sa dajú len textové polia IPTC/XMP.
 
 **Jazyk dátumu:** vpravo hore v editore. Predvolený je jazyk aplikácie.

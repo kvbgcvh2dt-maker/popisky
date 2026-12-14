@@ -36,6 +36,7 @@ POLE = {
 # ---------------------------------------------------------------- další pole z šablon PM
 # Zapisovat se smí jen textová pole IPTC v XMP – nikdy systémová (FileName, Directory…) ani EXIF.
 import re as _re
+import re
 _SKUPINY_DALSI = ("photoshop", "iptcCore", "iptcExt", "dc", "xmpRights", "plus")
 _TAG_RE = _re.compile(r"^XMP-(" + "|".join(_SKUPINY_DALSI) + r"):([A-Za-z][A-Za-z0-9]{0,62})$")
 # pole, která program plní sám (nesmí se zdvojit)
@@ -63,8 +64,17 @@ DALSI_ZNAME = {
 }
 
 
+# jedinečné identifikátory konkrétní fotky (AP Item Id, GUID…) se do šablony nikdy nepřebírají –
+# stejné ID ve všech fotkách by agenturám rozbilo jejich systém
+JEDINECNE = re.compile(r"(ImageID|ImageGUID|DigitalImageGUID|ImageUniqueID|DocumentID|InstanceID|Registry|ImageSupplierID"
+                       r"|ImageCreatorImageID|CopyrightOwnerImageID|LicensorImageID)", re.I)
+# pole, která mají více hodnot (zapisují se jako seznam)
+SEZNAMY = {"XMP-photoshop:SupplementalCategories": "IPTC:SupplementalCategories"}
+
+
 def platny_tag(tag):
-    return bool(_TAG_RE.match(str(tag or ""))) and tag not in OBSLUHOVANE
+    tag = str(tag or "")
+    return bool(_TAG_RE.match(tag)) and tag not in OBSLUHOVANE and not JEDINECNE.search(tag)
 
 
 def cista_hodnota(v, max_delka=2000):
@@ -147,7 +157,8 @@ class ExifTool:
 
     def precti_dalsi(self, soubor):
         """Všechna další textová pole IPTC/XMP (např. z .XMP šablony kolegy), která program sám neplní."""
-        out = self.spust("-j", "-G1", "-XMP:all", str(Path(soubor).resolve()))
+        # -struct: struktury (Registry, ImageSupplier…) zůstanou celé a přeskočí se – nerozpadnou se na nesmysly
+        out = self.spust("-j", "-G1", "-struct", "-XMP:all", str(Path(soubor).resolve()))
         try:
             d = json.loads(out)[0]
         except Exception:
@@ -169,11 +180,18 @@ class ExifTool:
         args = ["-overwrite_original", "-m", "-charset", "iptc=UTF8", "-IPTC:CodedCharacterSet=UTF8"]
         for tag, v in (dalsi or {}).items():
             v = cista_hodnota(v)
-            if platny_tag(tag) and v:
-                args.append(f"-{tag}={v}")
-                iptc = DALSI_ZNAME.get(tag, (None, None))[1]
-                if iptc:
-                    args.append(f"-{iptc}={v}")
+            if not (platny_tag(tag) and v):
+                continue
+            iptc = DALSI_ZNAME.get(tag, (None, None))[1]
+            if tag in SEZNAMY:                       # „SPORT, HOKEJ“ → dvě kategorie, ne jedna
+                for polozka in [x.strip() for x in v.split(",") if x.strip()][:20]:
+                    args.append(f"-{tag}={polozka}")
+                    if iptc:
+                        args.append(f"-{iptc}={polozka}")
+                continue
+            args.append(f"-{tag}={v}")
+            if iptc:
+                args.append(f"-{iptc}={v}")
         for k, v in (pole or {}).items():
             if k in POLE and str(v).strip():
                 iptc, xmp = POLE[k]
