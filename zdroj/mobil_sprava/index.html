@@ -206,7 +206,8 @@ function stavNavrhu(m){if(D.navrhy.some(n=>n.id===m.id))return "ceka";
 function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
   if(!CFG){$("#titulek").textContent="Popisky";$("#stav").textContent="Správa sdílené databáze";
     $("#obsah").innerHTML=`<div class="card"><h2>Propoj mobil s Popisky</h2><p>V Popiscích na Macu otevři <b>Editace databáze → Správa z mobilu</b> a naskenuj QR kód Fotoaparátem iPhonu.</p><p class="mut malo">Pak v Safari dej <b>Sdílet → Přidat na plochu</b>. Přístup ke sdílené databázi zůstává jen v tomto telefonu.</p>
-      <label>nebo sem vlož odkaz z Popisků (Kopírovat odkaz)</label><input id="vlozOdkaz" placeholder="https://…#p=…" autocomplete="off"><div class="tlac"><button class="pri" id="vlozOk">Propojit</button></div></div>`;
+      <label>nebo odkaz z Popisků (na Macu „Kopírovat odkaz“) vlož sem</label><input id="vlozOdkaz" placeholder="https://…#p=…" autocomplete="off"><div class="tlac"><button id="vlozSchranka">Vložit ze schránky</button><button class="pri" id="vlozOk">Propojit</button></div></div>`;
+    $("#vlozSchranka").onclick=async()=>{try{$("#vlozOdkaz").value=await navigator.clipboard.readText(); $("#vlozOk").click()}catch(e){toast("Schránku se nepodařilo přečíst – podrž prst v poli a dej Vložit.")}};
     $("#vlozOk").onclick=()=>{if(zOdkazu($("#vlozOdkaz").value)){history.replaceState(null,"",location.pathname+"#p="+$("#vlozOdkaz").value.split("#p=")[1]); kresli(); nacti().then(filtrIgnor).then(kresli).catch(e=>toast(e.message))}};return}
   if(!D){$("#obsah").innerHTML='<div class="prazdne"><span class="tocka"></span> Načítám…</div>';return}
   const kdy=new Date(D.cas); $("#stav").innerHTML=`${OSOBY.length} osob · ${D.clenove.length} fotografů · načteno ${kdy.toLocaleTimeString("cs",{hour:"2-digit",minute:"2-digit"})} <button style="min-height:28px;padding:0 10px;font-size:13px" id="obnov">Obnovit</button>`;
