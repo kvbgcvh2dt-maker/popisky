@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.7.3)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.7.4)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.7.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.7.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -33,6 +33,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 1.7.0: jazyk popisků zvlášť (Nastavení → Moje údaje), funkce a jména osob po jazycích v `osoba.txt`, odhad jazyka starých funkcí, slučování po jazycích, filtr „Chybí funkce“, hromadný přesun jazyka, jednorázový dotaz na jazyk.
 1.7.1: ukázky polí s iniciálami LK. 1.7.2: tabulka osob s vlastním rolováním, pevnou hlavičkou, po 200 řádcích, rychlé zaškrtávání.
 1.7.3: referenční fotka s víc obličeji – výběr obličeje (sprava.tvare_na_fotce, vyber_tvar, pridej_fotku(box=…)); ostatní obličeje se vyříznou a zakryjí; fotky s víc obličeji se nezmenšují (kompakt.zmensi).
+1.7.4: po výběru obličeje nabídka ostatních obličejů z fotky – založení dalších osob nebo přidání fotky existujícím (jen UI, editOsoba → dalsiOsoby).
 
 ## Otevřené nápady (nezačato, čeká na Lukášovo rozhodnutí)
 

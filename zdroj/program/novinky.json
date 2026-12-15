@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.7.4",
+  "datum": "2026-12-15",
+  "poznamky": {
+   "cs": "• Fotka s víc lidmi: po výběru obličeje pro osobu program nabídne i ostatní obličeje z fotky. Napiš u nich jméno – založí se další osoby (nebo se fotka přidá osobě, která už v databázi je). Z jedné společné fotky tak založíš všechny najednou.",
+   "en": "• Photo with several people: after choosing the face for the person, the app offers the other faces too. Type their names to create more people (or add the photo to existing ones) – all from one group photo.",
+   "sk": "• Fotka s viacerými ľuďmi: po výbere tváre program ponúkne aj ostatné tváre – napíš meno a založí sa ďalšia osoba.",
+   "hu": "• Több ember a képen: a választás után a program a többi arcot is felajánlja – írd be a nevet, és új személy jön létre."
+  }
+ },
+ {
   "verze": "1.7.3",
   "datum": "2026-12-14",
   "poznamky": {

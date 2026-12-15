@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.7.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.3.zip",
-  "sha256": "d7a28f857bb17b7701f2540a892b96f203a06ec9641d3f36b6a497e8a7b1905d",
-  "velikost": 423755,
+  "verze": "1.7.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.4.zip",
+  "sha256": "322fb36c75849c864f2d9b26bb290d2ac90c94eb5ad25726fde32422197bca37",
+  "velikost": 425422,
   "poznamky": {
-   "cs": "• Fotka s víc lidmi u osoby: program ukáže všechny nalezené obličeje a ty klikneš na ten správný. Ostatní obličeje se z kopie v databázi vyříznou a zakryjí, takže se program nenaučí špatnou tvář.\n• Fotky v databázi, na kterých je víc obličejů, mají v úpravě osoby žlutý štítek – kliknutím vybereš správný obličej. Dokud nevybereš, fotka se nezmenšuje.",
-   "en": "• Photo with several people: the app shows all faces found and you click the right one. The other faces are cut off and covered in the database copy.\n• Database photos with several faces have a yellow label when editing the person – click it to choose the right face.",
-   "sk": "• Fotka s viacerými ľuďmi: program ukáže všetky tváre a ty klikneš na správnu. Ostatné sa z kópie v databáze vyrežú a zakryjú.",
-   "hu": "• Több ember a képen: a program megmutatja az arcokat, te rákattintasz a helyesre. A többit az adatbázisbeli másolatból kivágja és letakarja."
+   "cs": "• Fotka s víc lidmi: po výběru obličeje pro osobu program nabídne i ostatní obličeje z fotky. Napiš u nich jméno – založí se další osoby (nebo se fotka přidá osobě, která už v databázi je). Z jedné společné fotky tak založíš všechny najednou.",
+   "en": "• Photo with several people: after choosing the face for the person, the app offers the other faces too. Type their names to create more people (or add the photo to existing ones) – all from one group photo.",
+   "sk": "• Fotka s viacerými ľuďmi: po výbere tváre program ponúkne aj ostatné tváre – napíš meno a založí sa ďalšia osoba.",
+   "hu": "• Több ember a képen: a választás után a program a többi arcot is felajánlja – írd be a nevet, és új személy jön létre."
   }
  },
- "vydano": "2026-12-14",
+ "vydano": "2026-12-15",
  "historie": [
+  {
+   "verze": "1.7.4",
+   "datum": "2026-12-15",
+   "poznamky": {
+    "cs": "• Fotka s víc lidmi: po výběru obličeje pro osobu program nabídne i ostatní obličeje z fotky. Napiš u nich jméno – založí se další osoby (nebo se fotka přidá osobě, která už v databázi je). Z jedné společné fotky tak založíš všechny najednou.",
+    "en": "• Photo with several people: after choosing the face for the person, the app offers the other faces too. Type their names to create more people (or add the photo to existing ones) – all from one group photo.",
+    "sk": "• Fotka s viacerými ľuďmi: po výbere tváre program ponúkne aj ostatné tváre – napíš meno a založí sa ďalšia osoba.",
+    "hu": "• Több ember a képen: a választás után a program a többi arcot is felajánlja – írd be a nevet, és új személy jön létre."
+   }
+  },
   {
    "verze": "1.7.3",
    "datum": "2026-12-14",
@@ -197,5 +207,5 @@
    }
   }
  ],
- "podpis": "pB9RqBwftP4K+DWNiRbyQNftudreXulxUkb3ggw4iO+oGqTK+bFZxU5twf+ZAT8k1UJXqM0vpdQRthMOjUyqCg=="
+ "podpis": "HyRexMHqjnzAda3EU1w4/zjKfQfqNX8o0gru65VuaDSZLrzeotzqHLe7BXcUiioHNOHUn8mTkRFwO4OLKQFEAQ=="
 }

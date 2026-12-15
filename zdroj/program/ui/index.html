@@ -932,6 +932,11 @@ vyber_tvar_h:["Na fotce je víc obličejů. Klikni na ten, který patří k osob
 vyber_tvar_info:["Ostatní obličeje program z fotky vyřízne a zakryje, aby se nenaučil špatnou tvář.","The other faces are cut off and covered so the program doesn't learn the wrong one.","Ostatné tváre program z fotky vyreže a zakryje, aby sa nenaučil zlú tvár.","A többi arcot a program kivágja és letakarja, hogy ne rossz arcot tanuljon meg."],
 vyber_tvar_chybi:["U fotky {f} nejdřív vyber, který obličej patří k osobě.","First choose which face in {f} belongs to the person.","Pri fotke {f} najprv vyber, ktorá tvár patrí osobe.","Előbb válaszd ki, melyik arc tartozik a személyhez a(z) {f} képen."],
 vice_tvari_info:["U některých fotek je víc obličejů ({n}) – klikni na žlutý štítek a vyber správný.","Some photos contain several faces ({n}) – click the yellow label and choose the right one.","Pri niektorých fotkách je viac tvárí ({n}) – klikni na žltý štítok a vyber správnu.","Néhány fotón több arc van ({n}) – kattints a sárga címkére, és válaszd ki a helyeset."],
+dalsi_osoby_h:["Na fotce jsou i další lidé – chceš je rovnou přiřadit?","There are other people in the photo – assign them too?","Na fotke sú aj ďalší ľudia – chceš ich rovno priradiť?","További emberek is vannak a képen – hozzárendeled őket is?"],
+dalsi_osoby_hint:["Nepovinné. Napiš jméno: nová osoba se založí, u osoby, která už v databázi je, se fotka jen přidá k jejím fotkám. Bez jména se obličej nepoužije.","Optional. Type a name: a new person is created; for someone already in the database the photo is just added to their photos. Without a name the face is not used.","Nepovinné. Napíš meno: nová osoba sa založí, pri osobe, ktorá už v databáze je, sa fotka len pridá k jej fotkám. Bez mena sa tvár nepoužije.","Nem kötelező. Írd be a nevet: új személy jön létre, a már meglévőnél a fotó csak hozzáadódik. Név nélkül az arc nem lesz felhasználva."],
+dalsi_osoby_ok:["Hotovo","Done","Hotovo","Kész"],
+dalsi_osoby_ulozeno:["Z fotky přiřazeno dalších osob: {n}","Other people assigned from the photo: {n}","Z fotky priradených ďalších osôb: {n}","A fotóról hozzárendelt további személyek: {n}"],
+dalsi_osoby_tag:["✓ +{n} os.","✓ +{n} more","✓ +{n} os.","✓ +{n} fő"],
 hledam_tvare:["Hledám obličeje…","Looking for faces…","Hľadám tváre…","Arcok keresése…"],
 bez_tvare:["Na fotce {f} jsem nenašel obličej – k rozpoznání nepomůže.","No face found in {f} – it won't help recognition.","Na fotke {f} som nenašiel tvár – k rozpoznaniu nepomôže.","A(z) {f} képen nincs arc – a felismerésben nem segít."],
 tvar_vybran:["Obličej vybrán.","Face chosen.","Tvár vybraná.","Arc kiválasztva."],
@@ -1768,11 +1773,28 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
   const viceUlozenych=()=>fotky.filter(f=>!smazane.includes(f)&&(tvari[f]||0)>1).length;
   const kresliFotky=()=>{const box=$("#eFotky");if(!box)return;
     box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}${verze[f]?"&v="+verze[f]:""}')"><span class="x" data-f="${esc(f)}">✕</span>${(tvari[f]||0)>1?`<span class="vice" data-vf="${esc(f)}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:tvari[f]})}</span>`:verze[f]?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:""}</div>`).join("")
-      +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span>${n.tvare&&n.tvare.length>1?(n.box?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:`<span class="vice" data-vn="${i}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:n.tvare.length})}</span>`):""}</div>`).join("");
+      +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span>${n.tvare&&n.tvare.length>1?(n.box?`<span class="vice ok">${(()=>{const k=Object.values(n.dalsi||{}).filter(x=>x.jmeno&&x.jmeno.trim()).length;return k?t("dalsi_osoby_tag",{n:k}):t("vice_tvari_ok")})()}</span>`:`<span class="vice" data-vn="${i}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:n.tvare.length})}</span>`):""}</div>`).join("");
     box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f)smazane.push(x.dataset.f);else nove.splice(+x.dataset.n,1);$("#eVyberTvar").innerHTML="";kresliFotky()});
     box.querySelectorAll(".vice[data-vf]").forEach(v=>v.onclick=()=>vyberTvar({f:v.dataset.vf}));
     box.querySelectorAll(".vice[data-vn]").forEach(v=>v.onclick=()=>vyberTvar({n:nove[+v.dataset.vn]}));
     const vt=$("#eVyberTvar"); if(vt&&!vt.innerHTML&&viceUlozenych())vt.innerHTML=`<p class="hint" style="margin:8px 0 0">${t("vice_tvari_info",{n:viceUlozenych()})}</p>`;};
+  // Ostatní obličeje z téže fotky jde rovnou přiřadit dalším osobám (novým i existujícím).
+  const dalsiOsoby=(n,vybrany)=>{const vt=$("#eVyberTvar"); n.dalsi=n.dalsi||{};
+    const pokracuj=()=>{vt.innerHTML=""; kresliFotky(); const dalsi=nove.find(x=>x.tvare&&x.tvare.length>1&&!x.box); if(dalsi)vyberTvar({n:dalsi})};
+    const ostatni=n.tvare.map((x,i)=>({...x,i})).filter(x=>x.i!==vybrany); if(!ostatni.length){pokracuj();return}
+    const sk=($("#eSk")&&$("#eSk").value)||"";
+    vt.innerHTML=`<div class="vyber-tvare"><b>${t("dalsi_osoby_h")}</b><div class="hint">${t("dalsi_osoby_hint")}</div>
+      ${datalist("dlVsechnyOsoby",DB.osoby.map(x=>x.jmeno))}
+      ${ostatni.map(x=>{const v=n.dalsi[x.i]||{jmeno:"",skupina:sk,popis:""}; return `<div class="row" style="gap:10px;align-items:flex-start;margin-top:10px">
+        <div style="width:72px;height:72px;flex:none;border-radius:12px;background:#111 url('data:image/jpeg;base64,${x.nahled}') center/cover"></div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input type="text" data-d="${x.i}" data-k="jmeno" list="dlVsechnyOsoby" value="${esc(v.jmeno)}" placeholder="${t("f_jmeno")}" style="grid-column:1/3">
+          <input type="text" data-d="${x.i}" data-k="skupina" list="dlSk" value="${esc(v.skupina)}" placeholder="${t("col_skupina")}">
+          <input type="text" data-d="${x.i}" data-k="popis" value="${esc(v.popis)}" placeholder="${t("ph_popis")}"></div></div>`}).join("")}
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn sm" id="eDalsiOk">${t("dalsi_osoby_ok")}</button></div></div>`;
+    vt.querySelectorAll("input[data-d]").forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.d; n.dalsi[i]=n.dalsi[i]||{box:n.tvare[i].box,jmeno:"",skupina:sk,popis:""}; n.dalsi[i][inp.dataset.k]=inp.value; kresliFotky()});
+    $("#eDalsiOk").onclick=pokracuj;
+    const prvni=vt.querySelector("input[data-k=jmeno]"); if(prvni)prvni.focus()};
   const vyberTvar=async cil=>{const vt=$("#eVyberTvar"); if(!vt)return;
     let tv=cil.n?cil.n.tvare:null;
     if(!tv){vt.innerHTML=`<div class="vyber-tvare"><span class="tocka"></span>${t("hledam_tvare")}</div>`;
@@ -1781,7 +1803,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
     vt.innerHTML=`<div class="vyber-tvare"><b>${t("vyber_tvar_h",{o:kdo})}</b><div class="hint">${t("vyber_tvar_info")}</div>
       <div class="tv">${tv.map((x,i)=>`<button type="button" data-i="${i}" style="background-image:url('data:image/jpeg;base64,${x.nahled}')" aria-label="${i+1}"></button>`).join("")}</div></div>`;
     vt.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{const box=tv[+b.dataset.i].box;
-      if(cil.n){cil.n.box=box; vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran")); const dalsi=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box); if(dalsi)vyberTvar({n:dalsi}); return}
+      if(cil.n){cil.n.box=box; kresliFotky(); toast(t("tvar_vybran")); dalsiOsoby(cil.n,+b.dataset.i); return}
       try{await api("/api/sprava",{op:"vyber_tvar",jmeno,soubor:cil.f,box}); tvari[cil.f]=1; verze[cil.f]=Date.now(); vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran"));
         const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message)}});
     vt.scrollIntoView({block:"nearest",behavior:"smooth"})};
@@ -1794,7 +1816,14 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
       jmena:Object.fromEntries([...d.querySelectorAll("[data-jmeno]")].map(i=>[i.dataset.jmeno,i.value.trim()]))};
     try{const r=await api("/api/sprava",{op:"uloz_osobu",puvodni:jmeno,data}); jmeno=r.jmeno;
       for(const f of [...smazane]){await api("/api/sprava",{op:"smaz_fotku",jmeno:r.jmeno,soubor:f}); fotky=fotky.filter(x=>x!==f); smazane.splice(smazane.indexOf(f),1)}
-      for(const n of [...nove]){await api("/api/sprava",{op:"pridej_fotku",jmeno:r.jmeno,nazev:n.nazev,data:n.data,skupina:data.skupina,box:n.box||null}); nove.splice(nove.indexOf(n),1)}
+      let dalsichOsob=0;
+      for(const n of [...nove]){await api("/api/sprava",{op:"pridej_fotku",jmeno:r.jmeno,nazev:n.nazev,data:n.data,skupina:data.skupina,box:n.box||null});
+        for(const x of Object.values(n.dalsi||{})){const jm=(x.jmeno||"").trim(); if(!jm||jm===r.jmeno)continue;
+          try{const existuje=DB.osoby.some(o2=>o2.jmeno===jm);
+            const cil=existuje?jm:(await api("/api/sprava",{op:"uloz_osobu",puvodni:null,data:{jmeno:jm,skupina:(x.skupina||"").trim(),popis:(x.popis||"").trim(),jazyk:JP()}})).jmeno;
+            await api("/api/sprava",{op:"pridej_fotku",jmeno:cil,nazev:n.nazev,data:n.data,skupina:(x.skupina||"").trim(),box:x.box}); dalsichOsob++}catch(e){toast(jm+": "+e.message)}}
+        delete n.dalsi; nove.splice(nove.indexOf(n),1)}
+      if(dalsichOsob)setTimeout(()=>toast(t("dalsi_osoby_ulozeno",{n:dalsichOsob})),1500);
       if(puvodni&&VYBER.has(puvodni)&&r.jmeno!==puvodni){VYBER.delete(puvodni);VYBER.add(r.jmeno)}
       toastSdileni(r,"ulozeno"); nactiDb(); nactiStav($("#selAkce").value);}catch(e){toast(e.message);return false}}});
   const p=dialog(html,tl); kresliFotky();

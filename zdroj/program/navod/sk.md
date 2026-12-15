@@ -68,7 +68,7 @@ Skryté priečinky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace
 Sekcia **Databáza** má záložky:
 
 - **Osoby:** *+ Pridať osobu* (meno, skupina, klub a číslo dresu, strana, funkcia a 3–10 fotiek tváre). Kliknutím na riadok osobu upravíš – premenovanie, iná skupina aj **prestup do iného klubu**. Viac ľudí naraz upravíš alebo zmažeš cez zaškrtnutie. Keď zakladáš novú osobu a podobná už existuje (bez diakritiky, obrátene, s preklepom), program sa spýta **„Podobná osoba už je v databáze“**. Nad tabuľkou je **počet osôb** (moje / od kolegov) a filter **Moje / Od kolegov**. Kliknutím na stĺpec radíš; stĺpec **Veľkosť** ukazuje miesto na disku. *Upraviť vybrané* pri jednej osobe otvorí jej údaje, pri viacerých predvyplní spoločné hodnoty.
-- **Fotka s viacerými ľuďmi:** keď program na pridanej fotke nájde viac tvárí, ukáže ich vedľa seba a ty klikneš na tú správnu. Ostatné tváre sa z kópie v databáze vyrežú a zakryjú. Pri uložených fotkách s viacerými tvárami je žltý štítok **2× tvár**.
+- **Fotka s viacerými ľuďmi:** keď program na pridanej fotke nájde viac tvárí, ukáže ich vedľa seba a ty klikneš na tú správnu. Ostatné tváre sa z kópie v databáze vyrežú a zakryjú. Pri uložených fotkách s viacerými tvárami je žltý štítok **2× tvár**. Po výbere program ponúkne aj **ostatné tváre z fotky** – napíš meno a založí sa ďalšia osoba.
 - **Kluby:** vytvoriť, premenovať, zmazať, súpiska hráčov, import a export code replacements pre Photo Mechanic (kapitola 9).
 - **Skupiny:** štandardne Politici, Hokej, Futbal a Reportáž (ako vzory popisov); ďalšie si môžeš pridať.
 - **Strany:** vzniknú samy, keď stranu napíšeš pri osobe; dajú sa premenovať u všetkých naraz.
