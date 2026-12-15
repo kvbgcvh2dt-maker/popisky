@@ -1,6 +1,7 @@
 """Lokální server pro okno aplikace (běží jen na 127.0.0.1)."""
 import base64
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -455,11 +456,38 @@ def _jsem_spravce():
 
 
 def _novinky_vse():
+    """Novinky; část „spravci“ (jen pro správce) dostanou jen správci – ostatním se vůbec neposílá."""
     try:
         d = json.loads((N.PROGRAM / "novinky.json").read_text(encoding="utf-8"))
-        return [h for h in d if isinstance(h, dict) and h.get("verze")]
+        d = [h for h in d if isinstance(h, dict) and h.get("verze")]
     except Exception:
         return []
+    spravce = _jsem_spravce()
+    vysledek = []
+    for h in d:
+        pozn = dict(h.get("poznamky") or {})
+        sp = h.get("spravci") or {}
+        if spravce and sp:
+            for j, t in sp.items():
+                zaklad = str(pozn.get(j) or "").strip()
+                pozn[j] = (zaklad + "\n" if zaklad else "") + str(t)
+        h2 = {k: v for k, v in h.items() if k != "spravci"}
+        h2["poznamky"] = pozn
+        if any(str(v).strip() for v in pozn.values()):
+            vysledek.append(h2)
+    return vysledek
+
+
+_JEN_SPRAVCI = re.compile(r"<!-- jen-spravci -->.*?<!-- /jen-spravci -->\n?", re.S)
+
+
+def navod_text(jaz):
+    """Návod; části mezi <!-- jen-spravci --> … <!-- /jen-spravci --> vidí jen správci."""
+    f = N.PROGRAM / "navod" / f"{jaz}.md"
+    t = f.read_text(encoding="utf-8") if f.exists() else ""
+    if _jsem_spravce():
+        return re.sub(r"<!-- /?jen-spravci -->\n?", "", t)
+    return _JEN_SPRAVCI.sub("", t)
 
 
 def _novinky():
@@ -806,8 +834,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/navod":
                 jaz = str(q.get("jazyk", "cs"))
                 jaz = jaz if jaz in ("cs", "en", "sk", "hu") else "cs"
-                f = N.PROGRAM / "navod" / f"{jaz}.md"
-                self._json({"text": f.read_text(encoding="utf-8") if f.exists() else ""})
+                self._json({"text": navod_text(jaz)})
             elif u.path == "/api/rozlozeni":
                 try:
                     self._json(json.loads(ROZLOZENI.read_text(encoding="utf-8")))

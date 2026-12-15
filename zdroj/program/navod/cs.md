@@ -222,6 +222,7 @@ Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez pr
 
 ---
 
+<!-- jen-spravci -->
 ### Správa z mobilu (iPhone)
 
 Přehled sdílené databáze a opravy můžeš dělat i z iPhonu, bez App Store.
@@ -234,6 +235,7 @@ Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany
 
 *Jednou na začátku* musí vlastník repozitáře `popisky` na GitHubu zapnout stránky: *Settings → Pages → Build and deployment → Deploy from a branch → main / docs → Save*.
 
+<!-- /jen-spravci -->
 ---
 
 ## 12. Aktualizace a modely

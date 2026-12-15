@@ -222,6 +222,7 @@ Every fix is **digitally signed** with the administrator's key – a colleague w
 
 ---
 
+<!-- jen-spravci -->
 ### Managing from your phone (iPhone)
 
 You can review the shared database and fix it from your iPhone, without the App Store.
@@ -234,6 +235,7 @@ Corrections from the phone (rename, merge, delete, group, party and roles) are s
 
 *Once*, the owner of the `popisky` repository must enable GitHub Pages: *Settings → Pages → Deploy from a branch → main / docs → Save*.
 
+<!-- /jen-spravci -->
 ---
 
 ## 12. Updates and models

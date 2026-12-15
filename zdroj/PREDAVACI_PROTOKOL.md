@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.0)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.1)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -23,6 +23,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - Fotky program nikdy nemaže; v databázi žádné originální fotky (jen malé výřezy tváří).
 - Sdílená databáze jen v soukromém repozitáři; aktualizace jen podepsané (Ed25519) a přes https.
 - Jazyk programu a jazyk popisků jsou nezávislé; funkce osob po jazycích se nesmí míchat; chybějící funkce = nic do popisku + KONTROLA.
+- Informace pro správce nepatří ostatním: v `novinky.json` je dávej do pole `spravci` (ne do `poznamky`), v návodu mezi `<!-- jen-spravci -->` a `<!-- /jen-spravci -->` – server je ostatním vůbec nepošle (1.8.1).
 - Vydávat po malých verzích, vždy: novinky cs/en/sk/hu, návody NAVOD*.md (+ kopie do `program/navod/`), plné testy, podpis, ověření manifestu a sha256 na GitHubu.
 
 ## Průběh vývoje (zkráceně)
