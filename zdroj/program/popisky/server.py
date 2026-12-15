@@ -870,6 +870,11 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/oblibene":
                 from . import oblibene
                 self._json(oblibene.nacti())
+            elif u.path == "/api/mobil":
+                from . import mobil as M
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                self._json(M.stav(s_odkazem=q.get("odkaz") == "1"))
             elif u.path == "/api/role":
                 from . import spravci as SP
                 self._json({"spravce": _jsem_spravce(), "hlavni": SP.jsem_hlavni() if _jsem_spravce() else False,
@@ -1257,6 +1262,15 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/moje_dotaz":
                 N.nastav_hodnotu("MOJE_DOTAZ", "ano")
                 self._json({"ok": True})
+            elif u.path == "/api/mobil":
+                from . import mobil as M
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                try:
+                    self._json(M.propojit() if d.get("akce") == "propojit" else M.odpojit() if d.get("akce") == "odpojit"
+                               else {"chyba": _("Neplatný požadavek.")})
+                except M.ChybaMobilu as e:
+                    self._json({"chyba": str(e)}, 400)
             elif u.path == "/api/role/oznameno":
                 N.nastav_hodnotu("SPRAVCE_OZNAMENO", "ano" if d.get("hodnota", True) else "")
                 self._json({"ok": True})

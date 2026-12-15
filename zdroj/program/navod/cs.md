@@ -222,6 +222,20 @@ Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez pr
 
 ---
 
+### Správa z mobilu (iPhone)
+
+Přehled sdílené databáze a opravy můžeš dělat i z iPhonu, bez App Store.
+
+1. *Editace databáze → Správa z mobilu → Propojit mobil* ukáže QR kód.
+2. Na iPhonu na něj namiř Fotoaparát, otevři odkaz v Safari a dej *Sdílet → Přidat na plochu*.
+3. Na mobilu máš **Přehled** (osoby, fotografové, skupiny), **Osoby** (hledání, detail), **Kontrolu** (různý zápis jména, podobná a prohozená jména, velká a malá písmena, různé strany a funkce u kolegů, chybějící funkce) a **Opravy**.
+
+Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany a funkcí) se odešlou jako návrh. **Popisky na tvém Macu ho při synchronizaci samy podepíšou a rozešlou** – klíč správce do mobilu nikdy nejde. Opravy se tedy provedou, až na Macu poběží Popisky (synchronizují se každých 15 minut). Při ztrátě telefonu dej *Odpojit mobil*: dosavadní propojení přestane platit.
+
+*Jednou na začátku* musí vlastník repozitáře `popisky` na GitHubu zapnout stránky: *Settings → Pages → Build and deployment → Deploy from a branch → main / docs → Save*.
+
+---
+
 ## 12. Aktualizace a modely
 
 *Nastavení → Aktualizace*

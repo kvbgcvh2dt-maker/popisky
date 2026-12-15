@@ -2,6 +2,13 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'úprava údajů {a}: {z}': ('edit of {a}: {z}', 'úprava údajov {a}: {z}', '{a} adatainak módosítása: {z}'),
+    'funkce': ('role', 'funkcia', 'tisztség'),
+    'strana': ('party', 'strana', 'párt'),
+    'skupina': ('group', 'skupina', 'csoport'),
+    '📱 Oprava z mobilu provedena: {p}': ('📱 Correction from the phone applied: {p}', '📱 Oprava z mobilu vykonaná: {p}', '📱 Mobilos javítás végrehajtva: {p}'),
+    'Propojit mobil smí jen správce.': ('Only an administrator can link a phone.', 'Prepojiť mobil smie len správca.', 'Telefont csak adminisztrátor kapcsolhat.'),
+    'Nejdřív nastav sdílení databáze.': ('Set up database sharing first.', 'Najprv nastav zdieľanie databázy.', 'Előbb állítsd be az adatbázis megosztását.'),
     'chybí funkce ({j}): {o}': ('missing role ({j}): {o}', 'chýba funkcia ({j}): {o}', 'hiányzó tisztség ({j}): {o}'),
     'Vyber dva různé jazyky.': ('Choose two different languages.', 'Vyber dva rôzne jazyky.', 'Válassz két különböző nyelvet.'),
     'Napiš jméno.': ('Type the name.', 'Napíš meno.', 'Írd be a nevet.'),

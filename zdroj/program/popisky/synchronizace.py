@@ -33,7 +33,8 @@ API = "https://api.github.com"
 CAST = 30 * 1024 * 1024            # velikost jedné části (GitHub: max. 100 MB na soubor)
 MAX_CASTI = 60
 MAX_ODPOVED = 110 * 1024 * 1024    # víc GitHub v jednom souboru nevrátí
-MAX_INFO = 256 * 1024
+MAX_INFO = 1024 * 1024
+INFO_FORMAT = 2                     # 2 = seznam osob i se stranou, funkcemi a klubem (pro správu z mobilu)
 SLOZKA = "clenove"
 KLIC = N.KOREN / ".sdileni_klic"
 STAV = N.KOREN / ".aktualizace" / "sdileni.json"
@@ -152,7 +153,7 @@ def nacti_stav():
 
 
 STAV_ZAMEK = threading.RLock()
-_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba")
+_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba", "info_format")
 
 
 def _uloz_sync_cast(stav):
@@ -395,12 +396,27 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     if nove:
         with STAV_ZAMEK:
             O.zpracuj_z_repa(nove, hlaseni)
-    # návrhy a žádosti (pro správce v okně)
+    # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
+    from . import mobil as M
     navrhy, zadosti = {}, {}
+    ja_spravce = SP.jsem_spravce()
     for cesta, e in soubory.items():
         try:
             if cesta.startswith("navrhy/") and cesta.endswith(".json"):
                 d = maly_json(e)
+                if ja_spravce and (z_mobilu := M.over(d)) and O._platna_data(z_mobilu.get("typ"), z_mobilu.get("data")):
+                    with STAV_ZAMEK:
+                        hotove = nacti_stav().get("mobil_vyrizene", [])
+                    if z_mobilu["id"] not in hotove:
+                        o = O.schval_navrh(z_mobilu)
+                        with STAV_ZAMEK:
+                            st = nacti_stav()
+                            st["mobil_vyrizene"] = (st.get("mobil_vyrizene", []) + [z_mobilu["id"]])[-500:]
+                            _uloz_stav(st)
+                        hlaseni(_("📱 Oprava z mobilu provedena: {p}", p=O.popis(o)))
+                    else:
+                        O.do_fronty(f"navrhy/{z_mobilu['id']}.json", None)   # zopakovaný starý návrh jen uklidit
+                    continue
                 if O._platna_data(d.get("typ"), d.get("data")) and isinstance(d.get("id"), str):
                     navrhy[d["id"]] = {k: d.get(k) for k in ("id", "typ", "data", "kdo", "kdy")}
             elif cesta.startswith("zadosti/") and cesta.endswith(".json"):
@@ -521,6 +537,9 @@ def _synchronizovat(hlaseni, vynutit):
         souhrn["nove_fotky"] += r["nove_fotky"]
         souhrn["rozdily"] += r["rozdily"]
         hlaseni(_("✅ {c}: nových osob {o}, nových fotek {f}.", c=clen, o=len(r["nove_osoby"]), f=r["nove_fotky"]))
+    if souhrn["stazeno_od"]:
+        from . import opravy as O
+        O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
     cizi &= _soubory_db()                               # smazané soubory už nesledovat
     stav["cizi"] = sorted(cizi)
     _uloz_sync_cast(stav)
@@ -533,7 +552,8 @@ def _synchronizovat(hlaseni, vynutit):
     otisk = _otisk_zdroju(cizi)
     moje = f"{SLOZKA}/{nas['jmeno']}/"
     moje_v_repu = {k: v for k, v in soubory.items() if k.startswith(moje)}
-    if not vynutit and stav.get("nahrany_otisk") == otisk and f"{moje}info.json" in moje_v_repu:
+    if not vynutit and stav.get("nahrany_otisk") == otisk and f"{moje}info.json" in moje_v_repu \
+            and stav.get("info_format") == INFO_FORMAT:
         hlaseni(_("Moje databáze se od posledního nahrání nezměnila."))
     else:
         with tempfile.TemporaryDirectory() as tmpd:
@@ -550,6 +570,7 @@ def _synchronizovat(hlaseni, vynutit):
             hlaseni(_("⬆️ Nahrávám svou databázi ({m} MB)…", m=round(len(data) / 1e6, 1)))
             _nahraj(repo, vetev, nas["jmeno"], casti, otisk, pocty)
             stav["nahrany_otisk"] = otisk
+            stav["info_format"] = INFO_FORMAT
             souhrn["nahrano"] = True
             hlaseni(_("✅ Nahráno: osob {o}, fotek {f}.", o=pocty["osob"], f=pocty["fotek"]))
     stav["posledni"] = time.time()

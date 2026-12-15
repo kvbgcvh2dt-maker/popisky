@@ -216,6 +216,12 @@ Každá oprava je **digitálne podpísaná** kľúčom správcu.
 
 ---
 
+### Správa z mobilu (iPhone)
+
+*Editácia databázy → Správa z mobilu → Prepojiť mobil* ukáže QR kód. Na iPhone ho naskenuj Fotoaparátom, otvor v Safari a daj *Zdieľať → Pridať na plochu*. Opravy z mobilu sa odošlú ako návrh – Popisky na Macu správcu ich pri synchronizácii samy podpíšu a rozošlú. Kľúč správcu do mobilu nikdy nejde.
+
+---
+
 ## 12. Aktualizácie a modely
 
 *Nastavenia → Aktualizácie*

@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.7.4)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.0)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.7.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -34,11 +34,19 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 1.7.1: ukázky polí s iniciálami LK. 1.7.2: tabulka osob s vlastním rolováním, pevnou hlavičkou, po 200 řádcích, rychlé zaškrtávání.
 1.7.3: referenční fotka s víc obličeji – výběr obličeje (sprava.tvare_na_fotce, vyber_tvar, pridej_fotku(box=…)); ostatní obličeje se vyříznou a zakryjí; fotky s víc obličeji se nezmenšují (kompakt.zmensi).
 1.7.4: po výběru obličeje nabídka ostatních obličejů z fotky – založení dalších osob nebo přidání fotky existujícím (jen UI, editOsoba → dalsiOsoby).
+1.8.0: správa z mobilu – stránka `mobil_sprava/` (v repozitáři popisky jako docs/sprava/ na GitHub Pages), modul `mobil.py` (párovací klíč v Klíčence, QR kód, HMAC návrhů), automatické schválení návrhů z mobilu v `_sprava_faze`, nový typ opravy `upravit` (strana, skupina, funkce), info.json kolegů obsahuje i stranu/funkce/klub (INFO_FORMAT 2).
 
 ## Otevřené nápady (nezačato, čeká na Lukášovo rozhodnutí)
 
-- **Šíření přejmenování / smazání klubů, skupin a stran mezi kolegy** (přes podepsané opravy jako u osob). Dnes se šíří jen osoby; kluby/skupiny/strany se jen doplňují (nic se nepřepisuje). Nabídnuto 14. 12. 2026, bez odpovědi.
+- **Šíření přejmenování / smazání klubů a skupin jako celku** (strany a funkce osob už jdou opravit pro všechny typem `upravit`, i z mobilu) (přes podepsané opravy jako u osob). Dnes se šíří jen osoby; kluby/skupiny/strany se jen doplňují (nic se nepřepisuje). Nabídnuto 14. 12. 2026, bez odpovědi.
 - **Vlastní aplikace pro iPhone** (jen pro Lukáše): vybrat fotky z Fotek/Souborů, upravit VŠECHNA IPTC/XMP pole (jako PM, stejná pole jako v Popiscích), uložit do fotky bez přepočtu obrazu, odeslat na FTP do práce (fronta, opakování). BEZ rozpoznávání tváří, BEZ šablon se značkami, BEZ ořezu/otočení. Fotky do telefonu stahuje jinou aplikací (NX MobileAir nechce kvůli kabelu). Swift/SwiftUI, ImageIO (CGImageDestinationCopyImageSource), FTP knihovna; Lukáš sestaví v Xcode na Macu, nejdřív bez placeného Apple Developer účtu (7denní podpis). Odhad: příprava 1–2 h, první verze 2–4 h, ladění 1–2 sezení. Před začátkem zjistit typ FTP (FTP/FTPS/SFTP) a údaje.
+
+## Správa z mobilu – jak to funguje
+
+- Stránka: `Popisky/mobil_sprava/index.html` (+ manifest, ikony). Nasazuje se kopií do veřejného repozitáře `popisky` → `docs/sprava/`; GitHub Pages musí Lukáš jednou zapnout (Settings → Pages → main / docs). Adresa v `mobil.ADRESA`.
+- Propojení: Mac (správce) vytvoří párovací klíč (Klíčenka, `mobil-sprava`) a QR s odkazem `…/sprava/#p=<base64url JSON {r: repo, t: token, k: klíč, j: jméno}>`. Stránka to uloží do localStorage a z adresy smaže.
+- Mobil čte `clenove/*/info.json`, `navrhy/`, `opravy/` přes GitHub API a zapisuje jen `navrhy/<id>.json` s polem `mobil: {obsah, hmac}` (HMAC-SHA256 přes text `obsah`). Mac správce v `_sprava_faze` návrh ověří (`mobil.over`), podepíše (`opravy.schval_navrh`) a smaže; vyřízená id v `mobil_vyrizene` (proti zopakování).
+- Test proti falešnému GitHubu s Playwrightem: `testy/test_34_mobil_stranka.py`.
 
 ## Praktické poznámky k prostředí (pro Clauda)
 

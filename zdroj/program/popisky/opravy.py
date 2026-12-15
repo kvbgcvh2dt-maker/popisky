@@ -1,4 +1,5 @@
-"""Opravy sdílené databáze, které se provedou u všech (přejmenování, sloučení, smazání osoby či tváře).
+"""Opravy sdílené databáze, které se provedou u všech (přejmenování, sloučení, smazání osoby či tváře,
+úprava údajů osoby – strana, skupina, funkce v jazycích).
 
 - Správce opravu PODEPÍŠE → uloží se do repozitáře (opravy/…) a každá aplikace ji při synchronizaci provede.
 - Kolega, který správcem není, opraví jen u sebe → vznikne NÁVRH (navrhy/…), který správce schválí nebo zamítne.
@@ -14,7 +15,22 @@ from . import spravci as SP
 from .i18n import _
 from .nastaveni import normalizuj
 
-TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit")
+TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit")
+POLE_UPRAVY = ("strana", "skupina", "popisy")
+
+
+def _platna_uprava(z):
+    """upravit: {"strana": text, "skupina": text, "popisy": {jazyk: text}} – aspoň jedno pole; prázdný text = smazat."""
+    if not isinstance(z, dict) or not z or set(z) - set(POLE_UPRAVY):
+        return False
+    for k, v in z.items():
+        if k == "popisy":
+            if not isinstance(v, dict) or not v or not all(j in N.JAZYKY_POPISKU and isinstance(t, str) and len(t) <= 200
+                                                         for j, t in v.items()):
+                return False
+        elif not isinstance(v, str) or len(v) > (60 if k == "skupina" else 200):
+            return False
+    return True
 
 
 def _zamek():
@@ -51,7 +67,7 @@ def _platna_data(typ, data):
     tx = lambda k: isinstance(data.get(k), str) and 0 < len(data[k]) <= 200
     return {"prejmenovat": tx("z") and tx("na"), "sloucit": tx("z") and tx("do"),
             "smazat_osobu": tx("jmeno"), "smazat_tvar": tx("jmeno") and tx("dhash"),
-            "zrusit": tx("id")}[typ]
+            "zrusit": tx("id"), "upravit": tx("jmeno") and _platna_uprava(data.get("zmeny"))}[typ]
 
 
 # ------------------------------------------------------------------ vznik opravy / návrhu
@@ -163,6 +179,11 @@ def proved(o):
         elif typ == "smazat_osobu":
             if S._slozka_osoby(d["jmeno"]) or _na_soupisce(d["jmeno"]):
                 S.smaz_osoby([d["jmeno"]])
+        elif typ == "upravit":
+            if S._slozka_osoby(d["jmeno"]):
+                z = d["zmeny"]
+                udaje = {k: (" ".join(v.split()) if isinstance(v, str) else v) for k, v in z.items()}
+                S.uloz_osobu(d["jmeno"], udaje, cast=list(udaje))
         elif typ == "smazat_tvar":
             h = int(d["dhash"], 16)
             sl = S._slozka_osoby(d["jmeno"])
@@ -192,6 +213,9 @@ def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
     s = _stav()
     znama = s.setdefault("opravy", {})
     spatne = set(s.get("opravy_neplatne", []))
+    if s.get("znam_typy") != list(TYPY):              # nová verze zná víc typů oprav → zkusit znovu
+        spatne = set()
+        s["znam_typy"] = list(TYPY)
     klice = SP.duveryhodne_klice()
     nove = []
     for o in soubory_opravy:
@@ -218,7 +242,30 @@ def popis(o):
             "sloucit": _("sloučení {a} → {b}", a=d.get("z"), b=d.get("do")),
             "smazat_osobu": _("smazání osoby {a}", a=d.get("jmeno")),
             "smazat_tvar": _("smazání jedné tváře u {a}", a=d.get("jmeno")),
-            "zrusit": _("vrácení opravy")}.get(o.get("typ"), "?")
+            "zrusit": _("vrácení opravy"),
+            "upravit": _("úprava údajů {a}: {z}", a=d.get("jmeno"), z=_popis_zmen(d.get("zmeny")))}.get(o.get("typ"), "?")
+
+
+def _popis_zmen(z):
+    if not isinstance(z, dict):
+        return ""
+    casti = []
+    for k, v in z.items():
+        if k == "popisy" and isinstance(v, dict):
+            casti += [f"{_('funkce')} {j}: {t or '—'}" for j, t in v.items()]
+        else:
+            casti.append(f"{ {'strana': _('strana'), 'skupina': _('skupina')}.get(k, k)}: {v or '—'}")
+    return ", ".join(casti)
+
+
+def znovu_upravy():
+    """Úpravy údajů platí i po sloučení s daty kolegů (ta mohou přinést starou hodnotu) – provede je znovu."""
+    s = _stav()
+    vse = list(s.get("opravy", {}).values())
+    zrusene = {o["data"]["id"] for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    for o in sorted((o for o in vse if o.get("typ") == "upravit" and o.get("id") not in zrusene),
+                    key=lambda o: str(o.get("kdy", ""))):
+        proved(o)
 
 
 # ------------------------------------------------------------------ filtr pro data od kolegů

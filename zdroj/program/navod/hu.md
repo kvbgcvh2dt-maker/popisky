@@ -216,6 +216,12 @@ Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 
 ---
 
+### Kezelés telefonról (iPhone)
+
+*Adatbázis szerkesztése → Kezelés telefonról → Telefon összekapcsolása* QR-kódot mutat. iPhone-on olvasd be a Kamerával, nyisd meg Safariban, majd *Megosztás → Főképernyőhöz adás*. A telefonos javítások javaslatként mennek el – a kezelő Macje a szinkronizáláskor aláírja és kiküldi őket. Az adminisztrátori kulcs sosem kerül a telefonra.
+
+---
+
 ## 12. Frissítések és modellek
 
 *Beállítások → Frissítések*

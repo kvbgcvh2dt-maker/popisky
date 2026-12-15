@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.0",
+  "datum": "2026-12-15",
+  "poznamky": {
+   "cs": "• Správa z mobilu pro správce: přehled sdílené databáze na iPhonu (osoby, fotografové, skupiny), hledání chyb (různý zápis jména, podobná a prohozená jména, velká písmena, různé strany a funkce u kolegů) a opravy jedním klepnutím. Propojení přes QR kód v Editaci databáze.\n• Mobil opravy jen navrhne – tvůj Mac je při synchronizaci sám podepíše a rozešle. Klíč správce do mobilu nejde.\n• Nová oprava pro všechny: úprava skupiny, strany a funkcí osoby (dřív se šířila jen jména).",
+   "en": "• Manage from your phone (administrators): overview of the shared database on the iPhone, finding mistakes (different spellings, similar or swapped names, letter case, different parties and roles) and one-tap corrections. Link via a QR code in Database editing.\n• The phone only proposes – your Mac signs and distributes the corrections at the next sync.\n• New correction for everyone: editing a person's group, party and roles.",
+   "sk": "• Správa z mobilu pre správcov: prehľad zdieľanej databázy na iPhone, hľadanie chýb a opravy. Mobil opravy len navrhne – Mac ich podpíše a rozošle.\n• Nová oprava pre všetkých: úprava skupiny, strany a funkcií osoby.",
+   "hu": "• Kezelés telefonról: a közös adatbázis áttekintése iPhone-on, hibakeresés és javítás. A telefon csak javasol – a Mac aláírja és kiküldi.\n• Új javítás mindenkinek: csoport, párt és tisztség módosítása."
+  }
+ },
+ {
   "verze": "1.7.4",
   "datum": "2026-12-15",
   "poznamky": {

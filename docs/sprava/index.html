@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Popisky">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0f1222">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikona.png">
+<title>Popisky – správa</title>
+<style>
+:root{color-scheme:light dark;--x0:#eef1f8;--x1:rgba(255,255,255,.82);--x2:rgba(0,0,0,.08);--x3:#14161f;--x4:#5d6375;--x5:rgba(10,132,255,.12);--x6:#cfe0ff;--x7:#e8d9ff;--x8:rgba(238,241,248,.8);--x9:rgba(0,0,0,.06);--x10:#fff;--x11:rgba(246,247,251,.86);--x12:#f6f7fb;--x13:#1d2030;--x14:#fff;--x15:rgba(0,0,0,.04);--bg:var(--x0);--card:var(--x1);--edge:var(--x2);
+--ink:var(--x3);--mut:var(--x4);--acc:#0a84ff;--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--sel:var(--x5)}
+@media (prefers-color-scheme:dark){:root{--x0:#0b0e1a;--x1:rgba(255,255,255,.07);--x2:rgba(255,255,255,.1);--x3:#f2f4fb;--x4:#a3a9bc;--x5:rgba(10,132,255,.24);--x6:#1c2c6b;--x7:#3a1d5e;--x8:rgba(11,14,26,.72);--x9:rgba(255,255,255,.1);--x10:rgba(255,255,255,.06);--x11:rgba(16,19,32,.86);--x12:#151a2c;--x13:#f2f4fb;--x14:#111;--x15:rgba(255,255,255,.05)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));
+ background:radial-gradient(120% 60% at 10% -10%,var(--x6) 0,transparent 60%),radial-gradient(90% 50% at 100% 0,var(--x7) 0,transparent 55%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;padding:12px 16px 10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:var(--x8);border-bottom:1px solid var(--edge)}
+h1{font-size:28px;line-height:1.1;margin:0}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px;color:var(--mut);font-weight:600}
+main{padding:12px 14px;max-width:760px;margin:0 auto}
+.sub{color:var(--mut);font-size:13px;margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cisla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cislo{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px}.cislo b{display:block;font-size:26px;line-height:1.1}.cislo span{font-size:12px;color:var(--mut)}
+button,.btn{font:inherit;font-size:15px;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--x9);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;font-weight:600}button.bad{color:var(--bad)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--x10);color:var(--ink)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.radek{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--edge);cursor:pointer}.radek:last-child{border:0}
+.radek .t{flex:1}.radek .t b{display:block;font-weight:600}.radek .t small{color:var(--mut);display:block;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:9px;background:var(--sel);color:var(--acc);font-weight:600;margin:2px 4px 2px 0}
+.tag.w{background:rgba(255,159,10,.18);color:var(--warn)}.tag.b{background:rgba(255,69,58,.16);color:var(--bad)}.tag.g{background:rgba(48,209,88,.16);color:var(--ok)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips button{min-height:34px;font-size:14px;padding:0 12px;flex:none;border-radius:17px}.chips button.on{background:var(--acc);color:#fff}
+.mut{color:var(--mut)}.malo{font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:var(--x11);border-top:1px solid var(--edge)}
+nav button{flex:1;background:none;min-height:52px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;position:relative}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--acc)}
+nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:17px}
+.list{max-height:none}
+#sheet{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.42)}
+#sheet.on{display:block}
+#sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--x12);border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));animation:nahoru .22s ease-out}
+#sheet .grip{width:40px;height:5px;border-radius:3px;background:var(--edge);margin:6px auto 10px}
+@keyframes nahoru{from{transform:translateY(40px);opacity:.4}}
+.tlac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tlac button{flex:1 1 140px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;background:var(--x13);color:var(--x14);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.tocka{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite;vertical-align:-1px}
+@keyframes toc{to{transform:rotate(360deg)}}
+.prazdne{text-align:center;color:var(--mut);padding:26px 10px}
+.vyber{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vyber label{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--ink);padding:8px 10px;border-radius:12px;background:var(--x15)}
+.vyber input{width:22px;min-height:22px;height:22px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1 id="titulek">Popisky</h1><div class="sub" id="stav">Správa sdílené databáze</div></header>
+<main id="obsah"><div class="prazdne"><span class="tocka"></span> Načítám…</div></main>
+<nav id="nav">
+  <button data-v="prehled" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Přehled</button>
+  <button data-v="osoby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.2 2.5 3.6 5.5"/></svg>Osoby</button>
+  <button data-v="kontrola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Kontrola<span class="badge" id="bKontrola" hidden></span></button>
+  <button data-v="historie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Opravy<span class="badge" id="bHistorie" hidden></span></button>
+</nav>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+/* Popisky – správa sdílené databáze z mobilu. © 2026 Lukáš Kaboň
+   Data čte přímo ze soukromého repozitáře přes GitHub API. Opravy zapisuje jen jako NÁVRHY (navrhy/…) podepsané
+   párovacím klíčem (HMAC); Popisky na Macu správce je při synchronizaci samy podepíšou klíčem správce a rozešlou. */
+const API="https://api.github.com", KLIC_ULOZ="popisky_sprava_v1", KLIC_DATA="popisky_sprava_data_v1", KLIC_MOJE="popisky_sprava_moje_v1";
+const JAZYKY={cs:"čeština",sk:"slovenčina",en:"angličtina",hu:"maďarština"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bezDia=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");
+const norm=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("cs");   // jako normalizuj() v Popiscích
+const volne=s=>bezDia(norm(s));
+let CFG=null, D=null, VIEW="prehled", HLEDAT="", SKUP="*", JAZYK_F="cs", MOJE=[];
+const ulozit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const nacist=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200)}
+
+// ---------- propojení (odkaz z Popisků na Macu: #p=…)
+function zHash(){const m=location.hash.match(/^#p=([A-Za-z0-9_-]+)$/); if(!m)return;
+  try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/"); b+="=".repeat((4-b.length%4)%4);
+    const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+    if(d.r&&d.t&&d.k){CFG={repo:d.r,token:d.t,klic:d.k,kdo:d.j||"správce (mobil)"}; ulozit(KLIC_ULOZ,CFG); toast("Mobil je propojený s Popisky.")}}catch(e){toast("Odkaz pro propojení je neplatný.")}
+  history.replaceState(null,"",location.pathname)}
+
+// ---------- GitHub
+async function gh(cesta,opt={}){
+  const r=await fetch(API+cesta,{...opt,headers:{Authorization:"Bearer "+CFG.token,Accept:opt.raw?"application/vnd.github.raw":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(r.status===401)throw new Error("Přístup ke sdílené databázi neplatí – propoj mobil znovu z Popisků na Macu.");
+  if(r.status===404)throw new Error("Sdílený repozitář nenalezen nebo k němu nemáš přístup.");
+  if(!r.ok){const e=new Error("GitHub odpověděl chybou "+r.status+"."); e.kod=r.status; throw e}
+  return opt.raw?r.text():r.json()}
+async function poKouskach(polozky,fn,naraz=6){const out=[];let i=0;
+  await Promise.all(Array.from({length:Math.min(naraz,polozky.length)},async()=>{while(i<polozky.length){const k=i++; try{out[k]=await fn(polozky[k])}catch(e){out[k]=null}}}));return out}
+
+async function nacti(){
+  $("#stav").innerHTML='<span class="tocka"></span> Načítám sdílenou databázi…';
+  const repo=await gh(`/repos/${CFG.repo}`), vetev=repo.default_branch||"main";
+  const ref=await gh(`/repos/${CFG.repo}/git/ref/heads/${encodeURIComponent(vetev)}`);
+  const commit=await gh(`/repos/${CFG.repo}/git/commits/${ref.object.sha}`);
+  const strom=await gh(`/repos/${CFG.repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  const bloby=strom.tree.filter(e=>e.type==="blob");
+  const infa=bloby.filter(e=>/^clenove\/[^/]+\/info\.json$/.test(e.path));
+  const navrhy=bloby.filter(e=>/^navrhy\/[^/]+\.json$/.test(e.path));
+  const opravy=bloby.filter(e=>/^opravy\/[^/]+\.json$/.test(e.path)).sort((a,b)=>b.path.localeCompare(a.path)).slice(0,60);
+  const cti=e=>gh(`/repos/${CFG.repo}/git/blobs/${e.sha}`,{raw:true}).then(t=>JSON.parse(t));
+  const [i1,n1,o1]=await Promise.all([poKouskach(infa,cti),poKouskach(navrhy,cti),poKouskach(opravy,cti)]);
+  D={cas:Date.now(),vetev,clenove:infa.map((e,i)=>({jmeno:e.path.split("/")[1],info:i1[i]})).filter(c=>c.info),
+     navrhy:n1.filter(Boolean),opravy:o1.filter(Boolean)};
+  ulozit(KLIC_DATA,D); zpracuj(); kresli()}
+
+// ---------- model
+let OSOBY=[], ISSUES=[];
+function zpracuj(){
+  const mapa=new Map();
+  for(const c of D.clenove){const seznam=Array.isArray(c.info.osoby)?c.info.osoby:[];
+    for(const x of seznam){if(!x||!x.j)continue; const k=volne(x.j);
+      let o=mapa.get(k); if(!o){o={k,zaznamy:[]};mapa.set(k,o)}
+      o.zaznamy.push({clen:c.jmeno,j:String(x.j),s:String(x.s||""),f:+x.f||0,t:String(x.t||""),p:(x.p&&typeof x.p==="object")?x.p:{},kl:String(x.k||""),c:String(x.c||"")})}}
+  OSOBY=[...mapa.values()].map(o=>{const z=o.zaznamy, cetn=a=>{const m=new Map();a.filter(Boolean).forEach(v=>m.set(v,(m.get(v)||0)+1));return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+    const popisy={}; for(const j of Object.keys(JAZYKY)){popisy[j]=cetn(z.map(x=>x.p[j]))}
+    return {...o,jmena:cetn(z.map(x=>x.j)),jmeno:cetn(z.map(x=>x.j))[0],skupiny:cetn(z.map(x=>x.s)),strany:cetn(z.map(x=>x.t)),popisy,
+      kluby:cetn(z.map(x=>x.kl?x.kl+(x.c?" #"+x.c:""):"")),fotek:z.reduce((a,x)=>a+x.f,0),clenove:z.map(x=>x.clen)}})
+    .sort((a,b)=>a.jmeno.localeCompare(b.jmeno,"cs"));
+  najdiChyby()}
+
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1; let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){let c=[i],min=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));min=Math.min(min,c[j])} if(min>max)return max+1; p=c} return p[b.length]}
+const titul=s=>s.split(" ").map(w=>w.split("-").map(c=>c&&(["ml.","st.","von","van","der","de","da","di","la","le","du"].includes(c.toLowerCase())?c.toLowerCase():c[0].toLocaleUpperCase("cs")+c.slice(1).toLocaleLowerCase("cs"))).join("-")).join(" ");
+const stranaKlic=s=>volne(s).replace(/[\s.\-–]/g,"");
+
+function najdiChyby(){const I=[];
+  // 1) stejná osoba zapsaná různě (diakritika, velikost písmen)
+  for(const o of OSOBY)if(o.jmena.length>1)I.push({druh:"zapis",o,txt:`Různý zápis jména: ${o.jmena.join(" / ")}`});
+  // 2) prohozené jméno a příjmení, překlepy
+  const seradit=s=>volne(s).split(" ").sort().join(" ");
+  const podle=new Map(); OSOBY.forEach(o=>{const k=seradit(o.jmeno);podle.set(k,[...(podle.get(k)||[]),o])});
+  const vidno=new Set();
+  for(const sk of podle.values())if(sk.length>1){sk.forEach(o=>vidno.add(o.k)); I.push({druh:"podobna",osoby:sk,txt:`Prohozené jméno: ${sk.map(o=>o.jmeno).join(" / ")}`})}
+  const kl=OSOBY.map(o=>({o,v:volne(o.jmeno)}));
+  for(let i=0;i<kl.length;i++)for(let j=i+1;j<kl.length;j++){const a=kl[i],b=kl[j]; if(vidno.has(a.o.k)&&vidno.has(b.o.k))continue;
+    const n=Math.min(a.v.length,b.v.length); if(n<7)continue; const max=n>=14?2:1;
+    if(Math.abs(a.v.length-b.v.length)<=max&&lev(a.v,b.v,max)<=max)I.push({druh:"podobna",osoby:[a.o,b.o],txt:`Podobná jména: ${a.o.jmeno} / ${b.o.jmeno}`})}
+  // 3) velká / malá písmena, jedno slovo
+  for(const o of OSOBY){const j=o.jmeno; if(titul(j)!==j&&j.split(" ").some(w=>w.length>1&&(w===w.toLocaleLowerCase("cs")||w===w.toLocaleUpperCase("cs"))))I.push({druh:"velikost",o,navrh:titul(j),txt:`Velká a malá písmena: ${j} → ${titul(j)}`});
+    else if(!j.includes(" "))I.push({druh:"jedno",o,txt:`Jen jedno slovo: ${j}`})}
+  // 4) kolegové mají u osoby různé údaje
+  for(const o of OSOBY){
+    if(o.skupiny.length>1)I.push({druh:"udaje",o,pole:"skupina",hodnoty:o.skupiny,txt:`${o.jmeno}: různé skupiny (${o.skupiny.join(" / ")})`});
+    if(new Set(o.strany.map(stranaKlic)).size>1)I.push({druh:"udaje",o,pole:"strana",hodnoty:o.strany,txt:`${o.jmeno}: různé strany (${o.strany.join(" / ")})`});
+    for(const [j,v] of Object.entries(o.popisy))if(new Set(v.map(norm)).size>1)I.push({druh:"udaje",o,pole:"popis_"+j,hodnoty:v,txt:`${o.jmeno}: různé funkce (${j}) – ${v.join(" / ")}`})}
+  // 5) stejná strana různě napsaná
+  const strany=new Map(); for(const o of OSOBY)for(const z of o.zaznamy)if(z.t){const k=stranaKlic(z.t); const m=strany.get(k)||new Map(); m.set(z.t,(m.get(z.t)||0)+1); strany.set(k,m)}
+  for(const m of strany.values())if(m.size>1){const varianty=[...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); I.push({druh:"strana",varianty,txt:`Strana napsaná různě: ${varianty.join(" / ")}`})}
+  ISSUES=I;
+  const b=$("#bKontrola"); b.hidden=!I.length; b.textContent=I.length>99?"99+":I.length}
+
+// ---------- návrhy (zápis do repozitáře jedním commitem)
+const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const ted=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+async function hmac(text){const raw=Uint8Array.from(atob(CFG.klic.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-CFG.klic.length%4)%4)),c=>c.charCodeAt(0));
+  const k=await crypto.subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const s=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(text)));
+  return btoa(String.fromCharCode(...s))}
+async function posli(opravy,zprava){
+  if(!opravy.length)return;
+  const soubory=[];
+  for(const [typ,data] of opravy){const n={id:hex(8),typ,data,kdo:CFG.kdo,kdy:ted()}; const obsah=JSON.stringify(n);
+    soubory.push({n,path:`navrhy/${n.id}.json`,content:JSON.stringify({...n,mobil:{obsah,hmac:await hmac(obsah)}})})}
+  for(let pokus=0;pokus<4;pokus++){
+    const ref=await gh(`/repos/${CFG.repo}/git/ref/heads/${encodeURIComponent(D.vetev)}`);
+    const c=await gh(`/repos/${CFG.repo}/git/commits/${ref.object.sha}`);
+    const t=await gh(`/repos/${CFG.repo}/git/trees`,{method:"POST",body:JSON.stringify({base_tree:c.tree.sha,tree:soubory.map(s=>({path:s.path,mode:"100644",type:"blob",content:s.content}))})});
+    const nc=await gh(`/repos/${CFG.repo}/git/commits`,{method:"POST",body:JSON.stringify({message:"Popisky (mobil): "+zprava,tree:t.sha,parents:[ref.object.sha]})});
+    try{await gh(`/repos/${CFG.repo}/git/refs/heads/${encodeURIComponent(D.vetev)}`,{method:"PATCH",body:JSON.stringify({sha:nc.sha,force:false})});
+      MOJE=[...soubory.map(s=>({...s.n,popis:zprava})),...MOJE].slice(0,200); ulozit(KLIC_MOJE,MOJE);
+      D.navrhy.push(...soubory.map(s=>s.n)); ulozit(KLIC_DATA,D); badge();
+      toast("Odesláno. Provede se při příští synchronizaci Popisků na Macu (do 15 minut, když běží)."); return}
+    catch(e){if(e.kod!==422)throw e; await new Promise(r=>setTimeout(r,800*(pokus+1)))}}
+  throw new Error("Do databáze zrovna zapisuje někdo jiný – zkus to za chvíli.")}
+async function provedNavrh(opravy,zprava,tl){if(tl)tl.disabled=true;
+  try{await posli(opravy,zprava); zavri(); kresli()}catch(e){toast(e.message); if(tl)tl.disabled=false}}
+
+// ---------- vykreslení
+function badge(){const cek=MOJE.filter(m=>stavNavrhu(m)==="ceka").length; const b=$("#bHistorie"); b.hidden=!cek; b.textContent=cek}
+function stavNavrhu(m){if(D.navrhy.some(n=>n.id===m.id))return "ceka";
+  if(D.opravy.some(o=>o.navrhl&&o.typ===m.typ&&JSON.stringify(o.data)===JSON.stringify(m.data)))return "hotovo"; return "odeslano"}
+function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
+  if(!CFG){$("#titulek").textContent="Popisky";$("#stav").textContent="Správa sdílené databáze";
+    $("#obsah").innerHTML=`<div class="card"><h2>Propoj mobil s Popisky</h2><p>V Popiscích na Macu otevři <b>Editace databáze → Správa z mobilu</b> a naskenuj QR kód Fotoaparátem iPhonu.</p><p class="mut malo">Pak v Safari dej <b>Sdílet → Přidat na plochu</b>. Přístup ke sdílené databázi zůstává jen v tomto telefonu.</p></div>`;return}
+  if(!D){$("#obsah").innerHTML='<div class="prazdne"><span class="tocka"></span> Načítám…</div>';return}
+  const kdy=new Date(D.cas); $("#stav").innerHTML=`${OSOBY.length} osob · ${D.clenove.length} fotografů · načteno ${kdy.toLocaleTimeString("cs",{hour:"2-digit",minute:"2-digit"})} <button style="min-height:28px;padding:0 10px;font-size:13px" id="obnov">Obnovit</button>`;
+  $("#obnov").onclick=()=>nacti().catch(e=>{toast(e.message);kresli()});
+  ({prehled:kPrehled,osoby:kOsoby,kontrola:kKontrola,historie:kHistorie})[VIEW]();badge()}
+
+function kPrehled(){$("#titulek").textContent="Přehled";
+  const sk=new Map(); OSOBY.forEach(o=>{const s=o.skupiny[0]||"—";sk.set(s,(sk.get(s)||0)+1)});
+  const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=D.navrhy.filter(n=>!MOJE.some(m=>m.id===n.id)).length;
+  $("#obsah").innerHTML=`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${ISSUES.length?"var(--warn)":"var(--ok)"}">${ISSUES.length}</b><span>ke kontrole</span></div></div>
+   <div class="card" style="margin-top:12px"><h3>Fotografové</h3>${D.clenove.map(c=>{const i=c.info||{};const n=Array.isArray(i.osoby)?i.osoby.length:0;
+     return `<div class="radek" style="cursor:default"><div class="t"><b>${esc(c.jmeno)}</b><small>${n} osob · verze ${esc(i.verze_programu||"?")} · ${esc(i.datum||"")}</small></div>${Array.isArray(i.osoby)&&i.osoby.some(x=>"p" in x||"t" in x)?"":'<span class="tag w">starší přehled</span>'}</div>`}).join("")||'<p class="mut">Zatím nikdo nesdílí.</p>'}</div>
+   <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>
+   ${cizi?`<div class="card"><h3>Návrhy kolegů</h3><p>${cizi} návrhů čeká na schválení v Popiscích na Macu (Editace databáze).</p></div>`:""}`;
+  document.querySelectorAll("[data-sk]").forEach(r=>r.onclick=()=>{SKUP=r.dataset.sk;VIEW="osoby";kresli()})}
+
+function kOsoby(){$("#titulek").textContent="Osoby";
+  const sk=["*",...new Set(OSOBY.map(o=>o.skupiny[0]||"—"))];
+  const q=volne(HLEDAT);
+  const os=OSOBY.filter(o=>(SKUP==="*"||(o.skupiny[0]||"—")===SKUP)&&(!q||o.jmena.some(j=>volne(j).includes(q))||o.strany.some(s=>volne(s).includes(q))||Object.values(o.popisy).flat().some(p=>volne(p).includes(q))));
+  $("#obsah").innerHTML=`<input type="search" id="hledat" placeholder="Hledat jméno, stranu, funkci…" value="${esc(HLEDAT)}" autocomplete="off">
+   <div class="chips">${sk.map(s=>`<button data-s="${esc(s)}" class="${s===SKUP?"on":""}">${s==="*"?"Všechny":esc(s)}</button>`).join("")}</div>
+   <div class="card" style="margin-top:8px;padding:4px 14px" id="seznam">${os.slice(0,400).map(o=>radekOsoby(o)).join("")||'<div class="prazdne">Nic nenalezeno.</div>'}</div>
+   ${os.length>400?`<p class="mut malo">Zobrazeno prvních 400 z ${os.length} – upřesni hledání.</p>`:""}`;
+  const h=$("#hledat"); h.oninput=()=>{HLEDAT=h.value; const p=h.selectionStart; kOsoby(); const n=$("#hledat"); n.focus(); n.setSelectionRange(p,p)};
+  document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{SKUP=b.dataset.s;kOsoby()});
+  document.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)))}
+function radekOsoby(o){const f=o.popisy[JAZYK_F][0]||Object.values(o.popisy).flat()[0]||"";
+  return `<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} 📷</span></div>`}
+
+function kKontrola(){$("#titulek").textContent="Kontrola";
+  const skup=[["zapis","Různý zápis jména"],["podobna","Podobná nebo prohozená jména"],["velikost","Velká a malá písmena"],["udaje","Kolegové mají různé údaje"],["strana","Strana napsaná různě"],["jedno","Jen jedno slovo ve jméně"]];
+  const bez=OSOBY.filter(o=>!o.popisy[JAZYK_F].length&&o.skupiny[0]!=="Hokej"&&o.skupiny[0]!=="Fotbal");
+  $("#obsah").innerHTML=(ISSUES.length?skup.map(([d,n])=>{const v=ISSUES.map((x,i)=>({...x,i})).filter(x=>x.druh===d); if(!v.length)return "";
+      return `<div class="card"><h3>${n} · ${v.length}</h3>${v.slice(0,150).map(x=>`<div class="radek" data-i="${x.i}"><div class="t">${esc(x.txt)}</div><span class="mut">›</span></div>`).join("")}</div>`}).join("")
+     :`<div class="card prazdne">✅ Nenašel jsem nic podezřelého.</div>`)
+   +`<div class="card"><h3>Chybí funkce</h3><select id="jf">${Object.entries(JAZYKY).map(([k,v])=>`<option value="${k}"${k===JAZYK_F?" selected":""}>${v}</option>`).join("")}</select>
+     <p class="mut malo">${bez.length} osob bez funkce v tomto jazyce (bez hokejistů a fotbalistů).</p>${bez.slice(0,100).map(o=>radekOsoby(o)).join("")}</div>`;
+  document.querySelectorAll("[data-i]").forEach(r=>r.onclick=()=>oprav(ISSUES[+r.dataset.i]));
+  document.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));
+  $("#jf").onchange=e=>{JAZYK_F=e.target.value;kKontrola()}}
+
+function kHistorie(){$("#titulek").textContent="Opravy";
+  const st={ceka:'<span class="tag w">čeká na Mac</span>',hotovo:'<span class="tag g">provedeno</span>',odeslano:'<span class="tag">odesláno</span>'};
+  $("#obsah").innerHTML=`<div class="card"><h3>Moje opravy z mobilu</h3>${MOJE.slice(0,60).map(m=>`<div class="radek" style="cursor:default"><div class="t"><b>${esc(m.popis||m.typ)}</b><small>${esc(m.kdy.replace("T"," "))}</small></div>${st[stavNavrhu(m)]}</div>`).join("")||'<p class="mut">Zatím žádné.</p>'}
+    <p class="mut malo">„Čeká na Mac“ = provede se, až se Popisky na tvém Macu příště synchronizují (každých 15 minut, když běží).</p></div>
+   <div class="card"><h3>Poslední opravy v databázi</h3>${D.opravy.slice(0,40).map(o=>`<div class="radek" style="cursor:default"><div class="t"><b>${esc(popisOpravy(o))}</b><small>${esc((o.kdy||"").replace("T"," "))} · ${esc(o.navrhl||o.kdo||"")}</small></div></div>`).join("")||'<p class="mut">Zatím žádné.</p>'}</div>`}
+function popisOpravy(o){const d=o.data||{};return ({prejmenovat:`Přejmenování ${d.z} → ${d.na}`,sloucit:`Sloučení ${d.z} → ${d.do}`,smazat_osobu:`Smazání ${d.jmeno}`,smazat_tvar:`Smazání tváře u ${d.jmeno}`,zrusit:"Vrácení opravy",
+  upravit:`Úprava ${d.jmeno}: ${Object.entries(d.zmeny||{}).map(([k,v])=>k==="popisy"?Object.entries(v).map(([j,t])=>`funkce ${j} ${t||"—"}`).join(", "):`${k} ${v||"—"}`).join(", ")}`})[o.typ]||o.typ}
+
+// ---------- detail osoby a opravy
+function otevri(html){$("#sheetIn").innerHTML='<div class="grip"></div>'+html;$("#sheet").classList.add("on");document.body.style.overflow="hidden"}
+function zavri(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")zavri()};
+const vsechnaJmena=o=>[...new Set(o.jmena.map(norm))].map(n=>o.jmena.find(j=>norm(j)===n));
+
+function detail(o){if(!o)return;
+  const pole=(n,v)=>v.length?`<div class="radek" style="cursor:default"><div class="t"><small>${n}</small><b>${v.map(esc).join(" / ")}</b></div>${v.length>1?'<span class="tag w">různé</span>':""}</div>`:"";
+  otevri(`<h2>${esc(o.jmeno)}</h2>
+    ${o.jmena.length>1?`<p class="malo"><span class="tag w">zápisy</span> ${o.jmena.map(esc).join(" / ")}</p>`:""}
+    <div class="card" style="padding:4px 14px">${pole("Skupina",o.skupiny)}${pole("Strana",o.strany)}${Object.entries(JAZYKY).map(([j,n])=>pole("Funkce – "+n,o.popisy[j])).join("")}${pole("Klub",o.kluby)}
+      <div class="radek" style="cursor:default"><div class="t"><small>Fotky tváří</small><b>${o.fotek} · ${[...new Set(o.clenove)].map(esc).join(", ")}</b></div></div></div>
+    <div class="tlac"><button class="pri" id="dUpr">Upravit údaje</button><button id="dJm">Přejmenovat</button></div>
+    <div class="tlac"><button id="dSl">Sloučit s…</button><button class="bad" id="dSm">Smazat osobu</button></div>
+    <div class="tlac"><button id="dZav">Zavřít</button></div>`);
+  $("#dZav").onclick=zavri; $("#dUpr").onclick=()=>upravit(o); $("#dJm").onclick=()=>prejmenovat(o); $("#dSl").onclick=()=>sloucit(o); $("#dSm").onclick=()=>smazat(o)}
+
+function upravit(o){
+  otevri(`<h2>Upravit: ${esc(o.jmeno)}</h2><p class="mut malo">Změní se u všech kolegů. Prázdné pole = údaj se smaže.</p>
+    <label>Skupina</label><input id="uS" value="${esc(o.skupiny[0]||"")}" list="dlSk"><datalist id="dlSk">${[...new Set(OSOBY.flatMap(x=>x.skupiny))].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+    <label>Strana</label><input id="uT" value="${esc(o.strany[0]||"")}" list="dlSt"><datalist id="dlSt">${[...new Set(OSOBY.flatMap(x=>x.strany))].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+    ${Object.entries(JAZYKY).map(([j,n])=>`<label>Funkce – ${n}</label><input data-j="${j}" value="${esc(o.popisy[j][0]||"")}">`).join("")}
+    <div class="tlac"><button id="uZ">Zpět</button><button class="pri" id="uOk">Odeslat opravu</button></div>`);
+  $("#uZ").onclick=()=>detail(o);
+  $("#uOk").onclick=e=>{const z={}, sk=$("#uS").value.trim(), st=$("#uT").value.trim();
+    if(o.skupiny.length!==1||sk!==o.skupiny[0]){if(!sk)return toast("Skupina nesmí být prázdná.");z.skupina=sk}
+    if(o.strany.length>1||st!==(o.strany[0]||""))z.strana=st;
+    const p={}; document.querySelectorAll("[data-j]").forEach(i=>{const j=i.dataset.j,v=i.value.trim(); if(o.popisy[j].length>1||v!==(o.popisy[j][0]||""))p[j]=v}); if(Object.keys(p).length)z.popisy=p;
+    if(!Object.keys(z).length)return toast("Nic se nezměnilo.");
+    provedNavrh(vsechnaJmena(o).map(j=>["upravit",{jmeno:j,zmeny:z}]),`úprava ${o.jmeno}`,e.target)}}
+
+function prejmenovat(o,navrh){
+  otevri(`<h2>Přejmenovat</h2><p class="mut malo">Opraví se u všech kolegů. Když osoba s novým jménem už existuje, obě se sloučí.</p>
+    <label>Nové jméno</label><input id="pN" value="${esc(navrh||o.jmeno)}" autocapitalize="words">
+    ${o.jmena.length>1?`<p class="malo">Přejmenují se všechny zápisy: ${o.jmena.map(esc).join(" / ")}</p>`:""}
+    <div class="tlac"><button id="pZ">Zpět</button><button class="pri" id="pOk">Odeslat opravu</button></div>`);
+  $("#pZ").onclick=()=>detail(o);
+  $("#pOk").onclick=e=>{const na=$("#pN").value.replace(/\s+/g," ").trim(); if(na.length<2)return toast("Zadej jméno.");
+    const ops=vsechnaJmena(o).filter(j=>j!==na).map(j=>["prejmenovat",{z:j,na}]); if(!ops.length)return toast("Jméno je stejné.");
+    provedNavrh(ops,`přejmenování ${o.jmeno} → ${na}`,e.target)}}
+
+function sloucit(o,predvybrany){
+  const kresliS=q=>{const v=volne(q); return OSOBY.filter(x=>x.k!==o.k&&(!v||volne(x.jmeno).includes(v))).slice(0,30).map(x=>`<div class="radek" data-c="${esc(x.k)}"><div class="t"><b>${esc(x.jmeno)}</b><small>${esc([x.skupiny[0],x.strany[0]].filter(Boolean).join(" · "))}</small></div><span class="mut">›</span></div>`).join("")};
+  otevri(`<h2>Sloučit ${esc(o.jmeno)} do…</h2><p class="mut malo">Fotky a údaje přejdou k vybrané osobě, ${esc(o.jmeno)} zmizí u všech.</p>
+    <input id="sQ" placeholder="Hledat osobu" value="${esc(predvybrany?predvybrany.jmeno:"")}"><div class="card" style="margin-top:8px;padding:4px 14px" id="sL">${kresliS(predvybrany?predvybrany.jmeno:"")}</div>
+    <div class="tlac"><button id="sZ">Zpět</button></div>`);
+  $("#sZ").onclick=()=>detail(o); $("#sQ").oninput=e=>{$("#sL").innerHTML=kresliS(e.target.value);vazby()};
+  const vazby=()=>document.querySelectorAll("[data-c]").forEach(r=>r.onclick=()=>{const cil=OSOBY.find(x=>x.k===r.dataset.c);
+    otevri(`<h2>Sloučit?</h2><p><b>${esc(o.jmeno)}</b> → <b>${esc(cil.jmeno)}</b></p><div class="tlac"><button id="xZ">Zpět</button><button class="pri" id="xOk">Sloučit u všech</button></div>`);
+    $("#xZ").onclick=()=>sloucit(o); $("#xOk").onclick=e=>provedNavrh(vsechnaJmena(o).map(j=>["sloucit",{z:j,do:cil.jmeno}]),`sloučení ${o.jmeno} → ${cil.jmeno}`,e.target)});
+  vazby()}
+
+function smazat(o){otevri(`<h2>Smazat ${esc(o.jmeno)}?</h2><p>Osoba zmizí ze sdílené databáze u všech kolegů (u nich do koše). Správce to může v Popiscích vrátit.</p>
+  <div class="tlac"><button id="mZ">Zpět</button><button class="pri" style="background:var(--bad)" id="mOk">Smazat u všech</button></div>`);
+  $("#mZ").onclick=()=>detail(o); $("#mOk").onclick=e=>provedNavrh(vsechnaJmena(o).map(j=>["smazat_osobu",{jmeno:j}]),`smazání ${o.jmeno}`,e.target)}
+
+function oprav(x){
+  if(x.druh==="zapis"){otevri(`<h2>Jak se píše správně?</h2><p class="mut malo">Ostatní zápisy se u všech přejmenují na vybraný.</p><div class="vyber">${x.o.jmena.map((j,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(j)}</label>`).join("")}</div>
+      <label>nebo napiš správně</label><input id="vJ" placeholder="${esc(x.o.jmena[0])}"><div class="tlac"><button id="vZ">Zrušit</button><button class="pri" id="vOk">Opravit u všech</button></div>`);
+    $("#vZ").onclick=zavri; $("#vOk").onclick=e=>{const na=($("#vJ").value.replace(/\s+/g," ").trim())||x.o.jmena[+document.querySelector("input[name=v]:checked").value];
+      provedNavrh(vsechnaJmena(x.o).filter(j=>j!==na).map(j=>["prejmenovat",{z:j,na}]),`sjednocení zápisu ${na}`,e.target)};return}
+  if(x.druh==="podobna"){otevri(`<h2>Je to stejný člověk?</h2><div class="card" style="padding:4px 14px">${x.osoby.map(o=>`<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],o.popisy.cs[0]].filter(Boolean).join(" · "))} · ${o.fotek} 📷</small></div><span class="mut">›</span></div>`).join("")}</div>
+      <p class="mut malo">Když ano, sluč je – vyber, které jméno je správné.</p><div class="vyber">${x.osoby.map((o,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(o.jmeno)}</label>`).join("")}</div>
+      <div class="tlac"><button id="vZ">Jsou to různí lidé</button><button class="pri" id="vOk">Sloučit u všech</button></div>`);
+    document.querySelectorAll("#sheet [data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));
+    $("#vZ").onclick=()=>{zavri();ignoruj(x)}; $("#vOk").onclick=e=>{const cil=x.osoby[+document.querySelector("input[name=v]:checked").value];
+      provedNavrh(x.osoby.filter(o=>o!==cil).flatMap(o=>vsechnaJmena(o).map(j=>["sloucit",{z:j,do:cil.jmeno}])),`sloučení do ${cil.jmeno}`,e.target)};return}
+  if(x.druh==="velikost")return prejmenovat(x.o,x.navrh);
+  if(x.druh==="jedno")return prejmenovat(x.o);
+  if(x.druh==="udaje"){const nazev=x.pole==="skupina"?"skupina":x.pole==="strana"?"strana":"funkce ("+x.pole.slice(6)+")";
+    otevri(`<h2>${esc(x.o.jmeno)}: ${nazev}</h2><p class="mut malo">Kolegové mají různé hodnoty. Vyber správnou – nastaví se všem.</p>
+      <div class="vyber">${x.hodnoty.map((v,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(v)}</label>`).join("")}</div>
+      <label>nebo napiš jinou</label><input id="vJ"><div class="tlac"><button id="vZ">Zrušit</button><button class="pri" id="vOk">Nastavit u všech</button></div>`);
+    $("#vZ").onclick=zavri; $("#vOk").onclick=e=>{const v=$("#vJ").value.trim()||x.hodnoty[+document.querySelector("input[name=v]:checked").value];
+      const z=x.pole.startsWith("popis_")?{popisy:{[x.pole.slice(6)]:v}}:{[x.pole]:v};
+      provedNavrh(vsechnaJmena(x.o).map(j=>["upravit",{jmeno:j,zmeny:z}]),`${x.o.jmeno}: ${nazev} ${v}`,e.target)};return}
+  if(x.druh==="strana"){const dotcene=OSOBY.filter(o=>o.strany.some(s=>x.varianty.includes(s)));
+    otevri(`<h2>Sjednotit stranu</h2><p class="mut malo">Vyber správný zápis. Změní se u ${dotcene.length} osob a u všech kolegů.</p>
+      <div class="vyber">${x.varianty.map((v,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(v)}</label>`).join("")}</div>
+      <label>nebo napiš správně</label><input id="vJ"><div class="tlac"><button id="vZ">Zrušit</button><button class="pri" id="vOk">Sjednotit u všech</button></div>`);
+    $("#vZ").onclick=zavri; $("#vOk").onclick=e=>{const v=$("#vJ").value.trim()||x.varianty[+document.querySelector("input[name=v]:checked").value];
+      const ops=dotcene.filter(o=>o.strany.some(s=>s!==v)).flatMap(o=>vsechnaJmena(o).map(j=>["upravit",{jmeno:j,zmeny:{strana:v}}]));
+      if(!ops.length)return toast("Nic se nemění.");
+      provedNavrh(ops,`sjednocení strany ${v}`,e.target)}}}
+
+const IGN="popisky_sprava_ignor_v1";
+function ignoruj(x){const s=new Set(nacist(IGN)||[]); s.add(x.osoby.map(o=>o.k).sort().join("|")); ulozit(IGN,[...s]); najdiChyby(); filtrIgnor(); kresli()}
+function filtrIgnor(){const s=new Set(nacist(IGN)||[]); ISSUES=ISSUES.filter(x=>x.druh!=="podobna"||!s.has(x.osoby.map(o=>o.k).sort().join("|")));
+  const b=$("#bKontrola"); b.hidden=!ISSUES.length; b.textContent=ISSUES.length>99?"99+":ISSUES.length}
+
+// ---------- start
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;window.scrollTo(0,0);kresli()});
+zHash(); CFG=CFG||nacist(KLIC_ULOZ); MOJE=nacist(KLIC_MOJE)||[];
+const ulozena=nacist(KLIC_DATA); if(CFG&&ulozena){D=ulozena;zpracuj();filtrIgnor()}
+kresli();
+if(CFG)nacti().then(filtrIgnor).then(kresli).catch(e=>{toast(e.message);if(!D)$("#obsah").innerHTML=`<div class="card"><h2>Nepodařilo se načíst</h2><p>${esc(e.message)}</p><button class="pri" onclick="location.reload()">Zkusit znovu</button></div>`});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CFG&&D&&Date.now()-D.cas>5*60e3)nacti().then(filtrIgnor).then(kresli).catch(()=>{})});
+}
+</script>
+</body>
+</html>

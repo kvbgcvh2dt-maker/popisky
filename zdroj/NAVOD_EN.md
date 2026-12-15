@@ -222,6 +222,20 @@ Every fix is **digitally signed** with the administrator's key – a colleague w
 
 ---
 
+### Managing from your phone (iPhone)
+
+You can review the shared database and fix it from your iPhone, without the App Store.
+
+1. *Database editing → Manage from your phone → Link phone* shows a QR code.
+2. On the iPhone point the Camera at it, open the link in Safari and tap *Share → Add to Home Screen*.
+3. The phone shows **Overview**, **People** (search, details), **Review** (different spellings, similar or swapped names, letter case, different parties and roles between colleagues, missing roles) and **Corrections**.
+
+Corrections from the phone (rename, merge, delete, group, party and roles) are sent as proposals. **Popisky on your Mac signs and distributes them at the next sync** – the administrator key never goes to the phone. *Unlink phone* revokes the link if you lose the phone.
+
+*Once*, the owner of the `popisky` repository must enable GitHub Pages: *Settings → Pages → Deploy from a branch → main / docs → Save*.
+
+---
+
 ## 12. Updates and models
 
 *Settings → Updates*

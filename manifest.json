@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.7.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.7.4.zip",
-  "sha256": "322fb36c75849c864f2d9b26bb290d2ac90c94eb5ad25726fde32422197bca37",
-  "velikost": 425422,
+  "verze": "1.8.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.0.zip",
+  "sha256": "91dc592debd58e56d35a08b9ed5f81a5fab907c69bbd9dee75bed4e9b5854b81",
+  "velikost": 445324,
   "poznamky": {
-   "cs": "• Fotka s víc lidmi: po výběru obličeje pro osobu program nabídne i ostatní obličeje z fotky. Napiš u nich jméno – založí se další osoby (nebo se fotka přidá osobě, která už v databázi je). Z jedné společné fotky tak založíš všechny najednou.",
-   "en": "• Photo with several people: after choosing the face for the person, the app offers the other faces too. Type their names to create more people (or add the photo to existing ones) – all from one group photo.",
-   "sk": "• Fotka s viacerými ľuďmi: po výbere tváre program ponúkne aj ostatné tváre – napíš meno a založí sa ďalšia osoba.",
-   "hu": "• Több ember a képen: a választás után a program a többi arcot is felajánlja – írd be a nevet, és új személy jön létre."
+   "cs": "• Správa z mobilu pro správce: přehled sdílené databáze na iPhonu (osoby, fotografové, skupiny), hledání chyb (různý zápis jména, podobná a prohozená jména, velká písmena, různé strany a funkce u kolegů) a opravy jedním klepnutím. Propojení přes QR kód v Editaci databáze.\n• Mobil opravy jen navrhne – tvůj Mac je při synchronizaci sám podepíše a rozešle. Klíč správce do mobilu nejde.\n• Nová oprava pro všechny: úprava skupiny, strany a funkcí osoby (dřív se šířila jen jména).",
+   "en": "• Manage from your phone (administrators): overview of the shared database on the iPhone, finding mistakes (different spellings, similar or swapped names, letter case, different parties and roles) and one-tap corrections. Link via a QR code in Database editing.\n• The phone only proposes – your Mac signs and distributes the corrections at the next sync.\n• New correction for everyone: editing a person's group, party and roles.",
+   "sk": "• Správa z mobilu pre správcov: prehľad zdieľanej databázy na iPhone, hľadanie chýb a opravy. Mobil opravy len navrhne – Mac ich podpíše a rozošle.\n• Nová oprava pre všetkých: úprava skupiny, strany a funkcií osoby.",
+   "hu": "• Kezelés telefonról: a közös adatbázis áttekintése iPhone-on, hibakeresés és javítás. A telefon csak javasol – a Mac aláírja és kiküldi.\n• Új javítás mindenkinek: csoport, párt és tisztség módosítása."
   }
  },
  "vydano": "2026-12-15",
  "historie": [
+  {
+   "verze": "1.8.0",
+   "datum": "2026-12-15",
+   "poznamky": {
+    "cs": "• Správa z mobilu pro správce: přehled sdílené databáze na iPhonu (osoby, fotografové, skupiny), hledání chyb (různý zápis jména, podobná a prohozená jména, velká písmena, různé strany a funkce u kolegů) a opravy jedním klepnutím. Propojení přes QR kód v Editaci databáze.\n• Mobil opravy jen navrhne – tvůj Mac je při synchronizaci sám podepíše a rozešle. Klíč správce do mobilu nejde.\n• Nová oprava pro všechny: úprava skupiny, strany a funkcí osoby (dřív se šířila jen jména).",
+    "en": "• Manage from your phone (administrators): overview of the shared database on the iPhone, finding mistakes (different spellings, similar or swapped names, letter case, different parties and roles) and one-tap corrections. Link via a QR code in Database editing.\n• The phone only proposes – your Mac signs and distributes the corrections at the next sync.\n• New correction for everyone: editing a person's group, party and roles.",
+    "sk": "• Správa z mobilu pre správcov: prehľad zdieľanej databázy na iPhone, hľadanie chýb a opravy. Mobil opravy len navrhne – Mac ich podpíše a rozošle.\n• Nová oprava pre všetkých: úprava skupiny, strany a funkcií osoby.",
+    "hu": "• Kezelés telefonról: a közös adatbázis áttekintése iPhone-on, hibakeresés és javítás. A telefon csak javasol – a Mac aláírja és kiküldi.\n• Új javítás mindenkinek: csoport, párt és tisztség módosítása."
+   }
+  },
   {
    "verze": "1.7.4",
    "datum": "2026-12-15",
@@ -207,5 +217,5 @@
    }
   }
  ],
- "podpis": "HyRexMHqjnzAda3EU1w4/zjKfQfqNX8o0gru65VuaDSZLrzeotzqHLe7BXcUiioHNOHUn8mTkRFwO4OLKQFEAQ=="
+ "podpis": "BwBB1k4VltFMpyJSJ/uiSqvqYJunzOo7SrneA9uwQgnHo+F+B7oTy0mC65hhX15xQaSW2dD6Ge3GlT2X8cKrCg=="
 }

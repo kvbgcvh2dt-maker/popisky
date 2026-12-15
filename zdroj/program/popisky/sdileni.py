@@ -125,8 +125,15 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                     z.writestr(f"{zaklad}/{Path(f).stem}.jpg", buf.tobytes())
                     pocty["fotek"] += 1
                     vlastnich += 1
-            if len(pocty["seznam"]) < 5000:            # přehled pro správce (jen jméno, skupina, počet fotek)
-                pocty["seznam"].append({"j": o.jmeno, "s": o.skupina, "f": vlastnich})
+            if len(pocty["seznam"]) < 5000:            # přehled pro správce (i z mobilu): jméno, skupina, fotky, údaje
+                zaz = {"j": o.jmeno, "s": o.skupina, "f": vlastnich}
+                if o.strana:
+                    zaz["t"] = o.strana
+                if o.popisy:
+                    zaz["p"] = dict(o.popisy)
+                if o.klub:
+                    zaz["k"], zaz["c"] = o.klub, o.cislo
+                pocty["seznam"].append(zaz)
         for k in kluby_ven:
             if bez_osob:                                   # nesdílení hráči se ze soupisky vynechají
                 import csv as _csv
