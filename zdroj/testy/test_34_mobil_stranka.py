@@ -64,9 +64,15 @@ def test_mobil_najde_chybu_a_oprava_dojde_ke_vsem(svet, web):
         pg.route("https://api.github.com/**", _github_pro_prohlizec(g))
         pg.goto(web + "#" + hash_)
         pg.wait_for_selector(".cislo b")
-        assert "#" not in pg.url                                     # přístup se z adresy hned smaže
+        assert "#p=" in pg.url                                      # adresa s propojením zůstane (pro Přidat na plochu)
         assert pg.evaluate("JSON.parse(localStorage.getItem('popisky_sprava_v1')).repo") == "kolegove/popisky-databaze"
         assert "osob" in pg.text_content("#stav")
+        # znovu otevřená stránka (bez odkazu v adrese) si propojení pamatuje
+        pg.goto(web); pg.wait_for_selector(".cislo b")
+        assert "Přidat na plochu" in pg.text_content("#obsah")
+        # nepropojená stránka: odkaz jde i vložit
+        pg.evaluate("localStorage.clear()"); pg.goto(web + "?x"); pg.wait_for_selector("#vlozOdkaz")
+        pg.fill("#vlozOdkaz", odkaz); pg.click("#vlozOk"); pg.wait_for_selector(".cislo b")
         pg.screenshot(path="/tmp/mob1.png")
         pg.click("nav button[data-v=kontrola]")
         pg.wait_for_selector("[data-i]")

@@ -10,7 +10,6 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0f1222">
-<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikona.png">
 <title>Popisky – správa</title>
 <style>
@@ -19,9 +18,9 @@
 @media (prefers-color-scheme:dark){:root{--x0:#0b0e1a;--x1:rgba(255,255,255,.07);--x2:rgba(255,255,255,.1);--x3:#f2f4fb;--x4:#a3a9bc;--x5:rgba(10,132,255,.24);--x6:#1c2c6b;--x7:#3a1d5e;--x8:rgba(11,14,26,.72);--x9:rgba(255,255,255,.1);--x10:rgba(255,255,255,.06);--x11:rgba(16,19,32,.86);--x12:#151a2c;--x13:#f2f4fb;--x14:#111;--x15:rgba(255,255,255,.05)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
-body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));
+body{min-height:100vh;padding:0 0 calc(76px + env(safe-area-inset-bottom));
  background:radial-gradient(120% 60% at 10% -10%,var(--x6) 0,transparent 60%),radial-gradient(90% 50% at 100% 0,var(--x7) 0,transparent 55%),var(--bg);background-attachment:fixed}
-header{position:sticky;top:0;z-index:5;padding:12px 16px 10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:var(--x8);border-bottom:1px solid var(--edge)}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:var(--x8);border-bottom:1px solid var(--edge)}
 h1{font-size:28px;line-height:1.1;margin:0}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px;color:var(--mut);font-weight:600}
 main{padding:12px 14px;max-width:760px;margin:0 auto}
 .sub{color:var(--mut);font-size:13px;margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -90,11 +89,17 @@ const nacist=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e)
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200)}
 
 // ---------- propojení (odkaz z Popisků na Macu: #p=…)
-function zHash(){const m=location.hash.match(/^#p=([A-Za-z0-9_-]+)$/); if(!m)return;
+// Odkaz se v adrese NECHÁVÁ: iPhone má pro ikonu na ploše vlastní úložiště (oddělené od Safari),
+// takže „Přidat na plochu“ musí uložit adresu i s propojením – jinak by ikona chtěla QR kód znovu.
+// Přístup zůstává jen v tomto telefonu (část za # se na server nikdy neposílá).
+function zOdkazu(text){const m=String(text||"").match(/#p=([A-Za-z0-9_-]+)/); if(!m)return false;
   try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/"); b+="=".repeat((4-b.length%4)%4);
     const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
-    if(d.r&&d.t&&d.k){CFG={repo:d.r,token:d.t,klic:d.k,kdo:d.j||"správce (mobil)"}; ulozit(KLIC_ULOZ,CFG); toast("Mobil je propojený s Popisky.")}}catch(e){toast("Odkaz pro propojení je neplatný.")}
-  history.replaceState(null,"",location.pathname)}
+    if(d.r&&d.t&&d.k){const novy=!CFG||CFG.klic!==d.k||CFG.token!==d.t; CFG={repo:d.r,token:d.t,klic:d.k,kdo:d.j||"správce (mobil)"}; ulozit(KLIC_ULOZ,CFG);
+      if(novy)toast("Mobil je propojený s Popisky."); return true}}catch(e){}
+  toast("Odkaz pro propojení je neplatný."); return false}
+function zHash(){if(/^#p=/.test(location.hash))zOdkazu(location.hash)}
+const naPlose=()=>window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 
 // ---------- GitHub
 async function gh(cesta,opt={}){
@@ -200,16 +205,19 @@ function stavNavrhu(m){if(D.navrhy.some(n=>n.id===m.id))return "ceka";
   if(D.opravy.some(o=>o.navrhl&&o.typ===m.typ&&JSON.stringify(o.data)===JSON.stringify(m.data)))return "hotovo"; return "odeslano"}
 function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
   if(!CFG){$("#titulek").textContent="Popisky";$("#stav").textContent="Správa sdílené databáze";
-    $("#obsah").innerHTML=`<div class="card"><h2>Propoj mobil s Popisky</h2><p>V Popiscích na Macu otevři <b>Editace databáze → Správa z mobilu</b> a naskenuj QR kód Fotoaparátem iPhonu.</p><p class="mut malo">Pak v Safari dej <b>Sdílet → Přidat na plochu</b>. Přístup ke sdílené databázi zůstává jen v tomto telefonu.</p></div>`;return}
+    $("#obsah").innerHTML=`<div class="card"><h2>Propoj mobil s Popisky</h2><p>V Popiscích na Macu otevři <b>Editace databáze → Správa z mobilu</b> a naskenuj QR kód Fotoaparátem iPhonu.</p><p class="mut malo">Pak v Safari dej <b>Sdílet → Přidat na plochu</b>. Přístup ke sdílené databázi zůstává jen v tomto telefonu.</p>
+      <label>nebo sem vlož odkaz z Popisků (Kopírovat odkaz)</label><input id="vlozOdkaz" placeholder="https://…#p=…" autocomplete="off"><div class="tlac"><button class="pri" id="vlozOk">Propojit</button></div></div>`;
+    $("#vlozOk").onclick=()=>{if(zOdkazu($("#vlozOdkaz").value)){history.replaceState(null,"",location.pathname+"#p="+$("#vlozOdkaz").value.split("#p=")[1]); kresli(); nacti().then(filtrIgnor).then(kresli).catch(e=>toast(e.message))}};return}
   if(!D){$("#obsah").innerHTML='<div class="prazdne"><span class="tocka"></span> Načítám…</div>';return}
   const kdy=new Date(D.cas); $("#stav").innerHTML=`${OSOBY.length} osob · ${D.clenove.length} fotografů · načteno ${kdy.toLocaleTimeString("cs",{hour:"2-digit",minute:"2-digit"})} <button style="min-height:28px;padding:0 10px;font-size:13px" id="obnov">Obnovit</button>`;
   $("#obnov").onclick=()=>nacti().catch(e=>{toast(e.message);kresli()});
   ({prehled:kPrehled,osoby:kOsoby,kontrola:kKontrola,historie:kHistorie})[VIEW]();badge()}
 
 function kPrehled(){$("#titulek").textContent="Přehled";
+  const tip=!naPlose()?`<div class="card" style="border-color:var(--acc)"><b>Tip:</b> dej v Safari <b>Sdílet → Přidat na plochu</b>. Ikona na ploše si propojení pamatuje a otevře se rovnou jako aplikace.</div>`:"";
   const sk=new Map(); OSOBY.forEach(o=>{const s=o.skupiny[0]||"—";sk.set(s,(sk.get(s)||0)+1)});
   const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=D.navrhy.filter(n=>!MOJE.some(m=>m.id===n.id)).length;
-  $("#obsah").innerHTML=`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${ISSUES.length?"var(--warn)":"var(--ok)"}">${ISSUES.length}</b><span>ke kontrole</span></div></div>
+  $("#obsah").innerHTML=tip+`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${ISSUES.length?"var(--warn)":"var(--ok)"}">${ISSUES.length}</b><span>ke kontrole</span></div></div>
    <div class="card" style="margin-top:12px"><h3>Fotografové</h3>${D.clenove.map(c=>{const i=c.info||{};const n=Array.isArray(i.osoby)?i.osoby.length:0;
      return `<div class="radek" style="cursor:default"><div class="t"><b>${esc(c.jmeno)}</b><small>${n} osob · verze ${esc(i.verze_programu||"?")} · ${esc(i.datum||"")}</small></div>${Array.isArray(i.osoby)&&i.osoby.some(x=>"p" in x||"t" in x)?"":'<span class="tag w">starší přehled</span>'}</div>`}).join("")||'<p class="mut">Zatím nikdo nesdílí.</p>'}</div>
    <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>
