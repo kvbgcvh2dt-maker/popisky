@@ -166,6 +166,13 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                         z.write(f, f"vyrezy/{o.jmeno}/{typ}/{f.name}")
                         pocty["vyrezu"] = pocty.get("vyrezu", 0) + 1
         z.writestr("zkratky.json", json.dumps({k: v for k, v in zkr.items() if k in kluby_ven}, ensure_ascii=False))
+        from .kody import nacti as nacti_kody
+        kd = {k: v for k, v in nacti_kody().items() if k in kluby_ven}
+        if bez_osob:
+            kd = {k: {**v, "osoby": [o for o in v.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in bez_osob]}
+                  for k, v in kd.items()}
+        if kd:
+            z.writestr("kody.json", json.dumps(kd, ensure_ascii=False))
         if s_akcemi:
             for p in N.seznam_akci():
                 z.write(p, f"akce/{p.name}")
@@ -419,6 +426,25 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 r["zkratky"] += 1
         if provest and r["zkratky"]:
             uloz_zkratky(zk)
+    if "kody.json" in z.namelist():           # kódy z Photo Mechanicu: jen doplnit, moje zůstávají
+        try:
+            imp = json.loads(z.read("kody.json"))
+        except Exception:
+            imp = {}
+        from .kody import nacti as nacti_kody, uloz as uloz_kody
+        kd, pridano = nacti_kody(), 0
+        for k, v in (imp.items() if isinstance(imp, dict) else []):
+            if not isinstance(v, dict):
+                continue
+            klub = S._najdi_klub(k) or _cisty(k)
+            moje = kd.setdefault(klub, {"pripona": v.get("pripona", ""), "osoby": []})
+            zname = {normalizuj(o.get("jmeno", "")) for o in moje.get("osoby", [])}
+            for o in v.get("osoby", []):
+                if isinstance(o, dict) and o.get("jmeno") and normalizuj(o["jmeno"]) not in zname:
+                    moje["osoby"].append({x: str(o.get(x, ""))[:200] for x in ("kod", "cislo", "jmeno", "post", "pm")})
+                    pridano += 1
+        if provest and pridano:
+            uloz_kody(kd)
     for n in z.namelist():
         p = PurePosixPath(n)
         if len(p.parts) == 2 and p.parts[0] == "akce" and p.suffix == ".txt":

@@ -1,0 +1,317 @@
+"""Kódy z Photo Mechanicu (Code Replacements) a jména v hotových popiscích.
+
+Soubor kódů vypadá u fotografů různě – např.
+    V27<TAB>Petr Svoboda z Domácích
+    V28<TAB>brankář Jan Novák z Domácích
+    VT<TAB>trenér Karel Dvořák z Domácích
+    V<TAB>Tomáš Černý z Domácích          (hráč bez čísla)
+Z textu se oddělí funkce na začátku („brankář“, „trenér“…) a přípona na konci („z Domácích“) –
+do databáze jde čisté „Jméno Příjmení“, původní text zůstane jako {pm} pro popisek.
+
+Uloženo v databaze/soupisky/.kody.json:
+    {klub: {"pripona": "z Domácích", "osoby": [{"kod","cislo","jmeno","post","pm"}]}}
+"""
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+
+from . import nastaveni as N
+from .nastaveni import SOUPISKY, jmeno_prijmeni, normalizuj
+
+SOUBOR = SOUPISKY / ".kody.json"
+
+# funkce na začátku textu (nejdelší první); porovnává se bez diakritiky a velikosti písmen
+_FUNKCE = sorted("""
+asistent trenéra brankářů|trenér brankářů|asistent trenéra|hlavní trenér|kondiční trenér|video trenér|videotrenér|
+trenér|asistent|brankář|gólman|golman|kapitán|vedoucí týmu|vedoucí mužstva|masér|fyzioterapeut|lékař|kustod|
+generální manažer|sportovní manažer|sportovní ředitel|manažer|předseda|ředitel|rozhodčí|útočník|obránce|záložník|
+head coach|assistant coach|goalkeeper coach|goalie coach|coach|goalkeeper|goalie|captain|edző|kapus|tréner|brankár
+""".replace("\n", "").split("|"), key=len, reverse=True)
+_FUNKCE = [f.strip() for f in _FUNKCE if f.strip()]
+_PRIPONA = re.compile(r"^(?P<jm>.+?)\s+(?P<p>(?:z|ze|from|of|zo)\s+\S.*)$", re.I)
+_KOD = re.compile(r"^([^\d\s]*)(\d{1,3})$")
+
+
+def bez_diakritiky(t):
+    return "".join(c for c in unicodedata.normalize("NFKD", str(t or "")) if not unicodedata.combining(c))
+
+
+def klic_nazvu(t):
+    """Porovnání názvů bez diakritiky, velikosti písmen a mezer („HC domaci hoste“ = „HC Domácí Hosté“)."""
+    return re.sub(r"[^0-9a-z]", "", bez_diakritiky(t).casefold())
+
+
+def rozeber_text(text):
+    """„brankář Jan Novák z Domácích“ -> (jméno, funkce, přípona)."""
+    t = " ".join(str(text or "").split())
+    post = ""
+    bd = bez_diakritiky(t).casefold()
+    for f in _FUNKCE:
+        fb = bez_diakritiky(f).casefold()
+        if bd.startswith(fb + " ") and len(t.split()) > len(f.split()) + 1:
+            post = t[:len(f)].strip()
+            post = post[0].lower() + post[1:]
+            t = t[len(f):].strip()
+            break
+    pripona = ""
+    m = _PRIPONA.match(t)
+    if m and len(m.group("jm").split()) >= 2:
+        t, pripona = m.group("jm").strip(), m.group("p").strip()
+    return jmeno_prijmeni(t), post, pripona
+
+
+def nacti():
+    try:
+        d = json.loads(SOUBOR.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def uloz(d):
+    SOUPISKY.mkdir(parents=True, exist_ok=True)
+    SOUBOR.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def kody_klubu(klub):
+    return nacti().get(klub, {})
+
+
+def _existujici_klub(nazev):
+    k = klic_nazvu(nazev)
+    if SOUPISKY.exists():
+        for p in sorted(SOUPISKY.glob("*.csv")):
+            if klic_nazvu(p.stem) == k:
+                return p.stem
+    return None
+
+
+# ------------------------------------------------------------------ import
+def import_kodu(text, nazev_souboru="kódy"):
+    """Code Replacements -> soupisky + kódy. Klub se spojí s existujícím klubem stejného názvu (i bez diakritiky).
+    Vrátí [{klub, hracu, predpona, bez_cisla, spojeno}]."""
+    from .databaze import nacti_soupisku
+    from .pm import nacti_zkratky, uloz_zkratky, _bezpecny_nazev
+    from .sprava import _zapis_soupisku
+    radky = []
+    for radek in str(text or "").splitlines():
+        if not radek.strip() or radek.lstrip().startswith("//"):
+            continue
+        sl = [s.strip() for s in radek.split("\t")]
+        if len(sl) < 2:
+            sl = radek.strip().split(None, 1)            # i oddělení mezerami
+            if len(sl) < 2:
+                continue
+        if not sl[0] or not sl[1]:
+            continue
+        radky.append((sl[0], sl[1], sl[2] if len(sl) > 2 else ""))
+    # předpony z kódů s číslem
+    predpony = Counter(m.group(1) for kod, _t, _k in radky if (m := _KOD.match(kod)))
+    def predpona_kodu(kod):
+        m = _KOD.match(kod)
+        if m:
+            return m.group(1), str(int(m.group(2)))
+        nej = max((p for p in predpony if p and kod.upper().startswith(p.upper())), key=len, default=None)
+        return nej, ""                       # kód bez čísla patří jen k předponě, která má i kódy s čísly
+    skupiny = defaultdict(list)
+    kluby = defaultdict(Counter)
+    for kod, text_pm, klub in radky:
+        pred, cislo = predpona_kodu(kod)
+        if pred is None:
+            continue                         # „POZN  poznámka“ apod. – není to člověk z týmu
+        jmeno, post, pripona = rozeber_text(text_pm)
+        if not jmeno:
+            continue
+        skupiny[pred].append({"kod": kod if (cislo or kod != pred) else "", "cislo": cislo, "jmeno": jmeno,
+                              "post": post, "pm": text_pm, "pripona": pripona})
+        if klub:
+            kluby[pred][klub] += 1
+    zaklad = re.sub(r"\.(txt|tsv|csv)$", "", nazev_souboru or "kódy", flags=re.I)
+    zkratky, vsechny = nacti_zkratky(), nacti()
+    vytvoreno = []
+    for pred, osoby in skupiny.items():
+        podle_cisla = {}                     # stejné číslo dvakrát -> platí poslední řádek
+        for o in osoby:
+            podle_cisla[o["cislo"] or f"-{len(podle_cisla)}"] = o
+        osoby = list(podle_cisla.values())
+        if kluby[pred]:
+            nazev = kluby[pred].most_common(1)[0][0]
+        else:
+            nazev = f"{zaklad} {pred}".strip() if len(skupiny) > 1 else zaklad
+        nazev = _bezpecny_nazev(nazev)
+        existujici = _existujici_klub(nazev)
+        klub = existujici or nazev
+        # soupiska: hráči s číslem; import přepíše stejné číslo, ostatní hráči zůstanou
+        p = SOUPISKY / f"{klub}.csv"
+        stavajici = {c: (j, po) for c, j, po in (nacti_soupisku(p) if p.exists() else [])}
+        nove_jmena = {normalizuj(o["jmeno"]) for o in osoby}
+        stavajici = {c: v for c, v in stavajici.items() if normalizuj(v[0]) not in nove_jmena}
+        for o in osoby:
+            if o["cislo"]:
+                stavajici[o["cislo"]] = (o["jmeno"], o["post"])
+        _zapis_soupisku(klub, [(c, j, po) for c, (j, po) in stavajici.items()])
+        pripony = Counter(o["pripona"] for o in osoby if o["pripona"])
+        vsechny[klub] = {"pripona": pripony.most_common(1)[0][0] if pripony else vsechny.get(klub, {}).get("pripona", ""),
+                         "osoby": [{k: o[k] for k in ("kod", "cislo", "jmeno", "post", "pm")} for o in osoby]}
+        if pred:
+            zkratky[klub] = pred
+        vytvoreno.append({"klub": klub, "hracu": sum(1 for o in osoby if o["cislo"]), "predpona": pred,
+                          "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev)})
+    uloz_zkratky(zkratky)
+    uloz(vsechny)
+    return vytvoreno
+
+
+# ------------------------------------------------------------------ oprava dat z verzí ≤ 1.8.2
+ZNACKA_OPRAVY = SOUPISKY / ".oprava-1.8.3"
+
+
+def _lepsi_nazev(a, b):
+    """Ze dvou zápisů téhož klubu vybere ten s diakritikou a velkými písmeny („HC Domácí Hosté“)."""
+    skore = lambda s: (sum(1 for c in s if ord(c) > 127), sum(1 for c in s if c.isupper()))
+    return a if skore(a) >= skore(b) else b
+
+
+def oprav_soupisky(vynutit=False):
+    """Jednorázově: jména na soupiskách „brankář X Y z Domácích“ -> „X Y“ (+ funkce, + text pro {pm})
+    a sloučení klubů lišících se jen diakritikou/velikostí písmen. Vrátí přehled změn."""
+    from .databaze import nacti_soupisku
+    from .pm import nacti_zkratky, uloz_zkratky
+    from .sprava import _zapis_soupisku
+    if not SOUPISKY.exists() or (ZNACKA_OPRAVY.exists() and not vynutit):
+        return {}
+    zmeny = {"jmena": 0, "kluby": []}
+    kody, zkratky = nacti(), nacti_zkratky()
+    # 1) sloučení duplicitních klubů
+    podle = defaultdict(list)
+    for p in sorted(SOUPISKY.glob("*.csv")):
+        podle[klic_nazvu(p.stem)].append(p.stem)
+    for nazvy in podle.values():
+        if len(nazvy) < 2:
+            continue
+        cil = nazvy[0]
+        for n in nazvy[1:]:
+            cil = _lepsi_nazev(cil, n)
+        radky = {}
+        for n in sorted(nazvy, key=lambda n: n == cil):        # cíl poslední = vyhrává při stejném čísle
+            for c, j, po in nacti_soupisku(SOUPISKY / f"{n}.csv"):
+                radky[c] = (j, po)
+        for n in nazvy:
+            if n != cil:
+                (SOUPISKY / f"{n}.csv").unlink(missing_ok=True)
+                if n in zkratky:
+                    zkratky.setdefault(cil, zkratky[n]); zkratky.pop(n)
+                if n in kody:
+                    kody.setdefault(cil, kody[n]); kody.pop(n)
+                _prejmenuj_klub_v_akcich(n, cil)
+                zmeny["kluby"].append(f"{n} → {cil}")
+        _zapis_soupisku(cil, [(c, j, po) for c, (j, po) in radky.items()])
+    # 2) čištění jmen
+    for p in sorted(SOUPISKY.glob("*.csv")):
+        klub, hraci, zmena = p.stem, [], False
+        osoby = {o.get("cislo"): o for o in kody.get(klub, {}).get("osoby", []) if o.get("cislo")}
+        pripony = Counter()
+        for c, j, po in nacti_soupisku(p):
+            jm, post, pripona = rozeber_text(j)
+            if (post or pripona) and jm and normalizuj(jm) != normalizuj(j):
+                zmena = True
+                zmeny["jmena"] += 1
+                pripony[pripona] += 1 if pripona else 0
+                pred = zkratky.get(klub, "")
+                osoby[c] = {"kod": f"{pred}{c}" if pred else "", "cislo": c, "jmeno": jm, "post": post or po, "pm": j}
+                hraci.append((c, jm, post or po))
+            else:
+                hraci.append((c, j, po))
+        if zmena:
+            _zapis_soupisku(klub, hraci)
+            zaz = kody.setdefault(klub, {"pripona": "", "osoby": []})
+            bez_cisla = [o for o in zaz.get("osoby", []) if not o.get("cislo")]
+            zaz["osoby"] = bez_cisla + list(osoby.values())
+            if pripony and not zaz.get("pripona"):
+                zaz["pripona"] = pripony.most_common(1)[0][0]
+    uloz_zkratky(zkratky)
+    if kody:
+        uloz(kody)
+    try:
+        ZNACKA_OPRAVY.write_text("ok", encoding="utf-8")
+    except OSError:
+        pass
+    return zmeny
+
+
+def _prejmenuj_klub_v_akcich(stary, novy):
+    for p in N.seznam_akci():
+        try:
+            a = N.nacti_akci(p)
+        except Exception:
+            continue
+        if any(k == stary for k, _ in a.tymy):
+            tymy, videno = [], set()
+            for k, b in a.tymy:
+                k = novy if k == stary else k
+                if k not in videno:
+                    videno.add(k); tymy.append((k, b))
+            a.tymy = tymy
+            N.uloz_akci(a, p)
+    # naučené barvy dresů v mezipaměti
+    for f in N.MEZIPAMET.glob("barvy-*.json") if N.MEZIPAMET.exists() else []:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            if stary in d:
+                d.setdefault(novy, []).extend(d.pop(stary))
+                f.write_text(json.dumps(d), encoding="utf-8")
+        except Exception:
+            pass
+
+
+# ------------------------------------------------------------------ jména a kódy v textu popisku
+def _vzor_jmena(jmeno):
+    slova = [re.escape(s) for s in bez_diakritiky(jmeno).casefold().split()]
+    return re.compile(r"(?<![0-9a-z])" + r"\s+".join(slova) + r"(?![0-9a-z])") if slova else None
+
+
+def najdi_v_textu(text, db, kluby=None):
+    """Osoby zmíněné v hotovém popisku (celé jméno, nebo kód z Photo Mechanicu, např. =V12= nebo V12).
+    kluby: omezení kódů na kluby akce. Vrátí [klíč osoby] v pořadí výskytu v textu."""
+    if not text or not text.strip():
+        return []
+    t = bez_diakritiky(text).casefold()
+    nalezy = []
+    for k, o in db.osoby.items():
+        if len(o.jmeno.split()) < 2:
+            continue
+        for jm in {o.jmeno, *o.jmena.values()}:
+            v = _vzor_jmena(jm)
+            m = v.search(t) if v else None
+            if m:
+                nalezy.append((m.start(), -len(jm), k))
+                break
+    # kódy: =V12=, \V12\, #V12# nebo samostatné V12
+    kody = {}
+    for klub, zaz in nacti().items():
+        if kluby and klub not in kluby:
+            continue
+        for o in zaz.get("osoby", []):
+            if o.get("kod"):
+                kody[o["kod"].casefold()] = normalizuj(o["jmeno"])
+    from .pm import nacti_zkratky
+    for klub, pred in nacti_zkratky().items():
+        if (kluby and klub not in kluby) or not pred:
+            continue
+        for c, j, _p in db.soupisky.get(klub, []):
+            kody.setdefault(f"{pred}{c}".casefold(), normalizuj(j))
+    if kody:
+        for m in re.finditer(r"(?<![0-9A-Za-zÀ-ž])[=\\#/]?([A-Za-z]{1,4}\d{0,3})[=\\#/]?(?![0-9A-Za-zÀ-ž])", text):
+            kod = m.group(1)
+            if not any(ch.isdigit() for ch in kod) and not kod.isupper():
+                continue                                    # obyčejné slovo („a“, „Ve“) není kód
+            k = kody.get(kod.casefold())
+            if k and k in db.osoby:
+                nalezy.append((m.start(), 0, k))
+    nalezy.sort()
+    vysledek = []
+    for _pos, _d, k in nalezy:
+        if k not in vysledek:
+            vysledek.append(k)
+    return vysledek

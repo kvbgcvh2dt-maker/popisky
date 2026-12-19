@@ -115,10 +115,11 @@ def _najdi_postavy(img, max_strana=1600):
 _CISLO = re.compile(r"(?<!\d)(\d{1,2})(?!\d)")
 
 
-def _precti_cisla(vyrez, min_jistota=0.45):
-    """OCR výřezu postavy. Vrátí [(cislo, skore)] seřazené od nejlepšího."""
+def _precti_vse(vyrez, min_jistota=0.45):
+    """OCR výřezu postavy. Vrátí {"cisla": [(cislo, skore)], "slova": [(SLOVO, jistota)], "texty": [surový text]}."""
+    prazdne = {"cisla": [], "slova": [], "texty": []}
     if not DOSTUPNE or vyrez.size == 0:
-        return []
+        return prazdne
     h, w = vyrez.shape[:2]
     # malé výřezy zvětšíme, ať má OCR s čím pracovat
     if max(h, w) < 700:
@@ -128,20 +129,23 @@ def _precti_cisla(vyrez, min_jistota=0.45):
         req = Vision.VNRecognizeTextRequest.alloc().init()
     except Exception as e:  # noqa: BLE001
         STAV["selhani"] += 1; STAV["chyba"] = f"{type(e).__name__}: {e}"
-        return []
+        return prazdne
     for nastav in (lambda: req.setRecognitionLevel_(0),          # VNRequestTextRecognitionLevelAccurate
                    lambda: req.setUsesLanguageCorrection_(False),
-                   lambda: req.setMinimumTextHeight_(0.03)):
+                   lambda: req.setMinimumTextHeight_(0.02)):
         try:
             nastav()
         except Exception:
             pass
-    kandidati = {}
+    kandidati, slova, texty = {}, {}, []
     for obs in (_proved("čísla dresů", vyrez, req) or []):
         vyska = obs.boundingBox().size.height
-        for c in (obs.topCandidates_(3) or []):
-            text = str(c.string()).strip().replace(" ", "").lstrip("#")
+        for i, c in enumerate(obs.topCandidates_(3) or []):
+            surovy = str(c.string()).strip()
+            text = surovy.replace(" ", "").lstrip("#")
             conf = float(c.confidence())
+            if i == 0:
+                texty.append(f"{surovy} ({conf:.2f})")
             if conf < min_jistota:
                 continue
             ciste = re.fullmatch(r"\d{1,2}", text) is not None
@@ -149,7 +153,14 @@ def _precti_cisla(vyrez, min_jistota=0.45):
                 cislo = str(int(m.group(1)))
                 skore = conf * (0.5 + vyska) * (1.0 if ciste else 0.6)
                 kandidati[cislo] = max(kandidati.get(cislo, 0), skore)
-    return sorted(kandidati.items(), key=lambda kv: -kv[1])
+            for slovo in re.findall(r"[^\W\d_]{3,}", surovy):
+                slova[slovo.upper()] = max(slova.get(slovo.upper(), 0), conf)
+    return {"cisla": sorted(kandidati.items(), key=lambda kv: -kv[1]),
+            "slova": sorted(slova.items(), key=lambda kv: -kv[1]), "texty": texty}
+
+
+def _precti_cisla(vyrez, min_jistota=0.45):
+    return _precti_vse(vyrez, min_jistota)["cisla"]
 
 
 def _jiste(nazev, fn, *a, **k):
@@ -171,6 +182,12 @@ def _jiste(nazev, fn, *a, **k):
 def najdi_postavy(img, max_strana=1600):
     """Vrátí seznam boxů (x, y, w, h) postav v souřadnicích img. Při chybě Vision prázdný seznam."""
     return _jiste("postavy", _najdi_postavy, img, max_strana)
+
+
+def precti_dres(vyrez, min_jistota=0.45):
+    """Čísla i slova (příjmení na zádech) z výřezu postavy. Při chybě Vision prázdný výsledek."""
+    r = _jiste("čísla dresů", _precti_vse, vyrez, min_jistota)
+    return r if isinstance(r, dict) else {"cisla": [], "slova": [], "texty": []}
 
 
 def precti_cisla(vyrez, min_jistota=0.45):

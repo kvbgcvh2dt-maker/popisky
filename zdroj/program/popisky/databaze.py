@@ -33,6 +33,8 @@ class Osoba:
     reference: list = field(default_factory=list)   # cesty k fotkám
     popisy: dict = field(default_factory=dict)       # funkce podle jazyka {"cs": "předseda vlády", "en": "Prime Minister"}
     jmena: dict = field(default_factory=dict)        # jiná podoba jména pro jazyk (např. maďarské pořadí)
+    kod: str = ""                                    # kód z Photo Mechanicu (V12, VT…)
+    pm: str = ""                                     # text z Photo Mechanicu („brankář X Y z Domácích“) pro {pm}
 
     def funkce(self, jazyk):
         """Funkce v daném jazyce. Když chybí, NIKDY se nevezme jiný jazyk (do anglického popisku nesmí čeština) –
@@ -292,6 +294,32 @@ class Databaze:
                     o.klub, o.cislo = klub, cislo
                     if not o.popis:
                         o.popis = klub
+            # kódy z Photo Mechanicu: kód, původní text a i lidé bez čísla (trenéři, hráči bez čísla)
+            from .kody import nacti as nacti_kody
+            from .pm import nacti_zkratky
+            zkr = nacti_zkratky()
+            for klub, pred in zkr.items():
+                for cislo, jmeno, _p in self.soupisky.get(klub, []):
+                    o = self.osoby.get(normalizuj(jmeno))
+                    if o and not o.kod and pred:
+                        o.kod = f"{pred}{cislo}"
+            for klub, zaz in nacti_kody().items():
+                for z in zaz.get("osoby", []) if isinstance(zaz, dict) else []:
+                    if not z.get("jmeno"):
+                        continue
+                    o = self._osoba(z["jmeno"])
+                    if not o.klub:
+                        o.klub, o.cislo = klub, z.get("cislo", "")
+                    if z.get("kod"):
+                        o.kod = z["kod"]
+                    o.pm = z.get("pm", "") or o.pm
+                    post = z.get("post", "")
+                    if post and not o.popisy.get("cs"):
+                        o.popisy = {"cs": post, **o.popisy}
+                        if not o.vlastni_popis and jp == "cs":
+                            o.popis = o.vlastni_popis = post
+                    elif not o.popis:
+                        o.popis = klub
 
     def _osoba(self, jmeno, skupina=""):
         k = normalizuj(jmeno)
@@ -311,7 +339,9 @@ class Databaze:
         for k in self.soupisky:
             if normalizuj(k) == n:
                 return k
-        return None
+        from .kody import klic_nazvu           # „HC domaci hoste“ = „HC Domácí Hosté“
+        kn = klic_nazvu(nazev)
+        return next((k for k in self.soupisky if klic_nazvu(k) == kn), None)
 
     def osoba(self, jmeno):
         return self.osoby.get(normalizuj(jmeno))

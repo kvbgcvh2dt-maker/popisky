@@ -176,6 +176,11 @@ Nahoře vidíš souhrn: kolik lidí program zná, kolik tváří se naučil, kol
 
 - **Šablona (.XMP):** *Upravit popisek → Uložit jako šablonu pro PM* vytvoří `export/<popisek>.XMP` (načteš ho v PM přes *Metadata Template → Load*). *Načíst popisek z PM* převezme popisek, klíčová slova a pole z tvé šablony nebo popsané fotky.
 - **Code Replacements:** *Databáze → Kluby → Import z PM / Export pro PM* (např. `=v17=` → Jan Novák). **Znak kódu** (např. `/v17/`) nastavíš tamtéž.
+  - Text kódu může být i celý, jak ho píšeš do popisků: `V31  brankář Jan Novák z Domácích`. Program si z něj vezme čisté jméno (Jan Novák), funkci (brankář) a celý text si zapamatuje. Kódy bez čísla (`VT  trenér …`, `V  hráč bez čísla`) se načtou taky. Klub se stejným názvem (i bez diakritiky) se spojí s tím, který už máš.
+  - Chceš v popisku jména přesně jako z kódů? V popisku zvol formát jména **jako kód v Photo Mechanicu** (značka `<pm>`). Značka `<kod>` vypíše samotný kód.
+  - V Databázi i při výběru osoby v Kontrole můžeš hledat podle kódu – napiš `V12`.
+- **Jména, která už jsou v popisku fotky:** když do popisku v Photo Mechanicu napíšeš jméno (třeba kódem), program ho použije – přiřadí ho neznámé tváři (u více lidí zleva doprava) a jméno v popisku nechá. Člověka, kterého zná podle tváře, nepřiřadí tváři, která mu není podobná.
+- **Čísla a jména na dresech:** program čte číslo i u detailu, kde je vidět jen tvář, a pozná i příjmení na zádech dresu. Postavu bez tváře (divák za sklem, odraz) už nehlásí jako neznámou osobu.
 
 ---
 
@@ -240,7 +245,7 @@ Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany
 
 ### Když něco nefunguje – diagnostika
 
-*Nastavení → Diagnostika pro podporu → Vytvořit diagnostiku* vytvoří jeden soubor `Popisky-diagnostika-….zip` (ukáže se ve Finderu) – pošli ho vývojáři. Obsahuje verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování; přístupové klíče a tokeny v něm nejsou. Zaškrtnutím přiložíš i fotky, které skončily chybou nebo bez nalezené tváře (nejvýš 10, zmenšené), a k nim rozbor, co program na fotce viděl. Když se při zpracování objeví CHYBA, tlačítko *Něco nefunguje? Vytvoř diagnostiku* je rovnou pod výsledky.
+*Nastavení → Diagnostika pro podporu → Vytvořit diagnostiku* vytvoří jeden soubor `Popisky-diagnostika-….zip` (ukáže se ve Finderu) – pošli ho vývojáři. Obsahuje verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování; přístupové klíče a tokeny v něm nejsou. Zaškrtnutím přiložíš i fotky, které skončily chybou nebo bez nalezené tváře (nejvýš 10, zmenšené), a k nim rozbor, co program na fotce viděl. Když se při zpracování objeví CHYBA, tlačítko *Něco nefunguje? Vytvoř diagnostiku* je rovnou pod výsledky. Konkrétní problémovou fotku přidáš v Kontrole tlačítkem **🩺 Do diagnostiky** (vpravo nahoře) – přiloží se přednostně. Bez označení se přikládají fotky s chybou a fotky ke kontrole (nejvýš 12).
 
 ---
 

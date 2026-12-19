@@ -114,18 +114,64 @@ def _prehled_databaze():
     return vysledek
 
 
+OZNACENE = DENIK.parent / "diag_fotky.json"
+MAX_FOTEK = 12
+
+
+def oznac_fotku(cesta):
+    """Fotka, kterou fotograf v Kontrole poslal do diagnostiky (přiloží se přednostně). Vrátí počet označených."""
+    try:
+        sez = json.loads(OZNACENE.read_text(encoding="utf-8"))
+    except Exception:
+        sez = []
+    cesta = str(cesta)
+    if cesta not in sez:
+        sez.append(cesta)
+    sez = sez[-20:]
+    OZNACENE.parent.mkdir(parents=True, exist_ok=True)
+    OZNACENE.write_text(json.dumps(sez, ensure_ascii=False), encoding="utf-8")
+    return len(sez)
+
+
+def _oznacene():
+    try:
+        return [str(x) for x in json.loads(OZNACENE.read_text(encoding="utf-8"))]
+    except Exception:
+        return []
+
+
 def _problemove(vysledky, slozka):
-    """Fotky s chybou nebo bez nalezené tváře (k přiložení), nejvýš 10."""
-    out = []
+    """Fotky k přiložení: označené v Kontrole, s chybou, ke kontrole – nejvýš MAX_FOTEK."""
+    out, videno = [], set()
+    def pridej(p, duvod):
+        if p and p.exists() and str(p) not in videno and len(out) < MAX_FOTEK:
+            videno.add(str(p)); out.append((p, duvod))
+    for c in _oznacene():
+        pridej(Path(c), "označeno v Kontrole")
+    cesta = lambda v: Path(v["cesta"]) if v.get("cesta") else (Path(slozka) / v["soubor"] if slozka and v.get("soubor") else None)
     for v in vysledky or []:
-        if len(out) >= 10:
-            break
-        bez_tvare = v.get("kontrola") and not v.get("osob")
-        if not (v.get("chyba") or bez_tvare):
+        if v.get("chyba"):
+            pridej(cesta(v), "chyba")
+    for v in vysledky or []:
+        if v.get("kontrola"):
+            pridej(cesta(v), "ke kontrole: " + " | ".join(map(str, v["kontrola"]))[:300])
+    return out
+
+
+def _zaznamy(vysledky):
+    """Záznamy rozpoznání posledního běhu (rámečky, zdroje, přečtené texty z dresů) – bez otisků tváří."""
+    out = {}
+    for v in vysledky or []:
+        zp = N.ZAZNAMY / f"{v.get('id', '')}.json"
+        if not v.get("id") or not zp.exists():
             continue
-        p = Path(v["cesta"]) if v.get("cesta") else (Path(slozka) / v["soubor"] if slozka and v.get("soubor") else None)
-        if p and p.exists():
-            out.append((p, "chyba" if v.get("chyba") else "bez tváře"))
+        try:
+            d = json.loads(zp.read_text(encoding="utf-8"))
+            for s_ in d.get("subjekty", []):
+                s_.pop("e", None)
+            out[v.get("soubor", v["id"])] = d
+        except Exception:
+            pass
     return out
 
 
@@ -139,7 +185,7 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
     with zipfile.ZipFile(cil, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("CTI_ME.txt", "Diagnostika programu Popisky pro vývojáře. Neobsahuje přístupové klíče ani tokeny.\n"
                                  "system.json – Mac a verze; deník.log – chyby s celým výpisem; posledni_beh.json – poslední zpracování;\n"
-                                 "nastaveni.json, popisky/, soupisky/, databaze.json; fotky/ – jen když jsi to povolil.\n")
+                                 "nastaveni.json, popisky/, soupisky/, databaze.json, zaznamy.json; fotky/ – jen když jsi to povolil.\n")
         z.writestr("system.json", js(system_info()))
         z.writestr("nastaveni.json", js(_nastaveni_bez_tajnosti()))
         z.writestr("databaze.json", js(_prehled_databaze()))
@@ -164,6 +210,9 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
                                                      if k in ("posledni", "chyba", "posledni_pokus", "info_format")}}))
         except Exception as e:  # noqa: BLE001
             z.writestr("sdileni.json", js({"chyba": str(e)}))
+        zaz = _zaznamy(vysledky)
+        if zaz:
+            z.writestr("zaznamy.json", js(zaz))
         if s_fotkami:
             from .tvare import TvarovyModel
             from . import dresy
@@ -175,7 +224,7 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
             rozbor = {}
             for p, duvod in _problemove(vysledky, slozka):
                 try:
-                    img = cv2.imread(str(p))
+                    img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2)     # stejně jako při zpracování
                     if img is None:
                         rozbor[p.name] = {"duvod": duvod, "chyba": "nejde načíst"}
                         continue
@@ -183,11 +232,21 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
                     if model:
                         r["tvare"] = model.diagnostika(img)
                     dresy.reset_stavu() if dresy.STAV["vypnuto"] else None
-                    r["postavy"] = [[round(float(v)) for v in b] for b in dresy.najdi_postavy(img)] if dresy.DOSTUPNE else "Vision nedostupné"
+                    if dresy.DOSTUPNE:
+                        r["postavy"] = []
+                        for b in dresy.najdi_postavy(img)[:10]:
+                            x, y, w, h = b
+                            H, W = img.shape[:2]
+                            vyrez = img[max(0, int(y)):min(H, int(y + h * 0.8)), max(0, int(x - w * 0.05)):min(W, int(x + w * 1.05))]
+                            ocr = dresy.precti_dres(vyrez) if vyrez.size else {}
+                            r["postavy"].append({"box": [round(float(v)) for v in b], "texty": ocr.get("texty", []),
+                                                 "cisla": ocr.get("cisla", [])})
+                    else:
+                        r["postavy"] = "Vision nedostupné"
                     r["vision_stav"] = dict(dresy.STAV)
                     rozbor[p.name] = r
                     h, w = img.shape[:2]
-                    s = min(1.0, 1600 / max(h, w))
+                    s = min(1.0, 2400 / max(h, w))
                     male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
                     ok, buf = cv2.imencode(".jpg", male, [cv2.IMWRITE_JPEG_QUALITY, 85])
                     if ok:
@@ -196,5 +255,9 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
                     rozbor[p.name] = {"duvod": duvod, "chyba": f"{type(e).__name__}: {e}",
                                       "vypis": traceback.format_exc()}
             z.writestr("fotky/rozbor.json", js(rozbor))
+            try:
+                OZNACENE.unlink(missing_ok=True)
+            except OSError:
+                pass
     zapis(f"Vytvořena diagnostika {cil.name}")
     return cil

@@ -296,8 +296,8 @@ def normalizuj_znacky(text):
     return _vzor_znacek().sub(lambda m: f"%{m.group(1).upper()}%", text or "")
 
 
-_ZNACKA_JMENA = re.compile(r"(?:<|%|#|\{)\s*(jmeno|jméno|popis|funkce|klub|cislo|číslo|strana)\s*(?:>|%|#|\})", re.I)
-_ZNACKA_JMENA_MAPA = {"jméno": "jmeno", "funkce": "popis", "číslo": "cislo"}
+_ZNACKA_JMENA = re.compile(r"(?:<|%|#|\{)\s*(jmeno|jméno|popis|funkce|klub|cislo|číslo|strana|pm|kod|kód)\s*(?:>|%|#|\})", re.I)
+_ZNACKA_JMENA_MAPA = {"jméno": "jmeno", "funkce": "popis", "číslo": "cislo", "kód": "kod"}
 
 
 def normalizuj_format(text):

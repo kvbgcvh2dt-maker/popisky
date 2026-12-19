@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.2)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.3)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.2 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -37,6 +37,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 1.7.4: po výběru obličeje nabídka ostatních obličejů z fotky – založení dalších osob nebo přidání fotky existujícím (jen UI, editOsoba → dalsiOsoby).
 1.8.0: správa z mobilu – stránka `mobil_sprava/` (v repozitáři popisky jako docs/sprava/ na GitHub Pages), modul `mobil.py` (párovací klíč v Klíčence, QR kód, HMAC návrhů), automatické schválení návrhů z mobilu v `_sprava_faze`, nový typ opravy `upravit` (strana, skupina, funkce), info.json kolegů obsahuje i stranu/funkce/klub (INFO_FORMAT 2).
 1.8.1: informace pro správce jen správcům. 1.8.2: oprava pádu Apple Vision na macOS 27.3, detekce tváří ve více měřítkách, Diagnostika pro podporu.
+1.8.3: kódy z PM (funkce, přípona, trenéři), jména z popisku, příjmení na dresu, oprava starých soupisek.
 
 ## Otevřené nápady (nezačato, čeká na Lukášovo rozhodnutí)
 
@@ -49,6 +50,15 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - Deník chyb: `.aktualizace/denik.log` (rotace 2 MB). Zapisuje se každá chyba fotky, serveru i Apple Vision.
 - Apple Vision (`dresy.py`) se mezi verzemi macOS mění – na macOS 27.3 hlásil „NSInvalidArgumentException – key does not exist“. Volání jsou obalená (`_jiste`, `_proved`), zkouší 3 způsoby předání obrázku a po 3 selháních se čtení čísel do konce běhu vypne; fotka se nikdy nesmí zastavit kvůli OCR.
 - Detekce tváří (`tvare.py`): YuNet najde tváře jen asi do 300 px → hledá se ve více měřítkách (2000/960/480 px), kandidáti se kontrolují tvarem (body obličeje) a překrývající se nálezy se slučují (ucho vedle obličeje). Výstup pro rozbor: `TvarovyModel.diagnostika(img)`.
+
+## Kódy z Photo Mechanicu a jména z popisku (1.8.3)
+
+- `kody.py`: import Code Replacements rozebere text („brankář X Y z Domácích“ → jméno, funkce, přípona); kódy bez čísla (VT, VAP, „V“) patří k předponě s čísly. Uloženo v `soupisky/.kody.json` `{klub: {pripona, osoby:[{kod,cislo,jmeno,post,pm}]}}`; `Databaze.nacti` z toho nastaví `Osoba.kod`, `Osoba.pm` a vytvoří i lidi bez čísla. Kluby se porovnávají `klic_nazvu` (bez diakritiky/velikosti).
+- `oprav_soupisky()` běží jednou při startu (značka `soupisky/.oprava-1.8.3`): čistí jména z importu ≤ 1.8.2 a slučuje duplicitní kluby (+ TYMY v akcích, zkratky, barvy).
+- Formát jména `{pm}` (text z PM, jen když jazyk textu = jazyk popisku) a `{kod}`.
+- `Popisovac.z_popisku`: jména/kódy v původním popisku (`najdi_v_textu`) přiřadí neznámým tvářím (stejný počet → zleva doprava; známou tvář jen při podobnosti ≥ MOZNA_SHODA); nepřiřazení lidé z akce zůstanou v popisku (`z_popisku` v záznamu).
+- Dresy: `rozpoznej_dres` – OCR i u samotné tváře (oblast pod ní), příjmení ze zad (`_prijmeni_tymu`), tým vyloučením barvy; postava bez tváře bez čísla/jména není hlavní osoba. Surové texty OCR v záznamu (`t`).
+- Diagnostika: `zaznamy.json` (bez otisků), fotky ke kontrole + označené v Kontrole (`/api/diag_fotka`, max 12, 2400 px), OCR texty postav v `rozbor.json`.
 
 ## Správa z mobilu – jak to funguje
 

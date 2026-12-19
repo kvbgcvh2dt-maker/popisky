@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape
 
 from . import nastaveni as N
 from .databaze import nacti_soupisku
-from .nastaveni import KOREN, SOUPISKY
+from .nastaveni import KOREN, SOUPISKY, normalizuj
 
 EXPORT = KOREN / "export"
 
@@ -295,8 +295,15 @@ def export_kodu(kluby_zkratky):
         if not p.exists():
             continue
         radky.append(f"// {klub}")
+        from .kody import kody_klubu
+        z_pm = [o for o in kody_klubu(klub).get("osoby", []) if o.get("kod")]
+        hotove = {normalizuj(o["jmeno"]) for o in z_pm}
         for cislo, jmeno, _ in nacti_soupisku(p):
-            radky.append(f"{zkr}{cislo}\t{jmeno}\t{klub}")
+            if normalizuj(jmeno) not in hotove:
+                radky.append(f"{zkr}{cislo}\t{jmeno}\t{klub}")
+        for o in z_pm:                    # původní texty a kódy z Photo Mechanicu (i trenéři bez čísla)
+            kod = o["kod"] if o.get("cislo") is None or not o.get("cislo") else f"{zkr}{o['cislo']}"
+            radky.append(f"{kod}\t{o.get('pm') or o['jmeno']}\t{klub}")
     z = nacti_zkratky()
     z.update(dict(kluby_zkratky))
     uloz_zkratky(z)
@@ -310,42 +317,9 @@ _KOD = re.compile(r"^([^\d\s]*)(\d{1,3})$")
 
 
 def import_kodu(text, nazev_souboru="kódy"):
-    """Z code replacement souboru vytvoří soupisky (jedna na každou předponu kódu).
-    Název klubu se vezme z 3. sloupce, jinak z názvu souboru a předpony."""
-    skupiny = defaultdict(list)
-    kluby = defaultdict(Counter)
-    for radek in text.splitlines():
-        if not radek.strip() or radek.lstrip().startswith("//"):
-            continue
-        sl = [s.strip() for s in radek.split("\t")]
-        if len(sl) < 2 or not sl[1]:
-            continue
-        m = _KOD.match(sl[0])
-        if not m:
-            continue
-        predpona, cislo = m.group(1), str(int(m.group(2)))
-        from .nastaveni import jmeno_prijmeni
-        skupiny[predpona].append((cislo, jmeno_prijmeni(sl[1])))
-        if len(sl) > 2 and sl[2]:
-            kluby[predpona][sl[2]] += 1
-    zkratky = nacti_zkratky()
-    zaklad = re.sub(r"\.(txt|tsv)$", "", nazev_souboru, flags=re.I)
-    vytvoreno = []
-    SOUPISKY.mkdir(parents=True, exist_ok=True)
-    for predpona, hraci in skupiny.items():
-        if kluby[predpona]:
-            klub = kluby[predpona].most_common(1)[0][0]
-        else:
-            klub = f"{zaklad} {predpona}".strip() if len(skupiny) > 1 else zaklad
-        klub = _bezpecny_nazev(klub)
-        unik = dict(hraci)    # číslo -> jméno (poslední vyhrává)
-        (SOUPISKY / f"{klub}.csv").write_text(
-            "cislo;jmeno\n" + "".join(f"{c};{j}\n" for c, j in sorted(unik.items(), key=lambda kv: int(kv[0]))),
-            encoding="utf-8")
-        zkratky[klub] = predpona
-        vytvoreno.append({"klub": klub, "hracu": len(unik), "predpona": predpona})
-    uloz_zkratky(zkratky)
-    return vytvoreno
+    """Z code replacement souboru vytvoří soupisky a kódy (viz kody.py)."""
+    from .kody import import_kodu as _imp
+    return _imp(text, nazev_souboru)
 
 
 def nacti_zkratky():

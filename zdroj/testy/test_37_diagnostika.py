@@ -30,7 +30,7 @@ def test_export_bez_tajnosti_a_s_fotkami(tmp_path):
         assert "key does not exist" in z.read("denik.log").decode() and "Traceback" in z.read("denik.log").decode()
         rozbor = json.loads(z.read("fotky/rozbor.json"))
         assert rozbor["b.jpg"]["tvare"]["vybrane"] and rozbor["a.jpg"]["duvod"] == "chyba"
-        assert max(cv2.imdecode(__import__("numpy").frombuffer(z.read("fotky/a.jpg"), "uint8"), 1).shape[:2]) <= 1600
+        assert max(cv2.imdecode(__import__("numpy").frombuffer(z.read("fotky/a.jpg"), "uint8"), 1).shape[:2]) <= 2400
         si = json.loads(z.read("system.json"))
         assert si["verze_programu"] and "opencv" in si
 

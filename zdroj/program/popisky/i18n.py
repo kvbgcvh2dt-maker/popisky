@@ -2,6 +2,9 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'jméno na dresu': ('name on jersey', 'meno na drese', 'név a mezen'),
+    'popisek ve fotce': ('caption in the photo', 'popis vo fotke', 'képaláírás a fotón'),
+    'Fotku jsem nenašel.': ('Photo not found.', 'Fotku som nenašiel.', 'A fotó nem található.'),
     '⚠️ Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).':
         ('⚠️ Reading jersey numbers failed ({e}) – photos were recognised by faces only. Please send diagnostics (Settings → Diagnostics).',
          '⚠️ Čítanie čísel dresov zlyhalo ({e}) – fotky sú rozpoznané len podľa tvárí. Pošli prosím diagnostiku (Nastavenia → Diagnostika).',

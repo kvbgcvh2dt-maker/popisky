@@ -1315,6 +1315,14 @@ class Handler(BaseHTTPRequestHandler):
                 if sys.platform == "darwin" and d.get("ukazat", True):
                     subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
                 self._json({"soubor": str(cil), "nazev": cil.name, "velikost": cil.stat().st_size})
+            elif u.path == "/api/diag_fotka":
+                from . import diagnostika as DG
+                zp = N.ZAZNAMY / f"{re.sub(r'[^0-9a-f]', '', str(d.get('id', '')))}.json"
+                try:
+                    cesta = json.loads(zp.read_text(encoding="utf-8"))["cesta"]
+                except Exception:
+                    return self._json({"chyba": _("Fotku jsem nenašel.")}, 404)
+                self._json({"ok": True, "pocet": DG.oznac_fotku(cesta)})
             elif u.path == "/api/mobil":
                 from . import mobil as M
                 if not _jsem_spravce():
@@ -1589,6 +1597,14 @@ def spust_server(port=0):
     N.vytvor_slozky()
     _zaloz_skupiny()
     _dopln_vzory()
+    from . import diagnostika as DG
+    try:                                  # jednorázová oprava soupisek z importu kódů ve verzích ≤ 1.8.2
+        from .kody import oprav_soupisky
+        zm = oprav_soupisky()
+        if zm and (zm.get("jmena") or zm.get("kluby")):
+            DG.zapis(f"Oprava soupisek: {zm}")
+    except Exception as e:  # noqa: BLE001
+        DG.zapis_vyjimku("Oprava soupisek", e)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, srv.server_address[1]

@@ -111,7 +111,12 @@ def formatuj_jmeno(fmt, osoba, jmeno, jazyk=None):
         funkce = osoba.funkce(jazyk)
     else:
         funkce = osoba.popis if osoba else ""
-    for k, v in (("jmeno", jmeno), ("popis", funkce), ("strana", osoba.strana if osoba else ""),
+    # {pm} = text přesně jako z kódu v Photo Mechanicu („brankář Jan Novák z Domácích“), jinak jen jméno
+    if "{pm}" in t:
+        from .databaze import odhad_jazyka
+        pm_ok = osoba and getattr(osoba, "pm", "") and (not jazyk or odhad_jazyka(osoba.pm, "cs") == jazyk)
+        t = t.replace("{pm}", osoba.pm if pm_ok else jmeno)
+    for k, v in (("kod", getattr(osoba, "kod", "") if osoba else ""), ("jmeno", jmeno), ("popis", funkce), ("strana", osoba.strana if osoba else ""),
                  ("klub", osoba.klub if osoba else ""), ("cislo", osoba.cislo if osoba else "")):
         if not v:   # prázdný údaj vezme s sebou i spojku před ním („Jan Novák z {klub}“ → „Jan Novák“)
             t = re.sub(r"\s+(?:z|ze|zo|from|of|for|č\.|no\.|#|,|–|-)\s*\{" + k + r"\}", "", t, flags=re.I)
@@ -294,17 +299,51 @@ class Popisovac:
         except OSError:
             pass
 
+    def _prijmeni_tymu(self):
+        """{PŘÍJMENÍ bez diakritiky: [(klub, klíč osoby)]} pro hráče týmů akce – čtení jmen ze zad dresu."""
+        if getattr(self, "_prijmeni", None) is None:
+            from .kody import bez_diakritiky
+            self._prijmeni = {}
+            for klub, _b in self.tymy:
+                for _c, j, _p in self.db.soupisky.get(klub, []):
+                    slova = [w for w in j.split() if w.lower().strip(".") not in ("ml", "st", "jr", "sr")]
+                    if len(slova) >= 2 and len(slova[-1]) >= 4:
+                        self._prijmeni.setdefault(bez_diakritiky(slova[-1]).upper(), []).append((klub, normalizuj(j)))
+        return self._prijmeni
+
+    def _tym_vylucenim(self, rgb):
+        """Dva týmy, barvu známe jen u jednoho a dres má úplně jinou barvu -> je to ten druhý tým."""
+        if rgb is None or len(self.tymy) != 2:
+            return None
+        barvy = self.barvy_tymu()
+        zname = [(k, c) for k, c in barvy if c is not None]
+        if len(zname) != 1:
+            return None
+        k, c = zname[0]
+        if dresy.vzdalenost(rgb, c) > 55:
+            return next(kk for kk, _ in barvy if kk != k)
+        return None
+
     def rozpoznej_cislo(self, img, box):
-        """-> (klíč osoby | None, popis důvodu)"""
+        """-> (klíč osoby | None, číslo | None, důvod problému[, zdroj, surové texty OCR])"""
+        r = self.rozpoznej_dres(img, box)
+        return r[0], r[1], r[2]
+
+    def rozpoznej_dres(self, img, box):
+        """Číslo dresu, případně příjmení na zádech. -> (klíč | None, číslo | None, důvod, zdroj, texty OCR)"""
         x, y, w, h = box
         H, W = img.shape[:2]
         x0, y0 = max(0, int(x - w * 0.05)), max(0, int(y))
         x1, y1 = min(W, int(x + w * 1.05)), min(H, int(y + h * 0.8))
-        cisla = dresy.precti_cisla(img[y0:y1, x0:x1], self.n["JISTOTA_CISLA"])
-        if not cisla:
-            return None, None, ""
+        if x1 - x0 < 8 or y1 - y0 < 8:
+            return None, None, "", "", []
+        r = dresy.precti_dres(img[y0:y1, x0:x1], self.n["JISTOTA_CISLA"])
+        cisla, texty = r["cisla"], r["texty"][:15]
+        if not cisla and not r["slova"]:
+            return None, None, "", "", texty
         rgb = dresy.barva_dresu(img, box)
-        tym = dresy.urci_tym(rgb, self.barvy_tymu())
+        tym = dresy.urci_tym(rgb, self.barvy_tymu()) or self._tym_vylucenim(rgb)
+        nejasne = None
         for cislo, _sk in cisla:
             kluby = [k for k, _ in self.tymy if any(c == cislo for c, _, _ in self.db.soupisky[k])]
             if len(kluby) == 1 and cislo == cisla[0][0]:
@@ -313,26 +352,42 @@ class Popisovac:
                 kluby = [tym]
             if len(kluby) == 1:
                 jm = next(j for c, j, _ in self.db.soupisky[kluby[0]] if c == cislo)
-                return normalizuj(jm), cislo, ""
-            if len(kluby) > 1:
-                return None, cislo, _("číslo {c} mají oba týmy, nepoznal jsem barvu dresu", c=cislo)
-        return None, cisla[0][0], ""
+                return normalizuj(jm), cislo, "", _("číslo {c}", c=cislo), texty
+            if len(kluby) > 1 and nejasne is None:
+                nejasne = cislo
+        # příjmení na zádech dresu (NOVÁK, SVOBODA…)
+        from .kody import bez_diakritiky
+        mapa = self._prijmeni_tymu()
+        for slovo, _j in r["slova"]:
+            kand = mapa.get(bez_diakritiky(slovo).upper()) if len(slovo) >= 4 else None
+            if not kand:
+                continue
+            if tym:
+                kand = [kk for kk in kand if kk[0] == tym] or kand
+            if len({kk[1] for kk in kand}) == 1:
+                if len(kand) == 1:
+                    self.uc_barvu(kand[0][0], rgb)
+                return kand[0][1], (nejasne or ""), "", _("jméno na dresu"), texty
+        if nejasne:
+            return None, nejasne, _("číslo {c} mají oba týmy, nepoznal jsem barvu dresu", c=nejasne), "", texty
+        return None, (cisla[0][0] if cisla else None), "", "", texty
 
     def analyzuj(self, img):
         H, W = img.shape[:2]
         tvare = self.model.najdi(img)
         postavy = dresy.najdi_postavy(img) if (self.tymy and dresy.DOSTUPNE) else []
         subjekty = [{"box": b, "postava": True, "tvar": None} for b in postavy]
-        # přiřaď tváře k postavám
-        for t in tvare:
+        # přiřaď tváře k postavám – k té, jejíž střed je tváři nejblíž (u překrývajících se hráčů)
+        for t in sorted(tvare, key=lambda t: -t["box"][2]):
             tx, ty, tw, th = t["box"]
             cx, cy = tx + tw / 2, ty + th / 2
-            nej = None
+            nej, nej_d = None, None
             for s in subjekty:
                 x, y, w, h = s["box"]
-                if x <= cx <= x + w and y <= cy <= y + h * 0.45 and s["tvar"] is None:
-                    if nej is None or s["box"][3] < nej["box"][3]:
-                        nej = s
+                if s["postava"] and s["tvar"] is None and x <= cx <= x + w and y <= cy <= y + h * 0.45:
+                    d = abs(cx - (x + w / 2)) / max(w, 1)
+                    if nej is None or d < nej_d:
+                        nej, nej_d = s, d
             if nej:
                 nej["tvar"] = t
             else:
@@ -347,15 +402,17 @@ class Popisovac:
             if not s["postava"] and s["tvar"]["box"][2] < self.n["MIN_TVAR"] * W:
                 s["hlavni"] = False
         # identita
+        cist_dresy = bool(self.tymy) and dresy.DOSTUPNE and bool(self.akce.cisla_dresu)
         for s in subjekty:
-            s.update(osoba=None, zdroj="", typ="", navrh=None, problem="", cislo="")
+            s.update(osoba=None, zdroj="", typ="", navrh=None, problem="", cislo="", ocr=[])
             fk, uroven, sk = (None, None, 0.0)
             if s["tvar"] is not None:
                 fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"])
             s["skore"] = round(sk, 3)
-            ck, cislo, duvod = (None, None, "")
-            if s["postava"] and s["hlavni"]:
-                ck, cislo, duvod = self.rozpoznej_cislo(img, s["box"])
+            ck, cislo, duvod, zdroj_c = (None, None, "", "")
+            # dres čteme u postav i u samotných tváří (detail, hráč v zákrytu) – oblast pod tváří
+            if s["hlavni"] and cist_dresy and (s["postava"] or uroven != "jista"):
+                ck, cislo, duvod, zdroj_c, s["ocr"] = self.rozpoznej_dres(img, s["box"])
                 s["cislo"] = cislo or ""
             if uroven == "jista":
                 s["osoba"], s["zdroj"], s["typ"] = fk, _("tvář"), "tvar"
@@ -365,7 +422,7 @@ class Popisovac:
                 if ck and ck != fk:
                     s["problem"] = _("tvář = {a}, ale číslo {c} = {b}", a=self.jmeno(fk), c=cislo, b=self.jmeno(ck))
             elif ck:
-                s["osoba"], s["zdroj"], s["typ"] = ck, _("číslo {c}", c=cislo), "cislo"
+                s["osoba"], s["zdroj"], s["typ"] = ck, zdroj_c or _("číslo {c}", c=cislo), "cislo"
             elif uroven == "mozna":
                 s["navrh"] = fk
                 s["problem"] = _("nejistá shoda: možná {a}", a=self.jmeno(fk))
@@ -373,7 +430,45 @@ class Popisovac:
                 s["problem"] = duvod
             elif s["hlavni"]:
                 s["problem"] = _("neznámá osoba") + (_(" (číslo {c} není na soupisce)", c=cislo) if cislo else "")
+            # postava bez tváře, u které se nepřečetlo číslo ani jméno (divák za sklem, odraz):
+            # nehlásit jako neznámou osobu
+            if s["tvar"] is None and not s["osoba"] and not duvod and not cislo:
+                s["hlavni"], s["problem"] = False, ""
         return subjekty
+
+    def z_popisku(self, subjekty, text):
+        """Jména (nebo kódy) v popisku, který už ve fotce je, přiřadí neznámým tvářím.
+        Vrátí klíče osob z popisku, které se nepodařilo přiřadit žádné tváři (do popisku se zapíšou i tak)."""
+        from .kody import najdi_v_textu
+        zminene = najdi_v_textu(text, self.db, {k for k, _ in self.tymy} or None)
+        if not zminene:
+            return []
+        zname = {s["osoba"] for s in subjekty if s.get("osoba")}
+        zbyle = [k for k in zminene if k not in zname]
+        volne = sorted((s for s in subjekty if s.get("hlavni") and not s.get("osoba") and s.get("tvar") is not None),
+                       key=lambda s: s["box"][0])
+
+        def sedi(s, k):
+            """Člověka, kterého program zná podle tváře, nepřiřadí tváři, která mu vůbec není podobná
+            (např. agenturní popisek zmiňuje někoho jiného, než je na fotce)."""
+            g = self.galerie.get(k)
+            return g is None or podobnost(s["tvar"]["emb"], g) >= self.n["MOZNA_SHODA"]
+        if zbyle and volne and len(zbyle) == len(volne) and all(sedi(s, k) for s, k in zip(volne, zbyle)):
+            for s, k in zip(volne, zbyle):
+                s.update(osoba=k, zdroj=_("popisek ve fotce"), typ="popisek", problem="", navrh=None)
+            return []
+        zbyle = [k for k in zbyle if k not in self.galerie]     # známé tváře, které na fotce nejsou, nepřidávat
+        if zbyle and len(volne) == 1:
+            nav = [k for k in zbyle if k == volne[0].get("navrh")]
+            if nav:
+                volne[0].update(osoba=nav[0], zdroj=_("popisek ve fotce"), typ="popisek", problem="", navrh=None)
+                zbyle.remove(nav[0])
+                volne = []
+        # nepřiřazená jména zůstanou v popisku jen tehdy, když na fotce někdo neznámý je
+        # a ten člověk do akce patří (cizí text, např. agenturní popisek, nepřidá nikoho navíc)
+        if not volne:
+            return []
+        return [k for k in zbyle if k in self.v_akci]
 
     def jmeno(self, klic):
         o = self.db.osoby.get(klic)
@@ -405,13 +500,17 @@ class Popisovac:
                 and drivejsi.get("cesta") == str(cil):
             return None            # tahle fotka už popsaná je
         H, W = img.shape[:2]
+        puvodni = self.et.precti(soubor)
 
         if nacteny is not None and (not nanecisto or any(x.get("rucne") for x in nacteny.get("subjekty", []))):
             # zápis podle načtení (včetně oprav z Kontroly) – žádné nové rozpoznávání
             subj = nacteny.get("subjekty", [])
+            navic = [k for k in nacteny.get("z_popisku", []) if k in self.db.osoby]
             pocet_osob = len(subj)
         else:
             subjekty = self.analyzuj(img)
+            # jména, která fotograf už napsal do popisku (třeba kódem v Photo Mechanicu)
+            navic = self.z_popisku(subjekty, puvodni.get("popisek", ""))
             pocet_osob = len(subjekty)
 
             def norm_box(s):
@@ -422,6 +521,7 @@ class Popisovac:
                 "osoba": s["osoba"], "navrh": s["navrh"], "zdroj": s["zdroj"], "problem": s["problem"],
                 "typ": s.get("typ", ""), "b": norm_box(s), "tvar": s["tvar"] is not None,
                 "e": emb_kod(s["tvar"]["emb"]) if s["tvar"] is not None else None,
+                **({"t": s["ocr"]} if s.get("ocr") else {}),
             } for s in subjekty if s["hlavni"] or s["osoba"] or s["tvar"] is not None and s["tvar"]["box"][2] >= 0.01 * W]
 
         hlavni = sorted((s for s in subj if s.get("hlavni") or s.get("osoba")), key=lambda s: s["x"])
@@ -431,16 +531,17 @@ class Popisovac:
                 problemy.append(s["problem"])
             if s.get("osoba") and s["osoba"] not in klice and s.get("hlavni"):
                 klice.append(s["osoba"])
+        for k in navic:
+            if k not in klice:
+                klice.append(k)
         jf = N.jazyk_funkci(self.akce.jazyk)
         jmena = [formatuj_jmeno(self.akce.format_jmena, self.db.osoby.get(k), self.jmeno(k), jf) for k in klice]
         if (chybi := chybejici_funkce(self.akce.format_jmena, [self.db.osoby.get(k) for k in klice], jf)):
             problemy.append(text_chybi_funkce(chybi, jf))
         jmena_text = spoj_jmena(jmena, self.akce.zleva, self.akce.spojka)
 
-        zdroj_foto = soubor if nanecisto else cil
         if not nanecisto and not self.na_miste:
             shutil.copy2(soubor, cil)
-        puvodni = self.et.precti(zdroj_foto)
         sablona = None
         if "%JMENA%" in normalizuj_znacky(puvodni["popisek"]):
             sablona = normalizuj_znacky(puvodni["popisek"])
@@ -467,6 +568,7 @@ class Popisovac:
             "akce": self.akce.nazev, "nauceno": None, "cas": time.time(), "sablona": sablona, "nahrady": nahrady,
             "kontrola": problemy, "slova": zapsana_slova,
             "popisek": popisek if popisek is not None else puvodni["popisek"], "subjekty": subj,
+            "z_popisku": navic, "puvodni_popisek": puvodni.get("popisek", "")[:2000],
         }
         if nanecisto:
             zaznam["nanecisto"] = True
@@ -474,8 +576,8 @@ class Popisovac:
 
         vysledek = {
             "soubor": soubor.name, "jmena": [self.jmeno(k) for k in klice],
-            "zdroje": [next(s.get("zdroj", "") for s in hlavni if s.get("osoba") == k) for k in klice],
-            "typy": [next(s.get("typ", "") for s in hlavni if s.get("osoba") == k) for k in klice],
+            "zdroje": [next((s.get("zdroj", "") for s in hlavni if s.get("osoba") == k), _("popisek ve fotce")) for k in klice],
+            "typy": [next((s.get("typ", "") for s in hlavni if s.get("osoba") == k), "popisek") for k in klice],
             "kontrola": problemy, "popisek": popisek if popisek is not None else puvodni["popisek"],
             "cas": round(time.time() - t0, 2), "osob": pocet_osob, "cesta": str(soubor if nanecisto else cil),
             "id": otisk, "nacteno": bool(nanecisto),

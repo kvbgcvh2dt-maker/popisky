@@ -168,7 +168,7 @@ def prehled():
                 pass
         vlastnich = len(o.reference) - od_kolegu
         osoby.append({
-            "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo,
+            "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo, "kod": o.kod,
             "strana": o.strana, "popis": o.vlastni_popis, "popisy": o.popisy, "jmena": o.jmena, "fotek": len(o.reference),
             "nauceno": len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
             "puvod": "sdilene" if od_kolegu and not vlastnich else ("obe" if od_kolegu else "moje"),
