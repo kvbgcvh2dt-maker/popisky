@@ -7,8 +7,8 @@ from popisky import diagnostika as DG, dresy
 
 
 def test_export_bez_tajnosti_a_s_fotkami(tmp_path):
-    N.nastav_hodnotu("SDILENI_TOKEN_TEST", "github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456")
-    DG.zapis("token github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456 se nesmí objevit")
+    N.nastav_hodnotu("SDILENI_TOKEN_TEST", "github_pat_" + "Z" * 40)
+    DG.zapis("token " + "github_pat_" + "Z" * 40 + " se nesmí objevit")
     try:
         raise ValueError("NSInvalidArgumentException - key does not exist")
     except ValueError as e:
@@ -25,7 +25,7 @@ def test_export_bez_tajnosti_a_s_fotkami(tmp_path):
         obsah = "".join(z.read(n).decode("utf-8", "replace") for n in jmena if not n.endswith(".jpg"))
         assert {"system.json", "nastaveni.json", "denik.log", "posledni_beh.json", "fotky/a.jpg", "fotky/b.jpg",
                 "fotky/rozbor.json"} <= jmena
-        uniky = [n for n in jmena if not n.endswith(".jpg") and "github_pat_ABCDEF" in z.read(n).decode("utf-8", "replace")]
+        uniky = [n for n in jmena if not n.endswith(".jpg") and "github_pat_ZZZZ" in z.read(n).decode("utf-8", "replace")]
         assert not uniky
         assert "key does not exist" in z.read("denik.log").decode() and "Traceback" in z.read("denik.log").decode()
         rozbor = json.loads(z.read("fotky/rozbor.json"))
