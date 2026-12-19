@@ -391,6 +391,7 @@ nav a .badge.on{display:block}
             <button class="btn pri" onclick="spustit()" id="dkPopsat" data-t="dk_popsat"></button>
             <button class="btn" onclick="dkPrepocitat()" data-t="dk_znovu"></button>
             <button class="btn ghost" onclick="obnovVysledky(true)" data-t="btn_obnovit"></button>
+            <button class="btn ghost" id="dkDiag" style="display:none" onclick="ukaz('nastaveni');setTimeout(()=>$('#kartaDiag').scrollIntoView({behavior:'smooth'}),200)" data-t="diag_odkaz"></button>
           </div>
         </div>
       </div>
@@ -700,6 +701,12 @@ nav a .badge.on{display:block}
     <section class="page" id="p-nastaveni">
       <h1 data-t="nav_nastaveni"></h1>
       <p class="sub" id="verzeInfo"></p>
+      <div class="card" id="kartaDiag">
+        <h3 data-t="diag_h"></h3>
+        <p class="hint" style="margin-top:0" data-t="diag_hint"></p>
+        <label class="chk"><input type="checkbox" id="diagFotky" checked><span data-t="diag_fotky"></span></label>
+        <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button class="btn pri" id="btnDiag" onclick="exportDiag()" data-t="diag_btn"></button><span class="hint" id="diagStav"></span></div>
+      </div>
       <div class="grid2">
         <div class="card" id="kartaAkt">
           <h3 data-t="h_aktualizace"></h3>
@@ -828,6 +835,12 @@ tag_tvare:["tváře","faces","tváre","arcok"],
 nikdo:["nikdo nerozpoznán","nobody recognised","nikto nerozpoznaný","senkit nem ismert fel"],
 b_kon:["KONTROLA","CHECK","KONTROLA","ELLENŐRZÉS"],
 b_err:["CHYBA","ERROR","CHYBA","HIBA"],
+diag_h:["Diagnostika pro podporu","Diagnostics for support","Diagnostika pre podporu","Diagnosztika a támogatáshoz"],
+diag_hint:["Když něco nefunguje, vytvoř jeden soubor .zip a pošli ho vývojáři. Obsahuje verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování. Žádné přístupové klíče ani tokeny.","If something doesn't work, create one .zip file and send it to the developer. It contains the app and macOS version, settings, captions, rosters, the error log and the last run. No access keys or tokens.","Keď niečo nefunguje, vytvor jeden súbor .zip a pošli ho vývojárovi. Obsahuje verziu programu a macOS, nastavenia, denník chýb a posledné spracovanie. Žiadne prístupové kľúče.","Ha valami nem működik, hozz létre egy .zip fájlt és küldd el a fejlesztőnek. Tartalmazza a verziókat, a beállításokat, a hibanaplót és az utolsó futást. Hozzáférési kulcsokat nem."],
+diag_fotky:["Přiložit fotky, které skončily chybou nebo bez nalezené tváře (max. 10, zmenšené) – pomůže to najít příčinu","Attach photos that ended with an error or without a found face (max. 10, downscaled)","Priložiť fotky s chybou alebo bez nájdenej tváre (max. 10, zmenšené)","Csatold a hibás vagy arc nélküli fotókat (max. 10, kicsinyítve)"],
+diag_btn:["Vytvořit diagnostiku","Create diagnostics","Vytvoriť diagnostiku","Diagnosztika létrehozása"],
+diag_hotovo:["Hotovo: {n} ({v}) – soubor je označený ve Finderu, pošli ho.","Done: {n} ({v}) – the file is selected in Finder, send it.","Hotovo: {n} ({v}) – súbor je označený vo Finderi.","Kész: {n} ({v}) – a fájl ki van jelölve a Finderben."],
+diag_odkaz:["Něco nefunguje? Vytvoř diagnostiku","Something wrong? Create diagnostics","Niečo nefunguje? Vytvor diagnostiku","Valami nem működik? Diagnosztika"],
 toast_hotovo:["Hotovo – {n} fotek","Done – {n} photos","Hotovo – {n} fotiek","Kész – {n} fotó"],
 need_akce:["Nejdřív vytvoř popisek", "Create a caption first", "Najprv vytvor popis", "Előbb hozz létre képaláírást"],
 stopping:["Zastavuji…","Stopping…","Zastavujem…","Leállítás…"],
@@ -2060,6 +2073,7 @@ function dalsiKroky(){const n=[...document.querySelectorAll("#res .it .b.w")].le
   $("#dalsiKroky").style.display=(n||nac)&&!BEZI?"":"none";
   $("#dkTitul").textContent=nac?t("dk_nacteno",{c:nac,n}):t("dk_titul",{n}); $("#dkKontrola").textContent=t("dk_kontrola",{n});
   $("#dkKontrola").style.display=n?"":"none"; $("#dkPopsat").style.display=nac?"":"none";
+  const chyb=[...document.querySelectorAll("#res .it .b.w")].filter(b=>b.textContent===t_raw("b_err")).length; $("#dkDiag").style.display=chyb?"":"none";
   $("#dalsiKroky .hint").innerHTML=t(nac?"dk_hint_nacteno":"dk_hint");}
 async function dkPrepocitat(){const a=$("#selAkce").value; try{await api("/api/kontrola/prepocitat",{akce:a}); toast(t("dk_hledam")); sledujPrepocet()}catch(e){toast(e.message)}}
 async function kHotovo(){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id});KDET=Object.assign(r,{iw,ih});kKresli(false);toast(t("k_ulozeno"))}catch(e){toast(e.message)}}
@@ -2474,6 +2488,9 @@ async function ukazNavod(){let r; try{r=await api("/api/navod?jazyk="+LANG)}catc
   await dialog(`<div class="navod" style="max-height:68vh;overflow:auto;padding-right:8px">${mdNaHtml(r.text)}</div>`,["|",{t:t("zavrit"),cls:"pri",v:true}]);}
 async function kontakt(){try{const r=await api("/api/kontakt",{}); if(!STAV.mac)location.href=r.url}catch(e){toast(e.message)}}
 async function ulozMoje(k,v){try{await api("/api/nastaveni",{klic:k,hodnota:v});STAV.moje[k]=v;toast(t("ulozeno"))}catch(e){toast(e.message)}}
+async function exportDiag(){const b=$("#btnDiag"),st=$("#diagStav"); b.disabled=true; st.innerHTML=`<span class="tocka"></span>`;
+  try{const r=await api("/api/diagnostika",{fotky:$("#diagFotky").checked}); st.textContent=t_raw("diag_hotovo").replace("{n}",r.nazev).replace("{v}",velikostTxt(r.velikost))}
+  catch(e){st.textContent=e.message}finally{b.disabled=false}}
 async function ulozJazykPopisku(j){try{await api("/api/nastaveni",{klic:"JAZYK_POPISKU",hodnota:j}); STAV.jazyk_popisku=j; STAV.jazyk_popisku_dotaz=true;
   toast(t("ulozeno")); jazykDoFormulare(); if(DB)nactiDb(); nactiMujPopisek(); if($("#p-akce").classList.contains("on"))nahled()}catch(e){toast(e.message)}}
 function jazykDoFormulare(){const s=$("#mJazykPopisku"); if(s)s.value=JP(); const o=$("#aJazyk option[value='']"); if(o)o.textContent=t_raw("jazyk_data_app").replace("{j}",JMENA_JAZYKU[JP()])}

@@ -224,6 +224,12 @@ Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 <!-- /jen-spravci -->
 ---
 
+### Ha valami nem működik – diagnosztika
+
+*Beállítások → Diagnosztika a támogatáshoz → Diagnosztika létrehozása* egy `Popisky-diagnostika-….zip` fájlt készít – küldd el a fejlesztőnek. Hozzáférési kulcsokat nem tartalmaz.
+
+---
+
 ## 12. Frissítések és modellek
 
 *Beállítások → Frissítések*

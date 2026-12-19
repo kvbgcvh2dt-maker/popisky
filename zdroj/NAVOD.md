@@ -238,6 +238,12 @@ Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany
 <!-- /jen-spravci -->
 ---
 
+### Když něco nefunguje – diagnostika
+
+*Nastavení → Diagnostika pro podporu → Vytvořit diagnostiku* vytvoří jeden soubor `Popisky-diagnostika-….zip` (ukáže se ve Finderu) – pošli ho vývojáři. Obsahuje verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování; přístupové klíče a tokeny v něm nejsou. Zaškrtnutím přiložíš i fotky, které skončily chybou nebo bez nalezené tváře (nejvýš 10, zmenšené), a k nim rozbor, co program na fotce viděl. Když se při zpracování objeví CHYBA, tlačítko *Něco nefunguje? Vytvoř diagnostiku* je rovnou pod výsledky.
+
+---
+
 ## 12. Aktualizace a modely
 
 *Nastavení → Aktualizace*

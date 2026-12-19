@@ -154,7 +154,7 @@ def test_zmensit_vse_a_kos():
 def test_odhad_velikosti_pro_1000_lidi():
     """10 výřezů tváří na člověka: odhad pro 1000 lidí musí být v řádu stovek MB, ne GB."""
     d = N.TVARE / "Politici" / "Barack Obama"; d.mkdir(parents=True)
-    for i, z in enumerate((DATA / "obama.jpg", DATA / "obama2.jpg", DATA / "two_people.jpg")):
+    for i, z in enumerate((DATA / "obama.jpg", DATA / "obama2.jpg", DATA / "biden.jpg")):
         obr_45mpx(d / f"{i}.jpg", z)
     kompakt.zmensi_vse()
     prumer = kompakt.velikost(d) / 3

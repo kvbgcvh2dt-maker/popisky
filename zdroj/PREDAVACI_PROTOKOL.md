@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.1)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.2)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.2 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -36,11 +36,19 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 1.7.3: referenční fotka s víc obličeji – výběr obličeje (sprava.tvare_na_fotce, vyber_tvar, pridej_fotku(box=…)); ostatní obličeje se vyříznou a zakryjí; fotky s víc obličeji se nezmenšují (kompakt.zmensi).
 1.7.4: po výběru obličeje nabídka ostatních obličejů z fotky – založení dalších osob nebo přidání fotky existujícím (jen UI, editOsoba → dalsiOsoby).
 1.8.0: správa z mobilu – stránka `mobil_sprava/` (v repozitáři popisky jako docs/sprava/ na GitHub Pages), modul `mobil.py` (párovací klíč v Klíčence, QR kód, HMAC návrhů), automatické schválení návrhů z mobilu v `_sprava_faze`, nový typ opravy `upravit` (strana, skupina, funkce), info.json kolegů obsahuje i stranu/funkce/klub (INFO_FORMAT 2).
+1.8.1: informace pro správce jen správcům. 1.8.2: oprava pádu Apple Vision na macOS 27.3, detekce tváří ve více měřítkách, Diagnostika pro podporu.
 
 ## Otevřené nápady (nezačato, čeká na Lukášovo rozhodnutí)
 
 - **Šíření přejmenování / smazání klubů a skupin jako celku** (strany a funkce osob už jdou opravit pro všechny typem `upravit`, i z mobilu) (přes podepsané opravy jako u osob). Dnes se šíří jen osoby; kluby/skupiny/strany se jen doplňují (nic se nepřepisuje). Nabídnuto 14. 12. 2026, bez odpovědi.
 - **Vlastní aplikace pro iPhone** (jen pro Lukáše): vybrat fotky z Fotek/Souborů, upravit VŠECHNA IPTC/XMP pole (jako PM, stejná pole jako v Popiscích), uložit do fotky bez přepočtu obrazu, odeslat na FTP do práce (fronta, opakování). BEZ rozpoznávání tváří, BEZ šablon se značkami, BEZ ořezu/otočení. Fotky do telefonu stahuje jinou aplikací (NX MobileAir nechce kvůli kabelu). Swift/SwiftUI, ImageIO (CGImageDestinationCopyImageSource), FTP knihovna; Lukáš sestaví v Xcode na Macu, nejdřív bez placeného Apple Developer účtu (7denní podpis). Odhad: příprava 1–2 h, první verze 2–4 h, ladění 1–2 sezení. Před začátkem zjistit typ FTP (FTP/FTPS/SFTP) a údaje.
+
+## Diagnostika a známé potíže (1.8.2)
+
+- Když Lukáš hlásí chybu, požádej o **diagnostiku**: *Nastavení → Diagnostika pro podporu* (modul `diagnostika.py`, zip s `system.json`, `denik.log` s tracebacky, `posledni_beh.json`, volitelně `fotky/` + `rozbor.json` s výstupem detektoru pro každé měřítko).
+- Deník chyb: `.aktualizace/denik.log` (rotace 2 MB). Zapisuje se každá chyba fotky, serveru i Apple Vision.
+- Apple Vision (`dresy.py`) se mezi verzemi macOS mění – na macOS 27.3 hlásil „NSInvalidArgumentException – key does not exist“. Volání jsou obalená (`_jiste`, `_proved`), zkouší 3 způsoby předání obrázku a po 3 selháních se čtení čísel do konce běhu vypne; fotka se nikdy nesmí zastavit kvůli OCR.
+- Detekce tváří (`tvare.py`): YuNet najde tváře jen asi do 300 px → hledá se ve více měřítkách (2000/960/480 px), kandidáti se kontrolují tvarem (body obličeje) a překrývající se nálezy se slučují (ucho vedle obličeje). Výstup pro rozbor: `TvarovyModel.diagnostika(img)`.
 
 ## Správa z mobilu – jak to funguje
 

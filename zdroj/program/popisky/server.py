@@ -36,6 +36,7 @@ class Uloha:
         self.log = []
         self.vysledky = []
         self.hlida = False
+        self.vstup = None
 
     def hlas(self, text):
         with self.zamek:
@@ -119,9 +120,13 @@ POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlí�
 def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False):
     from .zpracovani import Popisovac, soubory_ve_slozce
     u = ULOHA
+    u.vstup = vstup
+    from . import dresy, diagnostika as DG
+    dresy.reset_stavu()
     try:
         akce = N.nacti_akci(bezpecna_akce(akce_nazev))
         u.hlas(_("Akce: {a}", a=akce.nazev))
+        DG.zapis(f"Zpracování: popisek „{akce.nazev}“, složka {vstup}, dresy={akce.cisla_dresu}, na místě={na_miste}, načíst={nanecisto}")
         p = Popisovac(akce, hlaseni=u.hlas, na_miste=na_miste)
         hotove = set()
         try:
@@ -156,7 +161,8 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                         if v.get("cesta"):
                             POVOLENE_NAHLEDY.add(str(Path(v["cesta"]).resolve()))
                     except Exception as e:
-                        v = {"soubor": f.name, "chyba": str(e), "akce": akce.nazev}
+                        DG.zapis_vyjimku(f"fotka {f.name}", e)
+                        v = {"soubor": f.name, "chyba": f"{type(e).__name__}: {e}" if not str(e) else str(e), "akce": akce.nazev}
                     hotove.add(f.name)
                     with u.zamek:
                         u.hotovo += 1
@@ -167,6 +173,9 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         finally:
             p.zavri()
         n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
+        if dresy.STAV["selhani"]:
+            u.hlas(_("⚠️ Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).",
+                     e=dresy.STAV["chyba"]))
         if nanecisto:
             u.hlas(_("Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.", n=u.hotovo, k=n_k))
         elif na_miste:
@@ -175,6 +184,7 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
             u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.", n=u.hotovo, k=n_k, a=akce.nazev))
     except Exception as e:
         u.hlas(_("❌ Chyba: {e}", e=e))
+        DG.zapis_vyjimku("zpracování", e)
         traceback.print_exc()
     finally:
         u.bezi = False
@@ -761,6 +771,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
         except Exception as e:
             traceback.print_exc()
+            from . import diagnostika as DG
+            DG.zapis_vyjimku(f"server {self.path.split('?')[0]}", e)
             self._json({"chyba": str(e)}, 500)
 
     def _telo(self):
@@ -955,6 +967,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
         except Exception as e:
             traceback.print_exc()
+            from . import diagnostika as DG
+            DG.zapis_vyjimku(f"server {self.path.split('?')[0]}", e)
             self._json({"chyba": str(e)}, 500)
 
     def do_POST(self):
@@ -1289,6 +1303,18 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/moje_dotaz":
                 N.nastav_hodnotu("MOJE_DOTAZ", "ano")
                 self._json({"ok": True})
+            elif u.path == "/api/diagnostika":
+                from . import diagnostika as DG
+                with ULOHA.zamek:
+                    vys, log, slozka = list(ULOHA.vysledky), list(ULOHA.log), ULOHA.vstup
+                try:
+                    cil = DG.export(vys, log, slozka, s_fotkami=bool(d.get("fotky")))
+                except Exception as e:  # noqa: BLE001
+                    DG.zapis_vyjimku("export diagnostiky", e)
+                    return self._json({"chyba": str(e)}, 500)
+                if sys.platform == "darwin" and d.get("ukazat", True):
+                    subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
+                self._json({"soubor": str(cil), "nazev": cil.name, "velikost": cil.stat().st_size})
             elif u.path == "/api/mobil":
                 from . import mobil as M
                 if not _jsem_spravce():
@@ -1489,6 +1515,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"chyba": str(e) if isinstance(e, ValueError) else _("Neplatný požadavek.")}, 400)
         except Exception as e:
             traceback.print_exc()
+            from . import diagnostika as DG
+            DG.zapis_vyjimku(f"server {self.path.split('?')[0]}", e)
             self._json({"chyba": str(e)}, 500)
 
 

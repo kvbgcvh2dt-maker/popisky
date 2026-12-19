@@ -224,6 +224,12 @@ Každá oprava je **digitálne podpísaná** kľúčom správcu.
 <!-- /jen-spravci -->
 ---
 
+### Keď niečo nefunguje – diagnostika
+
+*Nastavenia → Diagnostika pre podporu → Vytvoriť diagnostiku* vytvorí súbor `Popisky-diagnostika-….zip` – pošli ho vývojárovi. Prístupové kľúče v ňom nie sú.
+
+---
+
 ## 12. Aktualizácie a modely
 
 *Nastavenia → Aktualizácie*

@@ -19,10 +19,65 @@ else:
     CHYBA = _("Čtení čísel dresů funguje jen na macOS (Apple Vision).")
 
 
-def _handler(img_bgr):
+# Apple Vision se mezi verzemi macOS mění (např. „NSInvalidArgumentException – key does not exist“).
+# Chyba čtení čísel NESMÍ shodit celou fotku: zapíše se do diagnostiky, zkusí se jiný způsob předání
+# obrázku a po opakovaném selhání se čtení čísel do konce běhu vypne (tváře fungují dál).
+STAV = {"selhani": 0, "vypnuto": False, "chyba": "", "zpusob": None}
+MAX_SELHANI = 3
+
+
+def reset_stavu():
+    STAV.update(selhani=0, vypnuto=False, chyba="")
+
+
+def _jpeg_data(img_bgr):
     ok, buf = cv2.imencode(".jpg", img_bgr, [cv2.IMWRITE_JPEG_QUALITY, 92])
-    data = NSData.dataWithBytes_length_(buf.tobytes(), len(buf))
-    return Vision.VNImageRequestHandler.alloc().initWithData_options_(data, {})
+    return NSData.dataWithBytes_length_(buf.tobytes(), len(buf))
+
+
+def _handler_data(img_bgr):
+    return Vision.VNImageRequestHandler.alloc().initWithData_options_(_jpeg_data(img_bgr), {})
+
+
+def _handler_bez_voleb(img_bgr):
+    return Vision.VNImageRequestHandler.alloc().initWithData_options_(_jpeg_data(img_bgr), None)
+
+
+def _handler_cgimage(img_bgr):
+    import Quartz
+    zdroj = Quartz.CGImageSourceCreateWithData(_jpeg_data(img_bgr), None)
+    cg = Quartz.CGImageSourceCreateImageAtIndex(zdroj, 0, None)
+    return Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg, None)
+
+
+ZPUSOBY = (("data", _handler_data), ("data-bez-voleb", _handler_bez_voleb), ("cgimage", _handler_cgimage))
+
+
+def _proved(nazev, img_bgr, req):
+    """Spustí požadavek Vision; zkouší způsoby předání obrázku. Vrátí výsledky, nebo None při selhání."""
+    if STAV["vypnuto"]:
+        return None
+    poradi = sorted(ZPUSOBY, key=lambda z: z[0] != STAV["zpusob"])
+    posledni = None
+    for jmeno, fn in poradi:
+        try:
+            ok = fn(img_bgr).performRequests_error_([req], None)
+            if isinstance(ok, tuple) and ok and ok[0] is False:
+                raise RuntimeError(str(ok[1]))
+            STAV["zpusob"] = jmeno
+            return list(req.results() or [])
+        except Exception as e:  # noqa: BLE001 – chyby z Objective-C přicházejí jako různé typy
+            posledni = e
+    STAV["selhani"] += 1
+    STAV["chyba"] = f"{type(posledni).__name__}: {posledni}"
+    try:
+        from . import diagnostika as DG
+        DG.zapis_vyjimku(f"Apple Vision – {nazev}", posledni)
+    except Exception:
+        pass
+    if STAV["selhani"] >= MAX_SELHANI:
+        STAV["vypnuto"] = True
+    return None
 
 
 def _na_pixely(bb, w, h):
@@ -32,21 +87,26 @@ def _na_pixely(bb, w, h):
     return (x * w, (1.0 - y - bh) * h, bw * w, bh * h)
 
 
-def najdi_postavy(img, max_strana=1600):
+def _najdi_postavy(img, max_strana=1600):
     """Vrátí seznam boxů (x, y, w, h) postav v souřadnicích img."""
     if not DOSTUPNE:
         return []
     h, w = img.shape[:2]
     s = min(1.0, max_strana / max(h, w))
     male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
-    req = Vision.VNDetectHumanRectanglesRequest.alloc().init()
+    if STAV["vypnuto"]:
+        return []
+    try:
+        req = Vision.VNDetectHumanRectanglesRequest.alloc().init()
+    except Exception as e:  # noqa: BLE001
+        STAV["selhani"] += 1; STAV["chyba"] = f"{type(e).__name__}: {e}"
+        return []
     try:
         req.setUpperBodyOnly_(False)
     except Exception:
         pass
-    _handler(male).performRequests_error_([req], None)
     boxy = []
-    for obs in (req.results() or []):
+    for obs in (_proved("postavy", male, req) or []):
         x, y, bw, bh = _na_pixely(obs.boundingBox(), male.shape[1], male.shape[0])
         boxy.append((x / s, y / s, bw / s, bh / s))
     return boxy
@@ -55,7 +115,7 @@ def najdi_postavy(img, max_strana=1600):
 _CISLO = re.compile(r"(?<!\d)(\d{1,2})(?!\d)")
 
 
-def precti_cisla(vyrez, min_jistota=0.45):
+def _precti_cisla(vyrez, min_jistota=0.45):
     """OCR výřezu postavy. Vrátí [(cislo, skore)] seřazené od nejlepšího."""
     if not DOSTUPNE or vyrez.size == 0:
         return []
@@ -64,16 +124,20 @@ def precti_cisla(vyrez, min_jistota=0.45):
     if max(h, w) < 700:
         f = 700 / max(h, w)
         vyrez = cv2.resize(vyrez, (round(w * f), round(h * f)), interpolation=cv2.INTER_CUBIC)
-    req = Vision.VNRecognizeTextRequest.alloc().init()
-    req.setRecognitionLevel_(0)          # VNRequestTextRecognitionLevelAccurate
-    req.setUsesLanguageCorrection_(False)
     try:
-        req.setMinimumTextHeight_(0.03)
-    except Exception:
-        pass
-    _handler(vyrez).performRequests_error_([req], None)
+        req = Vision.VNRecognizeTextRequest.alloc().init()
+    except Exception as e:  # noqa: BLE001
+        STAV["selhani"] += 1; STAV["chyba"] = f"{type(e).__name__}: {e}"
+        return []
+    for nastav in (lambda: req.setRecognitionLevel_(0),          # VNRequestTextRecognitionLevelAccurate
+                   lambda: req.setUsesLanguageCorrection_(False),
+                   lambda: req.setMinimumTextHeight_(0.03)):
+        try:
+            nastav()
+        except Exception:
+            pass
     kandidati = {}
-    for obs in (req.results() or []):
+    for obs in (_proved("čísla dresů", vyrez, req) or []):
         vyska = obs.boundingBox().size.height
         for c in (obs.topCandidates_(3) or []):
             text = str(c.string()).strip().replace(" ", "").lstrip("#")
@@ -86,6 +150,32 @@ def precti_cisla(vyrez, min_jistota=0.45):
                 skore = conf * (0.5 + vyska) * (1.0 if ciste else 0.6)
                 kandidati[cislo] = max(kandidati.get(cislo, 0), skore)
     return sorted(kandidati.items(), key=lambda kv: -kv[1])
+
+
+def _jiste(nazev, fn, *a, **k):
+    try:
+        return fn(*a, **k)
+    except Exception as e:  # noqa: BLE001
+        STAV["selhani"] += 1
+        STAV["chyba"] = f"{type(e).__name__}: {e}"
+        if STAV["selhani"] >= MAX_SELHANI:
+            STAV["vypnuto"] = True
+        try:
+            from . import diagnostika as DG
+            DG.zapis_vyjimku(f"Apple Vision – {nazev}", e)
+        except Exception:
+            pass
+        return []
+
+
+def najdi_postavy(img, max_strana=1600):
+    """Vrátí seznam boxů (x, y, w, h) postav v souřadnicích img. Při chybě Vision prázdný seznam."""
+    return _jiste("postavy", _najdi_postavy, img, max_strana)
+
+
+def precti_cisla(vyrez, min_jistota=0.45):
+    """OCR výřezu postavy. Vrátí [(cislo, skore)] seřazené od nejlepšího. Při chybě Vision prázdný seznam."""
+    return _jiste("čísla dresů", _precti_cisla, vyrez, min_jistota)
 
 
 # ------------------------------------------------------------------ barvy

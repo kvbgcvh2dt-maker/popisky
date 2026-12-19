@@ -2,6 +2,10 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    '⚠️ Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).':
+        ('⚠️ Reading jersey numbers failed ({e}) – photos were recognised by faces only. Please send diagnostics (Settings → Diagnostics).',
+         '⚠️ Čítanie čísel dresov zlyhalo ({e}) – fotky sú rozpoznané len podľa tvárí. Pošli prosím diagnostiku (Nastavenia → Diagnostika).',
+         '⚠️ A mezszámok olvasása nem sikerült ({e}) – a fotók csak arc alapján lettek felismerve. Küldd el a diagnosztikát (Beállítások → Diagnosztika).'),
     'úprava údajů {a}: {z}': ('edit of {a}: {z}', 'úprava údajov {a}: {z}', '{a} adatainak módosítása: {z}'),
     'funkce': ('role', 'funkcia', 'tisztség'),
     'strana': ('party', 'strana', 'párt'),

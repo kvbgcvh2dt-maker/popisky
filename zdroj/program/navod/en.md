@@ -238,6 +238,12 @@ Corrections from the phone (rename, merge, delete, group, party and roles) are s
 <!-- /jen-spravci -->
 ---
 
+### When something doesn't work – diagnostics
+
+*Settings → Diagnostics for support → Create diagnostics* creates one `Popisky-diagnostika-….zip` file (shown in Finder) – send it to the developer. It contains the app and macOS versions, settings, captions, rosters, the error log and the last run; no access keys or tokens. You can also attach photos that ended with an error or without a found face (max. 10, downscaled).
+
+---
+
 ## 12. Updates and models
 
 *Settings → Updates*

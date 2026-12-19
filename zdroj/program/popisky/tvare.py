@@ -17,15 +17,74 @@ class TvarovyModel:
         self.id = mt["id"]                 # otisky jsou platné jen pro tenhle model
         self.prahy = M.prahy(mt)
 
+    # Detektor (YuNet) spolehlivě najde tváře zhruba do 300 px. Na 45 Mpx fotce z dlouhého objektivu
+    # bývá obličej přes půl snímku – na velké mapě ho nenajde vůbec a místo něj „najde“ třeba logo.
+    # Proto se hledá ve více měřítkách: velké (malé tváře ve skupině) i malé (obličej přes celý snímek).
+    MERITKA = (2000, 960, 480)
+
+    def _detekce(self, img, max_strana):
+        """Všechny kandidáty ze všech měřítek v souřadnicích img: [pole 15 čísel YuNetu]."""
+        h, w = img.shape[:2]
+        vse = []
+        merit = sorted({min(max_strana, m) for m in self.MERITKA} | {min(max_strana, max(h, w))}, reverse=True)
+        for m in merit:
+            s = min(1.0, m / max(h, w))
+            if s < 1 and m < 200:
+                continue
+            male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
+            for f in self.detektor.detect(male):
+                f = np.asarray(f, np.float32).copy()
+                f[:14] /= s
+                vse.append(f)
+        return vse
+
+    @staticmethod
+    def _rozumna(f):
+        """Kontrola tvaru: oči nad nosem, nos nad pusou, body uvnitř rámečku – vyřadí loga, uši, vzory."""
+        x, y, w, h = f[:4]
+        if w < 12 or h < 12 or w > 2.2 * h or h > 2.5 * w:
+            return False
+        body = f[4:14].reshape(5, 2)                   # pravé oko, levé oko, nos, pravý a levý koutek úst
+        rx, ry = x - 0.25 * w, y - 0.25 * h
+        if not all(rx <= px <= x + 1.25 * w and ry <= py <= y + 1.25 * h for px, py in body):
+            return False
+        oci_y = (body[0][1] + body[1][1]) / 2
+        usta_y = (body[3][1] + body[4][1]) / 2
+        if not (oci_y < body[2][1] + 0.05 * h and body[2][1] < usta_y + 0.05 * h and oci_y < usta_y):
+            return False
+        return (usta_y - oci_y) > 0.12 * h               # oči a ústa nesmí splývat (typické pro falešné nálezy)
+
+    @staticmethod
+    def _sluc(kandidati, min_skore):
+        """Jeden obličej = jeden nález: překrývající se nálezy (i ucho vedle obličeje) se sloučí, vyhraje lepší."""
+        dobre = [f for f in kandidati if f[14] >= min_skore and TvarovyModel._rozumna(f)]
+        dobre.sort(key=lambda f: -float(f[14]) * (1 + 0.15 * min(1.0, f[2] * f[3] / 1e5)))
+        vybrane = []
+        for f in dobre:
+            x, y, w, h = f[:4]
+            ok = True
+            for g in vybrane:
+                gx, gy, gw, gh = g[:4]
+                ix = max(0.0, min(x + w, gx + gw) - max(x, gx))
+                iy = max(0.0, min(y + h, gy + gh) - max(y, gy))
+                prunik = ix * iy
+                mensi = min(w * h, gw * gh)
+                # stejná hlava: velký překryv, nebo menší nález leží těsně u většího (ucho, brada…)
+                cx, cy = x + w / 2, y + h / 2
+                u_hlavy = (prunik > 0.08 * mensi and w * h < 0.8 * gw * gh
+                           and gx - 0.35 * gw <= cx <= gx + 1.35 * gw and gy - 0.2 * gh <= cy <= gy + 1.2 * gh)
+                if prunik > 0.35 * mensi or u_hlavy:
+                    ok = False
+                    break
+            if ok:
+                vybrane.append(f)
+        return vybrane
+
     def najdi(self, img, max_strana=2000, s_vyrezem=False):
         """Seznam tváří: dict(box=(x,y,w,h), skore, emb[, vyrez 112×112]) v souřadnicích img."""
-        h, w = img.shape[:2]
-        s = min(1.0, max_strana / max(h, w))
-        male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
+        min_skore = float(self.detektor.m.get("skore", 0.7))
         vysledek = []
-        for f in self.detektor.detect(male):
-            f = np.asarray(f, np.float32).copy()
-            f[:14] /= s
+        for f in self._sluc(self._detekce(img, max_strana), min_skore):
             vyrez = M.zarovnej(img, f)
             if vyrez is None:
                 continue
@@ -33,7 +92,16 @@ class TvarovyModel:
             if s_vyrezem:
                 t["vyrez"] = vyrez
             vysledek.append(t)
-        return vysledek
+        return sorted(vysledek, key=lambda t: t["box"][0])
+
+    def diagnostika(self, img, max_strana=2000):
+        """Pro export diagnostiky: co detektor viděl v jednotlivých měřítkách a co prošlo kontrolou."""
+        kand = self._detekce(img, max_strana)
+        min_skore = float(self.detektor.m.get("skore", 0.7))
+        return {"kandidati": [{"box": [round(float(v), 1) for v in f[:4]], "skore": round(float(f[14]), 3),
+                               "tvar_ok": bool(self._rozumna(f))} for f in kand],
+                "vybrane": [[round(float(v), 1) for v in f[:4]] for f in self._sluc(kand, min_skore)],
+                "min_skore": min_skore, "velikost": list(img.shape[:2])}
 
     def otisk_vyrezu(self, vyrez):
         return self.rozpoznavac.otisk(vyrez)

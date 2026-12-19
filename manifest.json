@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.1.zip",
-  "sha256": "32ab2a372dc26a0e80e98aa4bcf5e76a73a3ec99f626cbca061225ecbed923f7",
-  "velikost": 446175,
+  "verze": "1.8.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.2.zip",
+  "sha256": "de33b4e89a9619d6a38ee80438d91f9f7a6205ba36ccc4ce9098a9a1c2225bda",
+  "velikost": 455154,
   "poznamky": {
-   "cs": "",
-   "en": "",
-   "sk": "",
-   "hu": ""
+   "cs": "• Opraveno: na novějším macOS končilo čtení čísel dresů chybou „NSInvalidArgumentException – key does not exist“ a celá fotka se nepopsala. Teď chyba čtení čísel nikdy nezastaví fotku – rozpozná se podle tváří a program zkusí jiný způsob čtení.\n• Lepší hledání tváří: obličej přes celý snímek (dlouhý objektiv) se najde, logo nebo ucho vedle obličeje se už jako tvář neoznačí.\n• Nová Diagnostika pro podporu (Nastavení): jeden soubor .zip s deníkem chyb a případně problémovými fotkami – pošleš ho a chyba se dá rychle najít.",
+   "en": "• Fixed: on newer macOS reading jersey numbers failed with “NSInvalidArgumentException – key does not exist” and the whole photo was not captioned. Now a number-reading error never stops a photo.\n• Better face finding: a face filling the frame (long lens) is found; logos or an ear next to a face are no longer marked as faces.\n• New Diagnostics for support (Settings): one .zip with the error log and optionally the problem photos.",
+   "sk": "• Opravené: na novšom macOS končilo čítanie čísel dresov chybou a fotka sa nepopísala. Teraz chyba čítania čísel fotku nezastaví.\n• Lepšie hľadanie tvárí (tvár cez celý záber, logá a uši sa už neoznačia).\n• Nová Diagnostika pre podporu (Nastavenia).",
+   "hu": "• Javítva: újabb macOS-en a mezszámok olvasása hibával leállt, és a fotó nem kapott feliratot. Mostantól ez nem állítja meg a fotót.\n• Jobb arckeresés (a teljes képet kitöltő arc is megvan, logó vagy fül nem lesz arc).\n• Új Diagnosztika a támogatáshoz (Beállítások)."
   }
  },
- "vydano": "2026-12-15",
+ "vydano": "2026-12-19",
  "historie": [
+  {
+   "verze": "1.8.2",
+   "datum": "2026-12-19",
+   "poznamky": {
+    "cs": "• Opraveno: na novějším macOS končilo čtení čísel dresů chybou „NSInvalidArgumentException – key does not exist“ a celá fotka se nepopsala. Teď chyba čtení čísel nikdy nezastaví fotku – rozpozná se podle tváří a program zkusí jiný způsob čtení.\n• Lepší hledání tváří: obličej přes celý snímek (dlouhý objektiv) se najde, logo nebo ucho vedle obličeje se už jako tvář neoznačí.\n• Nová Diagnostika pro podporu (Nastavení): jeden soubor .zip s deníkem chyb a případně problémovými fotkami – pošleš ho a chyba se dá rychle najít.",
+    "en": "• Fixed: on newer macOS reading jersey numbers failed with “NSInvalidArgumentException – key does not exist” and the whole photo was not captioned. Now a number-reading error never stops a photo.\n• Better face finding: a face filling the frame (long lens) is found; logos or an ear next to a face are no longer marked as faces.\n• New Diagnostics for support (Settings): one .zip with the error log and optionally the problem photos.",
+    "sk": "• Opravené: na novšom macOS končilo čítanie čísel dresov chybou a fotka sa nepopísala. Teraz chyba čítania čísel fotku nezastaví.\n• Lepšie hľadanie tvárí (tvár cez celý záber, logá a uši sa už neoznačia).\n• Nová Diagnostika pre podporu (Nastavenia).",
+    "hu": "• Javítva: újabb macOS-en a mezszámok olvasása hibával leállt, és a fotó nem kapott feliratot. Mostantól ez nem állítja meg a fotót.\n• Jobb arckeresés (a teljes képet kitöltő arc is megvan, logó vagy fül nem lesz arc).\n• Új Diagnosztika a támogatáshoz (Beállítások)."
+   }
+  },
   {
    "verze": "1.8.1",
    "datum": "2026-12-15",
@@ -227,5 +237,5 @@
    }
   }
  ],
- "podpis": "LbhfIVBK8zQjy5U8FFha11/muZg05kKJNcvMsPPjKW/+Yj+1DHZQQQ+EtpRiEl8BG1YZ3ewMPO/CZ8iNjB3LBA=="
+ "podpis": "H4LcTXr73/kmugzU3Q9WkiIR5iOfAHuG1I93sOpq2932kCDOEFLgpCvERdD40tTS+UWX18LTZv8O0RVdD2dvAQ=="
 }
