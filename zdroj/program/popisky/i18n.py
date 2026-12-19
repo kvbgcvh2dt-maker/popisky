@@ -2,6 +2,7 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'Vyber dvě různé položky.': ('Choose two different items.', 'Vyber dve rôzne položky.', 'Válassz két különböző elemet.'),
     'jméno na dresu': ('name on jersey', 'meno na drese', 'név a mezen'),
     'popisek ve fotce': ('caption in the photo', 'popis vo fotke', 'képaláírás a fotón'),
     'Fotku jsem nenašel.': ('Photo not found.', 'Fotku som nenašiel.', 'A fotó nem található.'),

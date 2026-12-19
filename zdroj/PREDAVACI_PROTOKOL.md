@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.3)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.4)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -59,6 +59,13 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - `Popisovac.z_popisku`: jména/kódy v původním popisku (`najdi_v_textu`) přiřadí neznámým tvářím (stejný počet → zleva doprava; známou tvář jen při podobnosti ≥ MOZNA_SHODA); nepřiřazení lidé z akce zůstanou v popisku (`z_popisku` v záznamu).
 - Dresy: `rozpoznej_dres` – OCR i u samotné tváře (oblast pod ní), příjmení ze zad (`_prijmeni_tymu`), tým vyloučením barvy; postava bez tváře bez čísla/jména není hlavní osoba. Surové texty OCR v záznamu (`t`).
 - Diagnostika: `zaznamy.json` (bez otisků), fotky ke kontrole + označené v Kontrole (`/api/diag_fotka`, max 12, 2400 px), OCR texty postav v `rozbor.json`.
+
+## Slučování (1.8.4)
+
+- `sprava.sluc_kluby(zdroj, cil)`: soupisky (cíl vyhrává na stejném čísle, vytlačený hráč zůstane v `.kody.json` bez čísla), zkratky, kódy, TYMY v akcích, barvy. `prejmenuj_klub/skupinu` na existující název (porovnání `kody.klic_nazvu`) = sloučení; skupiny přes `_sluc_slozky` (dhash, `sluc_info`).
+- `sprava.sjednot_nazvy()` při startu: kluby/skupiny/strany lišící se jen písmeny/diakritikou.
+- `sprava.podobne_kluby()` → `prehled()["podobne_kluby"]` `[zdroj, cíl, společných]` (≥ 50 % hráčů); UI nabídne sloučení. Import kódů: `kody._klub_se_stejnymi_hraci`.
+- API: `/api/sprava {op: "sluc", typ: klub|skupina|strana, zdroj, cil}`; UI `slucDialog()`.
 
 ## Správa z mobilu – jak to funguje
 

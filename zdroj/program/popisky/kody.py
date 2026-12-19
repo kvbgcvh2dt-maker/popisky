@@ -87,6 +87,21 @@ def _existujici_klub(nazev):
     return None
 
 
+def _klub_se_stejnymi_hraci(osoby, min_shoda=0.5):
+    """Existující klub, na jehož soupisce je většina importovaných hráčů (jiný název souboru, stejný tým)."""
+    from .databaze import nacti_soupisku
+    nove = {normalizuj(o["jmeno"]) for o in osoby if o.get("cislo")}
+    if len(nove) < 2 or not SOUPISKY.exists():
+        return None
+    nej, nej_s = None, 0
+    for p in sorted(SOUPISKY.glob("*.csv")):
+        stare = {normalizuj(rozeber_text(j)[0]) for _c, j, _p in nacti_soupisku(p)}
+        spol = len(nove & stare)
+        if spol > nej_s and spol >= min_shoda * min(len(nove), len(stare) or 1):
+            nej, nej_s = p.stem, spol
+    return nej
+
+
 # ------------------------------------------------------------------ import
 def import_kodu(text, nazev_souboru="kódy"):
     """Code Replacements -> soupisky + kódy. Klub se spojí s existujícím klubem stejného názvu (i bez diakritiky).
@@ -140,7 +155,7 @@ def import_kodu(text, nazev_souboru="kódy"):
         else:
             nazev = f"{zaklad} {pred}".strip() if len(skupiny) > 1 else zaklad
         nazev = _bezpecny_nazev(nazev)
-        existujici = _existujici_klub(nazev)
+        existujici = _existujici_klub(nazev) or _klub_se_stejnymi_hraci(osoby)
         klub = existujici or nazev
         # soupiska: hráči s číslem; import přepíše stejné číslo, ostatní hráči zůstanou
         p = SOUPISKY / f"{klub}.csv"
@@ -173,41 +188,42 @@ def _lepsi_nazev(a, b):
     return a if skore(a) >= skore(b) else b
 
 
-def oprav_soupisky(vynutit=False):
-    """Jednorázově: jména na soupiskách „brankář X Y z Domácích“ -> „X Y“ (+ funkce, + text pro {pm})
-    a sloučení klubů lišících se jen diakritikou/velikostí písmen. Vrátí přehled změn."""
-    from .databaze import nacti_soupisku
-    from .pm import nacti_zkratky, uloz_zkratky
-    from .sprava import _zapis_soupisku
-    if not SOUPISKY.exists() or (ZNACKA_OPRAVY.exists() and not vynutit):
-        return {}
-    zmeny = {"jmena": 0, "kluby": []}
-    kody, zkratky = nacti(), nacti_zkratky()
-    # 1) sloučení duplicitních klubů
+def sluc_duplicitni_kluby():
+    """Kluby lišící se jen velikostí písmen / diakritikou / mezerami spojí do jednoho. Vrátí ["a → b"]."""
+    from .sprava import sluc_kluby
+    if not SOUPISKY.exists():
+        return []
     podle = defaultdict(list)
     for p in sorted(SOUPISKY.glob("*.csv")):
         podle[klic_nazvu(p.stem)].append(p.stem)
+    zmeny = []
     for nazvy in podle.values():
         if len(nazvy) < 2:
             continue
         cil = nazvy[0]
         for n in nazvy[1:]:
             cil = _lepsi_nazev(cil, n)
-        radky = {}
-        for n in sorted(nazvy, key=lambda n: n == cil):        # cíl poslední = vyhrává při stejném čísle
-            for c, j, po in nacti_soupisku(SOUPISKY / f"{n}.csv"):
-                radky[c] = (j, po)
         for n in nazvy:
             if n != cil:
-                (SOUPISKY / f"{n}.csv").unlink(missing_ok=True)
-                if n in zkratky:
-                    zkratky.setdefault(cil, zkratky[n]); zkratky.pop(n)
-                if n in kody:
-                    kody.setdefault(cil, kody[n]); kody.pop(n)
-                _prejmenuj_klub_v_akcich(n, cil)
-                zmeny["kluby"].append(f"{n} → {cil}")
-        _zapis_soupisku(cil, [(c, j, po) for c, (j, po) in radky.items()])
-    # 2) čištění jmen
+                sluc_kluby(n, cil)
+                zmeny.append(f"{n} → {cil}")
+    return zmeny
+
+
+def oprav_soupisky(vynutit=False):
+    """Při každém startu: sloučí duplicitní kluby. Jednorázově: jména na soupiskách „brankář X Y z Domácích“
+    -> „X Y“ (+ funkce, + text pro {pm}). Vrátí přehled změn."""
+    from .databaze import nacti_soupisku
+    from .pm import nacti_zkratky, uloz_zkratky
+    from .sprava import _zapis_soupisku
+    if not SOUPISKY.exists():
+        return {}
+    if ZNACKA_OPRAVY.exists() and not vynutit:
+        kluby = sluc_duplicitni_kluby()
+        return {"jmena": 0, "kluby": kluby} if kluby else {}
+    zmeny = {"jmena": 0, "kluby": []}
+    kody, zkratky = nacti(), nacti_zkratky()
+    # čištění jmen
     for p in sorted(SOUPISKY.glob("*.csv")):
         klub, hraci, zmena = p.stem, [], False
         osoby = {o.get("cislo"): o for o in kody.get(klub, {}).get("osoby", []) if o.get("cislo")}
@@ -233,6 +249,7 @@ def oprav_soupisky(vynutit=False):
     uloz_zkratky(zkratky)
     if kody:
         uloz(kody)
+    zmeny["kluby"] = sluc_duplicitni_kluby()          # až po vyčištění jmen – stejní lidé se pak nezdvojí
     try:
         ZNACKA_OPRAVY.write_text("ok", encoding="utf-8")
     except OSError:
@@ -246,10 +263,10 @@ def _prejmenuj_klub_v_akcich(stary, novy):
             a = N.nacti_akci(p)
         except Exception:
             continue
-        if any(k == stary for k, _ in a.tymy):
+        if any(normalizuj(k) == normalizuj(stary) for k, _ in a.tymy):
             tymy, videno = [], set()
             for k, b in a.tymy:
-                k = novy if k == stary else k
+                k = novy if normalizuj(k) == normalizuj(stary) else k
                 if k not in videno:
                     videno.add(k); tymy.append((k, b))
             a.tymy = tymy

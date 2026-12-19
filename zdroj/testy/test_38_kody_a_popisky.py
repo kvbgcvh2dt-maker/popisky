@@ -157,3 +157,70 @@ def test_postava_bez_tvare_neni_neznama_osoba(monkeypatch):
     tv = [x for x in s if x["tvar"] is not None]
     assert tv and tv[0]["osoba"] == "jan šír" and tv[0]["typ"] == "cislo"
     p.zavri()
+
+
+def test_slouceni_klubu_prejmenovanim():
+    from popisky import sprava as S
+    from popisky.pm import uloz_zkratky, nacti_zkratky
+    from popisky.databaze import nacti_soupisku
+    (N.SOUPISKY / "HC Domácí Hosté.csv").write_text("cislo;jmeno;post\n11;Marek Kalus;\n12;Samuel Kňažko;\n", encoding="utf-8")
+    (N.SOUPISKY / "HC Domaci hoste.csv").write_text("cislo;jmeno\n11;Marek Kalus\n27;Marek Hrivík\n12;Jiný Hráč\n", encoding="utf-8")
+    uloz_zkratky({"HC Domaci hoste": "V", "HC Domácí Hosté": "v"})
+    akce("Zápas", tymy=[("HC Domaci hoste", "modrá")])
+    assert S.prejmenuj_klub("HC Domaci hoste", "HC Domácí Hosté") == "HC Domácí Hosté"
+    assert sorted(p.stem for p in N.SOUPISKY.glob("*.csv")) == ["HC Domácí Hosté"]
+    hraci = {c: j for c, j, _ in nacti_soupisku(N.SOUPISKY / "HC Domácí Hosté.csv")}
+    assert hraci == {"11": "Marek Kalus", "12": "Samuel Kňažko", "27": "Marek Hrivík"}
+    from popisky.databaze import Databaze
+    assert Databaze().osoba("Jiný Hráč").klub == "HC Domácí Hosté"        # obsazené číslo: zůstane v klubu bez čísla
+    assert nacti_zkratky() == {"HC Domácí Hosté": "v"}
+    assert [k for k, _ in N.nacti_akci(N.AKCE / "Zápas.txt").tymy] == ["HC Domácí Hosté"]
+    # i obyčejná změna velkých písmen jde
+    assert S.prejmenuj_klub("HC Domácí Hosté", "HC DOMÁCÍ HOSTÉ") == "HC DOMÁCÍ HOSTÉ"
+
+
+def test_sjednoceni_skupin_a_stran_pri_startu():
+    from popisky import sprava as S
+    from popisky.databaze import cti_info
+    osoba("Joe Biden", "Politici", DATA / "biden.jpg", strana="ANO")
+    osoba("Joe Biden", "Polítici", DATA / "biden.jpg", popis="prezident")       # stejný člověk ve „stejné“ skupině
+    osoba("Barack Obama", "Polítici", DATA / "obama.jpg", strana="Ano")
+    osoba("Jan Novák", "Starostové", DATA / "obama2.jpg", strana="ano ")
+    (N.SOUPISKY / "Klub.csv").write_text("cislo;jmeno\n1;A B\n", encoding="utf-8")
+    (N.SOUPISKY / "klub.csv").exists() or (N.SOUPISKY / "KLUB .csv").write_text("cislo;jmeno\n2;C D\n", encoding="utf-8")
+    zm = S.sjednot_nazvy()
+    assert zm
+    skupiny = sorted(p.name for p in N.TVARE.iterdir() if p.is_dir())
+    assert "Polítici" not in skupiny and "Politici" in skupiny or "Politici" not in skupiny
+    biden = next(N.TVARE.glob("*/Joe Biden"))
+    assert len([f for f in biden.iterdir() if f.suffix == ".jpg"]) == 1     # stejná fotka se nezdvojila
+    assert cti_info(biden)["popisy"].get("cs") == "prezident"
+    strany = {cti_info(o)["strana"] for o in N.TVARE.glob("*/*") if o.is_dir()} - {""}
+    assert strany == {"ANO"}
+    assert len(list(N.SOUPISKY.glob("*.csv"))) == 1
+    # nová osoba s „ano“ dostane existující zápis, skupina „politici“ existující skupinu
+    S.uloz_osobu(None, {"jmeno": "Petr Malý", "skupina": "politici", "strana": "ano"})
+    o = next(N.TVARE.glob("*/Petr Malý"))
+    assert o.parent.name.lower().startswith("pol") and len([p for p in N.TVARE.iterdir() if p.is_dir() and p.name.lower().startswith("pol")]) == 1
+    assert cti_info(o)["strana"] == "ANO"
+
+
+def test_slouceni_ruznych_nazvu_a_import_podle_hracu():
+    from popisky import sprava as S
+    from popisky.pm import import_kodu
+    from popisky.databaze import nacti_soupisku
+    (N.SOUPISKY / "Rytíři Kladno.csv").write_text("cislo;jmeno\n10;Adam Bareš\n28;Daniel Audette\n59;Adam Kubík\n", encoding="utf-8")
+    # import ze souboru s jiným názvem: většina hráčů stejná -> spojí se s existujícím klubem
+    r = import_kodu("A10\tAdam Bareš z Kladna\nA28\tDaniel Audette z Kladna\nA1\tbrankář Adam Brízgala z Kladna\n",
+                    "klAdno - hokej Extraliga muži.txt")
+    assert r[0]["klub"] == "Rytíři Kladno" and r[0]["spojeno"]
+    assert sorted(p.stem for p in N.SOUPISKY.glob("*.csv")) == ["Rytíři Kladno"]
+    # dva různé názvy stejného týmu -> návrh ke sloučení a sloučení přes rozhraní
+    (N.SOUPISKY / "Vítkovice - hokej Extraliga muži (2).csv").write_text("cislo;jmeno\n11;Marek Kalus\n12;Samuel Kňažko\n89;Jan Šír\n", encoding="utf-8")
+    (N.SOUPISKY / "HC Vítkovice Ridera.csv").write_text("cislo;jmeno\n11;Marek Kalus\n12;Samuel Kňažko\n27;Marek Hrivík\n", encoding="utf-8")
+    p = S.prehled()
+    assert ["Vítkovice - hokej Extraliga muži (2)", "HC Vítkovice Ridera", 2] in p["podobne_kluby"]
+    assert not any("Rytíři Kladno" in x for x in p["podobne_kluby"])
+    S.sluc_kluby("Vítkovice - hokej Extraliga muži (2)", "HC Vítkovice Ridera")
+    assert {j for _c, j, _p in nacti_soupisku(N.SOUPISKY / "HC Vítkovice Ridera.csv")} == {"Marek Kalus", "Samuel Kňažko", "Marek Hrivík", "Jan Šír"}
+    assert not S.prehled()["podobne_kluby"]

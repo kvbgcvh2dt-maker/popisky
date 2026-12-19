@@ -1,5 +1,6 @@
 """Správa databáze: osoby, skupiny, kluby (soupisky), strany. Mazání jde do koše."""
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -54,8 +55,12 @@ def _kluby():
 
 
 def _najdi_klub(nazev):
-    n = normalizuj(nazev or "")
-    return next((k for k in _kluby() if normalizuj(k) == n), None)
+    from .kody import klic_nazvu
+    n = klic_nazvu(nazev or "")
+    if not n:
+        return None
+    kluby = _kluby()
+    return nazev if nazev in kluby else next((k for k in kluby if klic_nazvu(k) == n), None)
 
 
 def _odeber_ze_soupisek(jmeno):
@@ -191,7 +196,33 @@ def prehled():
                    "s_tvari": sum(1 for o in osoby if o["klub"] == k and (o["fotek"] or o["nauceno"]))}
                   for k, v in sorted(kluby.items(), key=lambda kv: kv[0].casefold())],
         "strany": [{"nazev": k, "pocet": v} for k, v in sorted(strany.items(), key=lambda kv: kv[0].casefold())],
+        "podobne_kluby": podobne_kluby(db.soupisky),
     }
+
+
+def podobne_kluby(soupisky=None, min_shoda=0.5):
+    """Dvojice klubů, které jsou nejspíš stejný tým pod jiným názvem (většina hráčů stejná). [[a, b, společných]]"""
+    if soupisky is None:
+        soupisky = {k: _cti_soupisku(k) for k in _kluby()}
+    jmena = {k: {normalizuj(j) for _c, j, _p in h} for k, h in soupisky.items()}
+    v_akcich = set()
+    for pa in N.seznam_akci():
+        try:
+            v_akcich |= {k for k, _b in N.nacti_akci(pa).tymy}
+        except Exception:
+            pass
+    out = []
+    kl = sorted(jmena)
+    for i, a in enumerate(kl):
+        for b in kl[i + 1:]:
+            if not jmena[a] or not jmena[b]:
+                continue
+            spol = len(jmena[a] & jmena[b])
+            if spol >= 2 and spol >= min_shoda * min(len(jmena[a]), len(jmena[b])):
+                # [zdroj, cíl, společných] – cílem je název, který vypadá jako jméno klubu, ne souboru
+                cil = max((a, b), key=lambda k: (k in v_akcich, not re.search(r"\(\d+\)|\s-\s", k), -len(k)))
+                out.append([b if cil == a else a, cil, spol])
+    return out
 
 
 def _slozka_osoby(jmeno):
@@ -234,6 +265,8 @@ def uloz_osobu(puvodni, d, cast=None):
             raise Chyba(_("Osoba {o} už v databázi je.", o=jmeno))
 
     skupina = _cisty(d.get("skupina", "")) if "skupina" in pole else (slozka.parent.name if slozka else "")
+    if skupina:
+        skupina = _najdi_skupinu(skupina) or skupina          # „politici“ -> existující „Politici“
     jazyk = str(d.get("jazyk") or "").lower()
     jazyk = jazyk if jazyk in N.JAZYKY_POPISKU else N.jazyk_popisku()
     popisy, jmena = dict(info["popisy"]), dict(info["jmena"])
@@ -253,6 +286,8 @@ def uloz_osobu(puvodni, d, cast=None):
         else:
             popisy.pop(jazyk, None)
     strana = (d.get("strana") or "").strip() if "strana" in pole else info["strana"]
+    if strana:
+        strana = _najdi_stranu(strana) or strana              # „Ano“ -> existující „ANO“
     nove_info = {"strana": strana, "popisy": popisy, "jmena": jmena}
 
     # --- složka s fotkami
@@ -312,6 +347,28 @@ def smaz_osoby(jmena):
     return len(jmena)
 
 
+def _sluc_slozky(sz, sc):
+    """Fotky ze složky osoby sz přejdou do sc (stejné fotky se nezdvojí), údaje se doplní, sz jde do koše."""
+    from .sdileni import _dhash_souboru, _stejne
+    info_z, info_c = cti_info(sz), cti_info(sc)
+    mistni = [_dhash_souboru(f) for f in sc.iterdir() if f.suffix.lower() in FOTO_PRIPONY]
+    for f in sorted(sz.iterdir()):
+        if f.suffix.lower() not in FOTO_PRIPONY:
+            continue
+        h = _dhash_souboru(f)
+        if any(_stejne(h, m) for m in mistni):
+            continue
+        c = sc / f.name
+        i = 2
+        while c.exists():
+            c = sc / f"{f.stem}-{i}{f.suffix}"
+            i += 1
+        shutil.move(str(f), str(c))
+        mistni.append(h)
+    zapis_info(sc, sluc_info(info_c, info_z)[0])
+    _do_kose(sz)
+
+
 def slouc_osoby(zdroj, cil):
     """Sloučí osobu „zdroj“ do osoby „cil“ (stejný člověk pod dvěma jmény):
     fotky, naučené tváře i soupisky přejdou k cíli, údaje se jen doplní, zdroj zmizí. Vrací jméno cíle."""
@@ -329,23 +386,7 @@ def slouc_osoby(zdroj, cil):
         if not sc:
             sc = sz.parent / cil_jmeno
             sc.mkdir(parents=True, exist_ok=True)
-        info_z, info_c = cti_info(sz), cti_info(sc)
-        mistni = [_dhash_souboru(f) for f in sc.iterdir() if f.suffix.lower() in FOTO_PRIPONY]
-        for f in sorted(sz.iterdir()):
-            if f.suffix.lower() not in FOTO_PRIPONY:
-                continue
-            h = _dhash_souboru(f)
-            if any(_stejne(h, m) for m in mistni):
-                continue
-            c = sc / f.name
-            i = 2
-            while c.exists():
-                c = sc / f"{f.stem}-{i}{f.suffix}"
-                i += 1
-            shutil.move(str(f), str(c))
-            mistni.append(h)
-        zapis_info(sc, sluc_info(info_c, info_z)[0])
-        _do_kose(sz)
+        _sluc_slozky(sz, sc)
     # soupisky: cíl si nechá svoje, zdroj se odebere (když cíl na soupisce není, převezme místo zdroje)
     stare = [(kl, c, p) for kl in _kluby() for c, j, p in _cti_soupisku(kl) if normalizuj(j) == normalizuj(zdroj)]
     _odeber_ze_soupisek(zdroj)
@@ -588,10 +629,24 @@ def smaz_fotku(jmeno, soubor):
 
 
 # ------------------------------------------------------------------ skupiny
+def _najdi_skupinu(nazev):
+    from .kody import klic_nazvu
+    k = klic_nazvu(nazev)
+    if TVARE.exists():
+        presne = next((p.name for p in TVARE.iterdir() if p.is_dir() and p.name == nazev), None)
+        if presne:
+            return presne
+        for p in sorted(TVARE.iterdir()):
+            if p.is_dir() and not p.name.startswith(".") and klic_nazvu(p.name) == k:
+                return p.name
+    return None
+
+
 def vytvor_skupinu(nazev):
     n = _cisty(nazev)
     if not n:
         raise Chyba(_("Zadej název skupiny."))
+    n = _najdi_skupinu(n) or n                 # „politici“ = existující „Politici“
     (TVARE / n).mkdir(parents=True, exist_ok=True)
     return n
 
@@ -601,13 +656,22 @@ def prejmenuj_skupinu(stary, novy):
     src, cil = TVARE / stary, TVARE / n
     if not n or not src.is_dir():
         raise Chyba(_("Skupina neexistuje nebo chybí nový název."))
-    if cil.exists() and normalizuj(n) != normalizuj(stary):
-        # sloučení skupin
+    from .kody import klic_nazvu
+    jine = [x.name for x in TVARE.iterdir() if x.is_dir() and x.name != stary and klic_nazvu(x.name) == klic_nazvu(n)
+            and not x.name.endswith(".presun")]
+    existujici = (n if n in jine else jine[0]) if jine else None
+    if existujici:
+        # sloučení skupin (i „Politici“ + „politici“); stejný člověk v obou = fotky se spojí
+        n, cil = existujici, TVARE / existujici
         for oso in list(src.iterdir()):
-            if (cil / oso.name).exists():
-                raise Chyba(_("Ve skupině {s} už je {o}.", s=n, o=oso.name))
-            shutil.move(str(oso), str(cil / oso.name))
-        src.rmdir()
+            if not oso.is_dir():
+                continue
+            shoda = next((x for x in cil.iterdir() if x.is_dir() and normalizuj(x.name) == normalizuj(oso.name)), None)
+            if shoda:
+                _sluc_slozky(oso, shoda)
+            else:
+                shutil.move(str(oso), str(cil / oso.name))
+        _do_kose(src)
     else:
         tmp = src.with_name(src.name + ".presun")
         src.rename(tmp)
@@ -622,13 +686,14 @@ def smaz_skupinu(nazev, presunout_do=None):
         raise Chyba(_("Skupina neexistuje."))
     lide = [p for p in src.iterdir() if p.is_dir()]
     if presunout_do:
-        cil = TVARE / _cisty(presunout_do)
+        cil = TVARE / (_najdi_skupinu(presunout_do) or _cisty(presunout_do))
         cil.mkdir(parents=True, exist_ok=True)
         for oso in lide:
-            if (cil / oso.name).exists():
-                raise Chyba(_("Ve skupině {s} už je {o}.", s=presunout_do, o=oso.name))
-        for oso in lide:
-            shutil.move(str(oso), str(cil / oso.name))
+            shoda = next((x for x in cil.iterdir() if x.is_dir() and normalizuj(x.name) == normalizuj(oso.name)), None)
+            if shoda:
+                _sluc_slozky(oso, shoda)
+            else:
+                shutil.move(str(oso), str(cil / oso.name))
     else:
         for oso in lide:
             _odeber_ze_soupisek(oso.name)
@@ -655,14 +720,67 @@ def vytvor_klub(nazev):
     return n
 
 
+def sluc_kluby(zdroj, cil):
+    """Klub „zdroj“ přejde do „cil“: hráči se doplní (při stejném čísle platí cíl), zkratka, kódy z PM
+    a týmy v popiscích se převedou, zdroj zmizí."""
+    from .kody import nacti as nacti_kody, uloz as uloz_kody, _prejmenuj_klub_v_akcich
+    from .pm import nacti_zkratky, uloz_zkratky
+    if zdroj == cil:
+        return cil
+    radky, jmena, bez_mista = {}, set(), []
+    for c, j, p in _cti_soupisku(cil):
+        radky[c] = (j, p); jmena.add(normalizuj(j))
+    for c, j, p in _cti_soupisku(zdroj):
+        if normalizuj(j) in jmena:
+            continue
+        if c in radky:
+            bez_mista.append((j, p))          # číslo už má hráč cíle – zdrojový hráč zůstane v klubu bez čísla
+            continue
+        radky[c] = (j, p); jmena.add(normalizuj(j))
+    (SOUPISKY / f"{zdroj}.csv").unlink(missing_ok=True)
+    _zapis_soupisku(cil, [(c, j, p) for c, (j, p) in radky.items()])
+    z = nacti_zkratky()
+    if zdroj in z:
+        if not z.get(cil):
+            z[cil] = z[zdroj]
+        z.pop(zdroj)
+        uloz_zkratky(z)
+    kd = nacti_kody()
+    zmena_kd = bool(bez_mista) or zdroj in kd
+    if bez_mista:
+        moje = kd.setdefault(zdroj, {"pripona": "", "osoby": []})
+        zname = {normalizuj(o.get("jmeno", "")) for o in moje.get("osoby", [])}
+        moje["osoby"] += [{"kod": "", "cislo": "", "jmeno": j, "post": p, "pm": ""} for j, p in bez_mista
+                          if normalizuj(j) not in zname]
+    if zdroj in kd:
+        moje = kd.setdefault(cil, {"pripona": kd[zdroj].get("pripona", ""), "osoby": []})
+        zname = {normalizuj(o.get("jmeno", "")) for o in moje.get("osoby", [])}
+        moje["osoby"] += [o for o in kd[zdroj].get("osoby", []) if normalizuj(o.get("jmeno", "")) not in zname]
+        kd.pop(zdroj)
+    if zmena_kd:
+        uloz_kody(kd)
+    _prejmenuj_klub_v_akcich(zdroj, cil)
+    return cil
+
+
 def prejmenuj_klub(stary, novy):
     n = _cisty(novy)
     src = SOUPISKY / f"{stary}.csv"
     if not n or not src.exists():
         raise Chyba(_("Klub neexistuje nebo chybí nový název."))
-    if _najdi_klub(n) and normalizuj(n) != normalizuj(stary):
-        raise Chyba(_("Klub {k} už existuje.", k=n))
-    src.rename(SOUPISKY / f"{n}.csv")
+    from .kody import klic_nazvu
+    jine = [k for k in _kluby() if k != stary and klic_nazvu(k) == klic_nazvu(n)]
+    if jine:
+        cil = n if n in jine else jine[0]
+        return sluc_kluby(stary, cil)          # stejný název (i jinými písmeny / bez diakritiky) = sloučení   # stejný název (i jinými písmeny / bez diakritiky) = sloučení
+    tmp = SOUPISKY / f"{stary}.presun.tmp"
+    src.rename(tmp)                            # i jen změna velkých písmen na macOS
+    tmp.rename(SOUPISKY / f"{n}.csv")
+    from .kody import nacti as nacti_kody, uloz as uloz_kody
+    kd = nacti_kody()
+    if stary in kd and stary != n:
+        kd[n] = kd.pop(stary)
+        uloz_kody(kd)
     from .pm import nacti_zkratky, uloz_zkratky
     z = nacti_zkratky()
     if stary in z:
@@ -695,7 +813,61 @@ def smaz_stranu(stara):
     return _pro_stranu(stara, lambda: "")
 
 
-def _pro_stranu(stara, nova):
+def _vsechny_strany():
+    out = {}
+    if TVARE.exists():
+        for skup in TVARE.iterdir():
+            if skup.is_dir():
+                for oso in skup.iterdir():
+                    if oso.is_dir():
+                        st = cti_info(oso)["strana"]
+                        if st:
+                            out[st] = out.get(st, 0) + 1
+    return out
+
+
+def _najdi_stranu(nazev):
+    from .kody import klic_nazvu
+    k = klic_nazvu(nazev)
+    kand = [(n, c) for n, c in _vsechny_strany().items() if klic_nazvu(n) == k]
+    return max(kand, key=lambda nc: nc[1])[0] if kand else None
+
+
+def sjednot_nazvy():
+    """Při startu: kluby, skupiny a strany, které se liší jen velikostí písmen / diakritikou / mezerami,
+    spojí do jednoho (vybere zápis s diakritikou a velkými písmeny, u stran ten nejčastější)."""
+    from .kody import klic_nazvu, sluc_duplicitni_kluby, _lepsi_nazev
+    zmeny = sluc_duplicitni_kluby()
+    if TVARE.exists():
+        podle = {}
+        for p_ in sorted(TVARE.iterdir()):
+            if p_.is_dir() and not p_.name.startswith("."):
+                podle.setdefault(klic_nazvu(p_.name), []).append(p_.name)
+        for nazvy in podle.values():
+            if len(nazvy) > 1:
+                lidi = lambda n: sum(1 for x in (TVARE / n).iterdir() if x.is_dir())
+                cil = nazvy[0]
+                for n in nazvy[1:]:
+                    cil = n if lidi(n) > lidi(cil) else (cil if lidi(cil) > lidi(n) else _lepsi_nazev(cil, n))
+                for n in nazvy:
+                    if n != cil:
+                        prejmenuj_skupinu(n, cil)
+                        zmeny.append(f"{n} → {cil}")
+    podle = {}
+    for n, c in _vsechny_strany().items():
+        podle.setdefault(klic_nazvu(n), []).append((n, c))
+    for var in podle.values():
+        if len(var) > 1:
+            cil = max(var, key=lambda nc: (nc[1], sum(ch.isupper() for ch in nc[0])))[0]
+            for n, _c in var:
+                if n != cil:
+                    _pro_stranu(n, lambda: cil, presne=True)
+                    zmeny.append(f"{n} → {cil}")
+    return zmeny
+
+
+def _pro_stranu(stara, nova, presne=False):
+    from .kody import klic_nazvu
     n = 0
     if TVARE.exists():
         for skup in TVARE.iterdir():
@@ -704,7 +876,7 @@ def _pro_stranu(stara, nova):
             for oso in skup.iterdir():
                 if oso.is_dir():
                     info = cti_info(oso)
-                    if normalizuj(info["strana"]) == normalizuj(stara):
+                    if (info["strana"] == stara) if presne else (klic_nazvu(info["strana"]) == klic_nazvu(stara)):
                         info["strana"] = nova()
                         zapis_info(oso, info)
                         n += 1

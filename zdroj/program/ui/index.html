@@ -901,6 +901,19 @@ tab_strany:["Strany","Parties","Strany","Pártok"],
 hledat:["Hledat…","Search…","Hľadať…","Keresés…"],
 k_do_diag:["🩺 Do diagnostiky","🩺 Add to diagnostics","🩺 Do diagnostiky","🩺 Diagnosztikához"],
 k_diag_ok:["Fotka se přiloží k diagnostice ({n}). Až budeš mít vše, vytvoř diagnostiku v Nastavení.","Photo will be attached to diagnostics ({n}). When done, create diagnostics in Settings.","Fotka sa priloží k diagnostike ({n}). Potom vytvor diagnostiku v Nastaveniach.","A fotó a diagnosztikához kerül ({n}). Utána készítsd el a diagnosztikát a Beállításokban."],
+sloucit:["Sloučit","Merge","Zlúčiť","Összevonás"],
+sloucit_h:["Sloučit „{a}“","Merge “{a}”","Zlúčiť „{a}“","„{a}” összevonása"],
+sloucit_s:["s čím sloučit","merge with","s čím zlúčiť","mivel"],
+sloucit_nazev:["jaký název zůstane","which name stays","aký názov zostane","melyik név marad"],
+sloucit_nech_cil:["název vybraný nahoře","the name selected above","názov vybraný hore","a fent kiválasztott név"],
+sloucit_nech_zdroj:["„{a}“","“{a}”","„{a}“","„{a}”"],
+sloucit_hint_klub:["Hráči se spojí do jedné soupisky (při stejném čísle platí klub, který zůstane), přejdou i kódy z Photo Mechanicu a týmy v popiscích. Nic se nesmaže.","Players are merged into one roster; PM codes and teams in captions move too. Nothing is deleted.","Hráči sa spoja do jednej súpisky, prejdú aj kódy a tímy v popisoch.","A játékosok egy keretbe kerülnek, a kódok és a csapatok is átkerülnek."],
+sloucit_hint_skupina:["Lidé přejdou do jedné skupiny; když je někdo v obou, jeho fotky se spojí.","People move into one group; a person in both gets the photos merged.","Ľudia prejdú do jednej skupiny; fotky toho istého človeka sa spoja.","Az emberek egy csoportba kerülnek; az azonos személy fotói összevonódnak."],
+sloucit_hint_strana:["Všichni lidé dostanou stejný název strany.","Everyone gets the same party name.","Všetci dostanú rovnaký názov strany.","Mindenki ugyanazt a pártnevet kapja."],
+sloucit_ok:["Sloučeno: {a} → {b}","Merged: {a} → {b}","Zlúčené: {a} → {b}","Összevonva: {a} → {b}"],
+neni_s_cim:["Není s čím sloučit.","Nothing to merge with.","Nie je s čím zlúčiť.","Nincs mivel összevonni."],
+podobne_kluby:["Kluby „{a}“ a „{b}“ mají {n} stejných hráčů – nejspíš je to jeden tým.","“{a}” and “{b}” share {n} players – probably one team.","Kluby „{a}“ a „{b}“ majú {n} rovnakých hráčov.","„{a}” és „{b}” {n} közös játékossal – valószínűleg egy csapat."],
+novy_nazev_sloucit:["Nový název (když napíšeš název, který už existuje, sloučí se):","New name (an existing name merges them):","Nový názov (existujúci názov ich zlúči):","Új név (meglévő név esetén összevonás):"],
 bez_cisla:["bez čísla","without number","bez čísla","szám nélkül"],
 spojeno_s_klubem:["spojeno se stávajícím klubem","merged with the existing club","spojené s existujúcim klubom","összevonva a meglévő klubbal"],
 vse_skupiny:["Všechny skupiny","All groups","Všetky skupiny","Minden csoport"],
@@ -1912,19 +1925,34 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
   $("#dbKluby").innerHTML=!DB.kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
    ${DB.kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev);return `<tr data-k="${esc(k.nazev)}"><td><b>${esc(k.nazev)}</b></td><td>${k.pocet}</td><td>${k.s_tvari} / ${k.pocet}</td>
      <td><input type="text" class="zk" value="${esc(zk)}" style="width:60px;padding:5px 9px"> <span class="hint kd">${esc(z+zk+"17"+z)}</span></td>
-     <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
+     <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
+   ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">💡 ${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sm pri" onclick="exportKody()">${t("export_vse")}</button></div>`;
+  $("#dbKluby").querySelectorAll("[data-pa]").forEach(b=>b.onclick=()=>slucDialog("klub",b.dataset.pa,DB.kluby.map(x=>x.nazev),b.dataset.pb));
   $("#dbKluby").querySelectorAll("tr[data-k]").forEach(tr=>{const k=tr.dataset.k, inp=tr.querySelector(".zk");
     inp.oninput=()=>tr.querySelector(".kd").textContent=z+inp.value.trim()+"17"+z;
     inp.onchange=()=>api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:inp.value});
     tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
       if(a==="hraci"){prepniTab("osoby");$("#fKlub").value=k;kresliOsoby()}
       if(a==="exp")exportKody([tr]);
-      if(a==="ren"){const n=await zeptej(t("novy_nazev"),k); if(n)try{await api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+      if(a==="sluc")slucDialog("klub",k,DB.kluby.map(x=>x.nazev),(DB.podobne_kluby||[]).filter(p=>p.includes(k)).map(p=>p[0]===k?p[1]:p[0])[0]);
+      if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),k); if(n)try{await api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
     });
     const del=tr.querySelector('[data-a="del"]'); del.onclick=async()=>{let iH=false;
       const ok=await dialog(`<h2>${esc(t("q_smaz_klub",{k}))}</h2><label class="chk" style="margin-top:12px"><input type="checkbox" id="dHr">${t("i_hrace")}</label>`,["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{iH=d.querySelector("#dHr").checked}}]);
       if(ok){await api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH});toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}};});}
+async function slucDialog(typ,zdroj,vse,navrh){const jine=vse.filter(x=>x!==zdroj); if(!jine.length){toast(t("neni_s_cim"));return}
+  let cil=null, smer="do";
+  setTimeout(()=>{const sc=$("#slCil");if(sc)sc.onchange=()=>{$("#slSmerCil").textContent=sc.value}},30);
+  const ok=await dialog(`<h2>${t("sloucit_h",{a:esc(zdroj)})}</h2><label class="f" style="margin-top:12px">${t("sloucit_s")}</label>
+    <select id="slCil">${jine.map(x=>`<option ${x===navrh?"selected":""}>${esc(x)}</option>`).join("")}</select>
+    <label class="f" style="margin-top:12px">${t("sloucit_nazev")}</label>
+    <select id="slSmer"><option value="do" id="slSmerCil">${esc(navrh&&jine.includes(navrh)?navrh:jine[0])}</option><option value="z">${esc(zdroj)}</option></select>
+    <p class="hint" style="margin-top:10px">${t("sloucit_hint_"+typ)}</p>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("sloucit"),cls:"pri",v:true,fn:d=>{cil=d.querySelector("#slCil").value;smer=d.querySelector("#slSmer").value}}]);
+  if(!ok||!cil)return;
+  const [z,c]=smer==="z"?[cil,zdroj]:[zdroj,cil];
+  try{await api("/api/sprava",{op:"sluc",typ,zdroj:z,cil:c});toast(t("sloucit_ok",{a:z,b:c}));await nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
 async function novyKlub(){const n=await zeptej(t("nazev_klubu")); if(n)try{await api("/api/sprava",{op:"vytvor_klub",nazev:n});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
 async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,true);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,text:f.data});
@@ -1935,20 +1963,22 @@ async function exportKody(rows){rows=rows||[...document.querySelectorAll("#dbKlu
 
 // --- skupiny a strany
 function kresliSkupiny(){$("#dbSkupiny").innerHTML=!DB.skupiny.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_nazev")}</th><th>${t("col_pocet")}</th><th></th></tr>
-  ${DB.skupiny.map(s=>`<tr data-s="${esc(s.nazev)}"><td><b>${esc(s.nazev)}</b></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
+  ${DB.skupiny.map(s=>`<tr data-s="${esc(s.nazev)}"><td><b>${esc(s.nazev)}</b></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
   $("#dbSkupiny").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fSkupina").value=s;kresliOsoby()}
-    if(a==="ren"){const n=await zeptej(t("novy_nazev"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
+    if(a==="sluc")slucDialog("skupina",s,DB.skupiny.map(x=>x.nazev));
+    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
     if(a==="del"){let cil="";const jine=DB.skupiny.filter(x=>x.nazev!==s);const pocet=DB.skupiny.find(x=>x.nazev===s).pocet;
       const ok=await dialog(`<h2>${esc(t("q_smaz_skupinu",{s}))}</h2>${pocet?`<label class="f">${t("presun_lidi")}</label><select id="dCil">${jine.map(x=>`<option>${esc(x.nazev)}</option>`).join("")}<option value="">${t("smazat_i_lidi")}</option></select>`:""}`,
         ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{const c=d.querySelector("#dCil");cil=c?c.value:""}}]);
       if(ok)try{await api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil});toast(t("smazano"));nactiDb()}catch(e){toast(e.message)}}})});}
 async function novaSkupina(){const n=await zeptej(t("nazev_skupiny"));if(n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n});nactiDb()}catch(e){toast(e.message)}}
 function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_strana")}</th><th>${t("col_pocet")}</th><th></th></tr>
-  ${DB.strany.map(s=>`<tr data-s="${esc(s.nazev)}"><td><span class="tag">${esc(s.nazev)}</span></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
+  ${DB.strany.map(s=>`<tr data-s="${esc(s.nazev)}"><td><span class="tag">${esc(s.nazev)}</span></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
   $("#dbStrany").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fStrana").value=s;kresliOsoby()}
-    if(a==="ren"){const n=await zeptej(t("novy_nazev"),s);if(n){await api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}}
+    if(a==="sluc")slucDialog("strana",s,DB.strany.map(x=>x.nazev));
+    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n){await api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}}
     if(a==="del"&&await potvrd(t("q_smaz_stranu",{s}))){await api("/api/sprava",{op:"smaz_stranu",nazev:s});toast(t("smazano"));nactiDb()}})});}
 
 // --- sdílení databáze

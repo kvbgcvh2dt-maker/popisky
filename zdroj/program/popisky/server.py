@@ -1166,6 +1166,23 @@ class Handler(BaseHTTPRequestHandler):
                         S.smaz_skupinu(d["nazev"], d.get("presunout_do") or None); r = {}
                     elif op == "vytvor_klub":
                         r = {"nazev": S.vytvor_klub(d["nazev"])}
+                    elif op == "sluc":
+                        typ, zdroj, cil = d.get("typ"), str(d.get("zdroj") or ""), str(d.get("cil") or "")
+                        if not zdroj or not cil or zdroj == cil:
+                            return self._json({"chyba": _("Vyber dvě různé položky.")}, 400)
+                        if typ == "klub":
+                            if not (N.SOUPISKY / f"{zdroj}.csv").exists() or not (N.SOUPISKY / f"{cil}.csv").exists() \
+                                    or "/" in zdroj + cil or ".." in zdroj + cil:
+                                return self._json({"chyba": _("Klub neexistuje.")}, 400)
+                            r = {"nazev": S.sluc_kluby(zdroj, cil)}
+                        elif typ == "skupina":
+                            if not (N.TVARE / cil).is_dir() or "/" in cil or ".." in cil:
+                                return self._json({"chyba": _("Skupina neexistuje.")}, 400)
+                            r = {"nazev": S.prejmenuj_skupinu(zdroj, cil)}
+                        elif typ == "strana":
+                            r = {"pocet": S.prejmenuj_stranu(zdroj, cil)}
+                        else:
+                            return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                     elif op == "prejmenuj_klub":
                         r = {"nazev": S.prejmenuj_klub(d["stary"], d["novy"])}
                     elif op == "smaz_klub":
@@ -1603,6 +1620,10 @@ def spust_server(port=0):
         zm = oprav_soupisky()
         if zm and (zm.get("jmena") or zm.get("kluby")):
             DG.zapis(f"Oprava soupisek: {zm}")
+        from .sprava import sjednot_nazvy
+        zm2 = sjednot_nazvy()
+        if zm2:
+            DG.zapis(f"Sloučené názvy: {zm2}")
     except Exception as e:  # noqa: BLE001
         DG.zapis_vyjimku("Oprava soupisek", e)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)

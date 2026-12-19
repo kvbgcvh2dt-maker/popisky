@@ -71,6 +71,7 @@ Az **Adatbázis** rész fülei:
 - **Több ember a képen:** ha a hozzáadott fotón több arc van, a program egymás mellett mutatja őket, és rákattintasz a helyesre. A többi arcot az adatbázisbeli másolatból kivágja és letakarja. A már mentett, több arcot tartalmazó fotókon sárga **2× arc** címke van. A választás után a program **a kép többi arcát** is felajánlja – írd be a nevet, és új személy jön létre.
 - **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
 - A **Photo Mechanic kódok** a teljes szöveget is tartalmazhatják (`V31  kapus Jan Novák`) – a program a tiszta nevet és a tisztséget veszi át; a szám nélküli kódok (edzők) is betöltődnek. Névformátum **mint a Photo Mechanic kód** (`<pm>`). Keresés kód szerint (`V12`). A fotó feliratában már szereplő nevek az ismeretlen arcokhoz kerülnek. Az Ellenőrzésben a **🩺 Diagnosztikához** gomb csatolja a fotót.
+- **Összevonás:** a kluboknál, csoportoknál és pártoknál *Összevonás* gomb. A csak kis/nagybetűben vagy ékezetben eltérő nevek automatikusan összevonódnak.
 - **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
 - **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.
 - **Megosztás:** megosztás a kollégákkal, mentés, export és import (10. fejezet).

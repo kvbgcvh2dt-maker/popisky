@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.4",
+  "datum": "2026-12-19",
+  "poznamky": {
+   "cs": "• Nové tlačítko Sloučit u klubů, skupin i stran – vybereš, s čím spojit a který název zůstane. Nic se nesmaže.\n• Kluby, skupiny a strany lišící se jen velkými písmeny nebo diakritikou se spojí samy.\n• Kluby s většinou stejných hráčů program nabídne ke sloučení; import z Photo Mechanicu je spojí rovnou, i když se soubor jmenuje jinak.\n• Přejmenování na existující název kluby a skupiny sloučí (dřív hlásilo chybu).",
+   "en": "• New Merge button for clubs, groups and parties.\n• Names differing only in case or diacritics are merged automatically.\n• Clubs sharing most players are offered for merging; a Photo Mechanic import merges into them.",
+   "sk": "• Nové tlačidlo Zlúčiť pri kluboch, skupinách a stranách.\n• Názvy líšiace sa len písmenami/diakritikou sa zlúčia samy.\n• Kluby s rovnakými hráčmi program ponúkne zlúčiť.",
+   "hu": "• Új Összevonás gomb a kluboknál, csoportoknál és pártoknál.\n• A csak betűméretben/ékezetben eltérő nevek automatikusan összevonódnak.\n• A közös játékosokkal rendelkező klubok összevonását a program felajánlja."
+  }
+ },
+ {
   "verze": "1.8.3",
   "datum": "2026-12-19",
   "poznamky": {
