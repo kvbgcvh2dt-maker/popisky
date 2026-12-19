@@ -1450,7 +1450,7 @@ class Handler(BaseHTTPRequestHandler):
                 from . import kontrola as K
                 try:
                     if u.path.endswith("hotovo"):
-                        r = K.hotovo_zbytek_ignorovat(d["id"])
+                        r = K.hotovo_zbytek_ignorovat(d["id"], vse=bool(d.get("vse")))
                     else:
                         r = K.uloz(d["id"], d.get("prirazeni", []))
                 except K.ChybaKontroly as e:

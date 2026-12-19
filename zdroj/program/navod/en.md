@@ -72,6 +72,7 @@ The **Database** section has tabs:
 - **Clubs:** create, rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9).
 - **Photo Mechanic codes** can contain the whole text (`V31  goalkeeper Jan Novák`) – the program keeps the clean name and the role; codes without a number (coaches) are imported too. Caption format **as the Photo Mechanic code** (`<pm>`). Search by code (`V12`) in Database and Review. Names already written in the photo caption are used for unknown faces. In Review, **🩺 Add to diagnostics** attaches the current photo to diagnostics.
 - **Merge:** clubs, groups and parties have a *Merge* button. Names differing only in case/diacritics are merged automatically; clubs sharing most players are offered for merging and a PM import merges into them.
+- **Review:** click anywhere in the photo to add someone without a visible face; *Enter* = photo OK and next photo, *Esc* = back to the list; after the last person is assigned the next photo opens by itself; *Ignore everyone* for crowds.
 - **Groups:** by default Politicians, Ice hockey, Football and Reportage (like the caption templates); add your own.
 - **Parties:** created when you type a party at a person; can be renamed for everyone at once.
 - **Sharing:** sharing with colleagues, backup, export and import (chapter 10).

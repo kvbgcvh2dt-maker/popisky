@@ -833,11 +833,43 @@ def _najdi_stranu(nazev):
     return max(kand, key=lambda nc: nc[1])[0] if kand else None
 
 
+def _sjednot_osoby_z_kodu():
+    """Lidé pojmenovaní ve verzích ≤ 1.8.2 celým textem kódu („brankář Jan Novák z Domácích“) se spojí
+    s čistým jménem („Jan Novák“), které už program zná ze soupisky."""
+    from .databaze import Databaze
+    from .kody import rozeber_text
+    db = Databaze()
+    zmeny = []
+    for k, o in list(db.osoby.items()):
+        cisty, post, pripona = rozeber_text(o.jmeno)
+        if not (post or pripona) or normalizuj(cisty) == k or len(cisty.split()) < 2:
+            continue
+        cil = db.osoby.get(normalizuj(cisty))
+        if cil is None or cil is o:
+            continue
+        try:
+            slouc_osoby(o.jmeno, cil.jmeno)
+            zmeny.append(f"{o.jmeno} → {cil.jmeno}")
+        except Chyba:
+            pass
+    # jen naučené tváře (bez složky a soupisky)
+    for mid in _modely_galerii():
+        g = nacti_naucene(mid)
+        for k in list(g):
+            jm = g[k].get("jmeno") or k
+            cisty, post, pripona = rozeber_text(jm)
+            if (post or pripona) and normalizuj(cisty) != normalizuj(jm) and normalizuj(cisty) in db.osoby:
+                _prejmenuj_v_naucenych(jm, db.osoby[normalizuj(cisty)].jmeno)
+                zmeny.append(f"{jm} → {cisty}")
+    return zmeny
+
+
 def sjednot_nazvy():
     """Při startu: kluby, skupiny a strany, které se liší jen velikostí písmen / diakritikou / mezerami,
     spojí do jednoho (vybere zápis s diakritikou a velkými písmeny, u stran ten nejčastější)."""
     from .kody import klic_nazvu, sluc_duplicitni_kluby, _lepsi_nazev
     zmeny = sluc_duplicitni_kluby()
+    zmeny += _sjednot_osoby_z_kodu()
     if TVARE.exists():
         podle = {}
         for p_ in sorted(TVARE.iterdir()):

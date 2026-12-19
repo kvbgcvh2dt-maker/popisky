@@ -172,6 +172,18 @@ def _zaznamy(vysledky):
             out[v.get("soubor", v["id"])] = d
         except Exception:
             pass
+    # záznamy fotek označených v Kontrole (nemusí být z posledního běhu)
+    cesty = set(_oznacene())
+    if cesty and N.ZAZNAMY.exists():
+        for zp in N.ZAZNAMY.glob("*.json"):
+            try:
+                d = json.loads(zp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if d.get("cesta") in cesty:
+                for s_ in d.get("subjekty", []):
+                    s_.pop("e", None)
+                out[d.get("soubor", zp.stem)] = d
     return out
 
 
@@ -213,6 +225,16 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
         zaz = _zaznamy(vysledky)
         if zaz:
             z.writestr("zaznamy.json", js(zaz))
+            try:                             # odkud program lidi zná (počet fotek a naučených tváří)
+                from .databaze import Databaze, nacti_naucene
+                db, nau = Databaze(), nacti_naucene()
+                klice = {s_.get(k) for d in zaz.values() for s_ in d.get("subjekty", []) for k in ("osoba", "navrh") if s_.get(k)}
+                z.writestr("zname_osoby.json", js({k: {"jmeno": db.osoby[k].jmeno if k in db.osoby else k,
+                                                       "fotek": len(db.osoby[k].reference) if k in db.osoby else 0,
+                                                       "nauceno": len(nau.get(k, {}).get("plus", [])),
+                                                       "omylu": len(nau.get(k, {}).get("minus", []))} for k in klice}))
+            except Exception as e:  # noqa: BLE001
+                zapis_vyjimku("diagnostika – známé osoby", e)
         if s_fotkami:
             from .tvare import TvarovyModel
             from . import dresy

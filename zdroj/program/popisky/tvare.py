@@ -80,6 +80,29 @@ class TvarovyModel:
                 vybrane.append(f)
         return vybrane
 
+    OVERIT_POD = 0.86      # nálezy se slabším skóre se ověří znovu ve výřezu (ucho, ruka, logo neprojdou)
+
+    def _overeno(self, img, f):
+        """Druhý pohled: výřez kolem nálezu (tvář ~ 40 % výřezu) projde detektorem znovu. Skutečná tvář se najde
+        na stejném místě, ucho, ruka nebo logo na dresu většinou ne."""
+        x, y, w, h = (float(v) for v in f[:4])
+        H, W = img.shape[:2]
+        cx, cy, S = x + w / 2, y + h / 2, max(w, h) * 2.5
+        x0, y0 = int(max(0, cx - S / 2)), int(max(0, cy - S / 2))
+        x1, y1 = int(min(W, cx + S / 2)), int(min(H, cy + S / 2))
+        if x1 - x0 < 8 or y1 - y0 < 8:
+            return True
+        vyrez = img[y0:y1, x0:x1]
+        k = 300 / max(vyrez.shape[:2])
+        vyrez = cv2.resize(vyrez, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR)
+        for g in self.detektor.detect(vyrez):
+            gx, gy, gw, gh = g[0] / k + x0, g[1] / k + y0, g[2] / k, g[3] / k
+            ix = max(0.0, min(x + w, gx + gw) - max(x, gx))
+            iy = max(0.0, min(y + h, gy + gh) - max(y, gy))
+            if ix * iy / (w * h + gw * gh - ix * iy) > 0.4 and self._rozumna(np.asarray(g, np.float32)):
+                return True
+        return False
+
     def najdi(self, img, max_strana=2000, s_vyrezem=False):
         """Seznam tváří: dict(box=(x,y,w,h), skore, emb[, vyrez 112×112]) v souřadnicích img."""
         min_skore = float(self.detektor.m.get("skore", 0.7))
@@ -88,7 +111,8 @@ class TvarovyModel:
             vyrez = M.zarovnej(img, f)
             if vyrez is None:
                 continue
-            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "emb": self.rozpoznavac.otisk(vyrez)}
+            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "emb": self.rozpoznavac.otisk(vyrez),
+                 "overeno": float(f[14]) >= self.OVERIT_POD or self._overeno(img, f)}
             if s_vyrezem:
                 t["vyrez"] = vyrez
             vysledek.append(t)
@@ -100,7 +124,9 @@ class TvarovyModel:
         min_skore = float(self.detektor.m.get("skore", 0.7))
         return {"kandidati": [{"box": [round(float(v), 1) for v in f[:4]], "skore": round(float(f[14]), 3),
                                "tvar_ok": bool(self._rozumna(f))} for f in kand],
-                "vybrane": [[round(float(v), 1) for v in f[:4]] for f in self._sluc(kand, min_skore)],
+                "vybrane": [{"box": [round(float(v), 1) for v in f[:4]], "skore": round(float(f[14]), 3),
+                             "overeno": bool(float(f[14]) >= self.OVERIT_POD or self._overeno(img, f))}
+                            for f in self._sluc(kand, min_skore)],
                 "min_skore": min_skore, "velikost": list(img.shape[:2])}
 
     def otisk_vyrezu(self, vyrez):

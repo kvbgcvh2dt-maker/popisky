@@ -72,6 +72,7 @@ Az **Adatbázis** rész fülei:
 - **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
 - A **Photo Mechanic kódok** a teljes szöveget is tartalmazhatják (`V31  kapus Jan Novák`) – a program a tiszta nevet és a tisztséget veszi át; a szám nélküli kódok (edzők) is betöltődnek. Névformátum **mint a Photo Mechanic kód** (`<pm>`). Keresés kód szerint (`V12`). A fotó feliratában már szereplő nevek az ismeretlen arcokhoz kerülnek. Az Ellenőrzésben a **🩺 Diagnosztikához** gomb csatolja a fotót.
 - **Összevonás:** a kluboknál, csoportoknál és pártoknál *Összevonás* gomb. A csak kis/nagybetűben vagy ékezetben eltérő nevek automatikusan összevonódnak.
+- **Ellenőrzés:** a fotóra kattintva arc nélküli személyt adhatsz hozzá; *Enter* = rendben és következő, *Esc* = vissza; *Mindenki figyelmen kívül* a közönséghez.
 - **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
 - **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.
 - **Megosztás:** megosztás a kollégákkal, mentés, export és import (10. fejezet).

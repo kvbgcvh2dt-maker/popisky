@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.4.zip",
-  "sha256": "19134b2dd5035dbfdc356e85fb9c9756edcc2d1a0a2b5784096a2b3124bf1d17",
-  "velikost": 471269,
+  "verze": "1.8.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.5.zip",
+  "sha256": "4e7b8d4e889f0eb6bf9cc8e7cd0465b1b703ca1ff00e67310f7e5cd9801b749f",
+  "velikost": 476028,
   "poznamky": {
-   "cs": "• Nové tlačítko Sloučit u klubů, skupin i stran – vybereš, s čím spojit a který název zůstane. Nic se nesmaže.\n• Kluby, skupiny a strany lišící se jen velkými písmeny nebo diakritikou se spojí samy.\n• Kluby s většinou stejných hráčů program nabídne ke sloučení; import z Photo Mechanicu je spojí rovnou, i když se soubor jmenuje jinak.\n• Přejmenování na existující název kluby a skupiny sloučí (dřív hlásilo chybu).",
-   "en": "• New Merge button for clubs, groups and parties.\n• Names differing only in case or diacritics are merged automatically.\n• Clubs sharing most players are offered for merging; a Photo Mechanic import merges into them.",
-   "sk": "• Nové tlačidlo Zlúčiť pri kluboch, skupinách a stranách.\n• Názvy líšiace sa len písmenami/diakritikou sa zlúčia samy.\n• Kluby s rovnakými hráčmi program ponúkne zlúčiť.",
-   "hu": "• Új Összevonás gomb a kluboknál, csoportoknál és pártoknál.\n• A csak betűméretben/ékezetben eltérő nevek automatikusan összevonódnak.\n• A közös játékosokkal rendelkező klubok összevonását a program felajánlja."
+   "cs": "• Kontrola: Enter = fotka v pořádku a hned další, Esc = zpět na seznam; po určení posledního člověka se další fotka otevře sama; Další ke kontrole i pod fotkou.\n• Člověka zády nebo v zákrytu přidáš kliknutím kamkoli do fotky – jméno se zapíše do popisku.\n• Ignorovat všechny lidi na fotce (publikum, fanoušci).\n• Ucho, ruka nebo logo na dresu se už neoznačí jako tvář; politik se na hokeji nenabízí jako „možná“.\n• V davu je rozpoznávání přísnější a jeden člověk nikdy nedostane dvě tváře na jedné fotce.\n• Příjmení na zádech se pozná i s chybně přečteným písmenem (STRÁNSY = Stránský).\n• Lidé pojmenovaní ve starší verzi celým textem kódu („brankář … z …“) se spojí s hráčem ze soupisky.",
+   "en": "• Review: Enter = OK and next photo, Esc = back; next photo opens after the last person is assigned.\n• Add someone without a visible face by clicking into the photo.\n• Ignore everyone in the photo (crowds).\n• Ears, hands and jersey logos are no longer faces.\n• Stricter recognition in crowds; one person never gets two faces in one photo.\n• Surnames on jerseys are read even with one wrong letter.",
+   "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
+   "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
   }
  },
  "vydano": "2026-12-19",
  "historie": [
+  {
+   "verze": "1.8.5",
+   "datum": "2026-12-19",
+   "poznamky": {
+    "cs": "• Kontrola: Enter = fotka v pořádku a hned další, Esc = zpět na seznam; po určení posledního člověka se další fotka otevře sama; Další ke kontrole i pod fotkou.\n• Člověka zády nebo v zákrytu přidáš kliknutím kamkoli do fotky – jméno se zapíše do popisku.\n• Ignorovat všechny lidi na fotce (publikum, fanoušci).\n• Ucho, ruka nebo logo na dresu se už neoznačí jako tvář; politik se na hokeji nenabízí jako „možná“.\n• V davu je rozpoznávání přísnější a jeden člověk nikdy nedostane dvě tváře na jedné fotce.\n• Příjmení na zádech se pozná i s chybně přečteným písmenem (STRÁNSY = Stránský).\n• Lidé pojmenovaní ve starší verzi celým textem kódu („brankář … z …“) se spojí s hráčem ze soupisky.",
+    "en": "• Review: Enter = OK and next photo, Esc = back; next photo opens after the last person is assigned.\n• Add someone without a visible face by clicking into the photo.\n• Ignore everyone in the photo (crowds).\n• Ears, hands and jersey logos are no longer faces.\n• Stricter recognition in crowds; one person never gets two faces in one photo.\n• Surnames on jerseys are read even with one wrong letter.",
+    "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
+    "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
+   }
+  },
   {
    "verze": "1.8.4",
    "datum": "2026-12-19",
@@ -257,5 +267,5 @@
    }
   }
  ],
- "podpis": "HLRheBR0yT+LPlCdTi6HZvxIvGIuKSvT6iNU7p3oIxWthG2lNRfPY82BcRidqMwcV7ieKdec+hzuirz8VM7GBA=="
+ "podpis": "NsctuyWzgphTSf+E2T+1xqN0xhBzVMKzfHhZWqtUvL0TqoqmilOS3q9XNFIqc/KFjtxVYkG9eTcVdQu1/0LkDg=="
 }

@@ -424,12 +424,14 @@ nav a .badge.on{display:block}
         </div>
         <div class="kgrid">
           <div><div class="foto" id="kFoto"><img id="kImg" alt=""></div>
-            <p class="hint" style="text-align:center" data-t="k_klikni"></p></div>
+            <p class="hint" style="text-align:center" data-t="k_klikni"></p>
+            <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="kZpet()" data-t="k_zpet"></button><button class="btn sm" onclick="kDalsi()" data-t="k_dalsi"></button></div></div>
           <div>
             <div class="card"><h3 data-t="k_tvare"></h3><div class="klist" id="kTvare"></div></div>
             <div class="card"><h3 data-t="k_popisek"></h3><div class="preview" id="kPopisek" style="margin-top:0"></div></div>
             <button class="btn pri" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
             <p class="hint" style="text-align:center;margin-top:6px" data-t="k_hotovo_s"></p>
+            <button class="btn sm ghost" id="kIgnVse" style="width:100%;justify-content:center;margin-top:8px;display:none" onclick="kIgnorovatVse()" data-t="k_ignorovat_vse"></button>
           </div>
         </div>
       </div>
@@ -899,6 +901,9 @@ tab_kluby:["Kluby","Clubs","Kluby","Klubok"],
 tab_skupiny:["Skupiny","Groups","Skupiny","Csoportok"],
 tab_strany:["Strany","Parties","Strany","Pártok"],
 hledat:["Hledat…","Search…","Hľadať…","Keresés…"],
+k_vse_urceno:["Vše určeno – otevírám další fotku…","All done – opening the next photo…","Všetko určené – otváram ďalšiu fotku…","Minden kész – a következő fotó…"],
+k_ignorovat_vse:["Ignorovat všechny lidi na fotce (publikum)","Ignore everyone in the photo (crowd)","Ignorovať všetkých ľudí na fotke (publikum)","Mindenki figyelmen kívül hagyása (közönség)"],
+k_ignorovat_vse_q:["Ignorovat všechny lidi na této fotce, i ty, které program pojmenoval? Fotka pak nebude ke kontrole.","Ignore everyone in this photo, including named ones?","Ignorovať všetkých ľudí na tejto fotke?","Mindenkit figyelmen kívül hagysz ezen a fotón?"],
 k_do_diag:["🩺 Do diagnostiky","🩺 Add to diagnostics","🩺 Do diagnostiky","🩺 Diagnosztikához"],
 k_diag_ok:["Fotka se přiloží k diagnostice ({n}). Až budeš mít vše, vytvoř diagnostiku v Nastavení.","Photo will be attached to diagnostics ({n}). When done, create diagnostics in Settings.","Fotka sa priloží k diagnostike ({n}). Potom vytvor diagnostiku v Nastaveniach.","A fotó a diagnosztikához kerül ({n}). Utána készítsd el a diagnosztikát a Beállításokban."],
 sloucit:["Sloučit","Merge","Zlúčiť","Összevonás"],
@@ -1457,8 +1462,8 @@ k_prazdne:["Všechno je zkontrolované.","Everything has been reviewed.","Všetk
 k_zpet:["← Zpět na seznam","← Back to list","← Späť na zoznam","← Vissza a listához"],
 k_dalsi:["Další ke kontrole →","Next to review →","Ďalšia na kontrolu →","Következő →"],
 k_hotovo:["Fotka je v pořádku","Photo is fine","Fotka je v poriadku","A fotó rendben van"],
-k_hotovo_s:["neurčené tváře se ignorují a štítek KONTROLA zmizí","unassigned faces are ignored and the CHECK tag disappears","neurčené tváre sa ignorujú a štítok KONTROLA zmizne","a meg nem adott arcok figyelmen kívül maradnak, és az ELLENŐRZÉS címke eltűnik"],
-k_klikni:["Klikni na tvář a urči, kdo to je.","Click a face to say who it is.","Klikni na tvár a urči, kto to je.","Kattints egy arcra, és add meg, ki az."],
+k_hotovo_s:["neurčené tváře se ignorují, KONTROLA zmizí a otevře se další fotka (Enter)","unassigned faces are ignored and the next photo opens (Enter)","neurčené tváre sa ignorujú a otvorí sa ďalšia fotka (Enter)","a meg nem adott arcok kimaradnak, és jön a következő fotó (Enter)"],
+k_klikni:["Klikni na tvář a urči, kdo to je. Člověka bez tváře (zády) přidáš kliknutím kamkoli do fotky. Esc = zpět na seznam.","Click a face to say who it is. Click anywhere to add someone without a visible face. Esc = back to the list.","Klikni na tvár a urči, kto to je. Človeka bez tváre pridáš kliknutím kamkoľvek do fotky. Esc = späť.","Kattints egy arcra. Arc nélküli személyt bárhová kattintva adhatsz hozzá. Esc = vissza."],
 k_kdo:["Kdo je to?","Who is this?","Kto je to?","Ki ez?"],
 k_ano:["Ano, je to {o}","Yes, it's {o}","Áno, je to {o}","Igen, ő {o}"],
 k_najit:["Najít v databázi…","Find in database…","Nájsť v databáze…","Keresés az adatbázisban…"],
@@ -1558,7 +1563,10 @@ function ukaz(p){document.querySelectorAll("nav a[data-p]").forEach(a=>a.classLi
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")upravAkci();else ukaz(a.dataset.p)});
 
 // --- dialogy
-function dialog(html,tlacitka){return new Promise(res=>{const d=$("#dlg");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
+let DLG_RES=null;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ovl").classList.contains("on")&&!$("#dlg").dataset.busy){e.preventDefault();e.stopImmediatePropagation();
+  $("#ovl").classList.remove("on"); const r=DLG_RES; DLG_RES=null; if(r)r(undefined)}},true);
+function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
   $("#ovl").classList.add("on"); d.querySelectorAll(".btns button").forEach(el=>el.onclick=async()=>{const b=tlacitka[+el.dataset.i];
     if(d.dataset.busy)return;
     if(b.fn){d.dataset.busy="1"; const vse=d.querySelectorAll(".btns button"); vse.forEach(x=>x.disabled=true);
@@ -2084,6 +2092,10 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
   if(noveFoto){img.onload=()=>{KDET.iw=img.naturalWidth;KDET.ih=img.naturalHeight;kKresli(false)};img.src=`/api/kontrola/obrazek?id=${d.id}&v=1600`;return}
   if(!KDET.iw&&img.naturalWidth){KDET.iw=img.naturalWidth;KDET.ih=img.naturalHeight}
   $("#kFoto").querySelectorAll(".ram").forEach(x=>x.remove());
+  $("#kFoto").onclick=e=>{if(e.target.closest(".ram"))return; const R=$("#kImg").getBoundingClientRect(); if(!R.width)return;
+    const x=(e.clientX-R.left)/R.width, y=(e.clientY-R.top)/R.height, ar=R.width/R.height, w=0.09, h=w*ar*1.25;
+    kTvar({i:-1,novy:{x:Math.max(0,x-w/2),y:Math.max(0,y-h/2),w,h},b:[Math.max(0,x-w/2),Math.max(0,y-h/2),w,h],osoba:"",navrh:"",problem:""})};
+  $("#kIgnVse").style.display=d.subjekty.filter(s=>s.hlavni||s.osoba).length>=4?"":"none";
   d.subjekty.forEach(s=>{const r=document.createElement("div");r.className="ram "+kStav(s);
     const g=0.12; Object.assign(r.style,{left:(s.b[0]-s.b[2]*g)*100+"%",top:(s.b[1]-s.b[3]*g)*100+"%",width:s.b[2]*(1+2*g)*100+"%",height:s.b[3]*(1+2*g)*100+"%"});
     r.innerHTML=`<span${s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
@@ -2093,7 +2105,9 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—";}
 async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false);
-  toast(t(r.prepocet?"k_ulozeno_hledam":"k_ulozeno"));zavriDlg(); if(r.prepocet)sledujPrepocet(); return true}catch(e){toast(e.message);return false}}
+  toast(t(r.prepocet?"k_ulozeno_hledam":"k_ulozeno"));zavriDlg(); if(r.prepocet)sledujPrepocet();
+  if(!r.kontrola){toast(t("k_vse_urceno"));const id=r.id;setTimeout(()=>{if(KDET&&KDET.id===id&&!$("#ovl").classList.contains("on"))kDalsi()},900)}
+  return true}catch(e){toast(e.message);return false}}
 let PREP_T=null;
 async function kPrepocitat(){const a=$("#kAkce").value; if(!a){toast(t("k_vyber_akci"));return}
   try{await api("/api/kontrola/prepocitat",{akce:a}); sledujPrepocet()}catch(e){toast(e.message)}}
@@ -2113,10 +2127,14 @@ function dalsiKroky(){const n=[...document.querySelectorAll("#res .it .b.w")].le
   $("#dalsiKroky .hint").innerHTML=t(nac?"dk_hint_nacteno":"dk_hint");}
 async function dkPrepocitat(){const a=$("#selAkce").value; try{await api("/api/kontrola/prepocitat",{akce:a}); toast(t("dk_hledam")); sledujPrepocet()}catch(e){toast(e.message)}}
 async function kDoDiag(){try{const r=await api("/api/diag_fotka",{id:KDET.id});toast(t("k_diag_ok",{n:r.pocet}))}catch(e){toast(e.message)}}
-async function kHotovo(){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id});KDET=Object.assign(r,{iw,ih});kKresli(false);toast(t("k_ulozeno"))}catch(e){toast(e.message)}}
+let K_HOTOVO_BEZI=false;
+async function kHotovo(vse){if(K_HOTOVO_BEZI)return; K_HOTOVO_BEZI=true;
+  try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id,vse:!!vse});KDET=Object.assign(r,{iw,ih});kKresli(false);toast(t("k_ulozeno"));await kDalsi()}catch(e){toast(e.message)}
+  finally{K_HOTOVO_BEZI=false}}
+async function kIgnorovatVse(){if(await potvrd(t("k_ignorovat_vse_q")))kHotovo(true)}
 async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=1`);
   const dal=r.fotky.find(f=>f.id!==KDET.id); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
-async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
+async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>s.novy?Object.assign(o,{novy:s.novy}):o;
   const navrh=s.osoba&&!s.problem?"":(s.osoba||s.navrh);
   const html=`<div class="velka-tvar" style="${vyrezStyl(s.b,0.4,110)}"></div><h2 style="text-align:center">${t("k_kdo")}</h2>
     ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>`:""}
@@ -2130,23 +2148,27 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
       <div><label class="f">${t("col_cislo")}</label><input type="text" id="nCi" inputmode="numeric"></div></div>
       <button class="btn pri" id="kNovaUloz" style="margin-top:12px">${t("k_ulozit_novou")}</button>
       ${datalist("dlKSk",p.skupiny.map(x=>x.nazev))}${datalist("dlKSt",p.strany.map(x=>x.nazev))}</details>`;
-  const tl=[{t:t("k_ignorovat"),cls:"ghost",fn:async()=>{await kUloz([{i:s.i,co:"ignorovat"}]);return false}}];
-  if(s.osoba)tl.push({t:t("k_odebrat"),cls:"ghost dng",fn:async()=>{await kUloz([{i:s.i,co:"odebrat"}]);return false}});
+  const tl=s.novy?[]:[{t:t("k_ignorovat"),cls:"ghost",fn:async()=>{await kUloz([P({i:s.i,co:"ignorovat"})]);return false}}];
+  if(s.osoba)tl.push({t:t("k_odebrat"),cls:"ghost dng",fn:async()=>{await kUloz([P({i:s.i,co:"odebrat"})]);return false}});
   tl.push("|",{t:t("zrusit")});
   dialog(html,tl);
-  hlidejPodobna($("#nJm"),$("#nPodobna"),j=>kUloz([{i:s.i,co:"osoba",jmeno:j}]));
+  hlidejPodobna($("#nJm"),$("#nPodobna"),j=>kUloz([P({i:s.i,co:"osoba",jmeno:j})]));
   const vys=$("#kVysl"), hl=$("#kHledat");
   const kresli=()=>{const q=hl.value.trim().toLowerCase();
     const qq=bezDiakr(q), os=p.osoby.filter(o=>!q||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(qq))
       .sort((a,b)=>((b.kod||"").toLowerCase()===q)-((a.kod||"").toLowerCase()===q)).slice(0,40);
     vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b> <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
       ||`<div class="hint">${t("nic_nenalezeno")}</div>`;
-    vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([{i:s.i,co:"osoba",jmeno:x.dataset.j}]));
+    vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([P({i:s.i,co:"osoba",jmeno:x.dataset.j})]));
     $("#nJm").value=hl.value;};
   hl.oninput=kresli; kresli(); setTimeout(()=>hl.focus(),60);
-  if($("#kAno"))$("#kAno").onclick=()=>kUloz([{i:s.i,co:"potvrdit"}]);
-  $("#kNovaUloz").onclick=()=>kUloz([{i:s.i,co:"nova",jmeno:$("#nJm").value,data:{skupina:$("#nSk").value,strana:$("#nSt").value,popis:$("#nPo").value,klub:$("#nKl").value,cislo:$("#nCi").value}}]);}
-document.addEventListener("keydown",e=>{if($("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display!=="none"&&!$("#ovl").classList.contains("on")&&e.key==="ArrowRight")kDalsi()});
+  if($("#kAno"))$("#kAno").onclick=()=>kUloz([P({i:s.i,co:"potvrdit"})]);
+  $("#kNovaUloz").onclick=()=>kUloz([P({i:s.i,co:"nova",jmeno:$("#nJm").value,data:{skupina:$("#nSk").value,strana:$("#nSt").value,popis:$("#nPo").value,klub:$("#nKl").value,cislo:$("#nCi").value}})]);}
+document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains("on")||$("#kDetail").style.display==="none"||$("#ovl").classList.contains("on"))return;
+  const pise=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  if(e.key==="ArrowRight"&&!pise)kDalsi();
+  else if(e.key==="Escape"){e.preventDefault();kZpet()}
+  else if(e.key==="Enter"&&!pise&&!e.metaKey&&!e.ctrlKey){e.preventDefault();kHotovo()}});
 
 // =================================================================== NASTAVENÍ: aktualizace a modely
 let AKT=null;

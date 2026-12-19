@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.4)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.5)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.5 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -66,6 +66,16 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - `sprava.sjednot_nazvy()` při startu: kluby/skupiny/strany lišící se jen písmeny/diakritikou.
 - `sprava.podobne_kluby()` → `prehled()["podobne_kluby"]` `[zdroj, cíl, společných]` (≥ 50 % hráčů); UI nabídne sloučení. Import kódů: `kody._klub_se_stejnymi_hraci`.
 - API: `/api/sprava {op: "sluc", typ: klub|skupina|strana, zdroj, cil}`; UI `slucDialog()`.
+
+## Kontrola a falešné tváře (1.8.5)
+
+- `TvarovyModel._overeno`: nálezy se skóre < 0.86 se ověří druhým průchodem YuNetu ve výřezu (tvář ~40 %); neověřené (ucho, ruka, logo) `analyzuj` zahodí, pokud nejsou „jista“ shoda. Testovací fotky z diagnostiky: `testdata/hokej_zada.jpg`, `hokej_lavicka.jpg`, `hokej_fanousci.jpg` (jen lokálně, ne na GitHub).
+- `rozpoznej_tvar(emb, prisneji)`: +0.06 pro tvář < 70 px, +0.05 pro dav (≥ 12 tváří); „možná“ pro lidi mimo akci až s NAVIC_MIMO_AKCI. Jedna osoba = nejvýš jedna tvář na fotce (nejlepší skóre).
+- `_najdi_prijmeni`: Levenshtein ≤ 1 (≤ 2 od 9 písmen), jen jednoznačně.
+- `kontrola.uloz`: `{"i": -1, "novy": {x,y,w,h}}` přidá ruční subjekt bez tváře; `hotovo_zbytek_ignorovat(vse=True)`.
+- UI: Enter/Esc/→ v Kontrole, Esc zavírá dialogy (capture listener, `DLG_RES`), auto-další po vyřešení, klik do fotky = nový člověk.
+- `sprava._sjednot_osoby_z_kodu()` při startu: „brankář X z Y“ → `slouc_osoby` do čistého jména ze soupisky.
+- Diagnostika: `zaznamy.json` i pro fotky označené v Kontrole, `zname_osoby.json` (počty fotek / naučených / omylů).
 
 ## Správa z mobilu – jak to funguje
 

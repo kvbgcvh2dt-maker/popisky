@@ -180,6 +180,22 @@ def uloz(zid, prirazeni):
 
     for p in prirazeni:
         i = int(p.get("i", -1))
+        novy = p.get("novy")
+        if i == -1 and isinstance(novy, dict):
+            # člověk bez nalezené tváře (zády, v zákrytu): fotograf klikl do fotky -> nový rámeček
+            try:
+                bx, by, bw, bh = (min(1.0, max(0.0, float(novy.get(k, 0)))) for k in ("x", "y", "w", "h"))
+            except (TypeError, ValueError):
+                raise ChybaKontroly(_("Neplatná tvář."))
+            bw, bh = max(0.02, bw), max(0.02, bh)
+            # „x“ ostatních subjektů je v pixelech zmenšeného obrázku z rozpoznání – stejné měřítko
+            pomery = sorted(float(q["x"]) / (q["b"][0] + q["b"][2] / 2) for q in z["subjekty"]
+                            if q.get("b") and q.get("x") and (q["b"][0] + q["b"][2] / 2) > 0.02)
+            sirka = pomery[len(pomery) // 2] if pomery else W / 2
+            z["subjekty"].append({"x": round((bx + bw / 2) * sirka, 1), "b": [round(bx, 4), round(by, 4), round(bw, 4), round(bh, 4)],
+                                  "hlavni": True, "osoba": None, "navrh": None, "zdroj": "", "problem": "", "typ": "rucne",
+                                  "tvar": False, "e": None, "pridano": True})
+            i = len(z["subjekty"]) - 1
         if not 0 <= i < len(z["subjekty"]):
             raise ChybaKontroly(_("Neplatná tvář."))
         s = z["subjekty"][i]
@@ -241,9 +257,13 @@ def uloz(zid, prirazeni):
     return detail(z["id"])
 
 
-def hotovo_zbytek_ignorovat(zid):
-    """„Fotka je v pořádku“: všechny nevyřešené tváře se ignorují a KONTROLA zmizí."""
+def hotovo_zbytek_ignorovat(zid, vse=False):
+    """„Fotka je v pořádku“: všechny nevyřešené tváře se ignorují a KONTROLA zmizí.
+    vse=True: ignorovat úplně všechny (fanoušci, publikum) – i ty, které program pojmenoval."""
     z = nacti(zid)
+    if vse:
+        return uloz(zid, [{"i": i, "co": "ignorovat"} for i, s in enumerate(z["subjekty"])
+                          if s.get("hlavni") or s.get("osoba")])
     pr = [{"i": i, "co": "ignorovat"} for i, s in enumerate(z["subjekty"])
           if s.get("hlavni") and not s.get("osoba")]
     for i, s in enumerate(z["subjekty"]):

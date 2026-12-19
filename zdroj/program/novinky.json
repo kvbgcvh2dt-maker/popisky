@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.5",
+  "datum": "2026-12-19",
+  "poznamky": {
+   "cs": "• Kontrola: Enter = fotka v pořádku a hned další, Esc = zpět na seznam; po určení posledního člověka se další fotka otevře sama; Další ke kontrole i pod fotkou.\n• Člověka zády nebo v zákrytu přidáš kliknutím kamkoli do fotky – jméno se zapíše do popisku.\n• Ignorovat všechny lidi na fotce (publikum, fanoušci).\n• Ucho, ruka nebo logo na dresu se už neoznačí jako tvář; politik se na hokeji nenabízí jako „možná“.\n• V davu je rozpoznávání přísnější a jeden člověk nikdy nedostane dvě tváře na jedné fotce.\n• Příjmení na zádech se pozná i s chybně přečteným písmenem (STRÁNSY = Stránský).\n• Lidé pojmenovaní ve starší verzi celým textem kódu („brankář … z …“) se spojí s hráčem ze soupisky.",
+   "en": "• Review: Enter = OK and next photo, Esc = back; next photo opens after the last person is assigned.\n• Add someone without a visible face by clicking into the photo.\n• Ignore everyone in the photo (crowds).\n• Ears, hands and jersey logos are no longer faces.\n• Stricter recognition in crowds; one person never gets two faces in one photo.\n• Surnames on jerseys are read even with one wrong letter.",
+   "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
+   "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
+  }
+ },
+ {
   "verze": "1.8.4",
   "datum": "2026-12-19",
   "poznamky": {

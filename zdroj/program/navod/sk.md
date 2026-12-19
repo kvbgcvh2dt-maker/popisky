@@ -72,6 +72,7 @@ Sekcia **Databáza** má záložky:
 - **Kluby:** vytvoriť, premenovať, zmazať, súpiska hráčov, import a export code replacements pre Photo Mechanic (kapitola 9).
 - **Kódy z Photo Mechanicu** môžu obsahovať celý text (`V31  brankár Jan Novák`) – program si vezme čisté meno a funkciu; načítajú sa aj kódy bez čísla (tréneri). Formát mena **ako kód v Photo Mechanicu** (`<pm>`). Hľadanie podľa kódu (`V12`). Mená, ktoré už sú v popise fotky, sa použijú pre neznáme tváre. V Kontrole tlačidlo **🩺 Do diagnostiky** priloží fotku k diagnostike.
 - **Zlúčiť:** kluby, skupiny aj strany majú tlačidlo *Zlúčiť*. Názvy líšiace sa len veľkosťou písmen/diakritikou sa zlúčia samy; kluby s väčšinou rovnakých hráčov program ponúkne zlúčiť.
+- **Kontrola:** kliknutím kamkoľvek do fotky pridáš človeka bez tváre; *Enter* = fotka v poriadku a ďalšia, *Esc* = späť; *Ignorovať všetkých* pre publikum.
 - **Skupiny:** štandardne Politici, Hokej, Futbal a Reportáž (ako vzory popisov); ďalšie si môžeš pridať.
 - **Strany:** vzniknú samy, keď stranu napíšeš pri osobe; dajú sa premenovať u všetkých naraz.
 - **Zdieľanie:** zdieľanie s kolegami, záloha, export a import (kapitola 10).

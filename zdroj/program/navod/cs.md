@@ -158,6 +158,9 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**):
 3. Fotka se **hned opraví** (u načtených fotek se opraví náhled a zapíše se v kroku 2) a program si tvář zapamatuje.
 4. **Jednou určíš, všude se opraví:** program toho člověka hned hledá i na ostatních fotkách ke kontrole. Ručně tlačítkem *🔎 Znovu rozpoznat fotky ke kontrole*.
 5. **Nepotřebné fotky:** ✕ na kartě → *Přesunout do „Ke smazání“* (smažeš je sám) nebo *Jen odebrat ze seznamu*. Program sám žádnou fotku nemaže.
+6. **Člověk bez tváře** (zády, v zákrytu): klikni do fotky na místo, kde je – přidáš ho stejně jako tvář a jméno se zapíše do popisku na správné místo zleva doprava.
+7. **Rychle z klávesnice:** *Enter* = Fotka je v pořádku a otevře se další fotka, *Esc* = zpět na seznam (nebo zavře okno „Kdo je to?“), *→* = další fotka. Když určíš posledního člověka, další fotka se otevře sama. *Další ke kontrole* je i pod fotkou.
+8. **Publikum, fanoušci:** u fotky s hodně lidmi je tlačítko *Ignorovat všechny lidi na fotce*.
 
 ---
 

@@ -158,6 +158,31 @@ def _omez_vlakna():
         pass
 
 
+def _vzdalenost(a, b, strop=3):
+    """Levenshteinova vzdálenost (přečtené písmeno navíc / chybějící / jiné)."""
+    if abs(len(a) - len(b)) > strop:
+        return strop + 1
+    pred = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        akt = [i]
+        for j, cb in enumerate(b, 1):
+            akt.append(min(pred[j] + 1, akt[j - 1] + 1, pred[j - 1] + (ca != cb)))
+        pred = akt
+    return pred[-1]
+
+
+def _najdi_prijmeni(slovo, mapa):
+    """Příjmení ze zad dresu: přesně, nebo s jedním chybně přečteným písmenem (STRÁNSY = STRÁNSKÝ),
+    u dlouhých jmen se dvěma. Jen když to jednoznačně ukazuje na jednoho hráče."""
+    if slovo in mapa:
+        return mapa[slovo]
+    if len(slovo) < 5:
+        return None
+    tolerance = 2 if len(slovo) >= 9 else 1
+    blizke = [k for k in mapa if abs(len(k) - len(slovo)) <= tolerance and _vzdalenost(slovo, k, tolerance) <= tolerance]
+    return mapa[blizke[0]] if len(blizke) == 1 else None
+
+
 class Popisovac:
     """Připraví modely a galerie pro jednu akci a popisuje snímky."""
 
@@ -239,19 +264,22 @@ class Popisovac:
         self.et.zavri()
 
     # ------------------------------------------------------------ rozpoznání
-    def rozpoznej_tvar(self, emb):
-        """-> (klíč osoby | None, úroveň 'jista'/'mozna'/None, skóre)"""
+    def rozpoznej_tvar(self, emb, prisneji=0.0):
+        """-> (klíč osoby | None, úroveň 'jista'/'mozna'/None, skóre)
+        prisneji: o kolik zvýšit prahy (malá tvář, dav lidí)."""
         if not self.galerie:
             return None, None, 0.0
         skore = sorted(((podobnost(emb, g), k) for k, g in self.galerie.items()), reverse=True)
         s1, k1 = skore[0]
         s2 = skore[1][0] if len(skore) > 1 else -1
+        mimo = 0 if k1 in self.v_akci else self.n["NAVIC_MIMO_AKCI"]
+        mozna = self.n["MOZNA_SHODA"] + prisneji + mimo          # politik na hokeji jen při opravdu velké podobnosti
         if k1 in self.minus and float(np.max(self.minus[k1] @ emb)) > s1:
-            return k1, "mozna" if s1 >= self.n["MOZNA_SHODA"] else None, s1
-        prah = self.n["JISTA_SHODA"] + (0 if k1 in self.v_akci else self.n["NAVIC_MIMO_AKCI"])
+            return k1, "mozna" if s1 >= mozna else None, s1
+        prah = self.n["JISTA_SHODA"] + mimo + prisneji
         if s1 >= prah and s1 - s2 >= self.n["ODSTUP"]:
             return k1, "jista", s1
-        if s1 >= self.n["MOZNA_SHODA"]:
+        if s1 >= mozna:
             return k1, "mozna", s1
         return None, None, s1
 
@@ -359,7 +387,7 @@ class Popisovac:
         from .kody import bez_diakritiky
         mapa = self._prijmeni_tymu()
         for slovo, _j in r["slova"]:
-            kand = mapa.get(bez_diakritiky(slovo).upper()) if len(slovo) >= 4 else None
+            kand = _najdi_prijmeni(bez_diakritiky(slovo).upper(), mapa) if len(slovo) >= 4 else None
             if not kand:
                 continue
             if tym:
@@ -372,9 +400,16 @@ class Popisovac:
             return None, nejasne, _("číslo {c} mají oba týmy, nepoznal jsem barvu dresu", c=nejasne), "", texty
         return None, (cisla[0][0] if cisla else None), "", "", texty
 
+    MALA_TVAR = 70          # px (v obrázku pro rozpoznání): menší tváře se rozpoznávají přísněji
+    DAV = 12                # od kolika tváří je to dav (fanoušci) – přísnější rozpoznání
+
     def analyzuj(self, img):
         H, W = img.shape[:2]
         tvare = self.model.najdi(img)
+        dav = len(tvare) >= self.DAV
+        # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná
+        tvare = [t for t in tvare if t.get("overeno", True)
+                 or self.rozpoznej_tvar(t["emb"], self._prisneji(t, dav))[1] == "jista"]
         postavy = dresy.najdi_postavy(img) if (self.tymy and dresy.DOSTUPNE) else []
         subjekty = [{"box": b, "postava": True, "tvar": None} for b in postavy]
         # přiřaď tváře k postavám – k té, jejíž střed je tváři nejblíž (u překrývajících se hráčů)
@@ -407,7 +442,7 @@ class Popisovac:
             s.update(osoba=None, zdroj="", typ="", navrh=None, problem="", cislo="", ocr=[])
             fk, uroven, sk = (None, None, 0.0)
             if s["tvar"] is not None:
-                fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"])
+                fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"], self._prisneji(s["tvar"], dav))
             s["skore"] = round(sk, 3)
             ck, cislo, duvod, zdroj_c = (None, None, "", "")
             # dres čteme u postav i u samotných tváří (detail, hráč v zákrytu) – oblast pod tváří
@@ -430,11 +465,32 @@ class Popisovac:
                 s["problem"] = duvod
             elif s["hlavni"]:
                 s["problem"] = _("neznámá osoba") + (_(" (číslo {c} není na soupisce)", c=cislo) if cislo else "")
+            s["_uroven"] = uroven
             # postava bez tváře, u které se nepřečetlo číslo ani jméno (divák za sklem, odraz):
             # nehlásit jako neznámou osobu
             if s["tvar"] is None and not s["osoba"] and not duvod and not cislo:
                 s["hlavni"], s["problem"] = False, ""
+        # jeden člověk je na fotce jen jednou: když ho program „vidí“ víckrát (dav), nechá jen nejlepší shodu
+        podle = {}
+        for s in subjekty:
+            if s["osoba"] and s["typ"] == "tvar":
+                podle.setdefault(s["osoba"], []).append(s)
+        for k, sez in podle.items():
+            if len(sez) > 1:
+                sez.sort(key=lambda s: -s["skore"])
+                for s in sez[1:]:
+                    s.update(osoba=None, zdroj="", typ="", navrh=None,
+                             problem=_("neznámá osoba") if s["hlavni"] else "")
         return subjekty
+
+    def _prisneji(self, t, dav):
+        """Malá tvář nebo dav lidí = méně spolehlivé otisky -> vyšší prahy."""
+        p = 0.0
+        if t["box"][2] < self.MALA_TVAR:
+            p += 0.06
+        if dav:
+            p += 0.05
+        return p
 
     def z_popisku(self, subjekty, text):
         """Jména (nebo kódy) v popisku, který už ve fotce je, přiřadí neznámým tvářím.
