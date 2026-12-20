@@ -188,13 +188,14 @@ How the app decides: sure face → the name is written; jersey number on a roste
 
 - **Favourite captions:** the ☆ star next to the caption choice – favourites are at the top of the list.
 - **Photo folder** after start is the last one used, otherwise the Desktop; the folder picker opens there.
+- **Crowd:** a photo with at least as many people as set in *Crowd: from … people in the photo* (default 20, 0 = off) is processed quickly: no jersey reading (fans in jerseys don't get players' names), unknown people are not reported and the photo doesn't go to Review. Only a prominent person in the foreground the app recognises for sure gets a name. Its card has a grey **CROWD** label; find it in Review under *Crowd* and edit it if you like.
 - **Cancel loading:** after *Load and recognise* there is a *✕ Cancel – write nothing* button. It discards the loaded results (they also disappear from Review) and nothing is written into the photos. People you identified in Review meanwhile stay in the database.
 
 ---
 
 ## 7. Review
 
-Photos the app wasn't sure about (red dot at **Review**). Click a photo – you see frames around people: **green** = recognised, **orange** = you decide, **dashed** = background.
+Photos the app wasn't sure about (red dot at **Review**). At the top switch **To review / OK / Crowd / All** (with counts) – so you can check and fix photos the app captioned by itself too; *Next* then goes through the photos in order. Click a photo – you see frames around people: **green** = recognised, **orange** = you decide, **dashed** = background.
 
 **Say who it is**
 

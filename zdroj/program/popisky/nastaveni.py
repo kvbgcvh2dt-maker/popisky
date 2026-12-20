@@ -41,6 +41,7 @@ VYCHOZI = {
     "NAVIC_MIMO_AKCI": 0.06,   # o kolik jistější musí být shoda u člověka mimo skupiny/kluby akce
     "RELATIVNI_VELIKOST": 0.45,  # hlavní osoba = aspoň takový podíl velikosti největší osoby
     "MIN_TVAR": 0.012,         # minimální šířka tváře (podíl šířky snímku)
+    "PUBLIKUM_OD": 20,         # od kolika tváří je fotka „publikum“ – nečte dresy, nehlásí neznámé, nejde do Kontroly (0 = vypnuto)
     "JISTOTA_CISLA": 0.45,     # minimální jistota přečtení čísla dresu
     "KLICOVE_SLOVO_KONTROLA": "KONTROLA",
     "MAX_NAUCENYCH": 300,

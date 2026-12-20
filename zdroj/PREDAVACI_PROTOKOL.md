@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 1.8.16)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 1.8.17)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.16 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.17 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -102,6 +102,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 1.8.15: návody CZ/EN/SK/HU přepracované (sekce „Co program umí – přehled“ s tabulkou, rychlý začátek, kapitola 7 Kontrola s podnadpisy a tabulkou kláves, „### Soupiska ze zápisu o utkání“ v kap. 9). `mdNaHtml` umí markdown tabulky (`table.navtab`). Průvodce `SLIDY`: nové `s8` (HTML seznam `ul.umi`, vykresluje se bez `<p>`) a `s9` (sport, ikona `IK.dres`); aktualizované s1/s2/s4/s5/s6, c8, c13; prohlídka `KROKY` + c17 (zapis), c18 (`#akceHvezda`), c19 (`#syncMini`) – skryté prvky (`getClientRects` prázdné) se přeskočí ve směru pohybu.
 - 1.8.15 sporty: `sporty.py` – typ skupiny (`tym`/`jednotlivci`/`jine`; standardní v `STANDARDNI`, vlastní v `soupisky/.typy.json`) a sport klubu (`soupisky/.sporty.json`, jinak odhad z hráčů `sport_klubu()` → (sport, odhad)). Nové standardní skupiny Tenis, Atletika, Para hokej, Volejbal, Plavání (`server._zaloz_skupiny`, jednorázově i pro starší instalace přes `SPORTY_PRIDANE`). `prehled()` – skupiny mají `typ`, `klubu`; kluby `sport`, `sport_odhad`. Ops `sport_klubu`, `typ_skupiny`; `vytvor_klub(nazev, sport)`, `vytvor_skupinu(nazev, typ)`. `uloz_osobu`: prázdná skupina ← sport klubu; u individuálního sportu klub bez čísla povolen. Přejmenování/sloučení/smazání klubů a skupin aktualizuje mapy. Sdílení: `sporty.json` v balíčku (jen doplnit). `kontrola.skupina_akce` bere nejdřív sport klubů. `zapis.uloz(..., sport)` – kluby bez sportu dostanou sport, akce `skupiny=[sport]`. UI: záložky „Kluby a týmy“ (sloupec Sport, filtr `#fSportKlub`, dialog nového klubu) a „Skupiny a sporty“ (sloupec Druh), `moznostiSkupin()`, `volbaKlubu()` (optgroup podle sportu), `#eKl` doplní `#eSk`, `#zpSport`. Vzory pro 5 sportů ve 4 jazycích. Test: test_48_sporty.py.
 - 1.8.16 přestupy: `prestupy.py` – přestup smí kdokoli, záznam `prestupy/<čas>-<id>.json` v repu (nepodepsaný), stav `prestupy` + `prestupy_videne` v sdileni.json. `sprava.uloz_osobu` při změně klubu smaže hráče z kódů jiných klubů (kód PM se přepočte ze zkratky nového klubu) a volá `PR.zaznamenej`. Synchronizace: `_sprava_faze` stáhne nové záznamy (`PR.prijmi`) a `PR.proved_vse()`; znovu po sloučení dat kolegů (platí nejnovější přestup u hráče; idempotentní `presun()`; obsazené číslo → bez čísla; chybějící klub se založí i se sportem). Správa: karta `#kartaPrestupy` v Editaci, akce `prestupy_videno`, `vratit_prestup` (opačný přestup), nové přestupy v `_k_vyrizeni`. Test: test_49_prestupy.py.
+- 1.8.17: Kontrola – segment `#kFiltr` (kon/ok/pub/vse, `KFILTR`, `kVeFiltru`), seznam se načítá celý (jen=0) a filtruje v UI; `kDalsi` jde v pořadí aktuálního filtru. Publikum: nastavení `PUBLIKUM_OD` (výchozí 20, 0 = vypnuto; `/api/nastaveni`, `#publikumOd`, `/api/stav.publikum_od`); `Popisovac.analyzuj` při ≥ PUBLIKUM_OD tvářích volá `_publikum()` (jen `PUBLIKUM_HLAVNICH`=4 největší ověřené tváře ≥4 % šířky, jen „jista“, žádné dresy/postavy/neznámí) a nastaví `posledni_publikum`; záznam i výsledek mají `publikum`; štítek `.b.pub`. Test: test_50_publikum.py.
 
 ## Správa z mobilu – jak to funguje
 

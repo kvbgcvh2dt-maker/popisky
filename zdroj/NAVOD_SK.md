@@ -188,13 +188,14 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 
 - **Obľúbené popisy:** hviezdička ☆ vedľa výberu popisu – obľúbené sú v ponuke hore.
 - **Priečinok s fotkami** je po spustení ten naposledy použitý, inak Plocha; výber priečinka sa otvorí tam.
+- **Publikum:** fotka, na ktorej je aspoň toľko ľudí, koľko nastavíš pri *Publikum: od … ľudí na fotke* (predvolene 20, 0 = vypnuté), sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a fotka nejde do Kontroly. Má sivý štítok **PUBLIKUM**.
 - **Zrušiť načítanie:** po kroku *Načítať a rozpoznať* je tlačidlo *✕ Zrušiť – nič nezapisovať*. Zahodí načítané výsledky (zmiznú aj z Kontroly) a do fotiek sa nič nezapíše. Ľudia, ktorých si medzitým v Kontrole určil, zostanú v databáze.
 
 ---
 
 ## 7. Kontrola
 
-Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). Klikni na fotku – uvidíš rámčeky okolo ľudí: **zelený** = spoznaný, **oranžový** = rozhodni, **čiarkovaný** = pozadie.
+Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). Hore prepínaš **Na kontrolu / V poriadku / Publikum / Všetky** – skontrolovať a opraviť tak môžeš aj fotky, ktoré program popísal sám. Klikni na fotku – uvidíš rámčeky okolo ľudí: **zelený** = spoznaný, **oranžový** = rozhodni, **čiarkovaný** = pozadie.
 
 **Určiť, kto to je**
 

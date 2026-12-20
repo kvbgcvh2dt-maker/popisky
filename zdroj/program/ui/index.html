@@ -319,6 +319,7 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .tour .dots i.on{width:20px;border-radius:9px;background:var(--accent)}
 .tour .krok{display:block;padding:0;border:0;border-radius:0;background:none;transform:none;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
 .tour .krok:hover{background:none;transform:none}
+.it .b.pub{background:#8e8e93;color:#fff}
 .spot{position:fixed;z-index:30;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,12,30,.55),0 0 0 3px rgba(10,132,255,.9);
   transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .tip{position:fixed;z-index:31;width:320px;border-radius:20px;padding:16px 18px;background:var(--glass-strong);transition:all .35s cubic-bezier(.2,.8,.2,1)}
@@ -388,6 +389,9 @@ nav a .badge.on{display:block}
           <label class="sw" style="margin-top:14px"><input type="checkbox" id="hlidat"><span></span><div><span data-t="hlidat"></span><small data-t="hlidat_s"></small></div></label>
           <label class="sw"><input type="checkbox" id="naMiste" onchange="ulozNaMiste()"><span></span><div><span data-t="na_miste"></span><small data-t="na_miste_s"></small></div></label>
           <label class="sw"><input type="checkbox" id="znovu"><span></span><div><span data-t="znovu"></span><small data-t="znovu_s"></small></div></label>
+          <div class="row" style="gap:10px;align-items:center;margin-top:8px"><span data-t="publikum_od"></span>
+            <input type="number" id="publikumOd" min="0" max="500" step="1" style="width:76px" onchange="ulozPublikum()"><span data-t="publikum_lidi"></span></div>
+          <small class="hint" style="display:block;margin-top:4px" data-t="publikum_s"></small>
         </div>
       </div>
       <div class="card">
@@ -434,7 +438,7 @@ nav a .badge.on{display:block}
         <p class="sub" data-t="k_sub"></p>
         <div class="toolbar">
           <select id="kAkce" onchange="nactiKontrolu()"></select>
-          <label class="sw" style="margin:0"><input type="checkbox" id="kJen" checked onchange="nactiKontrolu()"><span></span><div><span data-t="k_jen"></span></div></label>
+          <div class="seg" id="kFiltr"><a data-f="kon" class="on"></a><a data-f="ok"></a><a data-f="pub"></a><a data-f="vse"></a></div>
           <div style="flex:1"></div>
           <button class="btn sm" id="btnKPrepocitat" onclick="kPrepocitat()" data-t="k_prepocitat"></button>
           <button class="btn sm ghost dng" id="btnKOdebratVse" onclick="kOdebrat(KSEZ.map(f=>f.id))" data-t="k_odebrat_vse"></button>
@@ -1595,6 +1599,14 @@ pr_bez_klubu:["bez klubu", "no club", "bez klubu", "klub nélkül"],
 pr_zadne:["Zatím žádné přestupy.", "No transfers yet.", "Zatiaľ žiadne prestupy.", "Még nincs átigazolás."],
 pr_q_vratit:["Vrátit přestup? Hráč se u všech vrátí do původního klubu.", "Undo the transfer? The player returns to the original club for everyone.", "Vrátiť prestup? Hráč sa u všetkých vráti do pôvodného klubu.", "Visszavonod? A játékos mindenkinél visszakerül az eredeti klubba."],
 prestup_hint:["Přestup: vyber nový klub. Číslo dresu zůstane, pokud nezadáš nové. Přestup se projeví u všech kolegů a kód z Photo Mechanicu se změní na kód nového klubu.", "Transfer: choose a new club. The jersey number stays unless you enter a new one. The transfer applies for all colleagues and the Photo Mechanic code changes to the new club's code.", "Prestup: vyber nový klub. Číslo dresu zostane, ak nezadáš nové. Prestup sa prejaví u všetkých kolegov.", "Átigazolás: válaszd ki az új klubot. A mezszám megmarad, ha nem adsz meg újat. Mindenkinél érvényes lesz."],
+publikum_od:["Publikum: od", "Crowd: from", "Publikum: od", "Közönség:"],
+publikum_lidi:["lidí na fotce", "people in the photo", "ľudí na fotke", "embertől a képen"],
+publikum_s:["Fotka s tolika lidmi (fanoušci, sál) se zpracuje rychle: nečtou se dresy, neznámí lidé se nehlásí a nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. 0 = vypnuto.", "A photo with this many people (fans, audience) is processed quickly: no jersey reading, unknown people are not reported and it doesn't go to Review. Only a prominent person in the foreground the app recognises for sure gets a name. 0 = off.", "Fotka s toľkými ľuďmi sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a nejde do Kontroly. 0 = vypnuté.", "Ennyi emberrel a fotó gyorsan feldolgozódik: nincs mezolvasás, ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. 0 = kikapcsolva."],
+b_publikum:["PUBLIKUM", "CROWD", "PUBLIKUM", "KÖZÖNSÉG"],
+kf_kon:["Ke kontrole ({n})", "To review ({n})", "Na kontrolu ({n})", "Ellenőrizendő ({n})"],
+kf_ok:["V pořádku ({n})", "OK ({n})", "V poriadku ({n})", "Rendben ({n})"],
+kf_pub:["Publikum ({n})", "Crowd ({n})", "Publikum ({n})", "Közönség ({n})"],
+kf_vse:["Všechny ({n})", "All ({n})", "Všetky ({n})", "Mind ({n})"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -1620,7 +1632,7 @@ c10:["Učení: program sám nabídne, co se může naučit – opakující se ne
 c11:["Nastavení: aktualizace a modely rozpoznávání.","Settings: updates and recognition models.","Nastavenia: aktualizácie a modely rozpoznávania.","Beállítások: frissítések és felismerési modellek."],
 c12:["Jazyk, vzhled (světlý / podle systému / tmavý) a tenhle průvodce – kdykoli znovu přes otazník.", "Language, appearance (light / system / dark) and this guide – any time via the question mark.", "Jazyk, vzhľad (svetlý / podľa systému / tmavý) a tento sprievodca – kedykoľvek cez otáznik.", "Nyelv, megjelenés (világos / rendszer / sötét) és ez a bemutató – bármikor a kérdőjellel."],
 nav_kontrola:["Kontrola","Review","Kontrola","Ellenőrzés"],
-k_sub:["Fotky, u kterých si program nebyl jistý. Klikni na tvář a urči, kdo to je – fotka se hned opraví a program si to zapamatuje.","Photos the app was unsure about. Click a face and say who it is – the photo is fixed right away and the app remembers it.","Fotky, pri ktorých si program nebol istý. Klikni na tvár a urči, kto to je – fotka sa hneď opraví a program si to zapamätá.","Fotók, amelyeknél a program nem volt biztos. Kattints egy arcra, és add meg, ki az – a fotó azonnal javul, és a program megjegyzi."],
+k_sub:["Fotky, u kterých si program nebyl jistý. Přepni na V pořádku nebo Všechny a zkontroluješ i ostatní – kliknutím otevřeš kteroukoli fotku a opravíš ji.", "Photos the app wasn't sure about. Switch to OK or All to check the others too – click any photo to open and fix it.", "Fotky, pri ktorých si program nebol istý. Prepni na V poriadku alebo Všetky a skontroluješ aj ostatné.", "Fotók, amelyeknél a program bizonytalan volt. Válts a Rendben vagy Mind nézetre a többi ellenőrzéséhez."],
 k_jen:["Jen ke kontrole","Only to review","Len na kontrolu","Csak ellenőrizendők"],
 k_vse_akce:["Všechny popisky", "All captions", "Všetky popisy", "Minden képaláírás"],
 k_prazdne:["Všechno je zkontrolované.","Everything has been reviewed.","Všetko je skontrolované.","Minden ellenőrizve."],
@@ -1747,7 +1759,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriDlg(); if(e.key
 // =================================================================== POPSAT
 function krokText(){const el=$("#krok1Text"); if(!el)return; const sl=(VSTUP||"").split("/").filter(Boolean).pop()||"vstup";
   el.innerHTML=t("krok1_s",{s:esc(sl)})}
-async function nactiStav(vyber){STAV=await api("/api/stav"); if(STAV.vzhled)pouzijVzhled(STAV.vzhled); if(!VSTUP)VSTUP=STAV.vstup; $("#vstup").textContent=VSTUP; krokText(); spravceMenu(); $("#naMiste").checked=!!STAV.na_miste;
+async function nactiStav(vyber){STAV=await api("/api/stav"); if(STAV.vzhled)pouzijVzhled(STAV.vzhled); if(!VSTUP)VSTUP=STAV.vstup; $("#vstup").textContent=VSTUP; krokText(); spravceMenu(); $("#naMiste").checked=!!STAV.na_miste; if($("#publikumOd")&&document.activeElement!==$("#publikumOd"))$("#publikumOd").value=STAV.publikum_od??20;
   kresliAkceVyber(vyber||$("#selAkce").value); infoAkce(); $("#badgeDb").classList.toggle("on",(STAV.nove_lide||0)>0);}
 function kresliAkceVyber(vyber){const s=$("#selAkce"), obl=(STAV.oblibene_akce||[]).filter(a=>STAV.akce.includes(a)), ost=STAV.akce.filter(a=>!obl.includes(a));
   s.innerHTML=!STAV.akce.length?`<option value="">${t("no_akce")}</option>`:
@@ -1792,11 +1804,13 @@ function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=a
   if(!s.bezi){clearInterval(timer);bezi(false); if(s.typ==="popis"){toast(t(NANECISTO?"toast_nacteno":"toast_hotovo",{n:s.hotovo}));dalsiKroky()} if(s.typ==="uceni"){nactiDb();nactiUceni(true)} if(s.typ==="aktualizace")nactiNastaveni()}},700)}
 function souhrnProblemu(arr){const n=new Map(); arr.forEach(x=>n.set(x,(n.get(x)||0)+1));
   return [...n].map(([x,c])=>esc(x)+(c>1?` <b>×${c}</b>`:"")).join("<br>")}
+async function ulozPublikum(){const v=Math.max(0,Math.round(+$("#publikumOd").value||0)); $("#publikumOd").value=v;
+  try{await api("/api/nastaveni",{klic:"PUBLIKUM_OD",hodnota:v}); if(STAV)STAV.publikum_od=v; toast(t("ulozeno"))}catch(e){toast(e.message)}}
 function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrola.length; if(v.chyba||k)kon++;else ok++;
   const d=document.createElement("div");d.className="it";
   const src=v.chyba?"":v.cesta?`/api/nahled?cesta=${encodeURIComponent(v.cesta)}`:`/api/nahled?akce=${encodeURIComponent(v.akce)}&soubor=${encodeURIComponent(v.soubor)}`;
   const typy=v.typy||[];
-  d.innerHTML=`<div class="img" style="${src?`background-image:url('${src}')`:""}"><span class="b ${k||v.chyba?"w":""}">${v.chyba?t("b_err"):k?t("b_kon"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
+  d.innerHTML=`<div class="img" style="${src?`background-image:url('${src}')`:""}"><span class="b ${k||v.chyba?"w":v.publikum?"pub":""}">${v.chyba?t("b_err"):k?t("b_kon"):v.publikum?t("b_publikum"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
    <div class="tx"><div class="fn">${esc(v.soubor)}</div>
    <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${esc(kZnacka((v.kody||[])[i],(v.cisla||[])[i]))} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
@@ -2272,14 +2286,21 @@ async function importDb(inp){const f=inp.files[0];inp.value="";if(!f)return; toa
 
 // =================================================================== KONTROLA
 let KSEZ=[], KDET=null, KOSOBY=null;
-async function nactiKontrolu(){const a=$("#kAkce").value||"", jen=$("#kJen").checked?"1":"0";
-  const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent(a)}&jen=${jen}`);
+let KFILTR="kon";
+document.querySelectorAll("#kFiltr a").forEach(x=>x.onclick=()=>{KFILTR=x.dataset.f; nactiKontrolu()});
+const kVeFiltru=(f,m)=>m==="vse"||(m==="kon"?f.kontrola:m==="pub"?(!f.kontrola&&f.publikum):(!f.kontrola&&!f.publikum));
+async function nactiKontrolu(){const a=$("#kAkce").value||"";
+  const r0=await api(`/api/kontrola/seznam?akce=${encodeURIComponent(a)}&jen=0`);
+  const pocty={}; ["kon","ok","pub","vse"].forEach(m=>pocty[m]=r0.fotky.filter(f=>kVeFiltru(f,m)).length);
+  document.querySelectorAll("#kFiltr a").forEach(x=>{x.textContent=t("kf_"+x.dataset.f,{n:pocty[x.dataset.f]}); x.classList.toggle("on",x.dataset.f===KFILTR);
+    x.style.display=x.dataset.f==="pub"&&!pocty.pub?"none":""});
+  const r={...r0, fotky:r0.fotky.filter(f=>kVeFiltru(f,KFILTR))};
   const celkem=r.akce.reduce((x,y)=>x+y.ke_kontrole,0); $("#badgeKon").classList.toggle("on",celkem>0);
   $("#kAkce").innerHTML=`<option value="">${t("k_vse_akce")}</option>`+r.akce.map(x=>`<option value="${esc(x.akce)}">${esc(x.akce)} (${x.ke_kontrole}/${x.fotek})</option>`).join("");
   $("#kAkce").value=a; KSEZ=r.fotky;
   $("#kFotky").innerHTML=r.fotky.length?"":`<div class="empty" style="grid-column:1/-1">${t("k_prazdne")}</div>`;
   r.fotky.forEach(f=>{const d=document.createElement("div");d.className="it";d.style.cursor="pointer";
-    d.innerHTML=`<div class="img" style="background-image:url('/api/kontrola/obrazek?id=${esc(f.id)}&v=360')"><span class="b ${f.kontrola?"w":""}">${f.kontrola?t("b_kon"):"OK"}</span>
+    d.innerHTML=`<div class="img" style="background-image:url('/api/kontrola/obrazek?id=${esc(f.id)}&v=360')"><span class="b ${f.kontrola?"w":f.publikum?"pub":""}">${f.kontrola?t("b_kon"):f.publikum?t("b_publikum"):"OK"}</span>
         <button class="odeb" title="${t("k_odebrat_tt")}">✕</button></div>
       <div class="tx"><div class="fn">${esc(f.soubor)}</div><div class="nm">${f.jmena.map(j=>`<span class="tag g">${esc(j)}</span>`).join("")||`<span class="hint">${t("nikdo")}</span>`}</div>
       ${f.kontrola?`<div class="pr">${souhrnProblemu(f.duvody)}</div>`:""}</div>`;
@@ -2350,8 +2371,10 @@ async function kHotovo(vse){if(K_HOTOVO_BEZI)return; K_HOTOVO_BEZI=true;
   try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id,vse:!!vse});KDET=Object.assign(r,{iw,ih});kKresli(false);toast(t("k_ulozeno"));await kDalsi()}catch(e){toast(e.message)}
   finally{K_HOTOVO_BEZI=false}}
 async function kIgnorovatVse(){if(await potvrd(t("k_ignorovat_vse_q")))kHotovo(true)}
-async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=1`);
-  const dal=r.fotky.find(f=>f.id!==KDET.id); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
+async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=${KFILTR==="kon"?1:0}`);
+  let sez=r.fotky.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id); const i=sez.findIndex(f=>f.id===KDET.id);
+  if(KFILTR!=="kon"&&i>=0)sez=sez.slice(i+1);                     // procházení všech / OK fotek: další v pořadí
+  const dal=sez.find(f=>f.id!==KDET.id&&(KFILTR!=="kon"||f.kontrola)); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
 async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>s.novy?Object.assign(o,{novy:s.novy}):o;
   const navrh=s.osoba&&!s.problem?"":(s.osoba||s.navrh);
   const html=`<div class="velka-tvar" style="${vyrezStyl(s.b,0.4,110)}"></div><h2 style="text-align:center">${t("k_kdo")}</h2>

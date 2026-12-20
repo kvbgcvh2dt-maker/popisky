@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.17",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Kontrola ukáže všechny fotky: přepínač Ke kontrole / V pořádku / Publikum / Všechny s počty. Zkontrolovat a opravit jde i fotky, které program popsal sám; Další jde po fotkách v pořadí.\n• Publikum: fotka s hodně lidmi (výchozí od 20, nastavíš v Popsat fotky) se zpracuje rychle – nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí se nehlásí a nejde do Kontroly. Štítek PUBLIKUM.",
+   "en": "• Review shows all photos: To review / OK / Crowd / All with counts – check and fix photos the app captioned by itself too.\n• Crowd: a photo with many people (from 20 by default, set in Caption photos) is processed quickly – no jersey reading, no unknown people, not sent to Review. CROWD label.",
+   "sk": "• Kontrola ukáže všetky fotky: Na kontrolu / V poriadku / Publikum / Všetky.\n• Publikum: fotka s mnohými ľuďmi (od 20) sa spracuje rýchlo, bez dresov a bez Kontroly.",
+   "hu": "• Az Ellenőrzés minden fotót mutat: Ellenőrizendő / Rendben / Közönség / Mind.\n• Közönség: sok emberes fotó (20-tól) gyorsan, mezolvasás és Ellenőrzés nélkül."
+  }
+ },
+ {
   "verze": "1.8.16",
   "datum": "2026-12-20",
   "poznamky": {

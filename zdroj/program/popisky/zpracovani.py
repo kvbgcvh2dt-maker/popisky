@@ -436,9 +436,40 @@ class Popisovac:
     MALA_TVAR = 70          # px (v obrázku pro rozpoznání): menší tváře se rozpoznávají přísněji
     DAV = 12                # od kolika tváří je to dav (fanoušci) – přísnější rozpoznání
 
+    PUBLIKUM_HLAVNICH = 4   # u publika se zkusí poznat jen pár největších tváří (výrazný člověk v popředí)
+
+    def _publikum_od(self):
+        try:
+            return max(0, int(float(self.n.get("PUBLIKUM_OD", 20))))
+        except (TypeError, ValueError):
+            return 20
+
+    def _publikum(self, img, tvare):
+        """Fotka publika (fanoušci, sál): žádné dresy ani neznámé osoby, nic ke kontrole.
+        Jméno dostane jen výrazná tvář v popředí, kterou program pozná jistě."""
+        H, W = img.shape[:2]
+        out = []
+        for t in sorted(tvare, key=lambda t: -t["box"][2])[:self.PUBLIKUM_HLAVNICH]:
+            tx, ty, tw, th = t["box"]
+            if not t.get("overeno", True) or tw < max(self.n["MIN_TVAR"], 0.04) * W:
+                continue
+            fk, uroven, sk = self.rozpoznej_tvar(t["emb"], self._prisneji(t, True))
+            if uroven != "jista":
+                continue
+            bx0, by0 = max(0.0, tx - tw * 1.5), max(0.0, ty)
+            out.append({"box": (bx0, by0, min(W, tx + tw * 2.5) - bx0, min(H, ty + th * 6) - by0), "postava": False,
+                        "tvar": t, "hlavni": True, "osoba": fk, "zdroj": _("tvář"), "typ": "tvar", "navrh": None,
+                        "problem": "", "cislo": "", "ocr": [], "skore": round(sk, 3), "_uroven": uroven})
+        return out
+
     def analyzuj(self, img):
         H, W = img.shape[:2]
         tvare = self.model.najdi(img)
+        self.posledni_publikum = False
+        lim = self._publikum_od()
+        if lim and len(tvare) >= lim:
+            self.posledni_publikum = True
+            return self._publikum(img, tvare)
         dav = len(tvare) >= self.DAV
         # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná
         tvare = [t for t in tvare if t.get("overeno", True)
@@ -594,14 +625,17 @@ class Popisovac:
         H, W = img.shape[:2]
         puvodni = self.et.precti(soubor)
 
+        publikum = False
         if nacteny is not None and (not nanecisto or any(x.get("rucne") for x in nacteny.get("subjekty", []))):
             # zápis podle načtení (včetně oprav z Kontroly) – žádné nové rozpoznávání
             subj = nacteny.get("subjekty", [])
             _velke_tvare_hlavni(subj)
             navic = [k for k in nacteny.get("z_popisku", []) if k in self.db.osoby]
             pocet_osob = len(subj)
+            publikum = bool(nacteny.get("publikum"))
         else:
             subjekty = self.analyzuj(img)
+            publikum = bool(getattr(self, "posledni_publikum", False))
             # jména, která fotograf už napsal do popisku (třeba kódem v Photo Mechanicu)
             navic = self.z_popisku(subjekty, puvodni.get("popisek", ""))
             pocet_osob = len(subjekty)
@@ -666,6 +700,8 @@ class Popisovac:
         }
         if nanecisto:
             zaznam["nanecisto"] = True
+        if publikum:
+            zaznam["publikum"] = True
         zp.write_text(json.dumps(zaznam, separators=(",", ":")), encoding="utf-8")
 
         vysledek = {
@@ -676,7 +712,7 @@ class Popisovac:
             "typy": [next((s.get("typ", "") for s in hlavni if s.get("osoba") == k), "popisek") for k in klice],
             "kontrola": problemy, "popisek": popisek if popisek is not None else puvodni["popisek"],
             "cas": round(time.time() - t0, 2), "osob": pocet_osob, "cesta": str(soubor if nanecisto else cil),
-            "id": otisk, "nacteno": bool(nanecisto),
+            "id": otisk, "nacteno": bool(nanecisto), "publikum": publikum,
         }
         if not nanecisto:
             self._prehled(vysledek)

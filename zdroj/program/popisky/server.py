@@ -870,6 +870,7 @@ class Handler(BaseHTTPRequestHandler):
                             "jazyk_popisku": N.jazyk_popisku(),
                             "jazyk_popisku_dotaz": str(N.nacti_nastaveni().get("JAZYK_POPISKU_DOTAZ", "")) == "ano",
                             "na_miste": str(N.nacti_nastaveni()["ZAPIS_DO_ORIGINALU"]).lower() in ("ano", "a", "yes", "1", "true"),
+                            "publikum_od": N.nacti_nastaveni().get("PUBLIKUM_OD", 20),
                             "pruvodce": str(N.nacti_nastaveni()["PRUVODCE_HOTOVO"]).lower() in ("ano", "a", "yes", "1", "true"),
                             "aktualizace": _je_aktualizace(),
                             "moje": {k: N.nacti_nastaveni()[k] for k in ("MOJE_AUTOR", "MOJE_PRAVA", "MOJE_ZDROJ")},
@@ -1406,6 +1407,13 @@ class Handler(BaseHTTPRequestHandler):
                 if not N.platne_znacky(d.get("hodnota")):
                     return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                 N.nastav_hodnotu("ZNACKY", d["hodnota"])
+                self._json({"ok": True})
+            elif u.path == "/api/nastaveni" and d.get("klic") == "PUBLIKUM_OD":
+                try:
+                    v = int(d.get("hodnota") or 0)
+                except (TypeError, ValueError):
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                N.nastav_hodnotu("PUBLIKUM_OD", str(max(0, min(500, v))))
                 self._json({"ok": True})
             elif u.path == "/api/nastaveni" and d.get("klic") == "VZHLED":
                 if d.get("hodnota") not in ("auto", "svetly", "tmavy"):

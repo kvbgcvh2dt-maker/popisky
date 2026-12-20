@@ -55,7 +55,7 @@ def ke_kontrole(z):
 
 
 # ------------------------------------------------------------------ seznam a detail
-def seznam(akce=None, jen_kontrola=False, limit=500):
+def seznam(akce=None, jen_kontrola=False, limit=3000):
     db = Databaze()
     out = []
     if not ZAZNAMY.exists():
@@ -76,7 +76,7 @@ def seznam(akce=None, jen_kontrola=False, limit=500):
               for s in sorted(z["subjekty"], key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
         out.append({"id": p.stem, "soubor": z.get("soubor"), "akce": z.get("akce"), "cas": z.get("cas", p.stat().st_mtime),
                     "kontrola": k, "duvody": [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")],
-                    "jmena": jm})
+                    "jmena": jm, "publikum": bool(z.get("publikum"))})
     out.sort(key=lambda x: (not x["kontrola"], -x["cas"], x["soubor"] or ""))
     return out[:limit]
 
@@ -362,7 +362,8 @@ def vysledek_ze_zaznamu(z):
            "cisla": [db.osoby[k].cislo if k in db.osoby else "" for k in klice],
            "kody": [db.osoby[k].kod if k in db.osoby else "" for k in klice],
            "typy": ["cislo" if str(zd).startswith(_("číslo {c}", c="").strip()) else "tvar" for zd in zdroje],
-           "kontrola": [s["problem"] for s in z.get("subjekty", []) if s.get("problem") and s.get("hlavni")]}
+           "kontrola": [s["problem"] for s in z.get("subjekty", []) if s.get("problem") and s.get("hlavni")],
+           "publikum": bool(z.get("publikum"))}
     if z.get("popisek") is not None:
         out["popisek"] = z["popisek"]
     return out
