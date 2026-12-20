@@ -264,7 +264,7 @@ Az oldalsáv **Keret jegyzőkönyvből** pontja. Akkor hasznos, ha olyan csapat 
 
 1. **Töltsd fel a jegyzőkönyv fotóját** a telefonról (JPEG, HEIC) **vagy a PDF-et** (jégkorong, labdarúgás…). A program beolvassa mindkét csapatot, a számokat, neveket és edzőket, a dátumot, a versenyt és a helyszínt.
 2. Válaszd ki a **sportágat** (Jégkorong, Labdarúgás, Röplabda…) – a klubok ehhez kerülnek, és a mérkőzés felirata ennek játékosait várja. Csapatonként állítsd be a **klubot az adatbázisban** (felajánlja a hasonló meglévőt), a **kódbetűt** (ha a klubnak már van, azt használja) és a **név utáni szöveget** (cseh feliratoknál a várost a program maga ragozza).
-3. A táblázatban bármit átírhatsz, sort kikapcsolhatsz, vagy **⇄** felcserélheted a kereszt- és vezetéknevet. Lent a kódok előnézete `K12⇥Jan Novák z Kladna` formában.
+3. A táblázatban bármit átírhatsz, sort kikapcsolhatsz, vagy **⇄** felcserélheted a kereszt- és vezetéknevet. Minden csapatnál látod, hány mezszámos játékost és egyéb személyt olvasott ki. Jobb oldalt a kódok előnézete (`K12⇥Jan Novák z Kladna`) a sportággal, alatta az eredeti jegyzőkönyv. A mentés gombjai alul lebegnek. A meccs felirata csak akkor készül, ha bejelölöd.
 4. Mentés:
    - *Fájl mentése a Photo Mechanichez* `.txt`-t készít a Code Replacements számára (`export` mappa),
    - *Mentés és hozzáadás az adatbázishoz* a kereteket is kiegészíti, és rögtön **létrehozhatja a mérkőzés feliratát**,

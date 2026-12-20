@@ -86,6 +86,8 @@ def test_obrazovka_soupisky(port):
         assert "T29\tMatouš Trmal z Teplic" in pg.inner_text("#zpText")
         pg.fill("input[data-ti='0'][data-k='predpona']", "X"); pg.wait_for_timeout(200)
         assert "X29\tMatouš Trmal z Teplic" in pg.inner_text("#zpText")
+        assert not pg.is_checked("#zpAkce") and not pg.is_visible("#zpAkceNazev")   # výchozí: bez popisku
+        pg.check("#zpAkce"); assert pg.is_visible("#zpAkceNazev")
         pg.click("text=Uložit a nahrát do databáze"); pg.wait_for_timeout(1500)
         from popisky.databaze import Databaze
         assert Databaze().osoba("Matouš Trmal").kod == "X29"
@@ -163,7 +165,7 @@ def test_zrusit_a_varovani(port):
         assert not pg.is_visible("#zpVarovani")
         pg.fill("input[data-ti='1'][data-k='predpona']", "T"); pg.wait_for_timeout(200)
         assert pg.is_visible("#zpVarovani") and "„T“" in pg.inner_text("#zpVarovani")
-        pg.click("#zpDalsi button[data-t=zp_zrusit]"); pg.wait_for_timeout(400)
+        pg.click("#zpLista button[data-t=zp_zrusit]"); pg.wait_for_timeout(400)
         assert not pg.is_visible("#zpDalsi") and pg.inner_text("#zpTymy") == ""
         b.close()
     assert not list(N.SOUPISKY.glob("*.csv"))

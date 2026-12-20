@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.10",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu: u každého týmu počet hráčů s číslem, dalších lidí a vybraných – pro rychlou kontrolu se zápisem.\n• Náhled kódů pro Photo Mechanic je vpravo nad původním zápisem, výběr sportu je v něm a je menší.\n• Tlačítka pro uložení plavou dole; popisek zápasu se vytváří, jen když ho zaškrtneš.",
+   "en": "• Roster from match sheet: each team shows numbered players, other people and selected – for a quick check against the sheet.\n• The Photo Mechanic code preview is on the right above the original sheet, with a smaller sport picker.\n• Save buttons float at the bottom; the match caption is created only when ticked.",
+   "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
+   "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
+  }
+ },
+ {
   "verze": "2.0.9",
   "datum": "2026-12-20",
   "poznamky": {

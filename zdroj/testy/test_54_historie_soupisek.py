@@ -20,12 +20,15 @@ def test_historie_v_okne(monkeypatch):
         pg.click("nav a[data-p='zapis']"); pg.wait_for_timeout(600)
         pg.set_input_files("#zpSoubor", str(DATA/"two_people.jpg")); pg.wait_for_timeout(1500)
         assert pg.is_visible("#zpOrigImg")
-        pg.click("#zpDalsi button.pri"); pg.wait_for_timeout(1200)
+        assert not pg.is_checked("#zpAkce")                                   # popisek zápasu jen na vyžádání
+        assert pg.inner_text('[data-pocet="0"]').startswith("1 hráčů s číslem + 1 další · vybráno 2 z 2")
+        assert "3 kódů" in pg.inner_text("#zpSouhrn") and pg.is_visible("#zpLista")
+        pg.click("#zpLista button.pri"); pg.wait_for_timeout(1200)
         assert len(HS.seznam())==1
         pg.fill('input[data-ti="0"][data-oi="0"][data-k="jmeno"]', "Jan Nováček")
-        pg.click("#zpDalsi button.btn:not(.pri):not(.ghost)"); pg.wait_for_timeout(800)
+        pg.click("#zpLista button.btn:not(.pri):not(.ghost)"); pg.wait_for_timeout(800)
         s=HS.seznam(); assert len(s)==1 and s[0]["nahrano"] and s[0]["lidi"]==3
-        pg.click("#zpDalsi button.ghost"); pg.wait_for_timeout(500)
+        pg.click("#zpLista button.ghost"); pg.wait_for_timeout(500)
         pg.click("#zpHistorie [data-o]"); pg.wait_for_timeout(1200)
         assert pg.input_value('input[data-ti="0"][data-oi="0"][data-k="jmeno"]')=="Jan Nováček"
         assert not ch, ch

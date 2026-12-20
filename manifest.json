@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.0.9",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.9.zip",
-  "sha256": "46aa9904391d4b17d6a90003f9cca6b24900c2841f6f468678eabea19f8902d4",
-  "velikost": 581993,
+  "verze": "2.0.10",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.10.zip",
+  "sha256": "731a564322c1e4ff10d5e8035574a5ab49aafc1b9aa7e289d2888d83597d7e43",
+  "velikost": 583381,
   "poznamky": {
-   "cs": "• Modely rozpoznávání: je vidět, jestli jsou aktuální a kdy se to kontrolovalo; nové modely se nabízejí s přesností, licencí a velikostí a tlačítkem Stáhnout a použít.\n• Nový volitelný model EdgeFace Base: tvář z jiného úhlu pozná správně v 95 % (SFace 88 %). Potřebuje OpenCV 5.\n• Každý stažený model se ověří kontrolním výpočtem – když by na počítači počítal špatně, nepoužije se.",
-   "en": "• Recognition models: shows whether they are up to date and when this was checked; new models are offered with accuracy, licence, size and a Download and use button.\n• New optional model EdgeFace Base: recognises a face from another angle correctly in 95% (SFace 88%). Needs OpenCV 5.\n• Every downloaded model is verified by a check computation – if it would compute incorrectly on the computer, it is not used.",
-   "sk": "• Modely rozpoznávania: vidno, či sú aktuálne; nové modely sa ponúkajú s tlačidlom Stiahnuť a použiť.\n• Nový voliteľný model EdgeFace Base: 95 % namiesto 88 % pri tvárach z iného uhla. Potrebuje OpenCV 5.\n• Každý stiahnutý model sa overí kontrolným výpočtom.",
-   "hu": "• Felismerő modellek: látszik, hogy naprakészek-e; az új modelleket Letöltés és használat gombbal kínálja.\n• Új választható modell, EdgeFace Base: más szögből 95% (SFace 88%). OpenCV 5 kell.\n• Minden letöltött modellt ellenőrző számítás vizsgál."
+   "cs": "• Soupiska ze zápisu: u každého týmu počet hráčů s číslem, dalších lidí a vybraných – pro rychlou kontrolu se zápisem.\n• Náhled kódů pro Photo Mechanic je vpravo nad původním zápisem, výběr sportu je v něm a je menší.\n• Tlačítka pro uložení plavou dole; popisek zápasu se vytváří, jen když ho zaškrtneš.",
+   "en": "• Roster from match sheet: each team shows numbered players, other people and selected – for a quick check against the sheet.\n• The Photo Mechanic code preview is on the right above the original sheet, with a smaller sport picker.\n• Save buttons float at the bottom; the match caption is created only when ticked.",
+   "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
+   "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.10",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu: u každého týmu počet hráčů s číslem, dalších lidí a vybraných – pro rychlou kontrolu se zápisem.\n• Náhled kódů pro Photo Mechanic je vpravo nad původním zápisem, výběr sportu je v něm a je menší.\n• Tlačítka pro uložení plavou dole; popisek zápasu se vytváří, jen když ho zaškrtneš.",
+    "en": "• Roster from match sheet: each team shows numbered players, other people and selected – for a quick check against the sheet.\n• The Photo Mechanic code preview is on the right above the original sheet, with a smaller sport picker.\n• Save buttons float at the bottom; the match caption is created only when ticked.",
+    "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
+    "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
+   }
+  },
   {
    "verze": "2.0.9",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• „Akcie“ sa teraz volajú „Upraviť popis“.\n• Značky <JMENA>, <DATUM>, <MESTO> – štýl (<>, %%, ##) zvolíš v editore, staré popisy fungujú ďalej.\n• Nové formáty mien: „Jan Novák z klubu“ a Vlastný.\n• Nový vzor Reportáž.\n• Kľúčové slová sú v Údajoch do fotky, novo aj Special Instructions.\n• Boxy sa dajú zbaliť a presunúť, rozloženie sa pamätá.\n• Okno sa otvorí na ~90 % obrazovky a pamätá si veľkosť.\n• Popísať fotky: jasné kroky 1 Načítať a rozpoznať → 2 Zapísať popisy.\n• Správcovia majú vlastnú položku Editácia databázy.\n• Nastavenia: Reštart, Predvolené nastavenia a 📖 Návod vo všetkých jazykoch.",
     "hu": "• Az „Események“ neve mostantól „Képaláírás szerkesztése“.\n• Jelölők <JMENA>, <DATUM>, <MESTO> – a stílus (<>, %%, ##) a szerkesztőben választható.\n• Új névformátumok: „Jan Novák klubból“ és Egyéni.\n• Új Riport minta.\n• Kulcsszavak a Fotóadatoknál, új: Special Instructions.\n• A dobozok összecsukhatók és áthelyezhetők.\n• Az ablak a képernyő ~90 %-án nyílik és megjegyzi a méretét.\n• Fotók feliratozása: 1. Betöltés és felismerés → 2. Feliratok beírása.\n• A kezelőknek saját Adatbázis szerkesztése oldaluk van.\n• Beállítások: Újraindítás, Alapbeállítások és 📖 Útmutató minden nyelven."
    }
-  },
-  {
-   "verze": "1.4.0",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Nová záložka Databáze → Správa: hlavní správce + zástupci; opravy správců (přejmenování, sloučení, smazání osoby či tváře) se provedou u všech; ostatní posílají návrhy ke schválení; historie s možností vrátit. Vše chráněné digitálním podpisem.\n• Hledání duplicit (bez diakritiky, obráceně, překlepy + porovnání tváří) a sloučení osob.\n• „Nemyslíš…?“ při zakládání osoby.\n• Pokročilé: osoby, které nechceš sdílet.\n• Oprava: chybný požadavek už nemůže zablokovat popisování.",
-    "en": "• New tab Database → Management: main administrator + deputies; administrators' fixes (rename, merge, delete person or face) apply for everyone; others send proposals; history with undo. Protected by digital signatures.\n• Duplicate finder (no diacritics, reversed, typos + face comparison) and merging people.\n• “Did you mean…?” when adding a person.\n• Advanced: people you don't want to share.\n• Fix: a bad request can no longer block captioning.",
-    "sk": "• Nová záložka Databáza → Správa: hlavný správca + zástupcovia; opravy správcov sa vykonajú u všetkých; ostatní posielajú návrhy; história s možnosťou vrátiť. Chránené digitálnym podpisom.\n• Hľadanie duplicít a zlúčenie osôb.\n• „Nemyslíš…?“ pri zakladaní osoby.\n• Pokročilé: osoby, ktoré nechceš zdieľať.",
-    "hu": "• Új fül Adatbázis → Kezelés: fő kezelő + helyettesek; a kezelők javításai mindenkinél érvényesek; mások javaslatot küldenek; előzmények visszavonással. Digitális aláírással védve.\n• Duplikátumkeresés és személyek összevonása.\n• „Erre gondoltál…?” új személynél.\n• Haladó: nem megosztott személyek."
-   }
   }
  ],
- "podpis": "Z4rdi/dlu84mThVNq/3SR58Cf0zZrhBm6tFazhaAeUP6exQVpTOOvZRVKnhYEJgarOoNn8erthMJdqLvutjdBA=="
+ "podpis": "S4b1+BOZUXIggivfRhvLqN6uPTdAAxX2ulN1yqJMPHVBN2wjY+RZY08zDPGyI6T1VB4Y9OCoYjN4Xi2ph7OsBw=="
 }
