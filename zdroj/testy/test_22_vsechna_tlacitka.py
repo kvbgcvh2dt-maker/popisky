@@ -73,7 +73,7 @@ def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
     _data()
     chyby, serverove, pozadavky = [], [], []
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = getattr(p, __import__("os").environ.get("PROHLIZEC", "chromium")).launch()
         pg = b.new_page(viewport={"width": 1400, "height": 950})
         pg.on("pageerror", lambda e: chyby.append(str(e)))
         pg.on("console", lambda m: chyby.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)

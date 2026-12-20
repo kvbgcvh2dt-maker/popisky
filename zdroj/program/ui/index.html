@@ -130,9 +130,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .zp-kroky li::before{content:counter(k);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;background:var(--accent)}
 .zp-kroky li b{color:var(--text);font-size:13.5px}
 .zp-prace{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}
-.zp-prace:has(#zpBok:not([style*="none"])){grid-template-columns:minmax(0,1fr) minmax(320px,34%)}
+.zp-prace.dva{grid-template-columns:minmax(0,1fr) minmax(320px,34%)}
 .zp-bok{position:sticky;top:12px}
-@media (max-width:1180px){.zp-prace:has(#zpBok:not([style*="none"])){grid-template-columns:minmax(0,1fr)}.zp-bok{position:static;order:-1}}
+@media (max-width:1180px){.zp-prace.dva{grid-template-columns:minmax(0,1fr)}.zp-bok{position:static;order:-1}}
 #zpOrigImg{display:block;max-width:100%;max-height:max(220px,calc(100vh - 520px));border-radius:10px;cursor:zoom-in;margin:0 auto}
 .zp-volby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:12.5px}
 .zp-volby .chk{margin:0}
@@ -2626,7 +2626,7 @@ async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; i
     zpKresli()}catch(e){$("#zpStav").textContent=e.message;toast(e.message)}}
 function zpOriginal(){const o=$("#zpOriginal"); if(ZP&&ZP.nahled&&ZP.hid){o.style.display=""; $("#zpOrigImg").src="/api/zapis/historie/nahled?v=1400&id="+ZP.hid+"&r="+Date.now(); } else o.style.display="none"}
 function zpZvetsi(){if(ZP&&ZP.hid)dialog(`<img src="/api/zapis/historie/nahled?v=2400&id=${esc(ZP.hid)}" style="display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px">`,["|",{t:t("zavrit"),cls:"pri",v:true}])}
-function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display=""; $("#zpBok").style.display=""; $("#zpLista").style.display=""; zpOriginal();
+function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display=""; $("#zpBok").style.display=""; $("#zpLista").style.display=""; $(".zp-prace").classList.add("dva"); zpOriginal();
   $("#zpTymy").innerHTML=ZP.tymy.map((tm,ti)=>`<div class="card"><h3>${t("zp_tym")} ${tm.tym==="A"?"A":"B"}: ${esc(tm.nazev)}<span class="zp-pocet" data-pocet="${ti}"></span></h3>
     <div style="display:grid;grid-template-columns:2fr 110px 2fr;gap:12px"><div><label class="f">${t("zp_klub")}</label><input type="text" list="zpKluby" data-ti="${ti}" data-k="klub" value="${esc(tm.klub)}"></div>
       <div><label class="f">${t("zp_zkratka")}</label><input type="text" data-ti="${ti}" data-k="predpona" value="${esc(tm.predpona)}" maxlength="4"></div>
@@ -2668,7 +2668,7 @@ function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne(
   $("#zpSouhrn").textContent=t_raw("zp_souhrn").replace("{n}",sum).replace("{t}",ZP.tymy.map(tm=>`${tm.klub||tm.nazev}: ${zpPocty(tm).vybrano}`).join(" · "));
   $("#zpVarovani").style.display=st?"":"none"; if(st)$("#zpVarovani").textContent=t("zp_stejne",{p:st});
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpBok").style.display="none"; $("#zpLista").style.display="none"; $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
+function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpBok").style.display="none"; $("#zpLista").style.display="none"; $(".zp-prace").classList.remove("dva"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 async function zpUloz(nahrat){if(!ZP)return; const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
   try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
       hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",

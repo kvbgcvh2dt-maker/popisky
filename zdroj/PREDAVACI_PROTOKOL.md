@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.11)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.12)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.11 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.12 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -115,6 +115,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.9 (modely): nabídka modelů z manifestu (`A.nabidka`, `stav.nabidka`, `/api/aktualizace.nabidka`, POST `/api/model/stahnout` → `A.stahni_model`); samo se stahuje jen `doporuceny` nebo novější verze nainstalovaného. `M.over_model` – kontrolní výpočet `test_otisk` (512 čísel z ONNX Runtime na `M.testovaci_vyrez()`), součást `podporovany`. Prahy modelu mají i `SHLUK` (Učení). Model EdgeFace Base: `/home/claude/modely_vydani/edgeface-base` (ONNX z yakhyo/uniface-weights, zjednodušený onnxsim na pevný vstup 1×3×112×112; OpenCV 4.x ho načte, ale počítá špatně → min_opencv 5.0 + test_otisk). Prahy z CPLFW (4000 párů, stejné FAR jako SFace 0.50/0.38): jistá 0.40, možná 0.24, odstup 0.08, shluk 0.40. Vydán jako NEdoporučený (jen nabídka) – po ověření v praxi vydat znovu s `--doporuceny`. requirements: opencv <6.
 - 2.0.10: Soupiska – `zpPocty` (počty v hlavičce týmu `[data-pocet]`, `#zpSouhrn`), pravý sloupec `#zpBok` (sticky: náhled CR + sport `.zp-sport`, pod ním `#zpOriginal`), plovoucí `#zpLista`, `#zpAkce` výchozí vypnuto.
 - 2.0.11: `#btnModelyKontrola` → POST `/api/aktualizace/kontrola` (jen kontrola, bez instalace); `A.stahni_model` zapne model jen když je nový nebo právě aktivní. `.toolbar .seg` bez margin-bottom a výška 37 px (Kontrola).
+- 2.0.12: WebKit nepřepočítá `:has()` podle atributu style → dvousloupcové rozložení soupisky přes třídu `.zp-prace.dva`. Pozor na `:has([style…])` v UI. Testy ve WebKitu: `python3 -m playwright install webkit`, test_55_webkit.py; `PROHLIZEC=webkit` u snimky_stranek.py a test_22.
 
 ## Správa z mobilu – jak to funguje
 

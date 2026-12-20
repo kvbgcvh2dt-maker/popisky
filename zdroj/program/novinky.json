@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.12",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu: náhled kódů a původní zápis jsou vedle tabulek hned po načtení (dřív až po přepnutí stránky).",
+   "en": "• Roster from match sheet: the code preview and original sheet appear next to the tables right after loading (previously only after switching pages).",
+   "sk": "• Súpiska zo zápisu: náhľad kódov a pôvodný zápis sú vedľa tabuliek hneď po načítaní.",
+   "hu": "• Keret jegyzőkönyvből: a kódok előnézete és az eredeti jegyzőkönyv betöltés után azonnal a táblázatok mellett van."
+  }
+ },
+ {
   "verze": "2.0.11",
   "datum": "2026-12-20",
   "poznamky": {

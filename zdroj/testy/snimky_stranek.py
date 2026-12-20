@@ -21,7 +21,7 @@ def test_snimky():
     p.zavri()
     srv, port = server.spust_server(0)
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); import os
+        import os; b = getattr(pw, os.environ.get("PROHLIZEC", "chromium")).launch()
         pg = b.new_page(viewport={"width": int(os.environ.get("SIRKA", 1440)), "height": int(os.environ.get("VYSKA", 900))})
         AUDIT = open(os.path.join(os.path.dirname(__file__), "audit_rozlozeni.js")).read() if os.path.exists(os.path.join(os.path.dirname(__file__), "audit_rozlozeni.js")) else None
         nalezy = {}
