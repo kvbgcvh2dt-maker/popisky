@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.11",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.11.zip",
-  "sha256": "ff93ab0b08533bd3d0080e82c7af490f482d5632905fd744ecec17c64aea4696",
-  "velikost": 498810,
+  "verze": "1.8.12",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.12.zip",
+  "sha256": "a7fee7665190b1869f0b5c07c4cd3bf8941e95b0631ddd4070f3477dda90679e",
+  "velikost": 499787,
   "poznamky": {
-   "cs": "• Opraveno: velký obličej poznaný podle tváře (třeba trenér na tiskovce) byl v Kontrole zeleně, ale do fotky se nezapsal („nikdo nerozpoznán“). Teď se zapíše – i u fotek popsaných dřív, stačí je otevřít a dát Fotka je v pořádku, nebo znovu Popsat.\n• Kontrola: napíšeš celé jméno, které databáze nezná, a Enterem ho přidáš jako nového člověka i s fotkou tváře – bez formuláře.",
-   "en": "• Fixed: a large recognised face was green in Review but not written into the photo.\n• Review: type a full new name and press Enter to add the person with the face photo.",
-   "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
-   "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
+   "cs": "• Popsat fotky: po „Načíst a rozpoznat“ tlačítko „✕ Zrušit – nic nezapisovat“ – zahodí načtené výsledky, do fotek se nic nezapíše.\n• Potvrzovací okna mají správný text tlačítka (ne vždy „Smazat“).",
+   "en": "• Caption photos: after “Load and recognise”, “✕ Cancel – write nothing” discards the results.",
+   "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
+   "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.12",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Popsat fotky: po „Načíst a rozpoznat“ tlačítko „✕ Zrušit – nic nezapisovat“ – zahodí načtené výsledky, do fotek se nic nezapíše.\n• Potvrzovací okna mají správný text tlačítka (ne vždy „Smazat“).",
+    "en": "• Caption photos: after “Load and recognise”, “✕ Cancel – write nothing” discards the results.",
+    "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
+    "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
+   }
+  },
   {
    "verze": "1.8.11",
    "datum": "2026-12-20",
@@ -327,5 +337,5 @@
    }
   }
  ],
- "podpis": "MriEyda3pjcb2t4LF0teBQW8s6Xabp2MWGwNXK6vB/l8gOhYG/aJH8pYT65BJsLQm7Gs6D4Jyy2CdX4fwvLjAg=="
+ "podpis": "iU4/c5B8zIPgmYWJ9jE0KsIznAzAgncpq2sHtGpZdDAi+iUtEsCy1oZMBAdetGiqBc+Gfa2X1n5ja6Yw61NHDg=="
 }

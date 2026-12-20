@@ -2,6 +2,7 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'Počkej, až zpracování doběhne.': ('Wait until processing finishes.', 'Počkaj, kým spracovanie dobehne.', 'Várd meg, amíg a feldolgozás befejeződik.'),
     'Nahraj fotku (JPG, HEIC, PNG) nebo PDF zápisu.': ('Upload a photo (JPG, HEIC, PNG) or a PDF of the match sheet.', 'Nahraj fotku (JPG, HEIC, PNG) alebo PDF zápisu.', 'Tölts fel egy fotót (JPG, HEIC, PNG) vagy a jegyzőkönyv PDF-jét.'),
     'Soubor se nepodařilo přečíst.': ('The file could not be read.', 'Súbor sa nepodarilo prečítať.', 'A fájlt nem sikerült beolvasni.'),
     'Zápis se nepodařilo přečíst: {e}': ('The match sheet could not be read: {e}', 'Zápis sa nepodarilo prečítať: {e}', 'A jegyzőkönyvet nem sikerült beolvasni: {e}'),

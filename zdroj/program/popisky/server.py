@@ -1143,6 +1143,25 @@ class Handler(BaseHTTPRequestHandler):
                 cil = export_kodu(pary)
                 _ukaz_soubor(cil)
                 self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
+            elif u.path == "/api/zrusit_nacteni":
+                # „Načíst a rozpoznat“ bez zápisu: zahodit výsledky; záznamy jen načtených fotek zmizí i z Kontroly
+                from . import kontrola as K
+                with ULOHA.zamek:
+                    if ULOHA.bezi:
+                        return self._json({"chyba": _("Počkej, až zpracování doběhne.")}, 409)
+                    smazano = 0
+                    for v in ULOHA.vysledky:
+                        if not v.get("nacteno") or not v.get("id"):
+                            continue
+                        try:
+                            z = K.nacti(v["id"])
+                        except Exception:
+                            continue
+                        if z.get("nanecisto"):
+                            K._zaznam_cesta(v["id"]).unlink(missing_ok=True)
+                            smazano += 1
+                    ULOHA.vysledky, ULOHA.log, ULOHA.hotovo, ULOHA.celkem = [], [], 0, 0
+                self._json({"ok": True, "zahozeno": smazano})
             elif u.path == "/api/oblibeny_popisek":
                 nazev = str(d.get("nazev") or "")[:200]
                 obl = [x for x in _oblibene_akce() if x != nazev]

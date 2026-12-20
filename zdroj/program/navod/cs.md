@@ -150,6 +150,8 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 - **Oblíbené popisky:** hvězdička ☆ vedle výběru popisku – oblíbené jsou v nabídce nahoře.
 - **Složka s fotkami** je po spuštění ta naposledy použitá, jinak Plocha; výběr složky se otevře tam.
 
+- **Zrušit načtení:** po kroku *Načíst a rozpoznat* je tlačítko *✕ Zrušit – nic nezapisovat*. Zahodí načtené výsledky (zmizí i z Kontroly) a do fotek se nic nezapíše. Lidé, které jsi mezitím v Kontrole určil, zůstanou v databázi.
+
 ---
 
 ## 7. Kontrola

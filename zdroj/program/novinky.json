@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.12",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Popsat fotky: po „Načíst a rozpoznat“ tlačítko „✕ Zrušit – nic nezapisovat“ – zahodí načtené výsledky, do fotek se nic nezapíše.\n• Potvrzovací okna mají správný text tlačítka (ne vždy „Smazat“).",
+   "en": "• Caption photos: after “Load and recognise”, “✕ Cancel – write nothing” discards the results.",
+   "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
+   "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
+  }
+ },
+ {
   "verze": "1.8.11",
   "datum": "2026-12-20",
   "poznamky": {
