@@ -149,7 +149,7 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 **Names:**
 
 - **Name format:** name only; Jan Novák (party); Jan Novák (role / club); Jan Novák (club); role Jan Novák; Jan Novák (club, no. 17); **Jan Novák of HC Vítkovice Ridera**; **as the Photo Mechanic code** (`<pm>`); or **Custom** – write your own, e.g. `mayor <jmeno> (<strana>)`. You can use `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. An empty value is left out together with the word before it.
-- **“(from left)” and the word “and”** – how the list of names starts and is joined. A capital letter at the start of a sentence is set automatically.
+- **“(from left)” and the word “and”** – how the list of names starts and is joined. The app never changes letter case – “(from left)” stays lower case, “(From left)” upper case, even at the start of a sentence.
 - **Who the app expects:** groups (Politicians, Ice hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written on a normal match, others (e.g. a politician at a football match) only on a very sure match, otherwise they are offered in Review.
 - **Overwrite the existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption with the `<JMENA>` placeholder is only completed.
 

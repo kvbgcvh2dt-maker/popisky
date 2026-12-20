@@ -149,7 +149,7 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 **Nevek:**
 
 - **Névformátum:** csak név; Jan Novák (párt); Jan Novák (tisztség / klub); Jan Novák (klub); tisztség Jan Novák; Jan Novák (klub, 17-es); **Jan Novák (HC Vítkovice Ridera)**; **mint a Photo Mechanic kód** (`<pm>`); vagy **Egyéni** – magad írod, pl. `polgármester <jmeno> (<strana>)`. Használható: `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. Az üres adat az előtte álló kötőszóval együtt kimarad.
-- **„(balról)“ és az „és“ kötőszó** – hogyan kezdődjön és kapcsolódjon a nevek felsorolása. A mondat eleji nagybetűt a program magától beállítja.
+- **„(balról)“ és az „és“ kötőszó** – hogyan kezdődjön és kapcsolódjon a nevek felsorolása. A program sosem változtat a kis- és nagybetűkön – ahogy beírod, úgy kerül be, a mondat elején is.
 - **Kiket vár a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban **mindenkivel** összeveti az adatbázisban: a felirat csoportjaiba tartozókat normál egyezésnél beírja, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben ajánlja fel.
 - **A meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>` jelölőt tartalmazó Photo Mechanic felirat csak kiegészül.
 

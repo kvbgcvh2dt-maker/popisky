@@ -149,7 +149,7 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 **Mená:**
 
 - **Formát mena:** len meno; Jan Novák (strana); Jan Novák (funkcia / klub); Jan Novák (klub); funkcia Jan Novák; Jan Novák (klub, č. 17); **Jan Novák z HC Vítkovice Ridera**; **ako kód v Photo Mechanicu** (`<pm>`); alebo **Vlastný** – napíšeš si sám, napr. `primátor <jmeno> (<strana>)`. Použiť sa dá `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. Prázdny údaj sa vynechá aj so spojkou pred ním.
-- **„(zľava)“ a spojka „a“** – ako má začínať a spájať výpočet mien. Veľké písmeno na začiatku vety program nastaví sám.
+- **„(zľava)“ a spojka „a“** – ako má začínať a spájať výpočet mien. Veľkosť písmen program nikdy nemení – „(zľava)“ zostane malým, „(Zľava)“ veľkým, aj na začiatku vety.
 - **Koho program čaká:** skupiny (Politici, Hokej…) alebo všetci. Tváre sa ale porovnávajú so **všetkými** ľuďmi v databáze: ľudí zo skupín popisu zapíše pri bežnej zhode, ostatných (napr. politika na futbale) len pri veľmi istej zhode, inak ich ponúkne v Kontrole.
 - **Prepísať existujúci popis:** text z fotoaparátu alebo starý popis sa nahradí; popis z Photo Mechanicu so značkou `<JMENA>` sa len doplní.
 

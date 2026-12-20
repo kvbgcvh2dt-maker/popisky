@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.1.0",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Popisek: velikost písmen se už nikdy nemění – co napíšeš (např. „(zleva)“ malým), to se zapíše, i na začátku věty. Ukázka v Upravit popisek odpovídá tomu, co se zapíše do fotky.",
+   "en": "• Caption: letter case is never changed – what you type (e.g. “(from left)” lower case) is written, even at the start of a sentence. The preview in Edit caption matches what is written into the photo.",
+   "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
+   "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
+  }
+ },
+ {
   "verze": "2.0.15",
   "datum": "2026-12-20",
   "poznamky": {

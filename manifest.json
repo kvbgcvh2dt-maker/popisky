@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.0.15",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.15.zip",
-  "sha256": "23d37ebdedfd7cb02db56167ca81b216742340cf570a1fb01c7af258573e398f",
-  "velikost": 592803,
+  "verze": "2.1.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.1.0.zip",
+  "sha256": "26df505f59783efb27098a83f0eecba6458a940410d083af69c5a15ba9d7b22a",
+  "velikost": 592951,
   "poznamky": {
-   "cs": "• Kontrola – odebrání fotek: hlavní tlačítko je teď Odebrat z Kontroly (fotky zůstanou ve své složce, nic se s nimi nestane). Přesun originálů pryč ze složky je jen nenápadná volba vlevo a vždy se ještě jednou zeptá.",
-   "en": "• Review – removing photos: the main button is now Remove from Review (photos stay in their folder, nothing happens to them). Moving originals out of the folder is only a discreet option on the left and always asks once more.",
-   "sk": "• Kontrola – odobratie fotiek: hlavné tlačidlo je Odobrať z Kontroly (fotky zostanú v priečinku). Presun originálov je len nenápadná voľba a vždy sa ešte raz opýta.",
-   "hu": "• Ellenőrzés – fotók eltávolítása: a fő gomb az Eltávolítás az Ellenőrzésből (a fotók a mappában maradnak). Az eredetik áthelyezése csak egy diszkrét opció, és mindig rákérdez."
+   "cs": "• Popisek: velikost písmen se už nikdy nemění – co napíšeš (např. „(zleva)“ malým), to se zapíše, i na začátku věty. Ukázka v Upravit popisek odpovídá tomu, co se zapíše do fotky.",
+   "en": "• Caption: letter case is never changed – what you type (e.g. “(from left)” lower case) is written, even at the start of a sentence. The preview in Edit caption matches what is written into the photo.",
+   "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
+   "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.1.0",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Popisek: velikost písmen se už nikdy nemění – co napíšeš (např. „(zleva)“ malým), to se zapíše, i na začátku věty. Ukázka v Upravit popisek odpovídá tomu, co se zapíše do fotky.",
+    "en": "• Caption: letter case is never changed – what you type (e.g. “(from left)” lower case) is written, even at the start of a sentence. The preview in Edit caption matches what is written into the photo.",
+    "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
+    "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
+   }
+  },
   {
    "verze": "2.0.15",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• Jazyk programu a jazyk popisov sú oddelené. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť a už sa nemiešajú.",
     "hu": "• Az alkalmazás nyelve és a feliratok nyelve külön állítható. A tisztségek nyelvenként külön vannak a közös adatbázisban, már nem keverednek."
    }
-  },
-  {
-   "verze": "1.6.4",
-   "datum": "2026-12-14",
-   "poznamky": {
-    "cs": "• Agenturní pole (AP, EPA…) jsou v Údajích do fotky stálá: pozice autora, Credit, autor popisku (Caption Writer), Title / Object Name, Job ID, kategorie a doplňkové kategorie, kód země. Seřazená jako v Photo Mechanicu, zapisují se do XMP i IPTC.\n• Šablony agentur: jedinečná ID fotky (AP Item Id, ImageSupplierImageID…) se nikdy nepřeberou, aby se stejné ID nezapsalo do všech fotek.\n• Nový styl data AP: „Thursday, Dec. 10, 2026“ – při načtení šablony AP ho program pozná sám (EPA: „10 December 2026“).\n• Doplňkové kategorie oddělené čárkou se zapíšou jako samostatné položky.",
-    "en": "• Agency fields (AP, EPA…) are now permanent in Photo fields: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID, Category, Supplemental Categories, Country Code – written to XMP and IPTC.\n• Agency templates: unique photo IDs (AP Item Id…) are never copied.\n• New AP date style “Thursday, Dec. 10, 2026”, detected automatically from AP templates.\n• Comma-separated supplemental categories are written as separate items.",
-    "sk": "• Agentúrne polia (AP, EPA…) sú stále: Credit, Caption Writer, Title, Job ID, kategórie, kód krajiny.\n• Jedinečné ID fotky sa zo šablón nepreberajú.\n• Nový štýl dátumu AP.",
-    "hu": "• Az ügynökségi mezők (AP, EPA…) állandók: Credit, Caption Writer, Title, Job ID, kategóriák, országkód.\n• A fotó egyedi azonosítói nem kerülnek át a sablonokból.\n• Új AP dátumstílus."
-   }
   }
  ],
- "podpis": "rHKKzzIliBRBYs7dD54QKqnbELICH3GQPQSd7j+/URrxDhCeNnl+q4pQM8zfVxox2j52zhZhRAiFkJ33BoxuCw=="
+ "podpis": "0yn7NCpmi62O1nnMl+4YOYHVhdcsGH+yg5hLAlA0az1SMJOjhSVSYbgBkWfk/yjlP/wgH2fBK71P5hi/+hPbAw=="
 }

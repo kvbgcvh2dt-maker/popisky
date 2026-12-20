@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.15)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.1.0)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.15 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.1.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -119,6 +119,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.13: Kontrola – `kPrehled()` (`#kZbyva`, `#kZbyvaBar`) po otevření i uložení fotky; počítá z `/api/kontrola/seznam?jen=0` pro vybraný popisek.
 - 2.0.14 (DŮLEŽITÉ): `zpracuj` přeskočí i při `nanecisto` fotku se zapsaným záznamem (cesta==cil, na místě nebo existující kopie v hotovo), pokud není `znovu` – dřív Načíst přepsal záznam na nanecisto a zahodil opravy z Kontroly. UI `pridejVysledek` bez duplicit (`RES_KARTY`, klíč cesta). `S.sjednot_slozky_osob()` při startu (stejná osoba ve víc skupinách → jedna složka, duplicity podle SHA-1). Okno osoby: `/api/nauceno`, `/api/vyrez`, op `zapomen_vyrez` (smaže výřez + nejbližší otisk >0.9). `Databaze.nove_naucene` → `ULOHA.nauceno` → `#sNauc`. Testy test_56, test_57.
 - 2.0.15: `kOdebrat` – hlavní (pri) volba „Odebrat z Kontroly“ (originály zůstávají); „Přesunout fotky pryč ze složky…“ jako ghost dng vlevo + druhé potvrzení s výchozím Zrušit. Nikdy nedávat destruktivní akci jako hlavní tlačítko.
+- 2.1.0: `_jmena_do_vety` už nemění velikost písmen (přání uživatele: přesně jak napíše). Štítek KONTROLA v klíčových slovech zůstává (uživatel si to rozmyslel – je užitečný pro filtr v PM).
 
 ## Správa z mobilu – jak to funguje
 

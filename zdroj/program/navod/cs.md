@@ -149,7 +149,7 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 **Jména:**
 
 - **Formát jména:** jen jméno; Jan Novák (strana); Jan Novák (funkce / klub); Jan Novák (klub); funkce Jan Novák; Jan Novák (klub, č. 17); **Jan Novák z HC Vítkovice Ridera**; nebo **Vlastní** – napíšeš si sám, např. `primátor <jmeno> (<strana>)`. Použít jde `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`. Prázdný údaj se vynechá i se spojkou před ním.
-- **„(zleva)“ a spojka „a“** – jak má začínat a spojovat výčet jmen.
+- **„(zleva)“ a spojka „a“** – jak má začínat a spojovat výčet jmen. Velikost písmen program nikdy nemění – „(zleva)“ zůstane malým, „(Zleva)“ velkým, i na začátku věty.
 - **Koho program čeká:** skupiny (Politici, Hokej…) nebo všichni. Tváře se ale porovnávají se **všemi** lidmi v databázi: lidi ze skupin popisku zapíše při běžné shodě, ostatní (třeba politika na fotbale) jen při velmi jisté shodě, jinak je nabídne v Kontrole.
 - **Přepsat stávající popisek:** text z foťáku nebo starý popisek se nahradí; popisek z Photo Mechanicu se značkou `<JMENA>` se jen doplní.
 

@@ -88,23 +88,9 @@ def datum_slovy(exif, jazyk="cs"):
 
 
 def _jmena_do_vety(t, jmena_text):
-    """%JMENA% na začátku věty začíná velkým písmenem („… 2026, Praha. (Zleva) Jan…“, „Brankář Jan…“),
-    uprostřed věty malým („Na snímku (zleva) Jan…“)."""
-    casti = t.split("%JMENA%")
-    out = casti[0]
-    for dalsi in casti[1:]:
-        j = jmena_text
-        pred = out.rstrip()
-        zacatek = not pred or pred[-1] in ".!?\n"
-        m = re.search(r"[^\W\d_]", j)
-        if j and m:
-            i = m.start()
-            if zacatek:
-                j = j[:i] + j[i].upper() + j[i + 1:]
-            elif i > 0 and j[0] == "(" and j[i].isupper() and j[i + 1:i + 2].islower():
-                j = j[:i] + j[i].lower() + j[i + 1:]          # „(Zleva)“ uprostřed věty -> „(zleva)“
-        out += j + dalsi
-    return out
+    """%JMENA% se nahradí přesně tak, jak to fotograf napsal – velikost písmen se nemění
+    („(zleva)“ zůstane malým, „(Zleva)“ velkým, i na začátku věty)."""
+    return t.replace("%JMENA%", jmena_text)
 
 
 def vypln_popisek(sablona, jmena_text, nahrady=None):
