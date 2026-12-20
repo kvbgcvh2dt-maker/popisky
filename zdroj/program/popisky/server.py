@@ -276,6 +276,8 @@ def _sdileni_smycka(cislo=0):
                 zmena = S.mam_zmeny()
                 plan = prvni or S.je_cas()
                 if plan or (zmena and predchozi_zmena and S.lze_nahrat_zmenu()):   # změna ≥ 1 min, nahrání nejvýš po 5 min
+                    if cislo != _SMYCKA:
+                        break
                     _sdileni_beh(auto=True, vynutit=True, jen_nahrat=not plan)
                     prvni = False
                     zmena = False
@@ -927,6 +929,21 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(K.detail(q["id"]))
                 except K.ChybaKontroly as e:
                     self._json({"chyba": str(e)}, 404)
+            elif u.path == "/api/zapis/historie":
+                from . import historie_soupisek as HS
+                self._json({"historie": HS.seznam()})
+            elif u.path == "/api/zapis/historie/detail":
+                from . import historie_soupisek as HS
+                try:
+                    self._json(HS.nacti(str(q.get("id", ""))))
+                except ValueError as e:
+                    self._json({"chyba": _(str(e))}, 404)
+            elif u.path == "/api/zapis/historie/nahled":
+                from . import historie_soupisek as HS
+                p = HS.nahled(str(q.get("id", "")))
+                if not p:
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdigit() else 1600)
             elif u.path == "/api/kontrola/obrazek":
                 from . import kontrola as K
                 try:
@@ -1250,9 +1267,12 @@ class Handler(BaseHTTPRequestHandler):
                 tmp = N.MEZIPAMET / f"zapis{pripona}"
                 tmp.parent.mkdir(parents=True, exist_ok=True)
                 tmp.write_bytes(data)
+                from . import historie_soupisek as HS
+                hid = HS.nove_id()
                 try:
                     slova, zpusob = ZA.extrahuj_slova(tmp)
                     r = ZA.navrh(slova)
+                    HS.uloz_nahled(hid, ZA.nahled_zapisu(tmp))
                 except Exception as e:  # noqa: BLE001
                     from . import diagnostika as DG
                     DG.zapis_vyjimku("rozbor zápisu", e)
@@ -1260,6 +1280,7 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     tmp.unlink(missing_ok=True)
                 r["zpusob"] = zpusob
+                r["hid"], r["nahled"], r["puvodni_soubor"] = hid, bool(HS.nahled(hid)), nazev
                 r["kluby"] = sorted(Databaze().soupisky)
                 from .pm import nacti_zkratky
                 r["zkratky"] = nacti_zkratky()
@@ -1275,9 +1296,25 @@ class Handler(BaseHTTPRequestHandler):
                                 sport=str(d.get("sport") or ""))
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
+                from . import historie_soupisek as HS
+                try:
+                    r["hid"] = HS.uloz(str(d.get("hid") or ""), tymy, d.get("info") if isinstance(d.get("info"), dict) else {},
+                                       s_funkci=bool(d.get("s_funkci", True)), sport=d.get("sport"), soubor=r.get("nazev"),
+                                       nahrano=bool(d.get("nahrat")), akce=r.get("akce"), zpusob=d.get("zpusob"),
+                                       puvodni_soubor=d.get("puvodni_soubor"))
+                except Exception as e:  # noqa: BLE001 – historie nesmí zkazit uložení soupisky
+                    from . import diagnostika as DG
+                    DG.zapis_vyjimku("historie soupisek", e)
                 if d.get("ukazat", True):
                     _ukaz_soubor(Path(r["soubor"]))
                 self._json(r)
+            elif u.path == "/api/zapis/historie_smaz":
+                from . import historie_soupisek as HS
+                try:
+                    HS.smaz(str(d.get("id", "")))
+                except ValueError as e:
+                    return self._json({"chyba": _(str(e))}, 400)
+                self._json({"ok": True})
             elif u.path == "/api/import_kody":
                 from .pm import import_kodu
                 vytvoreno = import_kodu(d.get("text", ""), d.get("nazev_souboru", "kódy"))

@@ -173,6 +173,46 @@ def extrahuj_slova(cesta):
     raise RuntimeError("Rozpoznání textu funguje jen na macOS.")
 
 
+def nahled_zapisu(cesta, max_px=1600):
+    """JPEG náhled zápisu (fotka i první stránka PDF) pro historii – aby šlo jména porovnat s originálem.
+    Když nejde udělat, vrátí None (historie se uloží i bez náhledu)."""
+    cesta = Path(cesta)
+    try:
+        if sys.platform == "darwin" and shutil.which("sips"):          # umí i HEIC a PDF
+            out = cesta.with_name(cesta.stem + "_nahled.jpg")
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "75", "-Z", str(max_px),
+                            str(cesta), "--out", str(out)], capture_output=True, timeout=60)
+            if out.exists():
+                b = out.read_bytes()
+                out.unlink(missing_ok=True)
+                if b:
+                    return b
+        import cv2
+        if cesta.suffix.lower() == ".pdf":
+            if not shutil.which("pdftoppm"):
+                return None
+            pref = cesta.with_name(cesta.stem + "_str")
+            subprocess.run(["pdftoppm", "-jpeg", "-f", "1", "-l", "1", "-scale-to", str(max_px), str(cesta), str(pref)],
+                           capture_output=True, timeout=60)
+            hotove = sorted(cesta.parent.glob(pref.name + "*.jpg"))
+            if not hotove:
+                return None
+            b = hotove[0].read_bytes()
+            for f in hotove:
+                f.unlink(missing_ok=True)
+            return b
+        img = cv2.imread(str(cesta))
+        if img is None:
+            return None
+        h, w = img.shape[:2]
+        k = max_px / max(h, w)
+        if k < 1:
+            img = cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA)
+        return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
+    except Exception:
+        return None
+
+
 # ------------------------------------------------------------------ 2) řádky
 def _radky(slova):
     """Slova do řádků i na mírně šikmé fotce: slovo navazuje na řádek, jehož poslední slovo je vlevo a ve stejné výšce."""

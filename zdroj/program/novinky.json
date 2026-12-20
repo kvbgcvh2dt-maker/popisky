@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.8",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu: nová Historie soupisek – každá uložená soupiska i s náhledem zápisu, soutěží a datem; Otevřít ji vrátí k úpravě a novému uložení pro Photo Mechanic.\n• Při kontrole je vedle tabulky náhled původního zápisu (kliknutím se zvětší), zápis jde na stránku i přetáhnout.",
+   "en": "• Roster from match sheet: new Roster history – every saved roster with a preview of the sheet, competition and date; Open brings it back for editing and saving for Photo Mechanic again.\n• While checking, the original sheet is shown next to the table (click to enlarge); you can also drag the sheet onto the page.",
+   "sk": "• Súpiska zo zápisu: nová História súpisiek – každá uložená súpiska aj s náhľadom zápisu; Otvoriť ju vráti na úpravu.\n• Pri kontrole je vedľa tabuľky náhľad pôvodného zápisu, zápis sa dá aj pretiahnuť.",
+   "hu": "• Keret jegyzőkönyvből: új Keretek előzményei – minden mentett keret a jegyzőkönyv előnézetével; a Megnyitás visszahozza szerkesztésre.\n• Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet, és a fájlt az oldalra is húzhatod."
+  }
+ },
+ {
   "verze": "2.0.7",
   "datum": "2026-12-20",
   "poznamky": {

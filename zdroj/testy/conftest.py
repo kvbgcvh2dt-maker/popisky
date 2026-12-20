@@ -21,7 +21,7 @@ from popisky import i18n  # noqa: E402
 @pytest.fixture(autouse=True)
 def cisto():
     for d in (N.TVARE, N.SOUPISKY, N.NAUCENE, N.MEZIPAMET, N.AKCE, N.HOTOVO, N.VSTUP,
-              N.DATABAZE / "kos", N.KOREN / "export", N.KOREN / "modely", N.KOREN / ".aktualizace",
+              N.DATABAZE / "kos", N.DATABAZE / "historie_soupisek", N.KOREN / "export", N.KOREN / "modely", N.KOREN / ".aktualizace",
               N.KOREN / "program_nova", N.KOREN / "Zálohy", N.KOREN / "Ke smazání"):
         if d.exists():
             shutil.rmtree(d)
@@ -41,10 +41,14 @@ def cisto():
     from popisky import server as _srv, kontrola as _K
     _srv.ULOHA.stop = True
     _srv._SMYCKA += 1          # sdílení na pozadí ze serveru tohoto testu skončí (nesmí sahat do dalších testů)
-    for _ in range(int(__import__('os').environ.get('CEKANI','1200'))):
-        if not (_srv.ULOHA.bezi or _srv.SYNC.bezi or _K.PREPOCET["bezi"]):
-            break
-        _t.sleep(0.1)
+    from popisky import historie_soupisek as _hs
+    shutil.rmtree(_hs.SLOZKA, ignore_errors=True)
+    for _kolo in range(2):     # dvakrát: vlákno, které se právě rozbíhalo, stihne nastavit SYNC.bezi
+        for _ in range(int(__import__('os').environ.get('CEKANI','1200'))):
+            if not (_srv.ULOHA.bezi or _srv.SYNC.bezi or _K.PREPOCET["bezi"]):
+                break
+            _t.sleep(0.1)
+        _t.sleep(0.05)
     _srv.ULOHA.stop = False
 
 

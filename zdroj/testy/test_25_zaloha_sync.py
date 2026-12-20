@@ -88,4 +88,7 @@ def test_interval_stahovani_15_minut(gh):
     r = Y.automaticky()
     assert not Y.je_cas() and not Y.v_pauze(), (r, Y.nacti_stav().get("chyba"))
     s = Y.nacti_stav(); s["posledni_pokus"] -= 16 * 60; Y._uloz_stav(s)
-    assert Y.je_cas()
+    import time, threading
+    st = Y.nacti_stav()
+    assert Y.je_cas(), (time.time() - st.get("posledni_pokus", 0), Y._POSUN, Y.v_pauze(), st.get("pauza_do"),
+                        Y.nastaveno(), [t.name for t in threading.enumerate()])

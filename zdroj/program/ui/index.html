@@ -120,6 +120,26 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .prog{height:8px;border-radius:99px;background:rgba(120,120,128,.2);overflow:hidden;margin:14px 0 6px}
 .prog b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5ac8fa,#0a84ff,#5e5ce6);transition:width .3s}
 .stats{display:flex;gap:18px;color:var(--text2);font-size:12px}
+.zp-novy{display:grid;grid-template-columns:minmax(280px,1.1fr) 1fr;gap:22px;align-items:stretch}
+@media (max-width:900px){.zp-novy{grid-template-columns:1fr}}
+.zp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:190px;padding:20px;border:1.5px dashed var(--edge2,rgba(120,130,150,.45));border-radius:16px;cursor:pointer;color:var(--text2);transition:background .15s,border-color .15s}
+.zp-drop:hover,.zp-drop.nad{background:rgba(10,132,255,.07);border-color:var(--accent)}
+.zp-drop svg{color:var(--accent);margin-bottom:2px}.zp-drop b{color:var(--text);font-size:15px}.zp-drop .btn{margin-top:8px}
+.zp-kroky{list-style:none;counter-reset:k;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.zp-kroky li{counter-increment:k;display:grid;grid-template-columns:30px 1fr;column-gap:10px;font-size:13px;color:var(--text2);line-height:1.45}
+.zp-kroky li::before{content:counter(k);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;background:var(--accent)}
+.zp-kroky li b{color:var(--text);font-size:13.5px}
+.zp-prace{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}
+.zp-prace:has(#zpOriginal:not([style*="none"])){grid-template-columns:minmax(0,1fr) minmax(300px,34%)}
+#zpOriginal{position:sticky;top:12px}
+@media (max-width:1180px){.zp-prace:has(#zpOriginal:not([style*="none"])){grid-template-columns:minmax(0,1fr)}#zpOriginal{position:static;order:-1}}
+#zpOrigImg{display:block;max-width:100%;max-height:calc(100vh - 140px);border-radius:10px;cursor:zoom-in;margin:0 auto}
+.zp-h{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}
+.zp-h:first-child{border-top:0}
+.zp-h .nh{width:64px;height:64px;border-radius:10px;object-fit:cover;background:rgba(127,127,127,.12);display:grid;place-items:center;color:var(--text3,#999)}
+.zp-h .t b{font-size:14px}.zp-h .t .hint{margin:2px 0 0}
+.zp-h .akc{display:flex;gap:6px;align-items:center}
+.zp-prazdna{display:flex;gap:14px;align-items:center;color:var(--text2);font-size:13px;padding:6px 0}
 .lista-ulozit{position:sticky;bottom:14px;z-index:5;width:max-content;margin-top:16px;padding:7px;gap:8px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--shadow)}
 .stats b{color:var(--text);font-size:15px;margin-right:3px}
 /* výsledky */
@@ -755,12 +775,22 @@ nav a .badge.on{display:block}
     <section class="page" id="p-zapis">
       <h1 data-t="zp_h"></h1>
       <p class="sub" data-t="zp_sub"></p>
-      <div class="card">
-        <div class="row"><label class="btn pri"><span data-t="zp_nahrat"></span><input type="file" id="zpSoubor" accept="image/*,.heic,.heif,.pdf,application/pdf" style="display:none" onchange="zpNahraj(this)"></label>
-          <span class="hint" id="zpStav"></span></div>
+      <div class="card" id="zpNovy">
+        <div class="zp-novy">
+          <label class="zp-drop" id="zpDrop"><input type="file" id="zpSoubor" accept="image/*,.heic,.heif,.pdf,application/pdf" style="display:none" onchange="zpNahraj(this)">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9 14 3-3 3 3"/></svg>
+            <b data-t="zp_drop_h"></b><span class="hint" data-t="zp_drop_s"></span>
+            <span class="btn pri" data-t="zp_nahrat"></span></label>
+          <ol class="zp-kroky"><li><b data-t="zp_k1_h"></b><span data-t="zp_k1"></span></li><li><b data-t="zp_k2_h"></b><span data-t="zp_k2"></span></li><li><b data-t="zp_k3_h"></b><span data-t="zp_k3"></span></li></ol>
+        </div>
+        <div class="row" style="margin-top:10px"><span class="hint" id="zpStav"></span></div>
         <p class="hint" style="margin-bottom:0" data-t="zp_hint"></p>
       </div>
-      <div id="zpTymy"></div>
+      <div class="zp-prace">
+        <div id="zpTymy"></div>
+        <div class="card" id="zpOriginal" style="display:none"><h3 data-t="zp_original_h"></h3>
+          <img id="zpOrigImg" alt="" onclick="zpZvetsi()" title=""><p class="hint" style="margin:6px 0 0;text-align:center" data-t="zp_zvetsit"></p></div>
+      </div>
       <div id="zpDalsi" style="display:none">
         <div class="card"><h3 data-t="zp_nahled"></h3>
           <label class="chk"><input type="checkbox" id="zpFunkce" checked onchange="zpNahled()"><span data-t="zp_funkce"></span></label>
@@ -778,6 +808,10 @@ nav a .badge.on{display:block}
           <button class="btn ghost" onclick="zpZrusit()" data-t="zp_zrusit" style="margin-right:auto"></button>
           <button class="btn" onclick="zpUloz(false)" data-t="zp_ulozit"></button>
           <button class="btn pri" onclick="zpUloz(true)" data-t="zp_ulozit_db"></button></div>
+      </div>
+      <div class="card" id="zpHistorieKarta"><h3 data-t="zp_hist_h"></h3>
+        <div class="row" id="zpHistNastroje" style="display:none;margin-bottom:6px"><input type="text" id="zpHistHledat" data-tp="zp_hist_hledat" oninput="zpHistKresli()" style="max-width:320px"></div>
+        <div id="zpHistorie"></div>
       </div>
     </section>
     <!-- NASTAVENÍ -->
@@ -1666,6 +1700,31 @@ hl_spravce:["správce", "administrator", "správca", "kezelő"],
 hl_ja:["Já", "Me", "Ja", "Én"],
 hl_uzavreno:["Hlášení je vyřešené a uzavřené. Když problém trvá, pošli nové hlášení.", "The report is solved and closed. If the problem persists, send a new report.", "Hlásenie je vyriešené. Ak problém trvá, pošli nové.", "A bejelentés lezárva. Ha a hiba megmaradt, küldj újat."],
 hl_odpoved_toast:["Správce odpověděl na tvoje hlášení – Nastavení → Moje hlášení.", "An administrator replied to your report – Settings → My reports.", "Správca odpovedal na tvoje hlásenie – Nastavenia → Moje hlásenia.", "A kezelő válaszolt a bejelentésedre – Beállítások → Bejelentéseim."],
+zp_drop_h:["Přetáhni sem zápis o utkání", "Drop the match sheet here", "Pretiahni sem zápis o stretnutí", "Húzd ide a jegyzőkönyvet"],
+zp_drop_s:["fotka z telefonu (JPG, HEIC, PNG) nebo PDF", "phone photo (JPG, HEIC, PNG) or PDF", "fotka z telefónu (JPG, HEIC, PNG) alebo PDF", "telefonos fotó (JPG, HEIC, PNG) vagy PDF"],
+zp_k1_h:["Nahraj zápis", "Upload the sheet", "Nahraj zápis", "Töltsd fel"],
+zp_k1:["Program přečte týmy, čísla dresů, jména i trenéry.", "The program reads teams, jersey numbers, names and coaches.", "Program prečíta tímy, čísla dresov, mená aj trénerov.", "A program kiolvassa a csapatokat, mezszámokat, neveket és edzőket."],
+zp_k2_h:["Zkontroluj tabulku", "Check the table", "Skontroluj tabuľku", "Ellenőrizd a táblázatot"],
+zp_k2:["Náhled zápisu máš vedle tabulky – co se přečetlo špatně, přepiš.", "The sheet preview sits next to the table – fix anything read wrong.", "Náhľad zápisu máš vedľa tabuľky – čo sa prečítalo zle, prepíš.", "A jegyzőkönyv előnézete a táblázat mellett van – javítsd, amit rosszul olvasott."],
+zp_k3_h:["Ulož pro Photo Mechanic", "Save for Photo Mechanic", "Ulož pre Photo Mechanic", "Mentés Photo Mechanichoz"],
+zp_k3:["Kódy (Code Replacements), soupiska do databáze a popisek zápasu jedním klikem. Vše zůstane v historii níže.", "Codes (Code Replacements), roster into the database and the match caption in one click. Everything stays in the history below.", "Kódy, súpiska do databázy a popis zápasu jedným klikom. Všetko zostane v histórii nižšie.", "Kódok, keret az adatbázisba és a meccs felirata egy kattintással. Minden megmarad az előzményekben."],
+zp_original_h:["Původní zápis", "Original sheet", "Pôvodný zápis", "Eredeti jegyzőkönyv"],
+zp_zvetsit:["Kliknutím zvětšíš", "Click to enlarge", "Kliknutím zväčšíš", "Kattints a nagyításhoz"],
+zp_hist_h:["Historie soupisek", "Roster history", "História súpisiek", "Keretek előzményei"],
+zp_hist_hledat:["Hledat tým, soutěž…", "Search team, competition…", "Hľadať tím, súťaž…", "Csapat, bajnokság keresése…"],
+zp_hist_prazdna:["Zatím tu nic není. Každá uložená soupiska se sem zapíše i s náhledem zápisu – můžeš ji kdykoli otevřít, upravit a znovu uložit pro Photo Mechanic.", "Nothing here yet. Every saved roster is listed here with a preview of the sheet – open, edit and save it for Photo Mechanic again any time.", "Zatiaľ tu nič nie je. Každá uložená súpiska sa sem zapíše aj s náhľadom zápisu – môžeš ju kedykoľvek otvoriť, upraviť a znova uložiť.", "Még üres. Minden mentett keret ide kerül a jegyzőkönyv előnézetével – bármikor megnyithatod, szerkesztheted és újra mentheted."],
+zp_hist_nic:["Nic neodpovídá hledání.", "Nothing matches.", "Nič nezodpovedá hľadaniu.", "Nincs találat."],
+zp_hist_lidi:["{n} lidí", "{n} people", "{n} ľudí", "{n} fő"],
+zp_hist_db:["v databázi", "in database", "v databáze", "adatbázisban"],
+zp_hist_popisek:["popisek", "caption", "popis", "felirat"],
+zp_hist_otevrit:["Otevřít", "Open", "Otvoriť", "Megnyitás"],
+zp_hist_smazat_q:["Smazat soupisku „{n}“ z historie? Kódy v Photo Mechanicu ani databáze se nezmění.", "Delete roster “{n}” from history? Codes in Photo Mechanic and the database stay unchanged.", "Zmazať súpisku „{n}“ z histórie? Kódy ani databáza sa nezmenia.", "Törlöd a(z) „{n}” keretet az előzményekből? A kódok és az adatbázis nem változnak."],
+zp_hist_smazano:["Smazáno z historie.", "Deleted from history.", "Zmazané z histórie.", "Törölve az előzményekből."],
+zp_hist_otevreno:["Otevřeno z historie – po úpravě ulož znovu, záznam se přepíše.", "Opened from history – save again after editing, the record is updated.", "Otvorené z histórie – po úprave ulož znova.", "Megnyitva az előzményekből – szerkesztés után mentsd újra."],
+zp_hist_upraveno:["upraveno {d}", "edited {d}", "upravené {d}", "szerkesztve {d}"],
+zp_rozpracovano:["Máš otevřenou jinou soupisku. Zahodit neuložené změny?", "Another roster is open. Discard unsaved changes?", "Máš otvorenú inú súpisku. Zahodiť neuložené zmeny?", "Másik keret van nyitva. Elveted a mentetlen változásokat?"],
+zp_kolo_n:["{n}. kolo", "round {n}", "{n}. kolo", "{n}. forduló"],
+zp_zavreno:["Zavřeno – soupiska zůstává v historii.", "Closed – the roster stays in history.", "Zatvorené – súpiska zostáva v histórii.", "Bezárva – a keret megmarad az előzményekben."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -1797,7 +1856,7 @@ let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, 
 function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
 function ukaz(p){document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"&&$("#kDetail").style.display==="none")nactiKontrolu();}
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"&&$("#kDetail").style.display==="none")nactiKontrolu();}
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")upravAkci();else ukaz(a.dataset.p)});
 
 // --- dialogy
@@ -2515,21 +2574,24 @@ function kresliMalo(){const box=$("#uMalo"); if(!UC||!box)return;
   const d=$("#uMaloDalsi"); if(d)d.onclick=()=>{U_MALO_LIMIT+=50;kresliMalo()};}
 
 // =================================================================== SOUPISKA ZE ZÁPISU
-let ZP=null;
-async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; $("#zpStav").textContent=t("zp_cteni");
+let ZP=null, ZP_HIST=[], ZP_ZMENA=false;
+async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; if(ZP&&ZP_ZMENA&&!(await potvrd(t("zp_rozpracovano"),"",t("koncept_zahodit"),"red")))return; $("#zpStav").textContent=t("zp_cteni");
   try{const f=await ctiSoubor(f0,false); const r=await api("/api/zapis/rozbor",{nazev_souboru:f.nazev,data:f.data}); if(!DB)await nactiDb();
     r.tymy.forEach(tm=>{tm.klub=(r.kluby.find(k=>bezDiakr(k)===bezDiakr(tm.nazev))||tm.nazev);
       const zk=(r.zkratky||{})[tm.klub]; if(zk){tm.lide.forEach(o=>{if(o.kod.startsWith(tm.predpona))o.kod=zk+o.kod.slice(tm.predpona.length)}); tm.predpona=zk}
       tm.lide.forEach(o=>{o.suf=o.kod.startsWith(tm.predpona)?o.kod.slice(tm.predpona.length):o.kod})});
     {const zn=r.tymy.map(tm=>(DB.kluby.find(k=>bezDiakr(k.nazev)===bezDiakr(tm.klub))||{}).sport).find(x=>x)||"";
      $("#zpSport").innerHTML=`<option value="">${t("bez_sportu")}</option>`+SPORTY().filter(x=>x.typ==="tym").map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===zn?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("");}
-    ZP=r; $("#zpStav").textContent=t("zp_precteno",{z:r.zpusob,n:r.tymy.reduce((a,tm)=>a+tm.lide.length,0)});
+    ZP=r; ZP_ZMENA=false; $("#zpStav").textContent=t("zp_precteno",{z:r.zpusob,n:r.tymy.reduce((a,tm)=>a+tm.lide.length,0)});
+    $("#zpFunkce").checked=true; $("#zpAkce").checked=true; $("#zpAkceBox").style.display="";
     const i=r.info||{}, A=(r.tymy[0]||{}).klub||"", B=(r.tymy[1]||{}).klub||"";
     $("#zpAkceNazev").value=[A,B].filter(Boolean).join(" - ");
     $("#zpAkceText").value=zobrazZnacky(`${i.kolo?`Zápas ${i.kolo}. kola `:"Zápas "}${i.soutez?i.soutez+": ":""}${[A,B].filter(Boolean).join(" - ")}, %DATUM%, %MESTO%. %JMENA%`);
     $("#zpAkceMesto").value=((i.misto||"").split(",").map(x=>x.trim()).filter(x=>/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+$/.test(x)).pop())||"";
     zpKresli()}catch(e){$("#zpStav").textContent=e.message;toast(e.message)}}
-function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display="";
+function zpOriginal(){const o=$("#zpOriginal"); if(ZP&&ZP.nahled&&ZP.hid){o.style.display=""; $("#zpOrigImg").src="/api/zapis/historie/nahled?v=1400&id="+ZP.hid+"&r="+Date.now(); } else o.style.display="none"}
+function zpZvetsi(){if(ZP&&ZP.hid)dialog(`<img src="/api/zapis/historie/nahled?v=2400&id=${esc(ZP.hid)}" style="display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px">`,["|",{t:t("zavrit"),cls:"pri",v:true}])}
+function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display=""; zpOriginal();
   $("#zpTymy").innerHTML=ZP.tymy.map((tm,ti)=>`<div class="card"><h3>${t("zp_tym")} ${tm.tym==="A"?"A":"B"}: ${esc(tm.nazev)}</h3>
     <div style="display:grid;grid-template-columns:2fr 110px 2fr;gap:12px"><div><label class="f">${t("zp_klub")}</label><input type="text" list="zpKluby" data-ti="${ti}" data-k="klub" value="${esc(tm.klub)}"></div>
       <div><label class="f">${t("zp_zkratka")}</label><input type="text" data-ti="${ti}" data-k="predpona" value="${esc(tm.predpona)}" maxlength="4"></div>
@@ -2553,23 +2615,60 @@ function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display="";
       else if(k==="kod"){const v=inp.value.trim(); o.suf=v.startsWith(tm.predpona)?v.slice(tm.predpona.length):v}
       else if(k==="cislo"){o.cislo=inp.value.trim(); if(/^\d+$/.test(o.cislo)){o.suf=o.cislo; box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-oi="${inp.dataset.oi}"][data-k="kod"]`).value=tm.predpona+o.suf}}
       else o[k]=inp.value}
-    zpNahled()});
+    ZP_ZMENA=true; zpNahled()});
   box.querySelectorAll("[data-vse]").forEach(c=>c.onchange=()=>{ZP.tymy[+c.dataset.vse].lide.forEach(o=>o.zahrnout=c.checked);zpKresli()});
   box.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{const [ti,oi]=b.dataset.swap.split(":").map(Number), o=ZP.tymy[ti].lide[oi], w=o.jmeno.trim().split(/\s+/);
     if(w.length>1)o.jmeno=[w[w.length-1],...w.slice(0,-1)].join(" "); zpKresli()});
   box.querySelectorAll("[data-pridat]").forEach(b=>b.onclick=()=>{ZP.tymy[+b.dataset.pridat].lide.push({cislo:"",jmeno:"",post:"",suf:"",zahrnout:true});zpKresli()});
   zpNahled()}
-function zpData(){return ZP.tymy.map(tm=>({klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
+function zpData(){return ZP.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
   lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout}))}))}
 function zpStejne(){const p=ZP.tymy.map(tm=>(tm.predpona||"").toUpperCase()).filter(Boolean); return p.find((x,i)=>p.indexOf(x)!==i)}
 function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne();
   $("#zpVarovani").style.display=st?"":"none"; if(st)$("#zpVarovani").textContent=t("zp_stejne",{p:st});
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-function zpZrusit(){ZP=null; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t("zp_zruseno"))}
+function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 async function zpUloz(nahrat){if(!ZP)return; const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
   try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
+      hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
+    if(r.hid)ZP.hid=r.hid; ZP_ZMENA=false; zpHistorie();
     toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); if(nahrat){await nactiStav(r.akce||$("#selAkce").value); nactiDb()}}catch(e){toast(e.message)}}
+
+async function zpHistorie(){try{ZP_HIST=(await api("/api/zapis/historie")).historie||[]}catch(e){ZP_HIST=[]} zpHistKresli()}
+function zpHistKresli(){const box=$("#zpHistorie"); if(!box)return; $("#zpHistNastroje").style.display=ZP_HIST.length>6?"":"none";
+  if(!ZP_HIST.length){box.innerHTML=`<div class="zp-prazdna"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>${t("zp_hist_prazdna")}</span></div>`;return}
+  const q=bezDiakr($("#zpHistHledat").value||"").trim();
+  const sez=ZP_HIST.filter(h=>!q||bezDiakr([h.nazev,(h.info||{}).soutez,h.sport,h.akce,(h.info||{}).datum].join(" ")).includes(q));
+  const d=x=>x?new Date(x).toLocaleDateString(LANG,{day:"numeric",month:"numeric",year:"numeric"}):"";
+  box.innerHTML=sez.length?sez.map(h=>{const i=h.info||{};
+    const radek2=[i.soutez,i.kolo?t_raw("zp_kolo_n").replace("{n}",i.kolo):"",i.datum,h.sport?skupinaNazev(h.sport):""].filter(Boolean).map(esc).join(" · ");
+    return `<div class="zp-h">${h.nahled?`<img class="nh" loading="lazy" src="/api/zapis/historie/nahled?v=160&id=${esc(h.id)}" alt="">`:`<div class="nh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>`}
+      <div class="t"><b>${esc(h.nazev||h.puvodni_soubor||"—")}</b>${radek2?`<p class="hint">${radek2}</p>`:""}
+        <p class="hint">${t("zp_hist_lidi",{n:h.lidi})} · ${esc(t_raw("zp_hist_upraveno").replace("{d}",d(h.upraveno)))}
+          ${h.nahrano?` <span class="tag g">${t("zp_hist_db")}</span>`:""}${h.akce?` <span class="tag">${t("zp_hist_popisek")}: ${esc(h.akce)}</span>`:""}</p></div>
+      <div class="akc"><button class="btn sm" data-o="${esc(h.id)}">${t("zp_hist_otevrit")}</button><button class="btn sm ghost dng" data-s="${esc(h.id)}">${t("smazat")}</button></div></div>`}).join(""):`<p class="hint">${t("zp_hist_nic")}</p>`;
+  box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>zpOtevri(b.dataset.o));
+  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{const h=ZP_HIST.find(x=>x.id===b.dataset.s);
+    if(!(await potvrd(t_raw("zp_hist_smazat_q").replace("{n}",h.nazev||""),"",t("smazat"),"red")))return;
+    try{await api("/api/zapis/historie_smaz",{id:h.id}); if(ZP&&ZP.hid===h.id)ZP.hid=""; toast(t("zp_hist_smazano")); zpHistorie()}catch(e){toast(e.message)}});}
+async function zpOtevri(id){if(ZP&&ZP_ZMENA&&!(await potvrd(t("zp_rozpracovano"),"",t("koncept_zahodit"),"red")))return;
+  try{const z=await api("/api/zapis/historie/detail?id="+encodeURIComponent(id)); if(!DB)await nactiDb();
+    const tymy=z.tymy.map(tm=>({tym:tm.tym||"A",nazev:tm.nazev||tm.klub,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
+      lide:tm.lide.map(o=>({cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout,kod:o.kod,suf:o.kod.startsWith(tm.predpona)?o.kod.slice(tm.predpona.length):o.kod}))}));
+    ZP={tymy,info:z.info||{},hid:z.id,nahled:z.nahled,zpusob:z.zpusob,puvodni_soubor:z.puvodni_soubor,kluby:DB.kluby.map(k=>k.nazev),zkratky:{}}; ZP_ZMENA=false;
+    $("#zpSport").innerHTML=`<option value="">${t("bez_sportu")}</option>`+SPORTY().filter(x=>x.typ==="tym").map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===z.sport?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("");
+    $("#zpFunkce").checked=z.s_funkci!==false;
+    const A=(tymy[0]||{}).klub||"", B=(tymy[1]||{}).klub||"", i=z.info||{};
+    $("#zpAkce").checked=!z.akce; $("#zpAkceBox").style.display=z.akce?"none":"";
+    $("#zpAkceNazev").value=z.akce||[A,B].filter(Boolean).join(" - ");
+    $("#zpAkceText").value=zobrazZnacky(`${i.kolo?`Zápas ${i.kolo}. kola `:"Zápas "}${i.soutez?i.soutez+": ":""}${[A,B].filter(Boolean).join(" - ")}, %DATUM%, %MESTO%. %JMENA%`);
+    $("#zpStav").textContent=t("zp_hist_otevreno"); zpKresli();
+    $("#zpTymy").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message)}}
+(()=>{const dz=$("#zpDrop"); if(!dz)return;
+  ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("nad")}));
+  ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("nad")}));
+  dz.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)zpNahraj({files:[f],value:""})});})();
 
 // =================================================================== NASTAVENÍ: aktualizace a modely
 let AKT=null;

@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.7",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.7.zip",
-  "sha256": "356c2d842592c7edc75df54aad3c21337ee944348c1dbc5f078ceaa687e08ae6",
-  "velikost": 568419,
+  "verze": "2.0.8",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.8.zip",
+  "sha256": "725c59c2c2a71fc439d2d7139bb0efb77b9e00f0942ea8b4c26c9b3ea2b50c9a",
+  "velikost": 576596,
   "poznamky": {
-   "cs": "• Vzhled: tlačítka vedle polí a výběrů mají stejnou výšku, přepínač jazyků má písmena na středu, akce v tabulce klubů jsou jednotné, prázdný výběr skupin u sdílených osob je opravený.\n• Upravit popisek: Uložit popisek a Zpět jsou stále po ruce dole, i u dlouhého formuláře.\n• Nastavení začíná tvými údaji; Nahlásit problém je níž, O aplikaci na konci. Když ti správce odpoví, Nastavení tě rovnou posune na Moje hlášení.",
-   "en": "• Look: buttons next to fields and selects have the same height, the language switch is centred, club table actions are consistent, the empty group select for shared people is fixed.\n• Edit caption: Save caption and Back stay at hand at the bottom, even on the long form.\n• Settings starts with your details; Report a problem is lower, About at the end. When an administrator replies, Settings scrolls straight to My reports.",
-   "sk": "• Vzhľad: tlačidlá vedľa polí majú rovnakú výšku, prepínač jazykov je na strede, akcie v tabuľke klubov sú jednotné.\n• Upraviť popis: Uložiť popis a Späť sú stále dole po ruke.\n• Nastavenia začínajú tvojimi údajmi; Nahlásiť problém je nižšie.",
-   "hu": "• Megjelenés: a mezők melletti gombok azonos magasságúak, a nyelvváltó középre igazított, a klubtáblázat műveletei egységesek.\n• Képaláírás szerkesztése: a Mentés és a Vissza mindig kéznél van alul.\n• A Beállítások a saját adataiddal kezdődik; a Hiba bejelentése lejjebb került."
+   "cs": "• Soupiska ze zápisu: nová Historie soupisek – každá uložená soupiska i s náhledem zápisu, soutěží a datem; Otevřít ji vrátí k úpravě a novému uložení pro Photo Mechanic.\n• Při kontrole je vedle tabulky náhled původního zápisu (kliknutím se zvětší), zápis jde na stránku i přetáhnout.",
+   "en": "• Roster from match sheet: new Roster history – every saved roster with a preview of the sheet, competition and date; Open brings it back for editing and saving for Photo Mechanic again.\n• While checking, the original sheet is shown next to the table (click to enlarge); you can also drag the sheet onto the page.",
+   "sk": "• Súpiska zo zápisu: nová História súpisiek – každá uložená súpiska aj s náhľadom zápisu; Otvoriť ju vráti na úpravu.\n• Pri kontrole je vedľa tabuľky náhľad pôvodného zápisu, zápis sa dá aj pretiahnuť.",
+   "hu": "• Keret jegyzőkönyvből: új Keretek előzményei – minden mentett keret a jegyzőkönyv előnézetével; a Megnyitás visszahozza szerkesztésre.\n• Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet, és a fájlt az oldalra is húzhatod."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.8",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu: nová Historie soupisek – každá uložená soupiska i s náhledem zápisu, soutěží a datem; Otevřít ji vrátí k úpravě a novému uložení pro Photo Mechanic.\n• Při kontrole je vedle tabulky náhled původního zápisu (kliknutím se zvětší), zápis jde na stránku i přetáhnout.",
+    "en": "• Roster from match sheet: new Roster history – every saved roster with a preview of the sheet, competition and date; Open brings it back for editing and saving for Photo Mechanic again.\n• While checking, the original sheet is shown next to the table (click to enlarge); you can also drag the sheet onto the page.",
+    "sk": "• Súpiska zo zápisu: nová História súpisiek – každá uložená súpiska aj s náhľadom zápisu; Otvoriť ju vráti na úpravu.\n• Pri kontrole je vedľa tabuľky náhľad pôvodného zápisu, zápis sa dá aj pretiahnuť.",
+    "hu": "• Keret jegyzőkönyvből: új Keretek előzményei – minden mentett keret a jegyzőkönyv előnézetével; a Megnyitás visszahozza szerkesztésre.\n• Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet, és a fájlt az oldalra is húzhatod."
+   }
+  },
   {
    "verze": "2.0.7",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Zabezpečenie: kľúč k zdieľaniu v Kľúčenke macOS, ochrana proti zip bombám a obrovským obrázkom, spracujú sa len skutočné JPEGy, súkromné priečinky len pre tvoj účet, adresa aktualizácií len https.\n• Odolnosť: všetky rozhrania otestované škodlivými dátami.\n• Prázdny súbor sa preskočí a spracuje neskôr.",
     "hu": "• Biztonság: a megosztási token a macOS Kulcskarikában, védelem zip-bombák és óriási képek ellen, csak valódi JPEG-ek, privát mappák csak a te fiókodnak, frissítési cím csak https.\n• Ellenállóság: minden felület rosszindulatú adatokkal tesztelve.\n• Az üres fájl kimarad, és később dolgozódik fel."
    }
-  },
-  {
-   "verze": "1.3.2",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Sdílená databáze se synchronizuje při každém spuštění, každých 15 minut, do minuty po tvé změně a při zavření aplikace.\n• Vlevo dole „☁️ Synchronizováno…“ – kliknutím synchronizuješ hned.\n• Záloha databáze jedním tlačítkem, automatická denní záloha a obnova ze zálohy (Databáze → Sdílení).",
-    "en": "• The shared database syncs at every start, every 15 minutes, within a minute of your change and when the app closes.\n• Bottom left “☁️ Synced…” – click to sync immediately.\n• One-click database backup, automatic daily backup and restore (Database → Sharing).",
-    "sk": "• Zdieľaná databáza sa synchronizuje pri každom spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení.\n• Vľavo dole „☁️ Synchronizované…“ – klikom synchronizuješ hneď.\n• Záloha databázy jedným tlačidlom, automatická denná záloha a obnova.",
-    "hu": "• A közös adatbázis szinkronizál indításkor, 15 percenként, a változás után egy percen belül és bezáráskor.\n• Bal lent „☁️ Szinkronizálva…” – kattintásra azonnal szinkronizál.\n• Adatbázis mentése egy gombbal, napi automatikus mentés és visszaállítás."
-   }
   }
  ],
- "podpis": "DzlJJkOlD1kku90fv4ZHoljkBn35P+CZwQM/H2rSh+VqeDtxjYZxNoj7tiwhROHywOGUby/BZ5RuShc8wJLjAg=="
+ "podpis": "FZicSg8OYGagW4hntkzEKlda239mIARe8ECch21rjVrxgskQ4vi9NAykoTpcQHqT/xdDJhM4oI82zUoyeKeXBw=="
 }

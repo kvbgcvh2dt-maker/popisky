@@ -272,6 +272,8 @@ Položka **Soupiska ze zápisu** v bočním panelu. Hodí se, když na zápas p�
 
 Dva týmy v jednom zápase musí mít **různá písmena** kódu (jinak by se v Photo Mechanicu kódy přepisovaly) – program na to upozorní. Různé kluby z různých zápasů stejné písmeno mít můžou, v databázi se nesmíchají.
 
+**Náhled a historie.** Při kontrole máš vedle tabulky náhled původního zápisu (kliknutím ho zvětšíš). Zápis můžeš na stránku i jen přetáhnout. Každá uložená soupiska se zapíše do **Historie soupisek** dole na stránce i s náhledem, soutěží, kolem a datem – *Otevřít* ji vrátí do tabulky, upravíš ji a uložíš znovu (záznam se přepíše). *Smazat* ji odebere jen z historie; kódy v Photo Mechanicu ani databáze se nezmění. Historie je jen u tebe a zálohuje se spolu s databází.
+
 ---
 
 ## 10. Sdílení s kolegy, záloha

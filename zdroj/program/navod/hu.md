@@ -272,6 +272,8 @@ Az oldalsáv **Keret jegyzőkönyvből** pontja. Akkor hasznos, ha olyan csapat 
 
 Egy meccs két csapatának **különböző kódbetűje** kell legyen (különben a Photo Mechanicben a kódok felülírnák egymást) – a program figyelmeztet. Különböző meccsek különböző klubjainak lehet azonos betűje, az adatbázisban nem keverednek.
 
+**Előnézet és előzmények.** Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet (kattintással nagyítható). A jegyzőkönyvet egyszerűen az oldalra is húzhatod. Minden mentett keret a lap alján lévő **Keretek előzményei** közé kerül előnézettel, bajnoksággal, fordulóval és dátummal – a *Megnyitás* visszateszi a táblázatba, szerkesztheted és újra mentheted. A *Törlés* csak az előzményekből veszi ki; a kódok és az adatbázis nem változnak. Az előzmények csak nálad vannak, és az adatbázissal együtt mentődnek.
+
 ---
 
 ## 10. Megosztás a kollégákkal, mentés
