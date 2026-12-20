@@ -120,6 +120,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .prog{height:8px;border-radius:99px;background:rgba(120,120,128,.2);overflow:hidden;margin:14px 0 6px}
 .prog b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5ac8fa,#0a84ff,#5e5ce6);transition:width .3s}
 .stats{display:flex;gap:18px;color:var(--text2);font-size:12px}
+.lista-ulozit{position:sticky;bottom:14px;z-index:5;width:max-content;margin-top:16px;padding:7px;gap:8px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--shadow)}
 .stats b{color:var(--text);font-size:15px;margin-right:3px}
 /* výsledky */
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
@@ -197,7 +198,7 @@ th.raz{cursor:default;user-select:none;white-space:nowrap}th.raz:hover{color:var
 .u-karta{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .u-tvare{display:flex;gap:6px}.u-tvare img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--hover)}
 .u-karta input{flex:1;min-width:0}
-.statbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.statbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .stat{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .stat b{font-size:22px;letter-spacing:-.3px}.stat span{color:var(--text2);font-size:12px}
 .sloupce{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
@@ -227,7 +228,7 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .hint code{font:11.5px ui-monospace,Menlo,monospace;background:var(--field);padding:1px 6px;border-radius:6px}
 /* --- doplňky: správa databáze, dialogy, jazyk --- */
 .lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(120,120,128,.16);margin-bottom:8px}
-.lang a{flex:1;text-align:center;padding:4px 0;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--text2);cursor:default}
+.lang a{flex:1;justify-content:center;text-align:center;padding:4px 0;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--text2);cursor:default}
 .lang a.on{background:var(--glass-strong);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .toolbar input[type=text]{width:200px}
@@ -332,6 +333,8 @@ input[type=number]{-moz-appearance:textfield}
 .nav-bottom{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .nav-bottom .lang{flex:1;margin:0}
 .lang.vz a{display:grid;place-items:center;padding:5px 0}
+/* tlačítko ve stejné řadě jako pole nebo výběr: stejná výška, text uprostřed */
+:has(> select, > input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range])) > .btn:not(.ikona){min-height:37px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .qbtn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--accent);
   background:var(--glass-strong);border:1px solid var(--edge);cursor:default;flex:none}
 nav a .badge{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
@@ -562,7 +565,7 @@ nav a .badge.on{display:block}
         </div>
         <p class="hint" style="margin-bottom:0" data-t="pm_hint"></p>
       </div>
-      <div class="row"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
+      <div class="row lista-ulozit"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
         <button class="btn" onclick="ukaz('popsat')" data-t="zpet"></button></div>
     </section>
 
@@ -781,15 +784,26 @@ nav a .badge.on{display:block}
     <section class="page" id="p-nastaveni">
       <h1 data-t="nav_nastaveni"></h1>
       <p class="sub" id="verzeInfo"></p>
-      <div class="card" id="kartaDiag">
-        <h3 data-t="diag_h"></h3>
-        <p class="hint" style="margin-top:0" data-t="diag_hint"></p>
-        <label class="f" data-t="hl_popis"></label>
-        <textarea id="hlPopis" rows="3" data-tp="hl_popis_ph"></textarea>
-        <label class="chk" style="margin-top:8px"><input type="checkbox" id="diagFotky" checked><span data-t="diag_fotky"></span></label>
-        <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button class="btn pri" id="btnHlaseni" onclick="odeslatHlaseni()" data-t="hl_odeslat"></button>
-          <button class="btn" id="btnDiag" onclick="exportDiag()" data-t="diag_btn"></button><span class="hint" id="diagStav"></span></div>
-        <div id="mojeHlaseniBox" style="display:none;margin-top:16px;border-top:1px solid var(--edge);padding-top:12px"><h3 style="margin-top:0" data-t="hl_moje_h"></h3><div id="mojeHlaseni"></div></div>
+      <div class="card">
+        <h3 data-t="h_moje" id="kartaMoje"></h3>
+        <p class="hint" style="margin-top:0" data-t="moje_hint"></p>
+        <div class="grid2" style="gap:0 14px;grid-template-columns:1fr 1fr 1fr">
+          <div><label class="f" data-t="f_autor"></label><input type="text" id="mAutor" onchange="ulozMoje('MOJE_AUTOR',this.value)" data-tp="ph_autor"></div>
+          <div><label class="f" data-t="f_prava"></label><input type="text" id="mPrava" onchange="ulozMoje('MOJE_PRAVA',this.value)" data-tp="ph_autor"></div>
+          <div><label class="f" data-t="f_zdroj"></label><input type="text" id="mZdroj" onchange="ulozMoje('MOJE_ZDROJ',this.value)" data-tp="ph_zdroj"></div>
+        </div>
+        <label class="f" data-t="jp_lbl"></label>
+        <select id="mJazykPopisku" style="width:auto;min-width:180px" onchange="ulozJazykPopisku(this.value)"><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English</option><option value="hu">Magyar</option></select>
+        <p class="hint" style="margin:4px 0 0" data-t="jp_hint"></p>
+        <h3 style="margin-top:18px" data-t="h_muj_popisek"></h3>
+        <p class="hint" style="margin-top:0" data-t="muj_popisek_hint"></p>
+        <div class="log" id="mujPopisekNahled" style="white-space:pre-wrap;min-height:0"></div>
+        <div class="hint" id="mujPopisekStav" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn pri" onclick="$('#fileMuj').click()" data-t="btn_muj_popisek"></button>
+          <input type="file" id="fileMuj" accept=".xmp,.XMP,.jpg,.jpeg" style="display:none" onchange="nahrajMujPopisek(this)">
+          <button class="btn ghost" id="btnMujObnovit" onclick="obnovMujPopisek()" data-t="btn_muj_obnovit"></button>
+        </div>
       </div>
       <div class="grid2">
         <div class="card" id="kartaAkt">
@@ -812,24 +826,35 @@ nav a .badge.on{display:block}
         </div>
       </div>
       <div class="card">
-        <h3 data-t="h_moje" id="kartaMoje"></h3>
-        <p class="hint" style="margin-top:0" data-t="moje_hint"></p>
-        <div class="grid2" style="gap:0 14px;grid-template-columns:1fr 1fr 1fr">
-          <div><label class="f" data-t="f_autor"></label><input type="text" id="mAutor" onchange="ulozMoje('MOJE_AUTOR',this.value)" data-tp="ph_autor"></div>
-          <div><label class="f" data-t="f_prava"></label><input type="text" id="mPrava" onchange="ulozMoje('MOJE_PRAVA',this.value)" data-tp="ph_autor"></div>
-          <div><label class="f" data-t="f_zdroj"></label><input type="text" id="mZdroj" onchange="ulozMoje('MOJE_ZDROJ',this.value)" data-tp="ph_zdroj"></div>
-        </div>
-        <label class="f" data-t="jp_lbl"></label>
-        <select id="mJazykPopisku" style="width:auto;min-width:180px" onchange="ulozJazykPopisku(this.value)"><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English</option><option value="hu">Magyar</option></select>
-        <p class="hint" style="margin:4px 0 0" data-t="jp_hint"></p>
-        <h3 style="margin-top:18px" data-t="h_muj_popisek"></h3>
-        <p class="hint" style="margin-top:0" data-t="muj_popisek_hint"></p>
-        <div class="log" id="mujPopisekNahled" style="white-space:pre-wrap;min-height:0"></div>
-        <div class="hint" id="mujPopisekStav" style="margin-top:6px"></div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn pri" onclick="$('#fileMuj').click()" data-t="btn_muj_popisek"></button>
-          <input type="file" id="fileMuj" accept=".xmp,.XMP,.jpg,.jpeg" style="display:none" onchange="nahrajMujPopisek(this)">
-          <button class="btn ghost" id="btnMujObnovit" onclick="obnovMujPopisek()" data-t="btn_muj_obnovit"></button>
+        <h3 data-t="h_pruvodce"></h3>
+        <p class="hint" style="margin-top:0" data-t="pruvodce_hint"></p>
+        <button class="btn" onclick="pruvodce()" data-t="pruvodce_btn"></button>
+        <button class="btn" onclick="ukazNovinky(true)" data-t="btn_novinky"></button>
+        <button class="btn" onclick="ukazNavod()" data-t="btn_navod"></button>
+      </div>
+      <div class="grid2">
+        <div class="card" id="kartaRole"><h3 data-t="sp_role_h"></h3><div id="spRole"></div></div>
+        <div class="card" id="kartaMisto"><h3 data-t="h_misto"></h3><p class="hint" style="margin-top:0" data-t="misto_hint"></p>
+          <div id="mistoSeznam"></div>
+          <div class="row" style="margin-top:10px"><button class="btn sm" onclick="uvolnitMisto()" data-t="btn_uvolnit"></button>
+            <button class="btn sm ghost" onclick="otevri('zalohy')" data-t="otevrit_zalohy"></button></div></div>
+      </div>
+      <div class="card" id="kartaDiag">
+        <h3 data-t="diag_h"></h3>
+        <p class="hint" style="margin-top:0" data-t="diag_hint"></p>
+        <label class="f" data-t="hl_popis"></label>
+        <textarea id="hlPopis" rows="3" data-tp="hl_popis_ph"></textarea>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="diagFotky" checked><span data-t="diag_fotky"></span></label>
+        <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button class="btn pri" id="btnHlaseni" onclick="odeslatHlaseni()" data-t="hl_odeslat"></button>
+          <button class="btn" id="btnDiag" onclick="exportDiag()" data-t="diag_btn"></button><span class="hint" id="diagStav"></span></div>
+        <div id="mojeHlaseniBox" style="display:none;margin-top:16px;border-top:1px solid var(--edge);padding-top:12px"><h3 style="margin-top:0" data-t="hl_moje_h"></h3><div id="mojeHlaseni"></div></div>
+      </div>
+      <div class="card">
+        <h3 data-t="h_program"></h3>
+        <p class="hint" style="margin-top:0" data-t="program_hint"></p>
+        <div class="row">
+          <button class="btn" onclick="restartovat()" data-t="btn_restart"></button>
+          <button class="btn ghost dng" onclick="vychoziNastaveni()" data-t="btn_vychozi"></button>
         </div>
       </div>
       <div class="card" id="kartaOApp">
@@ -844,28 +869,6 @@ nav a .badge.on{display:block}
             <p class="hint" style="margin:6px 0 0;font-size:11px" data-t="oapp_licence"></p>
           </div>
           <button class="btn pri" onclick="kontakt()" data-t="oapp_napsat"></button>
-        </div>
-      </div>
-      <div class="card">
-        <h3 data-t="h_pruvodce"></h3>
-        <p class="hint" style="margin-top:0" data-t="pruvodce_hint"></p>
-        <button class="btn" onclick="pruvodce()" data-t="pruvodce_btn"></button>
-        <button class="btn" onclick="ukazNovinky(true)" data-t="btn_novinky"></button>
-        <button class="btn" onclick="ukazNavod()" data-t="btn_navod"></button>
-      </div>
-      <div class="grid2">
-        <div class="card" id="kartaRole"><h3 data-t="sp_role_h"></h3><div id="spRole"></div></div>
-        <div class="card" id="kartaMisto"><h3 data-t="h_misto"></h3><p class="hint" style="margin-top:0" data-t="misto_hint"></p>
-          <div id="mistoSeznam"></div>
-          <div class="row" style="margin-top:10px"><button class="btn sm" onclick="uvolnitMisto()" data-t="btn_uvolnit"></button>
-            <button class="btn sm ghost" onclick="otevri('zalohy')" data-t="otevrit_zalohy"></button></div></div>
-      </div>
-      <div class="card">
-        <h3 data-t="h_program"></h3>
-        <p class="hint" style="margin-top:0" data-t="program_hint"></p>
-        <div class="row">
-          <button class="btn" onclick="restartovat()" data-t="btn_restart"></button>
-          <button class="btn ghost dng" onclick="vychoziNastaveni()" data-t="btn_vychozi"></button>
         </div>
       </div>
     </section>
@@ -1611,7 +1614,7 @@ pr_q_vratit:["Vrátit přestup? Hráč se u všech vrátí do původního klubu.
 prestup_hint:["Přestup: vyber nový klub. Číslo dresu zůstane, pokud nezadáš nové. Přestup se projeví u všech kolegů a kód z Photo Mechanicu se změní na kód nového klubu.", "Transfer: choose a new club. The jersey number stays unless you enter a new one. The transfer applies for all colleagues and the Photo Mechanic code changes to the new club's code.", "Prestup: vyber nový klub. Číslo dresu zostane, ak nezadáš nové. Prestup sa prejaví u všetkých kolegov.", "Átigazolás: válaszd ki az új klubot. A mezszám megmarad, ha nem adsz meg újat. Mindenkinél érvényes lesz."],
 publikum_od:["Publikum: od", "Crowd: from", "Publikum: od", "Közönség:"],
 publikum_lidi:["lidí na fotce", "people in the photo", "ľudí na fotke", "embertől a képen"],
-publikum_s:["Fotka s tolika lidmi (fanoušci, sál) se zpracuje rychle: nečtou se dresy, neznámí lidé se nehlásí a nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. 0 = vypnuto.", "A photo with this many people (fans, audience) is processed quickly: no jersey reading, unknown people are not reported and it doesn't go to Review. Only a prominent person in the foreground the app recognises for sure gets a name. 0 = off.", "Fotka s toľkými ľuďmi sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a nejde do Kontroly. 0 = vypnuté.", "Ennyi emberrel a fotó gyorsan feldolgozódik: nincs mezolvasás, ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. 0 = kikapcsolva."],
+publikum_s:["Fotka s tolika lidmi (fanoušci, sál) se zpracuje rychle: nečtou se dresy, neznámí lidé se nehlásí a nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. Hráč nebo řečník výrazně větší než lidé vzadu (před plnou tribunou) se popisuje normálně. 0 = vypnuto.", "A photo with this many people (fans, audience) is processed quickly: no jersey reading, unknown people are not reported and it doesn't go to Review. Only a prominent person in the foreground recognised with certainty gets a name. A player or speaker much larger than the people behind (in front of full stands) is captioned normally. 0 = off.", "Fotka s toľkými ľuďmi (fanúšikovia, sála) sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a nejde do Kontroly. Meno dostane len výrazný človek v popredí, ktorého program spozná isto. Hráč alebo rečník výrazne väčší než ľudia vzadu sa popisuje normálne. 0 = vypnuté.", "Ennyi emberrel készült fotó (szurkolók, közönség) gyorsan feldolgozódik: nincs mezszám-olvasás, az ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. Csak a biztosan felismert, előtérben lévő személy kap nevet. A hátul állóknál jóval nagyobb játékos vagy szónok normálisan feliratozódik. 0 = ki."],
 b_publikum:["PUBLIKUM", "CROWD", "PUBLIKUM", "KÖZÖNSÉG"],
 kf_kon:["Ke kontrole ({n})", "To review ({n})", "Na kontrolu ({n})", "Ellenőrizendő ({n})"],
 kf_ok:["V pořádku ({n})", "OK ({n})", "V poriadku ({n})", "Rendben ({n})"],
@@ -1625,7 +1628,7 @@ hl_odeslano:["Odesláno – správce hlášení uvidí v Editaci databáze. Dík
 hl_bez_sdileni:["Sdílení není nastavené – diagnostika {n} je uložená a ukázaná ve Finderu. Pošli ji e-mailem na info@lukaskabon.cz.", "Sharing isn't set up – diagnostics {n} is saved and shown in Finder. Send it by e-mail to info@lukaskabon.cz.", "Zdieľanie nie je nastavené – diagnostika {n} je uložená vo Finderi. Pošli ju e-mailom na info@lukaskabon.cz.", "A megosztás nincs beállítva – a(z) {n} diagnosztika a Finderben van. Küldd el e-mailben: info@lukaskabon.cz."],
 hl_odkaz:["Nahlásit problém", "Report a problem", "Nahlásiť problém", "Hiba bejelentése"],
 hl_h:["Hlášení problémů", "Problem reports", "Hlásenia problémov", "Hibabejelentések"],
-hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém). Stáhnout uloží diagnostiku do Popisky/export/Hlášení a ukáže ji ve Finderu. Vyřízeno hlášení přesune do Historie i s tím, kdo a kdy ho vyřídil, a s poznámkou – historii vidí všichni správci.", "Colleagues report problems right from the app (Settings → Report a problem). Download saves the diagnostics to Popisky/export/Hlášení and shows it in Finder. Done moves the report to History with who and when resolved it and a note – all administrators see the history.", "Kolegovia hlásia problémy priamo z aplikácie. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení. Vybavené presunie hlásenie do Histórie aj s poznámkou.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Letöltés a Popisky/export/Hlášení mappába menti. A Kész az Előzményekbe helyezi megjegyzéssel."],
+hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém). Otevřít ukáže konverzaci: vybereš stav (Přijato, Řeší se, Opravuje se, Vyřešeno) a napíšeš kolegovi – uvidí to v Nastavení → Moje hlášení. Stáhnout uloží diagnostiku do Popisky/export/Hlášení. Vyřešené hlášení jde do Historie i s konverzací – historii vidí všichni správci.", "Colleagues report problems right from the app (Settings → Report a problem). Open shows the conversation: pick a status (Received, In progress, Being fixed, Solved) and write to the colleague – they see it in Settings → My reports. Download saves the diagnostics to Popisky/export/Hlášení. Solved reports go to History with the conversation – all administrators see the history.", "Kolegovia hlásia problémy priamo z aplikácie. Otvoriť ukáže konverzáciu: vyberieš stav a napíšeš kolegovi – uvidí to v Nastavenia → Moje hlásenia. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení. Vyriešené hlásenie ide do Histórie aj s konverzáciou.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Megnyitás a beszélgetést mutatja: állapotot választasz és írsz a kollégának – a Beállítások → Bejelentéseim részben látja. A Letöltés a Popisky/export/Hlášení mappába menti. A megoldott bejelentés a beszélgetéssel együtt az Előzményekbe kerül."],
 hl_stahnout:["Stáhnout", "Download", "Stiahnuť", "Letöltés"],
 hl_vyrizeno:["Vyřízeno", "Done", "Vybavené", "Kész"],
 hl_q_vyrizeno:["Označit jako vyřízené? Hlášení se smaže ze sdílené databáze.", "Mark as done? The report is removed from the shared database.", "Označiť ako vybavené? Hlásenie sa zmaže.", "Késznek jelölöd? A bejelentés törlődik."],
@@ -1794,7 +1797,7 @@ let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, 
 function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
 function ukaz(p){document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni();nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"&&$("#kDetail").style.display==="none")nactiKontrolu();}
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"&&$("#kDetail").style.display==="none")nactiKontrolu();}
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")upravAkci();else ukaz(a.dataset.p)});
 
 // --- dialogy
@@ -2025,7 +2028,7 @@ function radekOsoby(o){return `<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}${o
    <td><b>${esc(o.jmeno)}</b>${o.novy?` <span class="tag novy-tag" title="${esc(novyTip(o.novy))}">${t("novy_tag")}</span><button class="btn sm ghost novy-ok" data-nok="${esc(o.jmeno)}" title="${esc(t_raw("novy_ok_tt"))}">✓</button>`:""}${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
    <td>${o.klub?`${esc(o.klub)} <span class="muted">${o.cislo?"#"+esc(o.cislo):""}${o.kod?" · "+esc(o.kod):""}</span>`:'<span class="muted">—</span>'}</td>
    <td>${o.strana?`<span class="tag">${esc(o.strana)}</span>`:'<span class="muted">—</span>'}</td><td>${esc(o.popis)}</td>
-   <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">–</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`}
+   <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">—</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`}
 function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.textContent=t_raw("bez_funkce").replace("{j}",JP().toUpperCase());
   const os=filtrovane(); OS_SEZNAM=os;
   const podpis=[$("#fHledat").value,$("#fSkupina").value,$("#fKlub").value,$("#fStrana").value,$("#fPuvod").value,RAZENI.k,RAZENI.smer].join("|");
@@ -2203,7 +2206,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
   $("#dbKluby").innerHTML=banner+(!kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_sport")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
    ${kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev);return `<tr data-k="${esc(k.nazev)}"><td><b>${esc(k.nazev)}</b></td><td>${selSport(k)}</td><td>${k.pocet}</td><td>${k.s_tvari} / ${k.pocet}</td>
      <td><input type="text" class="zk" value="${esc(zk)}" style="width:60px;padding:5px 9px"> <span class="hint kd">${esc(z+zk+"17"+z)}</span></td>
-     <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
+     <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sm pri" onclick="exportKody()">${t("export_vse")}</button></div>`);
   const pv=$("#spPotvrditVse"); if(pv)pv.onclick=async()=>{try{for(const k of odhady)await api("/api/sprava",{op:"sport_klubu",klub:k.nazev,sport:k.sport});
@@ -2942,7 +2945,7 @@ async function nactiSdileneOsoby(obnovit){if(SO_NACITA)return; SO_NACITA=true;
     $("#soInfo").textContent=t_raw("st_nacitam"); const r=await api("/api/sdilene_osoby"+(obnovit?"?obnovit=1":""));
     if(r.data)SO=r.data; $("#soInfo").textContent=r.chyba?""+r.chyba:(SO?t_raw("st_aktualizovano",{c:casTxt(SO.cas)}):""); kresliSdileneOsoby()}
   catch(e){$("#soInfo").textContent="";toast(e.message)} finally{SO_NACITA=false}}
-function kresliSdileneOsoby(){if(!SO){$("#soSeznam").innerHTML=`<p class="hint">${t("st_bez_sdileni")}</p>`;return}
+function kresliSdileneOsoby(){if(!SO){$("#soSkupina").innerHTML=`<option value="*">${t("vse_skupiny")}</option>`; $("#soSeznam").innerHTML=`<p class="hint">${t("st_bez_sdileni")}</p>`;return}
   const sel=$("#soSkupina"), cur=sel.value||"*";
   const sk=[...new Set([...Object.keys(SO.skupiny).filter(x=>x&&x!=="—"),...((STAV&&STAV.skupiny)||[]),...((DB&&DB.skupiny)||[]).map(x=>x.nazev)])]
     .sort((a,b)=>skupinaNazev(a).localeCompare(skupinaNazev(b)));

@@ -7,7 +7,7 @@ from conftest import N, DATA, osoba, akce
 from popisky import server, sprava as S
 from popisky.zpracovani import Popisovac
 
-STRANKY = ["popsat", "kontrola", "akce", "db", "uceni", "nastaveni"]
+STRANKY = ["popsat", "kontrola", "akce", "db", "zapis", "uceni", "nastaveni", "editace"]
 # akce, které by v testu ukončily aplikaci nebo otevřely e-mail
 VYNECHAT = ("kontakt(", "restart")
 
@@ -41,6 +41,13 @@ def _prvky(pg, stranka):
       return el.map((e, i) => { e.dataset.tid = s + '-' + i; return {id: s + '-' + i, text: (e.innerText || e.title || e.className).trim().slice(0, 40),
         onclick: e.getAttribute('onclick') || '', disabled: !!e.disabled}; });
     }""", stranka)
+
+
+def _jdi(pg, s):
+    if s == "editace":                       # stránka pro správce – v menu jen u správce
+        pg.evaluate("ukaz('editace')")
+    else:
+        pg.click(f'nav a[data-p="{s}"]')
 
 
 def _zavri_dialogy(pg):
@@ -77,9 +84,9 @@ def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
         pg.route("**/api/restart", lambda r: r.abort())
         pg.goto(adresa); pg.wait_for_timeout(700)
         _zavri_dialogy(pg)
-        nereaguje, kliknuto = [], 0
+        nereaguje, bez_onclick, kliknuto = [], [], 0
         for s in STRANKY:
-            pg.click(f'nav a[data-p="{s}"]'); pg.wait_for_timeout(300)
+            _jdi(pg, s); pg.wait_for_timeout(300)
             if s == "db":
                 taby = pg.eval_on_selector_all("#dbTabs a", "els => els.map(e => e.dataset.tab)")
             else:
@@ -91,7 +98,7 @@ def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
                     if prv["disabled"] or any(v in prv["onclick"] for v in VYNECHAT):
                         continue
                     if not pg.evaluate(f"document.querySelector('#p-{s}').classList.contains('on') || getComputedStyle(document.querySelector('#p-{s}')).display !== 'none'"):
-                        pg.click(f'nav a[data-p="{s}"]'); pg.wait_for_timeout(200)
+                        _jdi(pg, s); pg.wait_for_timeout(200)
                         if tab:
                             pg.click(f'#dbTabs a[data-tab="{tab}"]'); pg.wait_for_timeout(150)
                     loc = pg.locator(f'[data-tid="{prv["id"]}"]')
@@ -108,11 +115,12 @@ def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
                     pg.wait_for_timeout(250)
                     po = pg.evaluate("[document.body.innerHTML.length, (document.querySelector('.page.on')||{}).id, location.hash, document.querySelector('#toast').className + document.querySelector('#toast').textContent + (document.querySelector('#toast')._t||0)]")
                     dialog = pg.evaluate("document.querySelector('#ovl').classList.contains('on')")
-                    if po == pred and len(pozadavky) == n_poz and len(vybery) == n_vyb and not dialog and prv["onclick"]:
-                        nereaguje.append(f"{s}/{tab}: {prv['text']}")
+                    if po == pred and len(pozadavky) == n_poz and len(vybery) == n_vyb and not dialog:
+                        (nereaguje if prv["onclick"] else bez_onclick).append(f"{s}/{tab}: {prv['text']}")
                     _zavri_dialogy(pg)
         b.close()
     assert kliknuto > 60, kliknuto
     assert not chyby, chyby
     assert not serverove, serverove
     assert not nereaguje, nereaguje
+    print("BEZ VIDITELNE REAKCE (obsluha v JS):", bez_onclick)

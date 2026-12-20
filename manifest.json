@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.6",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.6.zip",
-  "sha256": "d6c7b8d0c078a2858c7350babe46fae5a354a4ea6b4b0aced47e6a17bfec89f3",
-  "velikost": 567136,
+  "verze": "2.0.7",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.7.zip",
+  "sha256": "356c2d842592c7edc75df54aad3c21337ee944348c1dbc5f078ceaa687e08ae6",
+  "velikost": 568419,
   "poznamky": {
-   "cs": "• Popsat znovu (zápis přímo do fotek): použije šablonu z prvního zápisu, takže se popisek opravdu aktualizuje, a stará jména zmizí z klíčových slov.\n• Kontrola: když jsi popisek mezitím upravil v Photo Mechanicu, vymění se jen jména – tvůj text zůstane. Jména z původního popisku fotky po opravě nevypadnou.\n• Hráč nebo řečník před plnou tribunou už není „publikum“ – čtou se čísla dresů a lidé v pozadí se nehlásí.\n• Osoba, kterou správce smazal a někdo ji založil znovu, se ke kolegům zase dostane (správce dostane návrh na vrácení smazání).",
-   "en": "• Caption again (writing into photos): uses the template from the first run, so the caption really updates and old names leave the keywords.\n• Review: if you edited the caption in Photo Mechanic, only the names are replaced – your text stays. Names from the photo's original caption no longer disappear.\n• A player or speaker in front of full stands is no longer a “crowd” photo – jersey numbers are read and background people are ignored.\n• A person deleted by an administrator and created again now reaches colleagues (the administrator gets a proposal to undo the deletion).",
-   "sk": "• Popísať znova (zápis priamo do fotiek): použije šablónu z prvého zápisu, popis sa naozaj aktualizuje a staré mená zmiznú z kľúčových slov.\n• Kontrola: keď si popis upravil v Photo Mechanicu, vymenia sa len mená. Mená z pôvodného popisu po oprave nevypadnú.\n• Hráč alebo rečník pred plnou tribúnou už nie je „publikum“.\n• Osoba zmazaná správcom a založená znova sa ku kolegom opäť dostane (správca dostane návrh).",
-   "hu": "• Újrafeliratozás (közvetlenül a fotókba): az első futás sablonját használja, így a felirat tényleg frissül, a régi nevek kikerülnek a kulcsszavakból.\n• Ellenőrzés: ha a feliratot Photo Mechanicban módosítottad, csak a nevek cserélődnek. Az eredeti felirat nevei nem tűnnek el.\n• Játékos vagy szónok a teli lelátó előtt már nem „közönség” fotó.\n• A kezelő által törölt, majd újra létrehozott személy ismét eljut a kollégákhoz (a kezelő javaslatot kap)."
+   "cs": "• Vzhled: tlačítka vedle polí a výběrů mají stejnou výšku, přepínač jazyků má písmena na středu, akce v tabulce klubů jsou jednotné, prázdný výběr skupin u sdílených osob je opravený.\n• Upravit popisek: Uložit popisek a Zpět jsou stále po ruce dole, i u dlouhého formuláře.\n• Nastavení začíná tvými údaji; Nahlásit problém je níž, O aplikaci na konci. Když ti správce odpoví, Nastavení tě rovnou posune na Moje hlášení.",
+   "en": "• Look: buttons next to fields and selects have the same height, the language switch is centred, club table actions are consistent, the empty group select for shared people is fixed.\n• Edit caption: Save caption and Back stay at hand at the bottom, even on the long form.\n• Settings starts with your details; Report a problem is lower, About at the end. When an administrator replies, Settings scrolls straight to My reports.",
+   "sk": "• Vzhľad: tlačidlá vedľa polí majú rovnakú výšku, prepínač jazykov je na strede, akcie v tabuľke klubov sú jednotné.\n• Upraviť popis: Uložiť popis a Späť sú stále dole po ruke.\n• Nastavenia začínajú tvojimi údajmi; Nahlásiť problém je nižšie.",
+   "hu": "• Megjelenés: a mezők melletti gombok azonos magasságúak, a nyelvváltó középre igazított, a klubtáblázat műveletei egységesek.\n• Képaláírás szerkesztése: a Mentés és a Vissza mindig kéznél van alul.\n• A Beállítások a saját adataiddal kezdődik; a Hiba bejelentése lejjebb került."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.7",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Vzhled: tlačítka vedle polí a výběrů mají stejnou výšku, přepínač jazyků má písmena na středu, akce v tabulce klubů jsou jednotné, prázdný výběr skupin u sdílených osob je opravený.\n• Upravit popisek: Uložit popisek a Zpět jsou stále po ruce dole, i u dlouhého formuláře.\n• Nastavení začíná tvými údaji; Nahlásit problém je níž, O aplikaci na konci. Když ti správce odpoví, Nastavení tě rovnou posune na Moje hlášení.",
+    "en": "• Look: buttons next to fields and selects have the same height, the language switch is centred, club table actions are consistent, the empty group select for shared people is fixed.\n• Edit caption: Save caption and Back stay at hand at the bottom, even on the long form.\n• Settings starts with your details; Report a problem is lower, About at the end. When an administrator replies, Settings scrolls straight to My reports.",
+    "sk": "• Vzhľad: tlačidlá vedľa polí majú rovnakú výšku, prepínač jazykov je na strede, akcie v tabuľke klubov sú jednotné.\n• Upraviť popis: Uložiť popis a Späť sú stále dole po ruke.\n• Nastavenia začínajú tvojimi údajmi; Nahlásiť problém je nižšie.",
+    "hu": "• Megjelenés: a mezők melletti gombok azonos magasságúak, a nyelvváltó középre igazított, a klubtáblázat műveletei egységesek.\n• Képaláírás szerkesztése: a Mentés és a Vissza mindig kéznél van alul.\n• A Beállítások a saját adataiddal kezdődik; a Hiba bejelentése lejjebb került."
+   }
+  },
   {
    "verze": "2.0.6",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Zdieľaná databáza sa synchronizuje pri každom spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení.\n• Vľavo dole „☁️ Synchronizované…“ – klikom synchronizuješ hneď.\n• Záloha databázy jedným tlačidlom, automatická denná záloha a obnova.",
     "hu": "• A közös adatbázis szinkronizál indításkor, 15 percenként, a változás után egy percen belül és bezáráskor.\n• Bal lent „☁️ Szinkronizálva…” – kattintásra azonnal szinkronizál.\n• Adatbázis mentése egy gombbal, napi automatikus mentés és visszaállítás."
    }
-  },
-  {
-   "verze": "1.3.1",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Dva kroky: „1 · Načíst fotky“ jen rozpozná, kdo je na fotkách (nic nezapíše) → zkontroluješ v Kontrole → „2 · Popsat fotky“ zapíše popisky i s opravami.\n• Klik na cestu u Fotek otevře výběr složky.\n• Srozumitelnější volba „Popsat i fotky, které už program jednou popsal“.",
-    "en": "• Two steps: “1 · Load photos” only recognises who is in the photos (writes nothing) → review → “2 · Caption photos” writes captions including your fixes.\n• Click the folder path to choose a folder.\n• Clearer option “Also caption photos the app has captioned before”.",
-    "sk": "• Dva kroky: „1 · Načítať fotky“ len rozpozná (nič nezapíše) → Kontrola → „2 · Popísať fotky“ zapíše popisy aj s opravami.\n• Klik na cestu otvorí výber priečinka.\n• Zrozumiteľnejšia voľba „Popísať aj fotky, ktoré už program raz popísal“.",
-    "hu": "• Két lépés: „1 · Fotók betöltése” csak felismer (semmit sem ír be) → Ellenőrzés → „2 · Feliratozás” beírja a feliratokat a javításokkal.\n• Az útvonalra kattintva mappát választhatsz.\n• Érthetőbb opció: „A már feliratozott fotókat is”."
-   }
   }
  ],
- "podpis": "9URT6IDml2eliZEyM+JoaBLV43LnSjuAfBswmssFRlrVTeQI6nWmvEAyYzscxL7iFdaWKtld/NO1q3iRbpLYDg=="
+ "podpis": "DzlJJkOlD1kku90fv4ZHoljkBn35P+CZwQM/H2rSh+VqeDtxjYZxNoj7tiwhROHywOGUby/BZ5RuShc8wJLjAg=="
 }

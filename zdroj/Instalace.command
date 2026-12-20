@@ -65,7 +65,7 @@ cat > "$APP/Contents/Info.plist" <<'PL'
   <key>CFBundleExecutable</key><string>Popisky</string>
   <key>CFBundleIconFile</key><string>Popisky</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0.6</string>
+  <key>CFBundleShortVersionString</key><string>2.0.7</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key><string>© 2026 Lukáš Kaboň · info@lukaskabon.cz</string>
