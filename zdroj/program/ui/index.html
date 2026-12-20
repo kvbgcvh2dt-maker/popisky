@@ -278,6 +278,9 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .klist .r:hover{background:var(--hover)}
 .mini-tvar{width:44px;height:44px;border-radius:12px;background:#222 no-repeat;flex:none;border:2px solid #30d158}
 .mini-tvar.p{border-color:#ff9f0a}.mini-tvar.n,.mini-tvar.ig{border-color:rgba(128,128,128,.5)}
+.k-prepocet{position:fixed;right:22px;bottom:16px;z-index:40;pointer-events:none;
+  padding:7px 14px;border-radius:999px;font-size:12px;color:var(--text2);background:var(--glass-strong);border:1px solid var(--edge);
+  box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);white-space:nowrap}
 .k-akce{margin-bottom:14px;min-height:78px}
 .zp-tbl td{padding:3px 6px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
@@ -409,7 +412,7 @@ nav a .badge.on{display:block}
 
     <!-- KONTROLA -->
     <section class="page" id="p-kontrola">
-      <div class="card hint" id="kPrepocet" style="display:none;margin-bottom:12px"></div>
+      <div class="k-prepocet" id="kPrepocet" style="display:none"></div>
       <div id="kSeznam">
         <h1 data-t="nav_kontrola"></h1>
         <p class="sub" data-t="k_sub"></p>

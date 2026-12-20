@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.8",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.8.zip",
-  "sha256": "1998cd3abd7fbd538c12177f1cd5c9be4d6632252c47fd6a033db292167b1378",
-  "velikost": 495856,
+  "verze": "1.8.9",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.9.zip",
+  "sha256": "d25d9d08269ec2402471da2f4b48bfbc66d21c88938379260f3441562399f445",
+  "velikost": 496069,
   "poznamky": {
-   "cs": "• Kontrola: tlačítko „Fotka je v pořádku“ je vždy nahoře vpravo na stejném místě, ať je na fotce kolik chce lidí.\n• U hráčů je za jménem kód z Photo Mechanicu – na fotce, v seznamu tváří, v nabídce i ve výsledcích (Dominik Hrachovina (V49)).\n• Databáze: tlačítko „✕ Zrušit filtry“ vrátí hledání a všechny filtry na začátek.",
-   "en": "• Review: the “Photo is OK” button always stays at the top right.\n• Players show their Photo Mechanic code after the name (V49).\n• Database: “✕ Clear filters”.",
-   "sk": "• Kontrola: tlačidlo „Fotka je v poriadku“ je vždy hore vpravo.\n• Za menom hráča je kód z Photo Mechanicu.\n• Databáza: „✕ Zrušiť filtre“.",
-   "hu": "• Ellenőrzés: a „Fotó rendben” gomb mindig jobb felül van.\n• A játékos neve után a Photo Mechanic kód.\n• Adatbázis: „✕ Szűrők törlése”."
+   "cs": "• Kontrola: „Hledám na dalších fotkách…“ je malý štítek vpravo dole – okno a fotka se už neposouvají nahoru a dolů.",
+   "en": "• Review: “Checking other photos…” is a small badge at the bottom right – the window no longer jumps.",
+   "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
+   "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.9",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Kontrola: „Hledám na dalších fotkách…“ je malý štítek vpravo dole – okno a fotka se už neposouvají nahoru a dolů.",
+    "en": "• Review: “Checking other photos…” is a small badge at the bottom right – the window no longer jumps.",
+    "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
+    "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
+   }
+  },
   {
    "verze": "1.8.8",
    "datum": "2026-12-20",
@@ -297,5 +307,5 @@
    }
   }
  ],
- "podpis": "2xYj+mK8iSP+MBA+w9e3X1nVLFmnpu3CQhBp3Wa9CaOBPiqXCy7Hpt3bh/BiQSBx1JLSk+02C4EQVG3gAmg1AQ=="
+ "podpis": "vQFQlqBPiPYiDUOeJTkU8ZevVcP2adphI1R3BaPtxgUVtNsOAyCLvTT/ydCDjXuRvK/NRiOixp8FkUltEEXxDA=="
 }

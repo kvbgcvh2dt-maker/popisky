@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.9",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Kontrola: „Hledám na dalších fotkách…“ je malý štítek vpravo dole – okno a fotka se už neposouvají nahoru a dolů.",
+   "en": "• Review: “Checking other photos…” is a small badge at the bottom right – the window no longer jumps.",
+   "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
+   "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
+  }
+ },
+ {
   "verze": "1.8.8",
   "datum": "2026-12-20",
   "poznamky": {
