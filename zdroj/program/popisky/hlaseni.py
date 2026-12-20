@@ -76,6 +76,35 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
 
 
 HISTORIE = SLOZKA + "historie/"
+ZPRAVY = SLOZKA + "zpravy/"
+# stav hlášení – nastavuje správce; autor ho vidí ve své aplikaci (Nastavení → Moje hlášení)
+STAVY = ("odeslano", "prijato", "resi_se", "opravuje_se", "vyreseno")
+
+
+def _je_id(x):
+    return isinstance(x, str) and re.fullmatch(r"[0-9a-f]{8,32}", x) is not None
+
+
+def platna_zprava(d):
+    return bool(isinstance(d, dict) and _je_id(d.get("id")) and _je_id(d.get("hlaseni"))
+                and isinstance(d.get("kdy"), str) and KDY.fullmatch(d["kdy"])
+                and d.get("od") in ("spravce", "autor") and (d.get("stav") in (None, "") + STAVY)
+                and isinstance(d.get("text", ""), str))
+
+
+def _ocisti_zpravu(d):
+    return {"id": d["id"], "hlaseni": d["hlaseni"], "kdy": d["kdy"], "od": d["od"], "kdo": _txt(d.get("kdo"), 120),
+            "text": str(d.get("text") or "").strip()[:4000], "stav": d.get("stav") or ""}
+
+
+def stav_z_zprav(zpravy, vyreseno=False):
+    if vyreseno:
+        return "vyreseno"
+    st = "odeslano"
+    for z in sorted(zpravy, key=lambda z: z["kdy"]):
+        if z.get("stav"):
+            st = z["stav"]
+    return st
 POLE = ("id", "kdo", "kdy", "verze", "popis", "velikost", "soubor")
 POLE_HIST = POLE + ("vyrizeno", "vyridil", "poznamka")
 
@@ -104,6 +133,8 @@ def prijmi(soubory, maly_json):
         if not (c.startswith(SLOZKA) and c.endswith(".json")):
             continue
         je_hist = c.startswith(HISTORIE)
+        if c.startswith(ZPRAVY):
+            continue
         if not je_hist and "/" in c[len(SLOZKA):]:
             continue
         hid = c.rsplit("-", 1)[-1][:-5]
@@ -117,20 +148,121 @@ def prijmi(soubory, maly_json):
             continue
         if platne_meta(d) and d["id"] == hid and (not je_hist or KDY.fullmatch(str(d.get("vyrizeno", "")))):
             cil[hid] = _ocisti(d, POLE_HIST if je_hist else POLE)
+            if je_hist:
+                cil[hid]["zpravy"] = [_ocisti_zpravu(z) for z in (d.get("zpravy") or [])[:200]
+                                      if platna_zprava(z) and z.get("hlaseni") == hid]
+    zpravy = {}
+    for c, e in soubory.items():
+        if not (c.startswith(ZPRAVY) and c.endswith(".json")):
+            continue
+        try:
+            d = maly_json(e)
+        except Exception:
+            continue
+        if platna_zprava(d) and c.split("/")[2] == d["hlaseni"]:
+            zpravy.setdefault(d["hlaseni"], []).append(_ocisti_zpravu(d))
+    for v in zpravy.values():
+        v.sort(key=lambda z: z["kdy"])
     with Y.STAV_ZAMEK:
         s = Y.nacti_stav()
         s["hlaseni"] = {k: v for k, v in v_repu.items() if k not in hist}     # vyřízená zmizí z otevřených
         s["hlaseni_historie"] = hist
+        s["hlaseni_zpravy"] = zpravy
         Y._uloz_stav(s)
 
 
 def seznam():
+    """Otevřená hlášení (pro správce) i se stavem, zprávami a tím, jestli autor napsal něco nového."""
     from . import synchronizace as Y
     try:
-        h = Y.nacti_stav().get("hlaseni", {})
+        st = Y.nacti_stav()
     except Exception:
         return []
-    return sorted(h.values(), key=lambda m: m.get("kdy", ""), reverse=True)
+    zp, videne = st.get("hlaseni_zpravy", {}), st.get("hlaseni_videne_id", {})
+    out = []
+    for m in st.get("hlaseni", {}).values():
+        z = zp.get(m["id"], [])
+        vid = set(videne.get(m["id"], []))
+        out.append(dict(m, zpravy=z, stav=stav_z_zprav(z),
+                        nove=any(x["od"] == "autor" and x["id"] not in vid for x in z)))
+    return sorted(out, key=lambda m: m.get("kdy", ""), reverse=True)
+
+
+def moje():
+    """Hlášení, která jsem poslal já – stav, zprávy od správce a jestli je tam něco nového."""
+    from . import synchronizace as Y
+    try:
+        st = Y.nacti_stav()
+    except Exception:
+        return []
+    zp, videne = st.get("hlaseni_zpravy", {}), st.get("hlaseni_videne_id", {})
+    otevrena, hist = st.get("hlaseni", {}), st.get("hlaseni_historie", {})
+    out = []
+    for hid in dict.fromkeys(st.get("moje_hlaseni", [])):
+        m = hist.get(hid) or otevrena.get(hid)
+        if not m:
+            continue                                   # ještě nestaženo ze sdílené databáze
+        z = list(m.get("zpravy") or []) if hid in hist else zp.get(hid, [])
+        if hid in hist:
+            z = z + [{"id": "0" * 16, "hlaseni": hid, "kdy": m.get("vyrizeno", ""), "od": "spravce",
+                      "kdo": m.get("vyridil", ""), "text": m.get("poznamka", ""), "stav": "vyreseno"}]
+        out.append(dict({k: m.get(k) for k in ("id", "kdy", "popis", "verze", "vyrizeno", "vyridil")},
+                        zpravy=z, stav=stav_z_zprav(z, hid in hist),
+                        nove=any(x["od"] == "spravce" and x["id"] not in set(videne.get(hid, [])) for x in z)))
+    return sorted(out, key=lambda m: m.get("kdy", ""), reverse=True)
+
+
+def moje_nove():
+    return sum(1 for m in moje() if m["nove"])
+
+
+def je_moje(hid):
+    from . import synchronizace as Y
+    return hid in Y.nacti_stav().get("moje_hlaseni", [])
+
+
+def _videt(s, hid, ids):
+    v = s.setdefault("hlaseni_videne_id", {})
+    v[hid] = sorted(set(v.get(hid, [])) | set(ids))[-500:]
+
+
+def precteno(hid):
+    """Všechny zprávy k hlášení (od správce i autora) jsou přečtené."""
+    from . import synchronizace as Y
+    with Y.STAV_ZAMEK:
+        s = Y.nacti_stav()
+        z = s.get("hlaseni_zpravy", {}).get(hid, [])
+        h = s.get("hlaseni_historie", {}).get(hid) or {}
+        _videt(s, hid, [x["id"] for x in z] + [x.get("id") for x in h.get("zpravy", []) if isinstance(x, dict)] + (["0" * 16] if h else []))
+        Y._uloz_stav(s)
+
+
+def napsat(hid, text, od, stav=""):
+    """Zpráva k hlášení (správce i autor). Správce může zároveň změnit stav. Každá zpráva je samostatný soubor,
+    takže se zápisy více lidí nepřepisují."""
+    from . import synchronizace as Y
+    text = str(text or "").strip()[:4000]
+    if not _je_id(hid) or od not in ("spravce", "autor") or (stav and (stav not in STAVY or od != "spravce")):
+        raise ValueError(_("Hlášení nenalezeno."))
+    if stav == "vyreseno":
+        return vyrizeno(hid, text)
+    if not text and not stav:
+        raise ValueError(_("Napiš zprávu."))
+    st = Y.nacti_stav()
+    if hid not in st.get("hlaseni", {}):
+        raise ValueError(_("Hlášení nenalezeno."))
+    d = {"id": secrets.token_hex(8), "hlaseni": hid, "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "od": od,
+         "kdo": Y.nastaveni()["jmeno"] or "?", "text": text, "stav": stav}
+    p = Y.over_pristup(Y.nastaveni()["repo"])
+    Y.zapis_do_repa(p["repo"], p["vetev"], {
+        f"{ZPRAVY}{hid}/{d['kdy'].replace(':', '').replace('-', '')}-{d['id']}.json": json.dumps(d, ensure_ascii=False).encode("utf-8")},
+        f"Popisky: zpráva k hlášení – {d['kdo']}")
+    with Y.STAV_ZAMEK:
+        s = Y.nacti_stav()
+        s.setdefault("hlaseni_zpravy", {}).setdefault(hid, []).append(_ocisti_zpravu(d))
+        _videt(s, hid, [d["id"]])                                   # svoje zpráva je přečtená
+        Y._uloz_stav(s)
+    return d
 
 
 def historie():
@@ -203,15 +335,20 @@ def vyrizeno(hid, poznamka=""):
     meta = next((m for m in seznam() if m["id"] == hid), None)
     if not meta or not platne_meta(meta):
         raise ValueError(_("Hlášení nenalezeno."))
+    zpravy = [z for z in meta.get("zpravy", []) if isinstance(z, dict)]
     zaznam = dict(_ocisti(meta, POLE), vyrizeno=time.strftime("%Y-%m-%dT%H:%M:%S"),
-                  vyridil=Y.nastaveni()["jmeno"] or "?", poznamka=_txt(poznamka, 4000))
+                  vyridil=Y.nastaveni()["jmeno"] or "?", poznamka=str(poznamka or "").strip()[:4000], zpravy=zpravy)
     p = Y.over_pristup(Y.nastaveni()["repo"])
+    _c, strom = Y._hlava(p["repo"], p["vetev"])
+    smazat_zpravy = {c: None for c in Y._strom(p["repo"], strom) if c.startswith(f"{ZPRAVY}{hid}/")}
     Y.zapis_do_repa(p["repo"], p["vetev"], {
+        **smazat_zpravy,
         cesta(meta, "zip"): None, cesta(meta, "json"): None,
         HISTORIE + cesta(meta, "json")[len(SLOZKA):]: json.dumps(zaznam, ensure_ascii=False).encode("utf-8"),
     }, f"Popisky: hlášení vyřízeno – {meta.get('kdo', '')}")
     with Y.STAV_ZAMEK:
         s = Y.nacti_stav()
         s.get("hlaseni", {}).pop(hid, None)
+        s.get("hlaseni_zpravy", {}).pop(hid, None)
         s.setdefault("hlaseni_historie", {})[hid] = zaznam
         Y._uloz_stav(s)

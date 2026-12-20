@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.4.zip",
-  "sha256": "009f4b7dc7bfe68f1e765df13a49e9d7b588553e63c74fa7000828b3d6761f36",
-  "velikost": 559675,
+  "verze": "2.0.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.5.zip",
+  "sha256": "d629b438aea5786ce5b42f46ccbf7f10a79be38986657b19a67f85c3a9e291f1",
+  "velikost": 564660,
   "poznamky": {
-   "cs": "• Oprava: sport klubu odhadnutý podle hráčů („Hokej ?“) nešel potvrdit – výběr stejného sportu nic neuložil. Teď je u klubu vidět „Hokej – odhad“, potvrdíš ho tlačítkem ✓ nebo výběrem sportu a nad tabulkou je Potvrdit všechny odhady.",
-   "en": "• Fix: a club sport guessed from players (“Ice hockey ?”) couldn't be confirmed. Now it shows “Ice hockey – guess”; confirm it with ✓, by choosing a sport, or with Confirm all guesses.",
-   "sk": "• Oprava: odhadnutý šport klubu sa nedal potvrdiť. Teraz ho potvrdíš ✓ alebo tlačidlom Potvrdiť všetky odhady.",
-   "hu": "• Javítás: a becsült sportágat nem lehetett megerősíteni. Most ✓-gel vagy az Összes megerősítése gombbal."
+   "cs": "• Hlášení problémů má stavy (Odesláno, Přijato, Řeší se, Opravuje se, Vyřešeno) a zprávy: správce může kolegovi odpovědět a změnit stav, kolega to uvidí v Nastavení → Moje hlášení (s tečkou a upozorněním) a může odpovědět zpátky. Vyřešené hlášení se uloží do historie i s celou konverzací.",
+   "en": "• Problem reports now have a status (Sent, Received, In progress, Being fixed, Solved) and messages: the administrator can reply and change the status, the colleague sees it in Settings → My reports (with a dot and a notice) and can reply back. Solved reports go to history with the whole conversation.",
+   "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
+   "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.5",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Hlášení problémů má stavy (Odesláno, Přijato, Řeší se, Opravuje se, Vyřešeno) a zprávy: správce může kolegovi odpovědět a změnit stav, kolega to uvidí v Nastavení → Moje hlášení (s tečkou a upozorněním) a může odpovědět zpátky. Vyřešené hlášení se uloží do historie i s celou konverzací.",
+    "en": "• Problem reports now have a status (Sent, Received, In progress, Being fixed, Solved) and messages: the administrator can reply and change the status, the colleague sees it in Settings → My reports (with a dot and a notice) and can reply back. Solved reports go to history with the whole conversation.",
+    "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
+    "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
+   }
+  },
   {
    "verze": "2.0.4",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
     "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
    }
-  },
-  {
-   "verze": "1.2.0",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Kontrola fotek: klikneš na tvář a potvrdíš, opravíš nebo přidáš nového člověka.\n• Popisky podle zvyklostí Photo Mechanicu: datum, město, „Na snímku (zleva)“, strana; pole město, kraj, země, zdroj, autor, copyright, naléhavost.\n• Moje údaje, jména ve tvaru Jméno Příjmení, O aplikaci a kontakt.",
-    "en": "• Photo review: click a face to confirm, correct or add a new person.\n• Captions following Photo Mechanic conventions: date, city, “(from left)”, party; IPTC fields.\n• My details, names as First Last, About and contact.",
-    "sk": "• Kontrola fotiek: klikneš na tvár a potvrdíš, opravíš alebo pridáš nového človeka.\n• Popisy podľa zvyklostí Photo Mechanicu; polia IPTC.\n• Moje údaje, mená v tvare Meno Priezvisko, O aplikácii a kontakt.",
-    "hu": "• Fotók ellenőrzése: kattints egy arcra, és erősítsd meg, javítsd vagy adj hozzá új személyt.\n• Feliratok a Photo Mechanic szokásai szerint; IPTC mezők.\n• Saját adatok, nevek Keresztnév Vezetéknév formában, névjegy és kapcsolat."
-   }
   }
  ],
- "podpis": "DcTFvdjmG4UzfFPogxBdytVih3JhK2oQLElyrKe9lJK/KUX2DEDQX48OTsCuWOPYA/9tXTqcffc6NQqLpgohCw=="
+ "podpis": "4bqDDzJwLBQ+LEMW3Bd30lwqm9w93aKBI8biDb+puFHTUo5cBhAHPykoHj2Mr9DnfFL2FpK1A4iYk8Vm0LkPBg=="
 }

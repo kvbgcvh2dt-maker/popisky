@@ -340,6 +340,8 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 *Nastavenia → Nahlásiť problém* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené* (s poznámkou, ako sa to vyriešilo) – hlásenie sa presunie do **Histórie**, v ktorej sa dá hľadať. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
 
+**Stav hlásenia a správy.** Svoje hlásenia nájdeš v *Nastavenia → Moje hlásenia* aj so stavom: **Odoslané → Prijaté → Rieši sa → Opravuje sa → Vyriešené**. Keď správca stav zmení alebo ti napíše, pri *Nastaveniach* sa objaví bodka a upozornenie. *Otvoriť* ukáže celú konverzáciu a môžeš správcovi odpovedať alebo niečo doplniť. Správca v *Editácii databázy → Hlásenia problémov* klikne pri hlásení na *Otvoriť*, vyberie stav a napíše odpoveď; stav *Vyriešené* hlásenie uzavrie a presunie do Histórie aj s konverzáciou. Správy idú cez zdieľanú databázu, takže prídu po najbližšej synchronizácii (zvyčajne do pár minút).
+
 ---
 
 ## 12. Aktualizácie a modely

@@ -1,4 +1,5 @@
 """2.0.0: hlášení problému z aplikace – diagnostika přes soukromou sdílenou databázi ke správcům."""
+import json
 import zipfile
 import pytest
 from conftest import N
@@ -80,6 +81,89 @@ def test_karta_historie_v_okne():
             pg.locator("#kartaHlaseni").screenshot(path="/tmp/Hl_historie.png")
             pg.fill("#hlHledat", "nic takového"); pg.wait_for_timeout(200)
             assert "Nic" in pg.inner_text("#spHlaseni") or pg.locator("#spHlaseni .sp-r").count() == 0
+            assert not chyby, chyby
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+def test_stavy_a_zpravy_mezi_autorem_a_spravcem(dva):
+    r = HL.odeslat("Nejdou čísla dresů", s_fotkami=False)            # Lukáš hlásí
+    hid = r["id"]
+    Y.synchronizovat(lambda *_: None)
+    assert HL.moje()[0]["stav"] == "odeslano" and not HL.moje_nove()
+    _prepni("lukas", "petr")                                          # Petr = správce
+    Y.synchronizovat(lambda *_: None)
+    HL.napsat(hid, "Díky, podívám se na to.", "spravce", "prijato")
+    with pytest.raises(ValueError):
+        HL.napsat(hid, "x", "autor", "vyreseno")                     # autor stav měnit nesmí
+    _prepni("petr", "lukas")
+    Y.synchronizovat(lambda *_: None)
+    m = HL.moje()[0]
+    assert m["stav"] == "prijato" and m["nove"] and HL.moje_nove() == 1
+    assert m["zpravy"][0]["text"] == "Díky, podívám se na to." and m["zpravy"][0]["kdo"] == "Petr Novák"
+    HL.precteno(hid)
+    assert HL.moje_nove() == 0
+    HL.napsat(hid, "Stává se to u každého zápasu.", "autor")
+    _prepni("lukas", "petr")
+    Y.synchronizovat(lambda *_: None)
+    h = HL.seznam()[0]
+    assert h["nove"] and h["stav"] == "prijato" and len(h["zpravy"]) == 2
+    HL.napsat(hid, "", "spravce", "opravuje_se")
+    HL.napsat(hid, "Opraveno ve verzi 2.0.5.", "spravce", "vyreseno")  # = vyřízeno, do historie i se zprávami
+    assert not HL.seznam() and len(HL.historie()[0]["zpravy"]) == 3
+    assert not any(c.startswith("hlaseni/zpravy/") for c in dva.soubory())
+    _prepni("petr", "lukas")
+    Y.synchronizovat(lambda *_: None)
+    m = HL.moje()[0]
+    assert m["stav"] == "vyreseno" and m["nove"] and m["zpravy"][-1]["text"] == "Opraveno ve verzi 2.0.5."
+    with pytest.raises(ValueError):
+        HL.napsat(hid, "Ještě něco", "autor")                         # uzavřené hlášení
+
+
+def test_zprava_k_cizimu_hlaseni_neprojde():
+    from popisky import server
+    from test_21_zabezpeceni import pozadavek
+    from conftest import hlavicky_aplikace
+    srv, port = server.spust_server(0)
+    try:
+        telo = json.dumps({"id": "abcdef1234567890", "od": "autor", "text": "x"})
+        assert pozadavek(port, "POST", "/api/hlaseni_zprava", telo, hlavicky_aplikace())[0] == 403
+        telo = json.dumps({"id": "abcdef1234567890", "od": "spravce", "text": "x", "stav": "vyreseno"})
+        assert pozadavek(port, "POST", "/api/hlaseni_zprava", telo, hlavicky_aplikace())[0] == 403
+    finally:
+        srv.shutdown()
+
+
+def test_moje_hlaseni_a_vlakno_v_okne(monkeypatch):
+    from playwright.sync_api import sync_playwright
+    from popisky import server, hlaseni as H
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    moje = [{"id": "a1b2c3d4e5f60718", "kdy": "2026-12-20T10:00:00", "popis": "Nejdou dresy", "stav": "opravuje_se", "nove": True,
+             "zpravy": [{"id": "1" * 16, "od": "spravce", "kdo": "Petr", "kdy": "2026-12-20T11:00:00", "text": "Opravuji, <i>díky</i>", "stav": "opravuje_se"}]}]
+    monkeypatch.setattr(H, "moje", lambda: moje)
+    monkeypatch.setattr(H, "moje_nove", lambda: 1)
+    poslano = []
+    monkeypatch.setattr(H, "je_moje", lambda hid: True)
+    monkeypatch.setattr(H, "precteno", lambda hid: None)
+    monkeypatch.setattr(H, "napsat", lambda hid, text, od, stav="": poslano.append((hid, text, od, stav)))
+    srv, port = server.spust_server(0)
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 900})
+            chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
+            pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(1000)
+            assert pg.is_visible("#badgeHl")
+            pg.evaluate("ukaz('nastaveni')"); pg.wait_for_timeout(1200)
+            t = pg.inner_text("#mojeHlaseni")
+            assert "Opravuje se" in t and "Nejdou dresy" in t
+            pg.locator("#mojeHlaseniBox").screenshot(path="/tmp/Hl_moje.png")
+            pg.click("#mojeHlaseni [data-i]"); pg.wait_for_timeout(400)
+            d = pg.inner_text("#dlg")
+            assert "Opravuji, <i>díky</i>" in d and "Napsat správci" in d and not pg.locator("#hlStavSel").count()
+            pg.locator("#dlg").screenshot(path="/tmp/Hl_vlakno.png")
+            pg.fill("#hlText", "Pořád to padá"); pg.click("#dlg button.pri"); pg.wait_for_timeout(500)
+            assert poslano == [("a1b2c3d4e5f60718", "Pořád to padá", "autor", "")]
             assert not chyby, chyby
             b.close()
     finally:

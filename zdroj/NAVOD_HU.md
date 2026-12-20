@@ -340,6 +340,8 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 *Beállítások → Hiba bejelentése* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik (megjegyzéssel) – a bejelentés az **Előzményekbe** kerül, ahol kereshető. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
 
+**Állapot és üzenetek.** A bejelentéseid a *Beállítások → Bejelentéseim* részben vannak, állapottal: **Elküldve → Fogadva → Folyamatban → Javítás alatt → Megoldva**. Ha a kezelő állapotot vált vagy ír neked, a *Beállítások* mellett pont és értesítés jelenik meg. A *Megnyitás* a teljes beszélgetést mutatja, és válaszolhatsz vagy kiegészítheted. A kezelő az *Adatbázis szerkesztése → Hibabejelentések* részben a *Megnyitás* gombbal állapotot választ és válaszol; a *Megoldva* lezárja a bejelentést és a beszélgetéssel együtt az Előzményekbe teszi. Az üzenetek a közös adatbázison át mennek, a következő szinkronizáláskor érkeznek (általában pár percen belül).
+
 ---
 
 ## 12. Frissítések és modellek

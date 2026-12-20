@@ -343,6 +343,8 @@ Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany
 
 Hlášení se pošle přes soukromou sdílenou databázi – v aplikaci ho uvidí jen správci v *Editaci databáze → Hlášení problémů*, kde si ho stáhnou (uloží se do `Popisky/export/Hlášení` a ukáže ve Finderu) a po vyřešení označí *Vyřízeno* – můžou připsat, jak se to vyřešilo. Hlášení se tím přesune do **Historie** (kdo ho nahlásil, kdy, kdo a kdy ho vyřídil, poznámka); samotná diagnostika se ze sdílené databáze smaže, ať nezabírá místo, a kdo si ji stáhl, má ji dál u sebe (*Ukázat diagnostiku*). Když sdílení nastavené není, diagnostika se jen uloží a ukáže ve Finderu – pošli ji e-mailem. *Jen uložit soubor* vytvoří diagnostiku bez odeslání.
 
+**Stav hlášení a zprávy.** Svoje hlášení najdeš v *Nastavení → Moje hlášení* i se stavem: **Odesláno → Přijato → Řeší se → Opravuje se → Vyřešeno**. Když správce stav změní nebo ti napíše, objeví se u *Nastavení* tečka a upozornění. *Otevřít* ukáže celou konverzaci a můžeš správci odpovědět nebo něco doplnit (třeba když problém trvá). Správce v *Editaci databáze → Hlášení problémů* klikne u hlášení na *Otevřít*, vybere stav a napíše odpověď; stav *Vyřešeno* hlášení uzavře a přesune do Historie i s celou konverzací. Zprávy jdou přes sdílenou databázi, takže dorazí po nejbližší synchronizaci (obvykle do pár minut).
+
 ---
 
 ## 12. Aktualizace a modely

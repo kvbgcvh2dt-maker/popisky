@@ -343,6 +343,8 @@ Fixes from the phone (rename, merge, delete, group, party and roles) are sent as
 
 The report goes through the private shared database – in the app only administrators see it in *Database editing → Problem reports*, where they download it (saved to `Popisky/export/Hlášení` and shown in Finder) and mark it *Done* once solved – with a note on how it was solved. The report moves to **History** (who reported it and when, who resolved it and when, the note); the diagnostics file itself is removed from the shared database to save space, and whoever downloaded it keeps it (*Show diagnostics*). Without sharing, the diagnostics file is just saved and shown in Finder – send it by e-mail. *Only save the file* creates diagnostics without sending.
 
+**Report status and messages.** Your reports are in *Settings → My reports* with their status: **Sent → Received → In progress → Being fixed → Solved**. When an administrator changes the status or writes to you, a dot and a notice appear at *Settings*. *Open* shows the whole conversation and you can reply or add details (e.g. when the problem persists). In *Database editing → Problem reports* the administrator clicks *Open*, picks a status and writes a reply; *Solved* closes the report and moves it to History with the whole conversation. Messages go through the shared database, so they arrive with the next sync (usually within minutes).
+
 ---
 
 ## 12. Updates and models

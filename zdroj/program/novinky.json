@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.5",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Hlášení problémů má stavy (Odesláno, Přijato, Řeší se, Opravuje se, Vyřešeno) a zprávy: správce může kolegovi odpovědět a změnit stav, kolega to uvidí v Nastavení → Moje hlášení (s tečkou a upozorněním) a může odpovědět zpátky. Vyřešené hlášení se uloží do historie i s celou konverzací.",
+   "en": "• Problem reports now have a status (Sent, Received, In progress, Being fixed, Solved) and messages: the administrator can reply and change the status, the colleague sees it in Settings → My reports (with a dot and a notice) and can reply back. Solved reports go to history with the whole conversation.",
+   "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
+   "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
+  }
+ },
+ {
   "verze": "2.0.4",
   "datum": "2026-12-20",
   "poznamky": {

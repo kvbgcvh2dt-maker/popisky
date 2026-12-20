@@ -483,6 +483,14 @@ def _vychozi_nastaveni():
     ROZLOZENI.unlink(missing_ok=True)
 
 
+def _hlaseni_moje_nove():
+    try:
+        from . import hlaseni as HL
+        return HL.moje_nove()
+    except Exception:
+        return 0
+
+
 def _k_vyrizeni():
     try:
         from .synchronizace import nacti_stav
@@ -882,6 +890,7 @@ class Handler(BaseHTTPRequestHandler):
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
                             "oblibene_akce": _oblibene_akce(),
                             "nove_lide": _pocet_novych(),
+                            "hlaseni_moje_nove": _hlaseni_moje_nove(),
                             "mac": sys.platform == "darwin",
                             "jazyk": N.nacti_nastaveni()["JAZYK"],
                             "jazyk_popisku": N.jazyk_popisku(),
@@ -901,6 +910,9 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/velikost":
                 from .kompakt import prehled_velikosti
                 self._json(prehled_velikosti())
+            elif u.path == "/api/hlaseni/moje":
+                from . import hlaseni as HL
+                self._json({"hlaseni": HL.moje()})
             elif u.path == "/api/kontrola/seznam":
                 from . import kontrola as K
                 self._json({"fotky": K.seznam(q.get("akce") or None, q.get("jen") == "1"), "akce": K.akce_se_zaznamy()})
@@ -1520,6 +1532,23 @@ class Handler(BaseHTTPRequestHandler):
                 if not r["odeslano"] and sys.platform == "darwin" and d.get("ukazat", True):
                     subprocess.Popen(["/usr/bin/open", "-R", r["soubor"]])
                 self._json(r)
+            elif u.path == "/api/hlaseni_zprava":
+                from . import hlaseni as HL
+                from . import spravci as SP2
+                hid, od = str(d.get("id", "")), str(d.get("od", ""))
+                smi = (od == "spravce" and SP2.jsem_spravce()) or (od == "autor" and HL.je_moje(hid))
+                if not smi:
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                try:
+                    if d.get("precteno"):
+                        HL.precteno(hid)
+                        return self._json({"ok": True})
+                    HL.napsat(hid, str(d.get("text", "")), od, str(d.get("stav") or "") if od == "spravce" else "")
+                except ValueError as e:
+                    return self._json({"chyba": str(e)}, 400)
+                except Exception as e:  # noqa: BLE001
+                    return self._json({"chyba": str(e)}, 500)
+                self._json({"ok": True})
             elif u.path == "/api/diag_fotka":
                 from . import diagnostika as DG
                 zp = N.ZAZNAMY / f"{re.sub(r'[^0-9a-f]', '', str(d.get('id', '')))}.json"

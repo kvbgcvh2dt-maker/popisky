@@ -532,7 +532,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     with STAV_ZAMEK:
         stav = nacti_stav()
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "moje_info_sha"):
+            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
