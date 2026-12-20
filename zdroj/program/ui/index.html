@@ -149,6 +149,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .zp-h .t b{font-size:14px}.zp-h .t .hint{margin:2px 0 0}
 .zp-h .akc{display:flex;gap:6px;align-items:center}
 .zp-prazdna{display:flex;gap:14px;align-items:center;color:var(--text2);font-size:13px;padding:6px 0}
+.k-zbyva{display:inline-flex;align-items:center;gap:10px;margin-left:12px;font-size:12.5px;color:var(--text2)}
+.k-zbyva b{color:var(--text)}
+.k-zbyva.hotovo b{color:var(--ok,#30d158)}
+.k-prubeh{display:inline-block;width:120px;height:6px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}
+.k-prubeh i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.k-zbyva.hotovo .k-prubeh i{background:var(--ok,#30d158)}
 .lista-ulozit{position:sticky;bottom:14px;z-index:5;width:max-content;margin-top:16px;padding:7px;gap:8px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--shadow)}
 .stats b{color:var(--text);font-size:15px;margin-right:3px}
 /* výsledky */
@@ -487,6 +493,7 @@ nav a .badge.on{display:block}
       <div id="kDetail" style="display:none">
         <div class="row" style="margin-bottom:12px">
           <button class="btn sm" onclick="kZpet()" data-t="k_zpet"></button>
+          <div class="k-zbyva" id="kZbyva"><span id="kZbyvaText"></span><span class="k-prubeh"><i id="kZbyvaBar"></i></span></div>
           <div style="flex:1"></div>
           <span class="hint" id="kNazev"></span>
           <button class="btn sm ghost" id="kDiag" onclick="kDoDiag()" data-t="k_do_diag"></button>
@@ -1760,6 +1767,11 @@ zp_souhrn:["Do Photo Mechanicu půjde {n} kódů – {t}", "{n} codes go to Phot
 mod_zkontrolovat:["Zkontrolovat nové modely", "Check for new models", "Skontrolovať nové modely", "Új modellek keresése"],
 mod_kontroluji:["Kontroluji…", "Checking…", "Kontrolujem…", "Ellenőrzés…"],
 mod_vse_aktualni:["Modely jsou aktuální – nic nového není.", "Models are up to date – nothing new.", "Modely sú aktuálne – nič nové.", "A modellek naprakészek – nincs újdonság."],
+k_zbyva:["Ke kontrole zbývá {z} z {c} fotek", "{z} of {c} photos left to review", "Na kontrolu zostáva {z} z {c} fotiek", "{z} / {c} fotó van hátra"],
+k_zbyva_kratce:["ke kontrole zbývá {z}", "{z} left to review", "na kontrolu zostáva {z}", "{z} van hátra"],
+k_zbyva_nic:["Vše zkontrolováno", "All reviewed", "Všetko skontrolované", "Minden ellenőrizve"],
+k_poradi:["Fotka {i} z {n}", "Photo {i} of {n}", "Fotka {i} z {n}", "{i}. fotó / {n}"],
+k_zbyva_tt:["Hotovo {h} z {c} fotek v tomto popisku", "{h} of {c} photos done in this caption", "Hotovo {h} z {c} fotiek", "{h} / {c} fotó kész"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2486,7 +2498,15 @@ function kZnacka(kod,cislo){return kod?` (${kod})`:cislo?` (${cislo})`:""}
 function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(s.kod,s.cislo):s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
 function kDalsiPopisky(){document.querySelectorAll('[onclick="kDalsi()"]').forEach(b=>{b.textContent=t_raw(KFILTR==="kon"?"k_dalsi":"k_dalsi_foto")})}
 async function kOtevri(id){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
-  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true);}
+  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled();}
+async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`)}catch(e){return}
+  if(!KDET)return; const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
+  let txt;
+  if(KFILTR==="kon")txt=zbyva?t("k_zbyva",{z:`<b>${zbyva}</b>`,c:celkem}):`<b>${t_raw("k_zbyva_nic")}</b>`;
+  else{const sez=vse.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id), i=sez.findIndex(f=>f.id===KDET.id)+1;
+    txt=t("k_poradi",{i:`<b>${i}</b>`,n:sez.length})+" · "+(zbyva?t("k_zbyva_kratce",{z:`<b>${zbyva}</b>`}):`<b>${t_raw("k_zbyva_nic")}</b>`)}
+  $("#kZbyvaText").innerHTML=txt; $("#kZbyva").classList.toggle("hotovo",!zbyva);
+  $("#kZbyvaBar").style.width=(celkem?Math.round((celkem-zbyva)/celkem*100):100)+"%"; $("#kZbyva").title=t_raw("k_zbyva_tt").replace("{h}",celkem-zbyva).replace("{c}",celkem);}
 function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.akce?" · "+d.akce:"");
   const img=$("#kImg");
   if(noveFoto){img.onload=()=>{KDET.iw=img.naturalWidth;KDET.ih=img.naturalHeight;kKresli(false)};img.src=`/api/kontrola/obrazek?id=${d.id}&v=1600`;return}
@@ -2504,7 +2524,7 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
     <div style="flex:1"><b>${esc(kStitek(s))}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—";}
-async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false);
+async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false); kPrehled();
   if(prirazeni.some(x=>x.co==="nova"))$("#badgeDb").classList.add("on");
   toast(t(r.prepocet?"k_ulozeno_hledam":"k_ulozeno"));zavriDlg(); if(r.prepocet)sledujPrepocet();
   if(!r.kontrola){toast(t("k_vse_urceno"));const id=r.id;setTimeout(()=>{if(KDET&&KDET.id===id&&!$("#ovl").classList.contains("on"))kDalsi()},900)}
@@ -2534,7 +2554,7 @@ async function dkPrepocitat(){const a=$("#selAkce").value; try{await api("/api/k
 async function kDoDiag(){try{const r=await api("/api/diag_fotka",{id:KDET.id});toast(t("k_diag_ok",{n:r.pocet}))}catch(e){toast(e.message)}}
 let K_HOTOVO_BEZI=false;
 async function kHotovo(vse){if(K_HOTOVO_BEZI)return; K_HOTOVO_BEZI=true;
-  try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id,vse:!!vse});KDET=Object.assign(r,{iw,ih});kKresli(false);toast(t("k_ulozeno"));await kDalsi()}catch(e){toast(e.message)}
+  try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/hotovo",{id:KDET.id,vse:!!vse});KDET=Object.assign(r,{iw,ih});kKresli(false); kPrehled();toast(t("k_ulozeno"));await kDalsi()}catch(e){toast(e.message)}
   finally{K_HOTOVO_BEZI=false}}
 async function kIgnorovatVse(){if(await potvrd(t("k_ignorovat_vse_q")))kHotovo(true)}
 async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=${KFILTR==="kon"?1:0}`);

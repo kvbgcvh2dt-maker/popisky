@@ -110,3 +110,39 @@ def test_rychle_novy_clovek_enterem(port):
     o = Databaze().osoba("Jindřich Abdul")
     assert o and o.reference                                 # jméno i fotka tváře jsou v databázi
     assert "Jindřich Abdul" in K.detail(zid)["popisek"]
+
+
+def test_prehled_kolik_zbyva(port):
+    """Okno Kontroly ukazuje, kolik fotek ještě zbývá – a po potvrzení se číslo sníží."""
+    from playwright.sync_api import sync_playwright
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg")
+    a = akce("Senát", popisek="[[Na snímku %JMENA%.]]", format_jmena="{jmeno}", skupiny=["vše"])
+    ids = []
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    import cv2
+    img = cv2.imread(str(DATA / "two_people.jpg"))
+    for k, n in enumerate(("a.jpg", "b.jpg", "c.jpg")):          # tři různé fotky (jiný jas) se stejnými lidmi
+        cv2.imwrite(str(N.VSTUP / n), cv2.convertScaleAbs(img, alpha=1.0, beta=12 * k))
+        ids.append(p.zpracuj(N.VSTUP / n, znovu=True)["id"])
+    shutil.copy(DATA / "obama2.jpg", N.VSTUP / "d.jpg"); p.zpracuj(N.VSTUP / "d.jpg", znovu=True)    # v pořádku
+    p.zavri()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 950})
+        chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
+        pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(1000)
+        pg.click("nav a[data-p='kontrola']"); pg.wait_for_timeout(600)
+        pg.evaluate(f"()=>{{kOtevri('{ids[0]}')}}"); pg.wait_for_timeout(1000)
+        assert pg.inner_text("#kZbyvaText") == "Ke kontrole zbývá 3 z 4 fotek"
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(1500)
+        assert pg.inner_text("#kZbyvaText") == "Ke kontrole zbývá 2 z 4 fotek"
+        assert pg.evaluate("()=>document.querySelector('#kZbyvaBar').style.width") == "50%"
+        pg.locator("#kDetail > .row").first.screenshot(path="/tmp/k_zbyva.png")
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(1500); pg.keyboard.press("Enter"); pg.wait_for_timeout(1500)
+        # poslední potvrzená -> zpět v seznamu; v režimu Všechny ukazuje pořadí
+        pg.click("#kFiltr a[data-f='vse']"); pg.wait_for_timeout(600)
+        pg.evaluate(f"()=>{{kOtevri('{ids[1]}')}}"); pg.wait_for_timeout(1000)
+        import re
+        assert re.fullmatch(r"Fotka [1-4] z 4 · Vše zkontrolováno", pg.inner_text("#kZbyvaText"))
+        assert not chyby, chyby
+        b.close()

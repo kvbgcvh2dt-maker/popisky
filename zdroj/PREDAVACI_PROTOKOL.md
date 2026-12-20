@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.12)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.13)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.12 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.13 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -116,6 +116,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.10: Soupiska – `zpPocty` (počty v hlavičce týmu `[data-pocet]`, `#zpSouhrn`), pravý sloupec `#zpBok` (sticky: náhled CR + sport `.zp-sport`, pod ním `#zpOriginal`), plovoucí `#zpLista`, `#zpAkce` výchozí vypnuto.
 - 2.0.11: `#btnModelyKontrola` → POST `/api/aktualizace/kontrola` (jen kontrola, bez instalace); `A.stahni_model` zapne model jen když je nový nebo právě aktivní. `.toolbar .seg` bez margin-bottom a výška 37 px (Kontrola).
 - 2.0.12: WebKit nepřepočítá `:has()` podle atributu style → dvousloupcové rozložení soupisky přes třídu `.zp-prace.dva`. Pozor na `:has([style…])` v UI. Testy ve WebKitu: `python3 -m playwright install webkit`, test_55_webkit.py; `PROHLIZEC=webkit` u snimky_stranek.py a test_22.
+- 2.0.13: Kontrola – `kPrehled()` (`#kZbyva`, `#kZbyvaBar`) po otevření i uložení fotky; počítá z `/api/kontrola/seznam?jen=0` pro vybraný popisek.
 
 ## Správa z mobilu – jak to funguje
 

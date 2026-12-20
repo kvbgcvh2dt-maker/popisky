@@ -215,6 +215,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 
 - **Človek bez tváre** (chrbtom, v zákryte): klikni do fotky na miesto, kde je – pridáš ho rovnako ako tvár a meno sa zapíše do popisu na správne miesto zľava doprava.
 - **Publikum, fanúšikovia:** *Ignorovať všetkých ľudí na fotke* jedným klikom.
+- **Koľko zostáva:** hore vedľa *Späť na zoznam* je „Na kontrolu zostáva 12 z 40 fotiek“ s ukazovateľom priebehu.
 - **Fotka je v poriadku** je vždy hore v pravom stĺpci, na rovnakom mieste, či je na fotke jeden človek alebo päťdesiat.
 - **Nepotrebné fotky:** ✕ na karte → *Presunúť do „Ke smazání“* (zmažeš ich sám) alebo *Len odobrať zo zoznamu*. Program sám žiadnu fotku nemaže.
 - **Do diagnostiky** (vpravo hore) priloží túto fotku k diagnostike pre vývojára.

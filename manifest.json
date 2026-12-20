@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.0.12",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.12.zip",
-  "sha256": "0ad24551e2aa32a2f90c46ec2f4db009e390684fe99d2c30b231ddf63bd1aa8a",
-  "velikost": 584385,
+  "verze": "2.0.13",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.13.zip",
+  "sha256": "59351b886c14489492b2298e3d07f5094afad828638f791c356497f02e4b0d3e",
+  "velikost": 585457,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu: náhled kódů a původní zápis jsou vedle tabulek hned po načtení (dřív až po přepnutí stránky).",
-   "en": "• Roster from match sheet: the code preview and original sheet appear next to the tables right after loading (previously only after switching pages).",
-   "sk": "• Súpiska zo zápisu: náhľad kódov a pôvodný zápis sú vedľa tabuliek hneď po načítaní.",
-   "hu": "• Keret jegyzőkönyvből: a kódok előnézete és az eredeti jegyzőkönyv betöltés után azonnal a táblázatok mellett van."
+   "cs": "• Kontrola: v okně fotky je nahoře vidět, kolik fotek ještě zbývá zkontrolovat (s ukazatelem průběhu); v režimu V pořádku / Všechny pořadí fotky.",
+   "en": "• Review: the photo window shows how many photos are left to review (with a progress bar); in OK / All mode the photo's position.",
+   "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
+   "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.13",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Kontrola: v okně fotky je nahoře vidět, kolik fotek ještě zbývá zkontrolovat (s ukazatelem průběhu); v režimu V pořádku / Všechny pořadí fotky.",
+    "en": "• Review: the photo window shows how many photos are left to review (with a progress bar); in OK / All mode the photo's position.",
+    "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
+    "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
+   }
+  },
   {
    "verze": "2.0.12",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• Po aktualizácii sa aplikácia raz spýta na tvoje údaje.\n• Databáza: počet osôb, filter Moje / Od kolegov, veľkosť osoby, radenie podľa stĺpca, predvyplnená úprava.\n• Editácia databázy: všetky osoby v zdieľanej databáze na GitHube.\n• Prepracované štatistiky.\n• Rýchlejšie a úspornejšie.\n• Opravené: rola správcu sa občas na chvíľu stratila.",
     "hu": "• Frissítés után az alkalmazás egyszer megkérdezi az adataidat.\n• Adatbázis: létszám, Saját / Kollégáktól szűrő, méret, rendezés oszlop szerint, előre kitöltött szerkesztés.\n• Adatbázis szerkesztése: a közös adatbázis minden személye a GitHubon.\n• Átdolgozott statisztika.\n• Gyorsabb és takarékosabb.\n• Javítva: a kezelői szerep néha egy pillanatra elveszett."
    }
-  },
-  {
-   "verze": "1.6.1",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Program je univerzální pro celý tým: vzory, příklady a výchozí hodnoty neobsahují konkrétní jména, redakce, města ani týmy – každý si nastaví své údaje (průvodce se na ně rovnou zeptá).\n• Upravit popisek si pamatuje rozpracovaný text i po zavření aplikace.\n• Oblíbené hodnoty: Město, Kraj, Zemi a Zdroj označíš ☆ – program je nabízí jako první; po výběru města doplní kraj a zemi; nový popisek převezme kraj, zemi a zdroj z posledního.\n• Čísla dresů jsou přepínač – u sportu ho zapneš, u politiky a reportáže zůstane vypnutý.\n• Značky v popisku i s vlastními znaky (např. $JMENA$, «JMENA»).\n• Skupina Reportáž a v exportu databáze volba Vše.\n• Nový průvodce a prohlídka podle aktuální verze.",
-    "en": "• The app is universal for the whole team: templates, examples and defaults contain no specific names, newsrooms, cities or teams – everyone sets their own details (the guide asks right away).\n• Edit caption remembers unfinished text even after closing the app.\n• Favourite values: mark City, Region, Country and Source ☆ – offered first; picking a city fills region and country; a new caption takes region, country and source from the last one.\n• Jersey numbers are a switch – on for sport, off for politics and reportage.\n• Placeholders with your own characters (e.g. $JMENA$, «JMENA»).\n• Reportage group and All in database export.\n• New guide and tour.",
-    "sk": "• Program je univerzálny pre celý tím – vzory a príklady neobsahujú konkrétne mená, redakcie, mestá ani tímy.\n• Upraviť popis si pamätá rozpracovaný text aj po zatvorení.\n• Obľúbené hodnoty pre Mesto, Kraj, Krajinu a Zdroj (☆).\n• Čísla dresov sú prepínač.\n• Značky aj s vlastnými znakmi.\n• Skupina Reportáž a v exporte voľba Všetko.\n• Nový sprievodca.",
-    "hu": "• A program univerzális az egész csapatnak – a minták és példák nem tartalmaznak konkrét neveket, szerkesztőségeket, városokat, csapatokat.\n• A képaláírás-szerkesztő bezárás után is megjegyzi a félkész szöveget.\n• Kedvenc értékek a Város, Megye, Ország és Forrás mezőkhöz (☆).\n• A mezszámok kapcsolóval állíthatók.\n• Jelölők saját karakterekkel is.\n• Riport csoport és Mind az exportban.\n• Új bemutató."
-   }
   }
  ],
- "podpis": "2HMKOKaxcYpnm9h3j8zWP+PEYrlg9RFqNCGvRayKeKEYmmSX81/+7NsUR49I+6AxUvFayJmmRKWRXsXWKkKgBA=="
+ "podpis": "Xb5TMY7cYVxPZe44mbkI1d/9QKW7b4zqCUil+JfjhFPMZYMDdOjuVqjn4EyTxDZGQA9fhqNpn6oQP4xzwaXMBQ=="
 }

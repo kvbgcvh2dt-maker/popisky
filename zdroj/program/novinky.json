@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.13",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Kontrola: v okně fotky je nahoře vidět, kolik fotek ještě zbývá zkontrolovat (s ukazatelem průběhu); v režimu V pořádku / Všechny pořadí fotky.",
+   "en": "• Review: the photo window shows how many photos are left to review (with a progress bar); in OK / All mode the photo's position.",
+   "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
+   "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
+  }
+ },
+ {
   "verze": "2.0.12",
   "datum": "2026-12-20",
   "poznamky": {

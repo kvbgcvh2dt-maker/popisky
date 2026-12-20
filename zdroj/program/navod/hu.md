@@ -215,6 +215,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 
 - **Arc nélküli személy** (háttal, takarásban): kattints a fotón oda, ahol áll – ugyanúgy adod hozzá, mint egy arcot, és a neve balról jobbra a helyére kerül a feliratban.
 - **Közönség, szurkolók:** *Mindenki figyelmen kívül hagyása* egy kattintással.
+- **Mennyi van hátra:** a *Vissza a listához* mellett „12 / 40 fotó van hátra” és egy folyamatjelző látszik.
 - **A fotó rendben van** mindig a jobb oszlop tetején, ugyanott van, akár egy, akár ötven ember van a képen.
 - **Felesleges fotók:** ✕ a kártyán → *Áthelyezés a „Ke smazání“ mappába* (te törlöd) vagy *Csak eltávolítás a listáról*. A program sosem töröl fotót.
 - A **Diagnosztikához** (jobbra fent) csatolja ezt a fotót a fejlesztőnek szánt diagnosztikához.

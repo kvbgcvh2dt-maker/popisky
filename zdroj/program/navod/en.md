@@ -215,6 +215,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 
 - **Person without a face** (from behind, covered): click in the photo where they are – you add them like a face and the name is written into the caption in the right place from left to right.
 - **Audience, fans:** *Ignore everyone in the photo* in one click.
+- **How many are left:** next to *Back to list* you see “12 of 40 photos left to review” with a progress bar (in OK / All mode the photo's position). It drops right after every fix.
 - **Photo is fine** is always at the top of the right column, in the same place whether there is one person in the photo or fifty.
 - **Unneeded photos:** ✕ on the card → *Move to “Ke smazání”* (you delete them yourself) or *Just remove from the list*. The app never deletes a photo itself.
 - **Add to diagnostics** (top right) attaches this photo to the diagnostics for the developer.
