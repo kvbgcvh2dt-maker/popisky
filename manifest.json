@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.15",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.15.zip",
-  "sha256": "66de43b391d62b3ae730738e5d7b45a700ccbf8a6aba5bd6231196f13e2d39c4",
-  "velikost": 538634,
+  "verze": "1.8.16",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.16.zip",
+  "sha256": "dc9321730bdb4544b6ca3e0c9b04755ab7389f5b186a08714ecf09556d9bc15e",
+  "velikost": 544732,
   "poznamky": {
-   "cs": "• Sporty v Databázi: nové sporty Tenis, Atletika, Para hokej, Volejbal a Plavání. Záložka Skupiny se jmenuje Skupiny a sporty – u každé skupiny vybereš druh (týmový sport, individuální sport, ostatní). Kluby jsou Kluby a týmy a každý klub patří k jednomu sportu (sloupec Sport, filtr). Výběr klubu u člověka doplní sport; u individuálních sportů je klub nepovinný a číslo dresu není potřeba. Soupiska ze zápisu se ptá na sport. Nové vzory popisků pro všech pět sportů.\n• Nový uvítací průvodce: na začátku přehled „Co všechno umí“, nový krok Sport (dresy, soupisky, zápis o utkání, Photo Mechanic) a aktuální popis Kontroly, nových lidí v Databázi a synchronizace. Prohlídka ukáže i Soupisku ze zápisu, oblíbené popisky a ⟳ synchronizace. Spustíš ho přes ? vlevo dole.\n• Návody (CZ, EN, SK, HU) přepracované: přehledová tabulka funkcí a rychlý začátek, přehledná kapitola Kontrola s klávesami, samostatný oddíl Soupiska ze zápisu, noví lidé v Databázi. Návod v aplikaci umí tabulky.",
-   "en": "• Sports in the Database: new sports Tennis, Athletics, Para ice hockey, Volleyball and Swimming. Groups & sports with a type (team / individual / other), Clubs & teams each belonging to one sport. Choosing a club fills in the sport; individual sports need no club or number. New caption templates for all five sports.\n• New welcome guide: an overview of what the app can do, a new Sport step (jerseys, rosters, match sheet, Photo Mechanic) and up-to-date Review, new people and sync. Start it with ? at the bottom left.\n• Manuals (CZ, EN, SK, HU) reworked: feature overview table and quick start, clear Review chapter with keys, Roster from match sheet section.",
-   "sk": "• Športy v Databáze: Tenis, Atletika, Para hokej, Volejbal a Plávanie. Skupiny a športy s druhom (tímový / individuálny / ostatné), Kluby a tímy patria k jednému športu. Nové vzory popisov.\n• Nový uvítací sprievodca: prehľad „Čo všetko vie“, nový krok Šport a aktuálna Kontrola, noví ľudia a synchronizácia. Spustíš ho cez ? vľavo dole.\n• Návody (CZ, EN, SK, HU) prepracované: prehľad funkcií, rýchly začiatok, Kontrola s klávesmi, Súpiska zo zápisu.",
-   "hu": "• Sportágak az Adatbázisban: Tenisz, Atlétika, Parajégkorong, Röplabda és Úszás. Csoportok és sportágak típussal, a klubok egy sportághoz tartoznak. Új feliratminták.\n• Új üdvözlő bemutató: áttekintés arról, mit tud a program, új Sport lépés, aktuális Ellenőrzés, új személyek és szinkronizálás. Indítás: ? bal lent.\n• Az útmutatók (CZ, EN, SK, HU) átdolgozva: funkcióáttekintő táblázat, gyors kezdés, Ellenőrzés billentyűkkel, Keret jegyzőkönyvből."
+   "cs": "• Přestup hráče do jiného klubu: kód z Photo Mechanicu se změní na kód nového klubu a přestup se rovnou projeví u všech kolegů (smí ho udělat kdokoli). Správci ho vidí v Editaci databáze → Přestupy hráčů a můžou ho vrátit.",
+   "en": "• Player transfers: the Photo Mechanic code changes to the new club's and the transfer applies for all colleagues (anyone may do it). Administrators see it in Database editing → Player transfers and can undo it.",
+   "sk": "• Prestup hráča: kód z Photo Mechanicu sa zmení a prestup sa prejaví u všetkých kolegov. Správcovia ho vidia v Editácii databázy.",
+   "hu": "• Átigazolás: a Photo Mechanic kód az új klubé lesz, és mindenkinél érvényes. A kezelők az Adatbázis szerkesztése részben látják."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.16",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Přestup hráče do jiného klubu: kód z Photo Mechanicu se změní na kód nového klubu a přestup se rovnou projeví u všech kolegů (smí ho udělat kdokoli). Správci ho vidí v Editaci databáze → Přestupy hráčů a můžou ho vrátit.",
+    "en": "• Player transfers: the Photo Mechanic code changes to the new club's and the transfer applies for all colleagues (anyone may do it). Administrators see it in Database editing → Player transfers and can undo it.",
+    "sk": "• Prestup hráča: kód z Photo Mechanicu sa zmení a prestup sa prejaví u všetkých kolegov. Správcovia ho vidia v Editácii databázy.",
+    "hu": "• Átigazolás: a Photo Mechanic kód az új klubé lesz, és mindenkinél érvényes. A kezelők az Adatbázis szerkesztése részben látják."
+   }
+  },
   {
    "verze": "1.8.15",
    "datum": "2026-12-20",
@@ -367,5 +377,5 @@
    }
   }
  ],
- "podpis": "uLo6OwLybzfzrPuYUf4hRF7Y7si0tjwW2PDIQyZP29ktc3IQMcDzRNe0U7qUz6HjLOSYXZQ+KSCdcdvT7MYpDg=="
+ "podpis": "mGap2Ag5Ox7l4/MfojbmVQIsPP2uL0VZcSvySLCWMkzH7FlgetQddaORMyuWX/IugLgmcSs1hWy2Ct76wKWzAw=="
 }

@@ -687,6 +687,8 @@ nav a .badge.on{display:block}
         <div class="card"><h3 data-t="sp_spravci_h"></h3><div id="spSpravci"></div></div>
         <div class="card"><h3 data-t="sp_navrhy_h"></h3><div id="spNavrhy"></div></div>
       </div>
+      <div class="card" id="kartaPrestupy"><div class="row" style="align-items:center"><h3 style="margin:0;flex:1" data-t="pr_h"></h3><span id="prNoveBtn"></span></div>
+        <p class="hint" data-t="pr_hint"></p><div id="spPrestupy" style="max-height:420px;overflow:auto"></div></div>
       <div class="card" id="kartaMobil"><h3 data-t="mob_h"></h3><p class="hint" style="margin-top:0" data-t="mob_hint"></p><div id="mobObsah"></div></div>
       <div class="card"><h3 data-t="sp_dupl_h"></h3><p class="hint" style="margin-top:0" data-t="sp_dupl_hint"></p><div id="spDupl"></div></div>
       <div class="card"><h3 data-t="so_h"></h3>
@@ -1103,7 +1105,6 @@ tvar_vybran:["Obličej vybrán.","Face chosen.","Tvár vybraná.","Arc kiválasz
 h_fotky_osoby:["Fotky tváře","Face photos","Fotky tváre","Arcfotók"],
 pridat_fotky:["+ Přidat fotky","+ Add photos","+ Pridať fotky","+ Fotók hozzáadása"],
 fotky_hint:["3–10 fotek, různé úhly a světlo.","3–10 photos, different angles and light.","3–10 fotiek, rôzne uhly a svetlo.","3–10 fotó, különböző szögekből és fényben."],
-prestup_hint:["Přestup: vyber nový klub. Číslo dresu zůstane, pokud nezadáš nové.","Transfer: choose a new club. The jersey number stays unless you enter a new one.","Prestup: vyber nový klub. Číslo dresu zostane, ak nezadáš nové.","Átigazolás: válaszd ki az új klubot. A mezszám megmarad, ha nem adsz meg újat."],
 ulozit:["Uložit","Save","Uložiť","Mentés"],
 zrusit:["Zrušit","Cancel","Zrušiť","Mégse"],
 smazat_osobu:["Smazat osobu","Delete person","Zmazať osobu","Személy törlése"],
@@ -1586,6 +1587,14 @@ klub_sport_hint:["Sport klubu: {s}", "Club's sport: {s}", "Šport klubu: {s}", "
 zp_sport:["Sport", "Sport", "Šport", "Sportág"],
 zp_sport_hint:["Kluby ze zápisu se zařadí k tomuto sportu a popisek zápasu bude čekat jeho hráče.", "Clubs from the sheet are assigned to this sport and the match caption expects its players.", "Kluby zo zápisu sa zaradia k tomuto športu.", "A jegyzőkönyv klubjai ehhez a sportághoz kerülnek."],
 pocet_klubu:["klubů: {n}", "clubs: {n}", "klubov: {n}", "klub: {n}"],
+pr_h:["Přestupy hráčů", "Player transfers", "Prestupy hráčov", "Átigazolások"],
+pr_hint:["Přestup (jiný klub u hráče) může udělat kdokoli a rovnou se projeví u všech kolegů. Tady vidíš, kdo co změnil; přestup omylem vrátíš tlačítkem Vrátit.", "Anyone can transfer a player (change their club) and it applies for all colleagues right away. Here you see who changed what; undo a mistaken transfer with Undo.", "Prestup môže urobiť ktokoľvek a hneď sa prejaví u všetkých kolegov. Tu vidíš, kto čo zmenil; omyl vrátiš tlačidlom Vrátiť.", "Átigazolást bárki végezhet, és azonnal mindenkinél érvényes. Itt látod, ki mit változtatott; a tévedést a Visszavonás gombbal javíthatod."],
+pr_nove:["Nové: {n}", "New: {n}", "Nové: {n}", "Új: {n}"],
+pr_videno:["Beru na vědomí", "Got it", "Beriem na vedomie", "Tudomásul vettem"],
+pr_bez_klubu:["bez klubu", "no club", "bez klubu", "klub nélkül"],
+pr_zadne:["Zatím žádné přestupy.", "No transfers yet.", "Zatiaľ žiadne prestupy.", "Még nincs átigazolás."],
+pr_q_vratit:["Vrátit přestup? Hráč se u všech vrátí do původního klubu.", "Undo the transfer? The player returns to the original club for everyone.", "Vrátiť prestup? Hráč sa u všetkých vráti do pôvodného klubu.", "Visszavonod? A játékos mindenkinél visszakerül az eredeti klubba."],
+prestup_hint:["Přestup: vyber nový klub. Číslo dresu zůstane, pokud nezadáš nové. Přestup se projeví u všech kolegů a kód z Photo Mechanicu se změní na kód nového klubu.", "Transfer: choose a new club. The jersey number stays unless you enter a new one. The transfer applies for all colleagues and the Photo Mechanic code changes to the new club's code.", "Prestup: vyber nový klub. Číslo dresu zostane, ak nezadáš nové. Prestup sa prejaví u všetkých kolegov.", "Átigazolás: válaszd ki az új klubot. A mezszám megmarad, ha nem adsz meg újat. Mindenkinél érvényes lesz."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2540,7 +2549,11 @@ async function spAkce(d,potvrzeni){if(potvrzeni&&!await dialog(`<h2>${esc(potvrz
   try{SPR=await api("/api/sprava_sdileni",d); kresliSpravu(); toast(t(d.akce==="zadost"?"sp_zadost_odeslana":"sp_ok")); hlidejRoli()}catch(e){toast(e.message)}}
 function spravceMenu(){const ano=!!(STAV&&STAV.spravce); $("#navSprava").style.display=ano?"":"none";
   $("#badgeEdit").classList.toggle("on",ano&&(STAV.k_vyrizeni||0)>0);}
-function kresliSpravu(){const r=SPR; if(!r)return; let role="";
+function kresliPrestupy(r){const p=r.prestupy||[];
+  $("#prNoveBtn").innerHTML=r.prestupy_nove?`<span class="tag" style="background:#ff9f0a;color:#fff;margin-right:8px">${t("pr_nove",{n:r.prestupy_nove})}</span><button class="btn sm pri" onclick="spAkce({akce:'prestupy_videno'})">${t("pr_videno")}</button>`:"";
+  $("#spPrestupy").innerHTML=p.length?p.map(x=>`<div class="sp-r"${x.nove?' style="background:rgba(255,159,10,.12);border-radius:10px"':""}><div class="t"><b>${esc(x.jmeno)}</b>: ${esc(x.z||t_raw("pr_bez_klubu"))} → <b>${esc(x.do||t_raw("pr_bez_klubu"))}</b>${x.cislo?` <span class="hint">#${esc(x.cislo)}</span>`:""}<br><span class="hint">${esc(x.kdo||"")} · ${esc((x.kdy||"").replace("T"," "))}</span></div>
+    ${r.jsem_spravce?`<button class="btn sm ghost" data-i="${esc(x.id)}" onclick="spAkce({akce:'vratit_prestup',id:this.dataset.i},t('pr_q_vratit'))">${t("sp_vratit")}</button>`:""}</div>`).join(""):`<p class="hint">${t("pr_zadne")}</p>`;}
+function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r);
   if(STAV&&STAV.spravce!==r.jsem_spravce){STAV.spravce=r.jsem_spravce; spravceMenu()}
   $("#badgeEdit").classList.toggle("on",r.jsem_spravce&&(r.navrhy.length+r.zadosti.length)>0);
   role=`<p>${r.jsem_hlavni?t("sp_jsi_hlavni"):r.jsem_spravce?t("sp_jsi_spravce"):t("sp_nejsi")}</p>`;

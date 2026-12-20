@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.16",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Přestup hráče do jiného klubu: kód z Photo Mechanicu se změní na kód nového klubu a přestup se rovnou projeví u všech kolegů (smí ho udělat kdokoli). Správci ho vidí v Editaci databáze → Přestupy hráčů a můžou ho vrátit.",
+   "en": "• Player transfers: the Photo Mechanic code changes to the new club's and the transfer applies for all colleagues (anyone may do it). Administrators see it in Database editing → Player transfers and can undo it.",
+   "sk": "• Prestup hráča: kód z Photo Mechanicu sa zmení a prestup sa prejaví u všetkých kolegov. Správcovia ho vidia v Editácii databázy.",
+   "hu": "• Átigazolás: a Photo Mechanic kód az új klubé lesz, és mindenkinél érvényes. A kezelők az Adatbázis szerkesztése részben látják."
+  }
+ },
+ {
   "verze": "1.8.15",
   "datum": "2026-12-20",
   "poznamky": {

@@ -338,4 +338,14 @@ def prehled():
                       "navrhl": o.get("navrhl", ""), "kdy": o.get("kdy", ""), "vraceno": o["id"] in zrusene,
                       "podepsal": klice.get(o.get("klic"), "?")} for o in opravy[:300]],
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
+        **_prestupy(),
     }
+
+
+def _prestupy():
+    try:
+        from . import prestupy as PR
+        p = PR.prehled()
+        return {"prestupy": p["prestupy"], "prestupy_nove": p["nove"]}
+    except Exception:
+        return {"prestupy": [], "prestupy_nove": 0}

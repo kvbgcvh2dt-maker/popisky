@@ -257,13 +257,14 @@ def uloz_osobu(puvodni, d, cast=None):
     stare = puvodni.strip() if puvodni else None
     slozka = _slozka_osoby(stare) if stare else None
     info = cti_info(slozka) if slozka else prazdne_info()
-    stare_kluby, v_kodech = [], False
+    stare_kluby, v_kodech, kluby_v_kodech = [], False, set()
     if stare:
         k = normalizuj(stare)
         stare_kluby = [(kl, c, p) for kl in _kluby() for c, j, p in _cti_soupisku(kl) if normalizuj(j) == k]
         from .kody import nacti as _nacti_kody
-        v_kodech = any(normalizuj(o.get("jmeno", "")) == k for zaz in _nacti_kody().values() if isinstance(zaz, dict)
-                       for o in zaz.get("osoby", []))          # trenér / hráč bez čísla z kódů Photo Mechanicu
+        kluby_v_kodech = {kl for kl, zaz in _nacti_kody().items() if isinstance(zaz, dict)
+                          for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) == k}
+        v_kodech = bool(kluby_v_kodech)                 # trenér / hráč bez čísla z kódů Photo Mechanicu
         if not slozka and not stare_kluby and not v_kodech:
             raise Chyba(_("Osobu {o} jsem v databázi nenašel.", o=stare))
 
@@ -353,6 +354,22 @@ def uloz_osobu(puvodni, d, cast=None):
             if not (v_kodech or any(popisy.values()) or jednotlivci):
                 raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
             _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", ""))   # trenér, hráč bez čísla
+        puvodni_kluby = {kl for kl, _c, _p in stare_kluby} | kluby_v_kodech
+        if "klub" in pole and stare and puvodni_kluby != ({klub} if klub else set()):
+            # PŘESTUP: kód a text z Photo Mechanicu starého klubu pryč (jinak by v popisku zůstal starý klub)
+            from .kody import nacti as _nk2, uloz as _uk2
+            kd2, zm2 = _nk2(), False
+            for kl, zaz in kd2.items():
+                if kl != klub and isinstance(zaz, dict):
+                    zbyva = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in
+                             (normalizuj(jmeno), normalizuj(stare))]
+                    if len(zbyva) != len(zaz.get("osoby", [])):
+                        zaz["osoby"], zm2 = zbyva, True
+            if zm2:
+                _uk2(kd2)
+            from . import prestupy as PR
+            stary_klub = next((kl for kl, _c, _p in stare_kluby), next(iter(sorted(kluby_v_kodech)), ""))
+            PR.zaznamenej(jmeno, stary_klub, klub or "", cislo if klub else "", SP.sport_klubu(klub)[0] if klub else "")
 
     if stare and jmeno != stare:
         _prejmenuj_v_naucenych(stare, jmeno)

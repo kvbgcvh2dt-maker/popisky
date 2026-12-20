@@ -31,6 +31,8 @@ _T = {
     'sloučení {a} → {b}': ('merge {a} → {b}', 'zlúčenie {a} → {b}', 'összevonás {a} → {b}'),
     'Hlavního správce odebrat nejde.': ('The main administrator cannot be removed.', 'Hlavného správcu nejde odobrať.', 'A fő kezelő nem távolítható el.'),
     'Tohle není hlavní klíč Popisky.': ('This is not the Popisky main key.', 'Toto nie je hlavný kľúč Popisky.', 'Ez nem a Popisky fő kulcsa.'),
+    '🔁 Přestup od {k}: {j} {a} → {b}': ('🔁 Transfer by {k}: {j} {a} → {b}', '🔁 Prestup od {k}: {j} {a} → {b}', '🔁 Átigazolás ({k}): {j} {a} → {b}'),
+    'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),
     '🛠 Oprava od {k}: {p}': ('🛠 Fix from {k}: {p}', '🛠 Oprava od {k}: {p}', '🛠 Javítás tőle: {k}: {p}'),
     '⬆️ Odesláno oprav a návrhů: {n}': ('⬆️ Fixes and proposals sent: {n}', '⬆️ Odoslaných opráv a návrhov: {n}', '⬆️ Elküldött javítások és javaslatok: {n}'),
     'Hlavní klíč': ('Main key', 'Hlavný kľúč', 'Fő kulcs'),

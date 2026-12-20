@@ -406,6 +406,14 @@ def _sprava_sdileni(d):
             if not navrh:
                 raise SP.ChybaSpravcu(_("Návrh nenalezen."))
             O.schval_navrh(navrh) if akce == "schvalit_navrh" else O.zamitni_navrh(navrh["id"])
+        elif akce == "prestupy_videno":
+            from . import prestupy as PR
+            PR.beru_na_vedomi()
+        elif akce == "vratit_prestup":
+            if not SP.jsem_spravce():
+                raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+            from . import prestupy as PR
+            PR.vrat(str(d.get("id", "")))
         elif akce == "vratit":
             if not SP.jsem_spravce():
                 raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
@@ -462,7 +470,8 @@ def _k_vyrizeni():
     try:
         from .synchronizace import nacti_stav
         st = nacti_stav()
-        return len(st.get("navrhy", {})) + len(st.get("zadosti", {}))
+        from . import prestupy as PR
+        return len(st.get("navrhy", {})) + len(st.get("zadosti", {})) + PR.nove_pocet()
     except Exception:
         return 0
 

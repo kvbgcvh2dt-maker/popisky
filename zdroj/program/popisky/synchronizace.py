@@ -396,6 +396,20 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     if nove:
         with STAV_ZAMEK:
             O.zpracuj_z_repa(nove, hlaseni)
+    # přestupy hráčů – smí kdokoli, platí nejnovější (stahují se jen nové, id je v názvu souboru)
+    from . import prestupy as PR
+    with STAV_ZAMEK:
+        znam_pr = set(nacti_stav().get("prestupy", {}))
+    nove_pr = []
+    for cesta, e in soubory.items():
+        if cesta.startswith(PR.SLOZKA) and cesta.endswith(".json") and cesta.rsplit("-", 1)[-1][:-5] not in znam_pr:
+            try:
+                nove_pr.append(maly_json(e))
+            except Exception:
+                continue
+    if nove_pr:
+        PR.prijmi(nove_pr, hlaseni)
+    PR.proved_vse()
     # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
     from . import mobil as M
     navrhy, zadosti = {}, {}
@@ -463,7 +477,7 @@ def _synchronizovat(hlaseni, vynutit):
     with STAV_ZAMEK:
         stav = nacti_stav()
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti"):
+            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
@@ -540,6 +554,8 @@ def _synchronizovat(hlaseni, vynutit):
     if souhrn["stazeno_od"]:
         from . import opravy as O
         O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
+        from . import prestupy as PR
+        PR.proved_vse()                                # … i hráče ve starém klubu (kolega přestup ještě nemá)
     cizi &= _soubory_db()                               # smazané soubory už nesledovat
     stav["cizi"] = sorted(cizi)
     _uloz_sync_cast(stav)

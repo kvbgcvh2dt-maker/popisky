@@ -1,0 +1,209 @@
+"""Přestupy hráčů mezi kluby – smí je udělat kdokoli a projeví se u všech kolegů.
+
+- Při přestupu v Databázi (jinak klub u osoby) vznikne záznam prestupy/<čas>-<id>.json ve sdíleném repozitáři.
+- Každá aplikace při synchronizaci záznamy stáhne a u každého hráče platí NEJNOVĚJŠÍ přestup
+  (provede se znovu i po sloučení dat od kolegů, kteří ho ještě nemají – hráč se tak nevrátí do starého klubu).
+- Správci vidí přestupy v Editaci databáze (kdo, kdy, odkud kam) a můžou je vrátit (= nový opačný přestup).
+"""
+import json
+import re
+import secrets
+import time
+
+from .i18n import _
+from .nastaveni import normalizuj
+
+SLOZKA = "prestupy/"
+
+
+def _stav():
+    from .synchronizace import nacti_stav
+    return nacti_stav()
+
+
+def _uloz(s):
+    from .synchronizace import _uloz_stav
+    _uloz_stav(s)
+
+
+def _zamek():
+    from .synchronizace import STAV_ZAMEK
+    return STAV_ZAMEK
+
+
+def _txt(v, n=120):
+    return " ".join(str(v or "").split())[:n]
+
+
+def platny(d):
+    return (isinstance(d, dict) and isinstance(d.get("id"), str) and re.fullmatch(r"[0-9a-f]{8,32}", d["id"])
+            and _txt(d.get("jmeno")) and isinstance(d.get("z", ""), str) and isinstance(d.get("do", ""), str)
+            and (d.get("z") or d.get("do")) and isinstance(d.get("kdy"), str) and len(d["kdy"]) <= 25
+            and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None)
+
+
+def cesta(d):
+    return f"{SLOZKA}{d['kdy'].replace(':', '').replace('-', '')}-{d['id']}.json"
+
+
+def zaznamenej(jmeno, z, do, cislo="", sport=""):
+    """Volá se po přestupu v Databázi. Bez sdílení (nebo u nesdílené osoby) se nic neposílá."""
+    try:
+        from .synchronizace import je_nesdileny, nastaveno, nastaveni
+        if not nastaveno() or je_nesdileny(jmeno):
+            return None
+        kdo = nastaveni()["jmeno"] or "?"
+    except Exception:
+        return None
+    d = {"id": secrets.token_hex(8), "jmeno": _txt(jmeno), "z": _txt(z), "do": _txt(do),
+         "cislo": str(cislo or "").strip()[:3], "sport": _txt(sport, 80), "kdo": kdo,
+         "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    if not platny(d) or normalizuj(d["z"]) == normalizuj(d["do"]):
+        return None
+    with _zamek():
+        s = _stav()
+        s.setdefault("prestupy", {})[d["id"]] = d
+        s.setdefault("k_odeslani", {})[cesta(d)] = json.dumps(d, ensure_ascii=False)
+        s["prestupy_videne"] = max(str(s.get("prestupy_videne", "")), d["kdy"])     # svoje není třeba hlásit
+        _uloz(s)
+    return d
+
+
+def prijmi(zaznamy, hlaseni=lambda *_a: None):
+    """Nové záznamy z repozitáře (už stažené jako dict). Vrací počet nových."""
+    n = 0
+    with _zamek():
+        s = _stav()
+        znam = s.setdefault("prestupy", {})
+        for d in zaznamy:
+            if platny(d) and d["id"] not in znam:
+                znam[d["id"]] = {k: (_txt(d.get(k)) if k != "cislo" else str(d.get("cislo") or ""))
+                                 for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
+                n += 1
+                hlaseni(_("🔁 Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
+                          a=d.get("z") or "—", b=d.get("do") or "—"))
+        if len(znam) > 3000:                             # starší než tisíce posledních už nejsou potřeba
+            for k in sorted(znam, key=lambda x: znam[x]["kdy"])[:len(znam) - 3000]:
+                znam.pop(k)
+        _uloz(s)
+    return n
+
+
+def platne():
+    """{normalizované jméno: nejnovější přestup}"""
+    out = {}
+    for d in sorted(_stav().get("prestupy", {}).values(), key=lambda x: x.get("kdy", "")):
+        out[normalizuj(d["jmeno"])] = d
+    return out
+
+
+def proved_vse():
+    """U každého hráče platí jeho nejnovější přestup – provede se, kde ještě není (idempotentní)."""
+    n = 0
+    for d in platne().values():
+        try:
+            if proved(d):
+                n += 1
+        except OSError:
+            pass
+    return n
+
+
+def _kluby_osoby(jmeno):
+    from . import sprava as S
+    from .kody import nacti as nacti_kody
+    k = normalizuj(jmeno)
+    v_csv = {kl: c for kl in S._kluby() for c, j, _p in S._cti_soupisku(kl) if normalizuj(j) == k}
+    v_kodech = {kl for kl, zaz in nacti_kody().items() if isinstance(zaz, dict)
+                for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) == k}
+    return v_csv, v_kodech
+
+
+def presun(jmeno, do, cislo="", sport=""):
+    """Přesune hráče do klubu „do“ (prázdné = bez klubu) – odebere ho ze všech ostatních soupisek a kódů.
+    Číslo: zadané, jinak dosavadní; když ho v cílovém klubu má někdo jiný, hráč bude bez čísla."""
+    from . import sprava as S
+    from .kody import nacti as nacti_kody, uloz as uloz_kody
+    k = normalizuj(jmeno)
+    v_csv, v_kodech = _kluby_osoby(jmeno)
+    cil = (S._najdi_klub(do) or S._cisty(do)) if do else ""
+    cislo = str(cislo or "").strip() or next(iter(v_csv.values()), "")
+    post = next((p for kl in v_csv for c, j, p in S._cti_soupisku(kl) if normalizuj(j) == k), "")
+    jmeno_ok = next((j for kl in v_csv for c, j, p in S._cti_soupisku(kl) if normalizuj(j) == k), jmeno)
+    for kl in v_csv:
+        if kl != cil:
+            S._zapis_soupisku(kl, [h for h in S._cti_soupisku(kl) if normalizuj(h[1]) != k])
+    kd, zmena = nacti_kody(), False
+    for kl, zaz in kd.items():
+        if kl != cil and isinstance(zaz, dict):
+            zbyva = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) != k]
+            if len(zbyva) != len(zaz.get("osoby", [])):
+                zaz["osoby"], zmena = zbyva, True
+    if zmena:
+        uloz_kody(kd)
+    if not cil:
+        return
+    if not (S.SOUPISKY / f"{cil}.csv").exists():
+        S._zapis_soupisku(cil, [])
+        if sport:
+            try:
+                S.nastav_sport_klubu(cil, sport)
+            except S.Chyba:
+                pass
+    hraci = S._cti_soupisku(cil)
+    if any(normalizuj(j) == k for _c, j, _p in hraci):
+        if cislo and not any(c == cislo and normalizuj(j) != k for c, j, _p in hraci):
+            S._zapis_soupisku(cil, [(cislo if normalizuj(j) == k else c, j, p) for c, j, p in hraci])
+        return
+    obsazeno = cislo and any(c == str(int(cislo)) for c, _j, _p in hraci) if cislo.isdigit() else True
+    if cislo and not obsazeno:
+        S._pridej_na_soupisku(cil, cislo, jmeno_ok, post)
+    elif cil not in v_kodech:
+        S._do_klubu_bez_cisla(cil, jmeno_ok, None, post)
+
+
+def proved(d):
+    """Provede jeden přestup, pokud hráč u mě je a ještě není tam, kam přestoupil. Vrací True při změně."""
+    from . import sprava as S
+    v_csv, v_kodech = _kluby_osoby(d["jmeno"])
+    if not v_csv and not v_kodech and not S._slozka_osoby(d["jmeno"]):
+        return False                                     # hráče u sebe nemám – přijde s daty kolegy
+    cil = (S._najdi_klub(d["do"]) or d["do"]) if d.get("do") else ""
+    kluby = set(v_csv) | v_kodech
+    if (cil and kluby == {cil}) or (not cil and not kluby):
+        return False
+    presun(d["jmeno"], d.get("do", ""), d.get("cislo", ""), d.get("sport", ""))
+    return True
+
+
+def vrat(pid):
+    """Správce vrátí přestup = nový opačný přestup (rozešle se všem)."""
+    d = _stav().get("prestupy", {}).get(pid)
+    if not d:
+        raise ValueError(_("Přestup nenalezen."))
+    presun(d["jmeno"], d.get("z", ""))
+    return zaznamenej(d["jmeno"], d.get("do", ""), d.get("z", ""))
+
+
+def prehled(limit=200):
+    s = _stav()
+    videne = str(s.get("prestupy_videne", ""))
+    vse = sorted(s.get("prestupy", {}).values(), key=lambda x: x.get("kdy", ""), reverse=True)
+    from .synchronizace import nastaveni
+    ja = nastaveni()["jmeno"]
+    return {"prestupy": [dict(d, nove=d.get("kdy", "") > videne and d.get("kdo") != ja) for d in vse[:limit]],
+            "nove": sum(1 for d in vse if d.get("kdy", "") > videne and d.get("kdo") != ja)}
+
+
+def nove_pocet():
+    try:
+        return prehled(0)["nove"]
+    except Exception:
+        return 0
+
+
+def beru_na_vedomi():
+    with _zamek():
+        s = _stav()
+        s["prestupy_videne"] = max([str(s.get("prestupy_videne", ""))] + [d.get("kdy", "") for d in s.get("prestupy", {}).values()])
+        _uloz(s)
