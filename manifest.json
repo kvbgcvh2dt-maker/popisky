@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.14",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.14.zip",
-  "sha256": "ee9787cd831ab4f5b2d23f05a685c84521c51d7a135a4c510b0f20f4aba69031",
-  "velikost": 503475,
+  "verze": "1.8.15",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.15.zip",
+  "sha256": "66de43b391d62b3ae730738e5d7b45a700ccbf8a6aba5bd6231196f13e2d39c4",
+  "velikost": 538634,
   "poznamky": {
-   "cs": "• Nový člověk přidaný v Kontrole dostane skupinu podle popisku (hokej → Hokej) a v Databázi je nahoře oranžově jako NOVÝ · doplň – s datem, popiskem a fotkou, kde vznikl. Po úpravě (nebo ✓) se zařadí mezi ostatní; u Databáze v bočním panelu svítí tečka, dokud nějaký čeká.",
-   "en": "• People added in Review get the group from the caption and appear at the top of the Database in orange as NEW until you complete them.",
-   "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
-   "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
+   "cs": "• Sporty v Databázi: nové sporty Tenis, Atletika, Para hokej, Volejbal a Plavání. Záložka Skupiny se jmenuje Skupiny a sporty – u každé skupiny vybereš druh (týmový sport, individuální sport, ostatní). Kluby jsou Kluby a týmy a každý klub patří k jednomu sportu (sloupec Sport, filtr). Výběr klubu u člověka doplní sport; u individuálních sportů je klub nepovinný a číslo dresu není potřeba. Soupiska ze zápisu se ptá na sport. Nové vzory popisků pro všech pět sportů.\n• Nový uvítací průvodce: na začátku přehled „Co všechno umí“, nový krok Sport (dresy, soupisky, zápis o utkání, Photo Mechanic) a aktuální popis Kontroly, nových lidí v Databázi a synchronizace. Prohlídka ukáže i Soupisku ze zápisu, oblíbené popisky a ⟳ synchronizace. Spustíš ho přes ? vlevo dole.\n• Návody (CZ, EN, SK, HU) přepracované: přehledová tabulka funkcí a rychlý začátek, přehledná kapitola Kontrola s klávesami, samostatný oddíl Soupiska ze zápisu, noví lidé v Databázi. Návod v aplikaci umí tabulky.",
+   "en": "• Sports in the Database: new sports Tennis, Athletics, Para ice hockey, Volleyball and Swimming. Groups & sports with a type (team / individual / other), Clubs & teams each belonging to one sport. Choosing a club fills in the sport; individual sports need no club or number. New caption templates for all five sports.\n• New welcome guide: an overview of what the app can do, a new Sport step (jerseys, rosters, match sheet, Photo Mechanic) and up-to-date Review, new people and sync. Start it with ? at the bottom left.\n• Manuals (CZ, EN, SK, HU) reworked: feature overview table and quick start, clear Review chapter with keys, Roster from match sheet section.",
+   "sk": "• Športy v Databáze: Tenis, Atletika, Para hokej, Volejbal a Plávanie. Skupiny a športy s druhom (tímový / individuálny / ostatné), Kluby a tímy patria k jednému športu. Nové vzory popisov.\n• Nový uvítací sprievodca: prehľad „Čo všetko vie“, nový krok Šport a aktuálna Kontrola, noví ľudia a synchronizácia. Spustíš ho cez ? vľavo dole.\n• Návody (CZ, EN, SK, HU) prepracované: prehľad funkcií, rýchly začiatok, Kontrola s klávesmi, Súpiska zo zápisu.",
+   "hu": "• Sportágak az Adatbázisban: Tenisz, Atlétika, Parajégkorong, Röplabda és Úszás. Csoportok és sportágak típussal, a klubok egy sportághoz tartoznak. Új feliratminták.\n• Új üdvözlő bemutató: áttekintés arról, mit tud a program, új Sport lépés, aktuális Ellenőrzés, új személyek és szinkronizálás. Indítás: ? bal lent.\n• Az útmutatók (CZ, EN, SK, HU) átdolgozva: funkcióáttekintő táblázat, gyors kezdés, Ellenőrzés billentyűkkel, Keret jegyzőkönyvből."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.15",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Sporty v Databázi: nové sporty Tenis, Atletika, Para hokej, Volejbal a Plavání. Záložka Skupiny se jmenuje Skupiny a sporty – u každé skupiny vybereš druh (týmový sport, individuální sport, ostatní). Kluby jsou Kluby a týmy a každý klub patří k jednomu sportu (sloupec Sport, filtr). Výběr klubu u člověka doplní sport; u individuálních sportů je klub nepovinný a číslo dresu není potřeba. Soupiska ze zápisu se ptá na sport. Nové vzory popisků pro všech pět sportů.\n• Nový uvítací průvodce: na začátku přehled „Co všechno umí“, nový krok Sport (dresy, soupisky, zápis o utkání, Photo Mechanic) a aktuální popis Kontroly, nových lidí v Databázi a synchronizace. Prohlídka ukáže i Soupisku ze zápisu, oblíbené popisky a ⟳ synchronizace. Spustíš ho přes ? vlevo dole.\n• Návody (CZ, EN, SK, HU) přepracované: přehledová tabulka funkcí a rychlý začátek, přehledná kapitola Kontrola s klávesami, samostatný oddíl Soupiska ze zápisu, noví lidé v Databázi. Návod v aplikaci umí tabulky.",
+    "en": "• Sports in the Database: new sports Tennis, Athletics, Para ice hockey, Volleyball and Swimming. Groups & sports with a type (team / individual / other), Clubs & teams each belonging to one sport. Choosing a club fills in the sport; individual sports need no club or number. New caption templates for all five sports.\n• New welcome guide: an overview of what the app can do, a new Sport step (jerseys, rosters, match sheet, Photo Mechanic) and up-to-date Review, new people and sync. Start it with ? at the bottom left.\n• Manuals (CZ, EN, SK, HU) reworked: feature overview table and quick start, clear Review chapter with keys, Roster from match sheet section.",
+    "sk": "• Športy v Databáze: Tenis, Atletika, Para hokej, Volejbal a Plávanie. Skupiny a športy s druhom (tímový / individuálny / ostatné), Kluby a tímy patria k jednému športu. Nové vzory popisov.\n• Nový uvítací sprievodca: prehľad „Čo všetko vie“, nový krok Šport a aktuálna Kontrola, noví ľudia a synchronizácia. Spustíš ho cez ? vľavo dole.\n• Návody (CZ, EN, SK, HU) prepracované: prehľad funkcií, rýchly začiatok, Kontrola s klávesmi, Súpiska zo zápisu.",
+    "hu": "• Sportágak az Adatbázisban: Tenisz, Atlétika, Parajégkorong, Röplabda és Úszás. Csoportok és sportágak típussal, a klubok egy sportághoz tartoznak. Új feliratminták.\n• Új üdvözlő bemutató: áttekintés arról, mit tud a program, új Sport lépés, aktuális Ellenőrzés, új személyek és szinkronizálás. Indítás: ? bal lent.\n• Az útmutatók (CZ, EN, SK, HU) átdolgozva: funkcióáttekintő táblázat, gyors kezdés, Ellenőrzés billentyűkkel, Keret jegyzőkönyvből."
+   }
+  },
   {
    "verze": "1.8.14",
    "datum": "2026-12-20",
@@ -357,5 +367,5 @@
    }
   }
  ],
- "podpis": "K1DoclOziWwYQ9V7rWzdZTptFL8XoompH+AWnzvp1c6AmtykZv3CM+Z4/O0ZcbmS3MIyiBTK8hyrEW4v+Yh5BA=="
+ "podpis": "uLo6OwLybzfzrPuYUf4hRF7Y7si0tjwW2PDIQyZP29ktc3IQMcDzRNe0U7qUz6HjLOSYXZQ+KSCdcdvT7MYpDg=="
 }

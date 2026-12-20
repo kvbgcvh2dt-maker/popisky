@@ -191,11 +191,17 @@ def prehled():
     for k, hraci in db.soupisky.items():
         kluby[k] = len(hraci)
     from .pm import nacti_zkratky
+    from . import sporty as SP
     zkr = nacti_zkratky()
+    typy, mapa = SP.nacti_typy(), SP.nacti_kluby()
+    sport = {k: SP.sport_klubu(k, db, mapa) for k in kluby}
     return {
         "osoby": osoby,
-        "skupiny": [{"nazev": k, "pocet": v} for k, v in sorted(skupiny.items(), key=lambda kv: kv[0].casefold())],
+        "skupiny": [{"nazev": k, "pocet": v, "typ": SP.typ_skupiny(k, typy),
+                     "klubu": sum(1 for x in sport.values() if x[0] and normalizuj(x[0]) == normalizuj(k))}
+                    for k, v in sorted(skupiny.items(), key=lambda kv: kv[0].casefold())],
         "kluby": [{"nazev": k, "pocet": v, "zkratka": zkr.get(k, ""),
+                   "sport": sport[k][0], "sport_odhad": sport[k][1],
                    "s_tvari": sum(1 for o in osoby if o["klub"] == k and (o["fotek"] or o["nauceno"]))}
                   for k, v in sorted(kluby.items(), key=lambda kv: kv[0].casefold())],
         "strany": [{"nazev": k, "pocet": v} for k, v in sorted(strany.items(), key=lambda kv: kv[0].casefold())],
@@ -271,6 +277,11 @@ def uloz_osobu(puvodni, d, cast=None):
             raise Chyba(_("Osoba {o} už v databázi je.", o=jmeno))
 
     skupina = _cisty(d.get("skupina", "")) if "skupina" in pole else (slozka.parent.name if slozka else "")
+    from . import sporty as SP
+    novy_klub = _najdi_klub((d.get("klub") or "").strip()) if "klub" in pole and (d.get("klub") or "").strip() else None
+    sport_klubu = SP.sport_klubu(novy_klub)[0] if novy_klub else ""
+    if not skupina and sport_klubu and "skupina" in pole:
+        skupina = sport_klubu                                 # hráč klubu patří k jeho sportu (Hokej, Tenis…)
     if skupina:
         skupina = _najdi_skupinu(skupina) or skupina          # „politici“ -> existující „Politici“
     jazyk = str(d.get("jazyk") or "").lower()
@@ -338,7 +349,8 @@ def uloz_osobu(puvodni, d, cast=None):
         if klub and str(cislo).strip():
             _pridej_na_soupisku(klub, cislo, jmeno, post)
         elif klub:
-            if not (v_kodech or any(popisy.values())):
+            jednotlivci = SP.typ_skupiny(SP.sport_klubu(klub)[0] or skupina) == SP.JEDNOTLIVCI
+            if not (v_kodech or any(popisy.values()) or jednotlivci):
                 raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
             _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", ""))   # trenér, hráč bez čísla
 
@@ -678,13 +690,36 @@ def _najdi_skupinu(nazev):
     return None
 
 
-def vytvor_skupinu(nazev):
+def vytvor_skupinu(nazev, typ=""):
     n = _cisty(nazev)
     if not n:
         raise Chyba(_("Zadej název skupiny."))
     n = _najdi_skupinu(n) or n                 # „politici“ = existující „Politici“
     (TVARE / n).mkdir(parents=True, exist_ok=True)
+    if typ:
+        nastav_typ_skupiny(n, typ)
     return n
+
+
+def nastav_typ_skupiny(skupina, typ):
+    from . import sporty as SP
+    sk = _najdi_skupinu(skupina)
+    if not sk or typ not in SP.TYPY:
+        raise Chyba(_("Skupina neexistuje."))
+    SP.nastav_typ(sk, typ)
+
+
+def nastav_sport_klubu(klub, sport):
+    from . import sporty as SP
+    k = _najdi_klub(klub)
+    if not k:
+        raise Chyba(_("Klub neexistuje."))
+    sk = (_najdi_skupinu(sport) or _cisty(sport)) if sport else ""
+    if sk and not (TVARE / sk).is_dir():
+        (TVARE / sk).mkdir(parents=True, exist_ok=True)
+    if sk and not SP.je_sport(sk):
+        SP.nastav_typ(sk, SP.TYM)                # skupina vybraná jako sport klubu je sport
+    SP.nastav_sport_klubu(k, sk)
 
 
 def prejmenuj_skupinu(stary, novy):
@@ -713,6 +748,8 @@ def prejmenuj_skupinu(stary, novy):
         src.rename(tmp)
         tmp.rename(cil)
     _prepis_skupiny_v_akcich(stary, n)
+    from . import sporty as SP
+    SP.prejmenuj_skupinu(stary, n)
     return n
 
 
@@ -735,6 +772,8 @@ def smaz_skupinu(nazev, presunout_do=None):
             _odeber_ze_soupisek(oso.name)
             _smaz_z_naucenych(oso.name)
     _do_kose(src)
+    from . import sporty as SP
+    SP.smaz_skupinu(nazev)
 
 
 def _prepis_skupiny_v_akcich(stary, novy):
@@ -746,13 +785,15 @@ def _prepis_skupiny_v_akcich(stary, novy):
 
 
 # ------------------------------------------------------------------ kluby
-def vytvor_klub(nazev):
+def vytvor_klub(nazev, sport=""):
     n = _cisty(nazev)
     if not n:
         raise Chyba(_("Zadej název klubu."))
     if _najdi_klub(n):
         raise Chyba(_("Klub {k} už existuje.", k=n))
     _zapis_soupisku(n, [])
+    if sport:
+        nastav_sport_klubu(n, sport)
     return n
 
 
@@ -796,6 +837,8 @@ def sluc_kluby(zdroj, cil):
     if zmena_kd:
         uloz_kody(kd)
     _prejmenuj_klub_v_akcich(zdroj, cil)
+    from . import sporty as SP
+    SP.prejmenuj_klub(zdroj, cil, sloucit=True)      # cíl si nechá svůj sport, jinak převezme sport zdroje
     return cil
 
 
@@ -808,7 +851,7 @@ def prejmenuj_klub(stary, novy):
     jine = [k for k in _kluby() if k != stary and klic_nazvu(k) == klic_nazvu(n)]
     if jine:
         cil = n if n in jine else jine[0]
-        return sluc_kluby(stary, cil)          # stejný název (i jinými písmeny / bez diakritiky) = sloučení   # stejný název (i jinými písmeny / bez diakritiky) = sloučení
+        return sluc_kluby(stary, cil)          # stejný název (i jinými písmeny / bez diakritiky) = sloučení
     tmp = SOUPISKY / f"{stary}.presun.tmp"
     src.rename(tmp)                            # i jen změna velkých písmen na macOS
     tmp.rename(SOUPISKY / f"{n}.csv")
@@ -827,6 +870,8 @@ def prejmenuj_klub(stary, novy):
         if any(normalizuj(k) == normalizuj(stary) for k, _ in a.tymy):
             a.tymy = [(n if normalizuj(k) == normalizuj(stary) else k, b) for k, b in a.tymy]
             N.uloz_akci(a, p)
+    from . import sporty as SP
+    SP.prejmenuj_klub(stary, n)
     return n
 
 
@@ -836,6 +881,8 @@ def smaz_klub(nazev, i_hrace=False):
         raise Chyba(_("Klub neexistuje."))
     hraci = _cti_soupisku(nazev)
     _do_kose(src)
+    from . import sporty as SP
+    SP.smaz_klub(nazev)
     if i_hrace:
         smaz_osoby([j for _, j, _ in hraci])
 

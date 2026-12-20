@@ -422,22 +422,32 @@ def _sprava_sdileni(d):
 ROZLOZENI = N.KOREN / ".aktualizace" / "rozlozeni.json"
 # při „Výchozím nastavení“ zůstanou: tvoje údaje, sdílení, jazyk, aktualizace a to, co program už udělal
 KONCEPT = N.KOREN / ".aktualizace" / "koncept.json"      # rozpracovaný popisek (pamatuje se i po zavření)
-STANDARDNI_SKUPINY = ("Politici", "Hokej", "Fotbal", "Reportáž")
+STANDARDNI_SKUPINY = ("Politici", "Hokej", "Fotbal", "Reportáž", "Tenis", "Atletika", "Para hokej", "Volejbal", "Plavání")
 
 
 def _zaloz_skupiny():
-    """Standardní skupiny (jako vzory popisků) – založí se jednou, smazané se nevracejí."""
+    """Standardní skupiny a sporty (jako vzory popisků) – založí se jednou, smazané se nevracejí.
+    Sporty přidané ve verzi 1.8.15 dostanou i dosavadní instalace (jednou)."""
+    from . import sporty as SP
+    from .sprava import _najdi_skupinu
     try:
-        if str(N.nacti_nastaveni().get("SKUPINY_ZALOZENY", "")) == "ano":
-            return
-        for s in STANDARDNI_SKUPINY:
-            (N.TVARE / s).mkdir(parents=True, exist_ok=True)
-        N.nastav_hodnotu("SKUPINY_ZALOZENY", "ano")
+        n = N.nacti_nastaveni()
+        if str(n.get("SKUPINY_ZALOZENY", "")) != "ano":
+            for s in STANDARDNI_SKUPINY:
+                if not _najdi_skupinu(s):
+                    (N.TVARE / s).mkdir(parents=True, exist_ok=True)
+            N.nastav_hodnotu("SKUPINY_ZALOZENY", "ano")
+            N.nastav_hodnotu("SPORTY_PRIDANE", "1.8.15")
+        elif str(n.get("SPORTY_PRIDANE", "")) != "1.8.15":
+            for s in SP.NOVE_SPORTY_1815:
+                if not _najdi_skupinu(s):
+                    (N.TVARE / s).mkdir(parents=True, exist_ok=True)
+            N.nastav_hodnotu("SPORTY_PRIDANE", "1.8.15")
     except OSError:
         pass
 
 
-PONECHAT_PRI_RESETU = {"JAZYK", "JAZYK_POPISKU", "JAZYK_POPISKU_DOTAZ", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY", "MOJE_DOTAZ"}
+PONECHAT_PRI_RESETU = {"JAZYK", "JAZYK_POPISKU", "JAZYK_POPISKU_DOTAZ", "AKTUALIZACE_URL", "PRUVODCE_HOTOVO", "NOVINKY_VIDENE", "VZORY_PRIDANE", "SPRAVCE_OZNAMENO", "SKUPINY_ZALOZENY", "SPORTY_PRIDANE", "MOJE_DOTAZ"}
 
 
 def _vychozi_nastaveni():
@@ -1217,7 +1227,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                 try:
                     r = ZA.uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=bool(d.get("nahrat")),
-                                akce=d.get("akce") if isinstance(d.get("akce"), dict) else None)
+                                akce=d.get("akce") if isinstance(d.get("akce"), dict) else None,
+                                sport=str(d.get("sport") or ""))
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
                 if d.get("ukazat", True):
@@ -1285,13 +1296,13 @@ class Handler(BaseHTTPRequestHandler):
                         if h is not None:
                             r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d["jmeno"]), "dhash": format(h, "x")})
                     elif op == "vytvor_skupinu":
-                        r = {"nazev": S.vytvor_skupinu(d["nazev"])}
+                        r = {"nazev": S.vytvor_skupinu(d["nazev"], str(d.get("typ") or ""))}
                     elif op == "prejmenuj_skupinu":
                         r = {"nazev": S.prejmenuj_skupinu(d["stary"], d["novy"])}
                     elif op == "smaz_skupinu":
                         S.smaz_skupinu(d["nazev"], d.get("presunout_do") or None); r = {}
                     elif op == "vytvor_klub":
-                        r = {"nazev": S.vytvor_klub(d["nazev"])}
+                        r = {"nazev": S.vytvor_klub(d["nazev"], str(d.get("sport") or ""))}
                     elif op == "sluc":
                         typ, zdroj, cil = d.get("typ"), str(d.get("zdroj") or ""), str(d.get("cil") or "")
                         if not zdroj or not cil or zdroj == cil:
@@ -1313,6 +1324,10 @@ class Handler(BaseHTTPRequestHandler):
                         r = {"nazev": S.prejmenuj_klub(d["stary"], d["novy"])}
                     elif op == "smaz_klub":
                         S.smaz_klub(d["nazev"], bool(d.get("i_hrace"))); r = {}
+                    elif op == "sport_klubu":
+                        S.nastav_sport_klubu(str(d.get("klub") or ""), str(d.get("sport") or "")); r = {}
+                    elif op == "typ_skupiny":
+                        S.nastav_typ_skupiny(str(d.get("skupina") or ""), str(d.get("typ") or "")); r = {}
                     elif op == "zkratka_klubu":
                         from .pm import nacti_zkratky, uloz_zkratky
                         z = nacti_zkratky(); z[d["klub"]] = d["zkratka"].strip(); uloz_zkratky(z); r = {}

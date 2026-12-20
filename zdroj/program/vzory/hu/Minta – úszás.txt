@@ -1,0 +1,24 @@
+# Minta képaláírás – módosítsd a szöveget és az adatokat. Szerző, copyright, forrás: Beállítások → Saját adatok.
+VERZE_AKCE: 2
+POPISEK:
+Úszóverseny, %DATUM%, %MESTO%. [[A képen: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (balról)
+SPOJKA: és
+SKUPINY: Plavání
+TYMY:
+
+KLICOVA_SLOVA: úszás
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: hu
+CISLA_DRESU: ne

@@ -39,10 +39,17 @@ def test_pruvodce_a_prohlidka(prohlizec):
     assert "Vítej v Popiscích" in pg.inner_text("#dlg")
     pg.screenshot(path="/tmp/Pr_1_uvod.png")
     pg.click("#tDal"); pg.wait_for_timeout(80)
+    t = pg.inner_text("#dlg")                              # přehled všeho, co program umí
+    assert "Co všechno umí" in t and "soupisky" in t and "Kontrola" in t and "tenis" in t
+    assert pg.eval_on_selector_all("#dlg ul.umi li", "l=>l.length") == 8 and uvnitr(pg, "#dlg")
+    pg.screenshot(path="/tmp/Pr_1b_umi.png")
+    pg.click("#tDal"); pg.wait_for_timeout(80)
     assert "Tvoje údaje" in pg.inner_text("#dlg")
     pg.fill("#pmAutor", "Eva Fotografka")                 # vlastní údaje rovnou v průvodci
-    for i in range(5):
+    for i in range(6):
         pg.click("#tDal"); pg.wait_for_timeout(80)
+        if i == 2:
+            assert "Sporty: týmy i jednotlivci" in pg.inner_text("#dlg"); pg.screenshot(path="/tmp/Pr_1c_sport.png")
     assert "Sdílení, správci a aktualizace" in pg.inner_text("#dlg")
     pg.click("#tZpet"); assert "Kontrola a Učení" in pg.inner_text("#dlg"); pg.click("#tDal")
     pg.click("#tProhl"); pg.wait_for_selector("#tip", state="visible")
@@ -54,11 +61,12 @@ def test_pruvodce_a_prohlidka(prohlizec):
         kroky += 1
         if kroky == 4: pg.screenshot(path="/tmp/Pr_2_prohlidka.png")
         if kroky == 6: pg.screenshot(path="/tmp/Pr_3_prohlidka_akce.png")
-        tl = pg.inner_text("#pDal")
+        tl = pg.inner_text("#pDal"); pred = pg.inner_text("#tip .t")
         pg.click("#pDal")
         if tl == "Hotovo":
             break
-    assert kroky == 16
+        pg.wait_for_function("p=>{const e=document.querySelector('#tip .t');return e&&e.textContent!==p}", arg=pred, timeout=3000)
+    assert 18 <= kroky <= 19                                # #syncMini se ukáže jen se zapnutým sdílením
     assert N.nacti_nastaveni()["MOJE_AUTOR"] == "Eva Fotografka"
     pg.wait_for_timeout(300)
     assert not pg.is_visible("#spot") and N.nacti_nastaveni()["PRUVODCE_HOTOVO"] == "ano"
@@ -123,3 +131,16 @@ def test_o_aplikaci_a_kontakt(prohlizec):
     url = json.load(urllib.request.urlopen(req))["url"]
     verze = (KOPIE / "program" / "verze.txt").read_text().strip()
     assert url.startswith("mailto:info@lukaskabon.cz?subject=Popisky%20" + verze)
+
+
+def test_navod_s_tabulkou(prohlizec):
+    pg = prohlizec
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    pg.goto(pg.adresa); pg.wait_for_timeout(600)
+    for jazyk, slovo in (("cs", "Co program umí"), ("en", "What the app can do"), ("sk", "Čo program vie"), ("hu", "Mit tud a program")):
+        pg.evaluate(f"LANG='{jazyk}'"); pg.evaluate("ukazNavod(),0"); pg.wait_for_selector(".navod table.navtab")
+        assert slovo in pg.text_content(".navod")
+        assert pg.eval_on_selector_all(".navod table.navtab", "t=>t.length") >= 2       # přehled + klávesy v Kontrole
+        assert pg.eval_on_selector(".navod table.navtab", "t=>t.querySelectorAll('tr').length") >= 12
+        if jazyk == "cs": pg.screenshot(path="/tmp/Pr_4_navod.png")
+        pg.click("#dlg .btn.pri"); pg.wait_for_selector(".navod", state="hidden")

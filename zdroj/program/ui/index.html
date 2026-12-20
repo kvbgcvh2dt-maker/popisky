@@ -173,6 +173,7 @@ details summary{cursor:default;color:var(--text2);font-weight:600;font-size:12px
 .karta.sbalena>h3{margin-bottom:0}
 .karta.tazena{opacity:.45;outline:2px dashed var(--accent)}
 .navod h2{font-size:20px;margin:6px 0 8px}.navod h3{font-size:16px;margin:18px 0 6px}.navod h4{font-size:14px;margin:12px 0 4px}.navod p,.navod li{line-height:1.5}.navod hr{border:0;border-top:1px solid var(--edge);margin:14px 0}.navod code{font-size:12px}
+.navod table.navtab{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:13px}.navod .navtab th,.navod .navtab td{border:1px solid var(--edge);padding:5px 8px;text-align:left;vertical-align:top;line-height:1.4}.navod .navtab th{background:rgba(120,120,128,.12)}
 .obl{position:relative}.obl input{padding-right:34px}
 .obl .hv{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:17px;line-height:1;color:var(--text3);padding:4px;cursor:default}
 .obl .hv.on{color:#ffb300}
@@ -311,10 +312,13 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .tour .ill svg{width:46px;height:46px}
 .tour h2{font-size:23px;margin-bottom:8px}
 .tour p{color:var(--text2);font-size:14px;line-height:1.6;margin:0 auto;max-width:440px;min-height:90px}
+.tour ul.umi{text-align:left;color:var(--text2);font-size:13.5px;line-height:1.5;max-width:460px;margin:0 auto;padding-left:20px}
+.tour ul.umi li{margin:3px 0}.tour ul.umi b{color:var(--text)}
 .tour .dots{display:flex;gap:6px;justify-content:center;margin:18px 0 4px}
 .tour .dots i{width:7px;height:7px;border-radius:50%;background:rgba(120,120,128,.35);transition:.2s}
 .tour .dots i.on{width:20px;border-radius:9px;background:var(--accent)}
-.tour .krok{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.tour .krok{display:block;padding:0;border:0;border-radius:0;background:none;transform:none;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.tour .krok:hover{background:none;transform:none}
 .spot{position:fixed;z-index:30;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,12,30,.55),0 0 0 3px rgba(10,132,255,.9);
   transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .tip{position:fixed;z-index:31;width:320px;border-radius:20px;padding:16px 18px;background:var(--glass-strong);transition:all .35s cubic-bezier(.2,.8,.2,1)}
@@ -588,17 +592,20 @@ nav a .badge.on{display:block}
       <div id="tab-kluby" style="display:none">
         <div class="toolbar">
           <button class="btn sm pri" onclick="novyKlub()" data-t="novy_klub"></button>
+          <select id="fSportKlub" onchange="kresliKluby()" style="width:auto"></select>
           <button class="btn sm" onclick="$('#fileKody').click()" data-t="import_pm"></button>
           <input type="file" id="fileKody" accept=".txt,.tsv,.TXT" style="display:none" onchange="importKody(this)">
           <div style="flex:1"></div>
           <span class="hint" data-t="znak_kodu"></span>
           <input type="text" id="znakKodu" maxlength="3" style="width:52px;text-align:center" onchange="ulozZnak()" data-tt="znak_hint">
         </div>
+        <p class="hint" style="margin:0 0 10px" data-t="kluby_hint"></p>
         <div class="card" id="dbKluby"></div>
       </div>
 
       <div id="tab-skupiny" style="display:none">
         <div class="toolbar"><button class="btn sm pri" onclick="novaSkupina()" data-t="nova_skupina"></button></div>
+        <p class="hint" style="margin:0 0 10px" data-t="skupiny_hint"></p>
         <div class="card" id="dbSkupiny"></div>
       </div>
 
@@ -743,6 +750,8 @@ nav a .badge.on{display:block}
         <div class="card"><h3 data-t="zp_nahled"></h3>
           <label class="chk"><input type="checkbox" id="zpFunkce" checked onchange="zpNahled()"><span data-t="zp_funkce"></span></label>
           <pre class="preview" id="zpText" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:8px"></pre></div>
+        <div class="card"><label class="f" style="margin-top:0" data-t="zp_sport"></label><select id="zpSport" style="max-width:320px"></select>
+          <p class="hint" style="margin:4px 0 0" data-t="zp_sport_hint"></p></div>
         <div class="card"><label class="chk"><input type="checkbox" id="zpAkce" checked onchange="$('#zpAkceBox').style.display=this.checked?'':'none'"><b data-t="zp_akce"></b></label>
           <div id="zpAkceBox" style="margin-top:8px">
             <label class="f" data-t="zp_akce_nazev"></label><input type="text" id="zpAkceNazev">
@@ -985,8 +994,8 @@ popisek_nacten:["Popisek načten","Caption loaded","Popis načítaný","Képalá
 ulozeno_do:["Uloženo: export/{f}","Saved: export/{f}","Uložené: export/{f}","Mentve: export/{f}"],
 db_sub:["Lidé, kluby, skupiny a strany. Všechno jde přidat, upravit, přesunout i smazat – jednotlivě i hromadně.","People, clubs, groups and parties. Add, edit, move or delete anything – one by one or in bulk.","Ľudia, kluby, skupiny a strany. Všetko sa dá pridať, upraviť, presunúť aj zmazať – jednotlivo aj hromadne.","Személyek, klubok, csoportok és pártok. Bármit hozzáadhatsz, szerkeszthetsz, áthelyezhetsz vagy törölhetsz – egyenként vagy csoportosan."],
 tab_osoby:["Osoby","People","Osoby","Személyek"],
-tab_kluby:["Kluby","Clubs","Kluby","Klubok"],
-tab_skupiny:["Skupiny","Groups","Skupiny","Csoportok"],
+tab_kluby:["Kluby a týmy", "Clubs & teams", "Kluby a tímy", "Klubok és csapatok"],
+tab_skupiny:["Skupiny a sporty", "Groups & sports", "Skupiny a športy", "Csoportok és sportágak"],
 tab_strany:["Strany","Parties","Strany","Pártok"],
 hledat:["Hledat…","Search…","Hľadať…","Keresés…"],
 k_nahledy:["Takhle vypadá {o} na fotkách v databázi","This is how {o} looks in the database photos","Takto vyzerá {o} na fotkách v databáze","Így néz ki {o} az adatbázis fotóin"],
@@ -1045,7 +1054,7 @@ novi_jen:["Zobrazit jen nové","Show only new","Zobraziť len nových","Csak az 
 novi_vse_ok:["Všechny jsou v pořádku","All are fine","Všetci sú v poriadku","Mind rendben"],
 hotovo_btn:["Hotovo ✓","Done ✓","Hotovo ✓","Kész ✓"],
 col_jmeno:["Jméno","Name","Meno","Név"],
-col_skupina:["Skupina","Group","Skupina","Csoport"],
+col_skupina:["Skupina / sport", "Group / sport", "Skupina / šport", "Csoport / sportág"],
 col_klub:["Klub","Club","Klub","Klub"],
 col_cislo:["Číslo dresu","Jersey number","Číslo dresu","Mezszám"],
 col_strana:["Strana","Party","Strana","Párt"],
@@ -1059,7 +1068,7 @@ col_pocet:["Počet","Count","Počet","Darab"],
 col_nazev:["Název","Name","Názov","Név"],
 prazdne:["Zatím tu nic není.","Nothing here yet.","Zatiaľ tu nič nie je.","Még nincs itt semmi."],
 nic_nenalezeno:["Nic nenalezeno","Nothing found","Nič nenájdené","Nincs találat"],
-novy_klub:["+ Nový klub","+ New club","+ Nový klub","+ Új klub"],
+novy_klub:["+ Nový klub / tým", "+ New club / team", "+ Nový klub / tím", "+ Új klub / csapat"],
 import_pm:["Import z PM (code replacements)","Import from PM (code replacements)","Import z PM (code replacements)","Importálás PM-ből (code replacements)"],
 znak_kodu:["Znak kódu v PM:","PM code character:","Znak kódu v PM:","PM-kód jele:"],
 znak_hint:["Znak, kterým v Photo Mechanicu ohraničuješ kódy – např. = nebo /","The character that wraps codes in Photo Mechanic – e.g. = or /","Znak, ktorým vo Photo Mechanicu ohraničuješ kódy – napr. = alebo /","A Photo Mechanicben a kódokat határoló karakter – pl. = vagy /"],
@@ -1068,7 +1077,7 @@ zobrazit:["Zobrazit","Show","Zobraziť","Megjelenítés"],
 prejmenovat:["Přejmenovat","Rename","Premenovať","Átnevezés"],
 export_pm:["Export pro PM","Export for PM","Export pre PM","Exportálás PM-hez"],
 export_vse:["Exportovat všechny do jednoho souboru","Export all to one file","Exportovať všetky do jedného súboru","Összes exportálása egy fájlba"],
-nova_skupina:["+ Nová skupina","+ New group","+ Nová skupina","+ Új csoport"],
+nova_skupina:["+ Nová skupina / sport", "+ New group / sport", "+ Nová skupina / šport", "+ Új csoport / sportág"],
 strany_hint:["Novou stranu vytvoříš tak, že ji napíšeš u osoby (nebo hromadně u více osob).","A new party is created by typing it on a person (or on several at once).","Novú stranu vytvoríš tak, že ju napíšeš pri osobe (alebo hromadne pri viacerých).","Új pártot úgy hozhatsz létre, hogy beírod egy személynél (vagy egyszerre többnél)."],
 help_db:["Fotky lidí jsou i ve Finderu ve složce <code>databaze/tvare/Skupina/Jméno</code>. Na jednu osobu stačí 3–10 fotek s dobře viditelnou tváří. Smazané věci se přesouvají do <code>databaze/kos</code>, odkud je jde vrátit.","People's photos are also in Finder under <code>databaze/tvare/Group/Name</code>. 3–10 photos with a clearly visible face per person are enough. Deleted items are moved to <code>databaze/kos</code>, where they can be restored.","Fotky ľudí sú aj vo Finderi v priečinku <code>databaze/tvare/Skupina/Meno</code>. Na jednu osobu stačí 3–10 fotiek s dobre viditeľnou tvárou. Zmazané veci sa presúvajú do <code>databaze/kos</code>, odkiaľ sa dajú vrátiť.","A személyek fotói a Finderben is megtalálhatók: <code>databaze/tvare/Csoport/Név</code>. Személyenként 3–10 jól látható arcú fotó elég. A törölt elemek a <code>databaze/kos</code> mappába kerülnek, ahonnan visszaállíthatók."],
 otevrit_tvare:["Otevřít databázi ve Finderu","Open database in Finder","Otvoriť databázu vo Finderi","Adatbázis megnyitása a Finderben"],
@@ -1545,18 +1554,50 @@ t_prohlidka:["Provést aplikací","Show me around","Previesť aplikáciou","Kör
 t_zacit:["Začít používat","Start using","Začať používať","Kezdés"],
 t_hotovo:["Hotovo","Done","Hotovo","Kész"],
 t_krok:["Krok {a} z {b}","Step {a} of {b}","Krok {a} z {b}","{a}. lépés / {b}"],
+s8_t:["Co všechno umí", "What it can do", "Čo všetko vie", "Mit tud a program"],
+s8_p:["<ul class=\"umi\"><li><b>Pozná lidi</b> podle tváře, sportovce i podle čísla a příjmení na dresu.</li><li><b>Napíše popisek</b> – jména zleva doprava, datum, město, funkce, strana nebo klub – a zapíše ho do JPEGu i s údaji pro Photo Mechanic.</li><li><b>Hlídá složku</b> – fotky exportované během focení popíše sám.</li><li><b>Kontrola</b> – nejisté fotky opravíš kliknutím na tvář, rychle i z klávesnice (Enter, Esc, →).</li><li><b>Učí se</b> z každé opravy; nového člověka přidáš rovnou z fotky.</li><li><b>Sporty a soupisky</b> – týmové (hokej, fotbal, volejbal, para hokej) i individuální (tenis, atletika, plavání); kódy z Photo Mechanicu nebo ze zápisu o utkání.</li><li><b>Sdílí databázi</b> s kolegy přes soukromý GitHub – fotky nikam neposílá.</li><li><b>Aktualizuje se sám</b> a vždy ukáže, co je nového.</li></ul>", "<ul class=\"umi\"><li><b>Recognises people</b> by face, athletes also by the number and surname on the jersey.</li><li><b>Writes the caption</b> – names left to right, date, city, role, party or club – into the JPEG together with the Photo Mechanic fields.</li><li><b>Watches a folder</b> – photos exported during the shoot are captioned by themselves.</li><li><b>Review</b> – fix uncertain photos by clicking a face, quickly from the keyboard too (Enter, Esc, →).</li><li><b>Learns</b> from every correction; add a new person straight from the photo.</li><li><b>Sports and rosters</b> – team (hockey, football, volleyball, para hockey) and individual (tennis, athletics, swimming); Photo Mechanic codes or the match sheet.</li><li><b>Shares the database</b> with colleagues via private GitHub – photos never leave your Mac.</li><li><b>Updates itself</b> and always shows what's new.</li></ul>", "<ul class=\"umi\"><li><b>Spozná ľudí</b> podľa tváre, športovcov aj podľa čísla a priezviska na drese.</li><li><b>Napíše popis</b> – mená zľava doprava, dátum, mesto, funkciu, stranu alebo klub – a zapíše ho do JPEG-u aj s údajmi pre Photo Mechanic.</li><li><b>Sleduje priečinok</b> – fotky exportované počas fotenia popíše sám.</li><li><b>Kontrola</b> – neisté fotky opravíš kliknutím na tvár, rýchlo aj z klávesnice (Enter, Esc, →).</li><li><b>Učí sa</b> z každej opravy; nového človeka pridáš rovno z fotky.</li><li><b>Športy a súpisky</b> – tímové (hokej, futbal, volejbal, para hokej) aj individuálne (tenis, atletika, plávanie); kódy z Photo Mechanicu alebo zo zápisu.</li><li><b>Zdieľa databázu</b> s kolegami cez súkromný GitHub – fotky nikam neposiela.</li><li><b>Aktualizuje sa sám</b> a vždy ukáže, čo je nové.</li></ul>", "<ul class=\"umi\"><li><b>Felismeri az embereket</b> arc, sportolóknál a mez száma és a vezetéknév alapján.</li><li><b>Megírja a képaláírást</b> – nevek balról jobbra, dátum, város, tisztség, párt vagy klub – és beírja a JPEG-be a Photo Mechanic mezőkkel együtt.</li><li><b>Figyeli a mappát</b> – a fotózás közben exportált képeket magától feliratozza.</li><li><b>Ellenőrzés</b> – a bizonytalan fotókat egy arcra kattintva javítod, billentyűzetről is (Enter, Esc, →).</li><li><b>Tanul</b> minden javításból; új személyt közvetlenül a fotóról adhatsz hozzá.</li><li><b>Sportágak és keretek</b> – csapat (jégkorong, labdarúgás, röplabda, parajégkorong) és egyéni (tenisz, atlétika, úszás); Photo Mechanic kódok vagy jegyzőkönyv.</li><li><b>Megosztja az adatbázist</b> a kollégákkal privát GitHubon – a fotók nem mennek sehová.</li><li><b>Magától frissül</b> és megmutatja az újdonságokat.</li></ul>"],
+s9_t:["Sporty: týmy i jednotlivci", "Sports: teams and individuals", "Športy: tímy aj jednotlivci", "Sportágak: csapatok és egyéniek"],
+s9_p:["Týmové sporty (hokej, fotbal, volejbal, para hokej) mají kluby se soupiskou – program čte čísla i příjmení na dresech. Soupisku naimportuješ z Code Replacements Photo Mechanicu, nebo vyfoť zápis o utkání či nahraj PDF (Soupiska ze zápisu). U individuálních sportů (tenis, atletika, plavání) stačí jméno a fotky, klub je nepovinný. Další sport přidáš v Databázi → Skupiny a sporty.", "Team sports (hockey, football, volleyball, para hockey) have clubs with rosters – the app reads numbers and surnames on jerseys. Import a roster from Photo Mechanic Code Replacements, or photograph the match sheet or upload its PDF (Roster from match sheet). For individual sports (tennis, athletics, swimming) a name and photos are enough, a club is optional. Add more sports in Database → Groups & sports.", "Tímové športy (hokej, futbal, volejbal, para hokej) majú kluby so súpiskou – program číta čísla aj priezviská na dresoch. Súpisku naimportuješ z Code Replacements Photo Mechanicu alebo zo zápisu o zápase (fotka či PDF). Pri individuálnych športoch (tenis, atletika, plávanie) stačí meno a fotky. Ďalší šport pridáš v Databáza → Skupiny a športy.", "A csapatsportoknak (jégkorong, labdarúgás, röplabda, parajégkorong) keretes klubjaik vannak – a program olvassa a mezszámokat és neveket. A keretet a Photo Mechanic Code Replacements-ből vagy a jegyzőkönyvből (fotó vagy PDF) töltheted be. Egyéni sportágaknál (tenisz, atlétika, úszás) elég a név és a fotók. Új sportágat az Adatbázis → Csoportok és sportágak részben adhatsz hozzá."],
+c17:["Soupiska ze zápisu: vyfoť zápis o utkání nebo nahraj PDF – program připraví kódy pro Photo Mechanic a doplní soupisky.", "Roster from match sheet: photograph the match sheet or upload the PDF – the app prepares Photo Mechanic codes and fills the rosters.", "Súpiska zo zápisu: odfoť zápis alebo nahraj PDF – program pripraví kódy pre Photo Mechanic a doplní súpisky.", "Keret jegyzőkönyvből: fotózd le a jegyzőkönyvet vagy töltsd fel a PDF-et – a program elkészíti a Photo Mechanic kódokat."],
+c18:["Hvězdičkou si označ oblíbené popisky – budou v nabídce nahoře.", "Star your favourite captions – they appear at the top of the list.", "Hviezdičkou si označ obľúbené popisy – budú v ponuke hore.", "Csillaggal jelöld a kedvenc feliratokat – a lista tetejére kerülnek."],
+c19:["Synchronizace s kolegy: když běží, točí se ⟳; kliknutím ji spustíš hned.", "Sync with colleagues: ⟳ spins while it runs; click to sync now.", "Synchronizácia s kolegami: keď beží, točí sa ⟳; kliknutím ju spustíš hneď.", "Szinkronizálás: futás közben forog a ⟳; kattintásra azonnal indul."],
+col_sport:["Sport", "Sport", "Šport", "Sportág"],
+col_typ:["Druh", "Type", "Druh", "Típus"],
+typ_tym:["Týmový sport", "Team sport", "Tímový šport", "Csapatsport"],
+typ_jednotlivci:["Individuální sport", "Individual sport", "Individuálny šport", "Egyéni sportág"],
+typ_jine:["Ostatní (politika, reportáž…)", "Other (politics, reportage…)", "Ostatné (politika, reportáž…)", "Egyéb (politika, riport…)"],
+tag_tym:["týmový sport", "team sport", "tímový šport", "csapatsport"],
+tag_jednotlivci:["jednotlivci", "individual", "jednotlivci", "egyéni"],
+bez_sportu:["— sport nezadán —", "— no sport set —", "— šport nezadaný —", "— nincs sportág —"],
+vse_sporty:["Všechny sporty", "All sports", "Všetky športy", "Minden sportág"],
+sport_odhad_tt:["Odhad podle skupiny hráčů – vyber sport, ať je to jisté.", "Guessed from the players' group – pick the sport to make it certain.", "Odhad podľa skupiny hráčov – vyber šport.", "A játékosok csoportja alapján becsülve – válaszd ki a sportágat."],
+kluby_hint:["Klub nebo tým patří k jednomu sportu. U týmových sportů (hokej, fotbal, volejbal, para hokej) má soupisku s čísly dresů a kódy pro Photo Mechanic. U individuálních sportů (tenis, atletika, plavání) je klub (oddíl) nepovinný a číslo není potřeba.", "Each club or team belongs to one sport. Team sports (hockey, football, volleyball, para hockey) have a roster with jersey numbers and Photo Mechanic codes. For individual sports (tennis, athletics, swimming) a club is optional and no number is needed.", "Klub alebo tím patrí k jednému športu. Tímové športy majú súpisku s číslami dresov a kódy pre Photo Mechanic. Pri individuálnych športoch (tenis, atletika, plávanie) je klub nepovinný a číslo netreba.", "Minden klub vagy csapat egy sportághoz tartozik. A csapatsportoknak mezszámos kerete és Photo Mechanic kódjai vannak. Egyéni sportágaknál (tenisz, atlétika, úszás) a klub nem kötelező, szám nem kell."],
+skupiny_hint:["Skupina rozhoduje, s kým program počítá v popisku (Politici, Hokej…). Sport je skupina sportovců: týmový sport má kluby se soupiskami, u jednotlivců stačí jméno.", "A group decides whom the app expects in a caption (Politicians, Ice hockey…). A sport is a group of athletes: team sports have clubs with rosters, for individuals the name is enough.", "Skupina rozhoduje, s kým program v popise počíta. Šport je skupina športovcov: tímový šport má kluby so súpiskami, pri jednotlivcoch stačí meno.", "A csoport határozza meg, kikkel számol a program a feliratban. A sportág sportolók csoportja: a csapatsportnak keretes klubjai vannak, egyénieknél elég a név."],
+novy_klub_h:["Nový klub nebo tým", "New club or team", "Nový klub alebo tím", "Új klub vagy csapat"],
+nova_skupina_h:["Nová skupina nebo sport", "New group or sport", "Nová skupina alebo šport", "Új csoport vagy sportág"],
+skupiny_sporty:["Sporty", "Sports", "Športy", "Sportágak"],
+skupiny_ostatni:["Ostatní skupiny", "Other groups", "Ostatné skupiny", "Egyéb csoportok"],
+skupina_tenis:["Tenis", "Tennis", "Tenis", "Tenisz"],
+skupina_atletika:["Atletika", "Athletics", "Atletika", "Atlétika"],
+skupina_parahokej:["Para hokej", "Para ice hockey", "Para hokej", "Parajégkorong"],
+skupina_volejbal:["Volejbal", "Volleyball", "Volejbal", "Röplabda"],
+skupina_plavani:["Plavání", "Swimming", "Plávanie", "Úszás"],
+klub_sport_hint:["Sport klubu: {s}", "Club's sport: {s}", "Šport klubu: {s}", "A klub sportága: {s}"],
+zp_sport:["Sport", "Sport", "Šport", "Sportág"],
+zp_sport_hint:["Kluby ze zápisu se zařadí k tomuto sportu a popisek zápasu bude čekat jeho hráče.", "Clubs from the sheet are assigned to this sport and the match caption expects its players.", "Kluby zo zápisu sa zaradia k tomuto športu.", "A jegyzőkönyv klubjai ehhez a sportághoz kerülnek."],
+pocet_klubu:["klubů: {n}", "clubs: {n}", "klubov: {n}", "klub: {n}"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
-s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by jersey number. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla dresu. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál mezszám alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut."],
+s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
-s2_p:["Přidej lidi a 3–10 fotek jejich tváře (u sportu i soupisky klubů). Pak databáze roste sama – z Kontroly a z Učení, kde program sám ukáže neznámé tváře, které se opakují. S kolegy ji můžete sdílet přes soukromý GitHub.", "Add people and 3–10 photos of their face (for sport also club rosters). Then the database grows by itself – from Review and from Learning, where the app shows recurring unknown faces. Share it with colleagues via private GitHub.", "Pridaj ľudí a 3–10 fotiek ich tváre (pri športe aj súpisky klubov). Potom databáza rastie sama – z Kontroly a z Učenia. S kolegami ju môžete zdieľať cez súkromný GitHub.", "Adj hozzá személyeket és 3–10 arcfotót (sportnál csapatkereteket is). Utána az adatbázis magától bővül – az Ellenőrzésből és a Tanulásból. Privát GitHubon megosztható."],
+s2_p:["Přidej lidi a 3–10 fotek jejich tváře. Každý patří do skupiny – sportu (Hokej, Tenis…) nebo jiné skupiny (Politici, Reportáž) – a sportovci týmových sportů i do klubu se soupiskou. Pak databáze roste sama – z Kontroly a z Učení. Nově přidaní lidé jsou nahoře oranžově se značkou NOVÝ, dokud je nedoplníš. S kolegy můžete databázi sdílet přes soukromý GitHub.", "Add people and 3–10 photos of their face. Everyone belongs to a group – a sport (Ice hockey, Tennis…) or another group (Politicians, Reportage) – and team athletes also to a club with a roster. Then the database grows by itself – from Review and Learning. Newly added people stay at the top in orange marked NEW until you complete them. Share the database with colleagues via private GitHub.", "Pridaj ľudí a 3–10 fotiek ich tváre. Každý patrí do skupiny – športu (Hokej, Tenis…) alebo inej skupiny (Politici, Reportáž) – a hráči tímových športov aj do klubu so súpiskou. Potom databáza rastie sama. Novo pridaní ľudia sú hore oranžovo so značkou NOVÝ, kým ich nedoplníš.", "Adj hozzá személyeket és 3–10 arcfotót. Mindenki egy csoportba tartozik – sportágba (Jégkorong, Tenisz…) vagy más csoportba (Politikusok, Riport) –, a csapatsportolók egy keretes klubba is. Utána az adatbázis magától bővül. Az újonnan hozzáadottak narancssárgán, ÚJ jelöléssel felül állnak, amíg ki nem egészíted őket."],
 s3_t:["Upravit popisek", "Edit caption", "Upraviť popis", "Képaláírás szerkesztése"],
-s3_p:["Před focením si připravíš popisek se značkami: %JMENA% (jména zleva doprava), %DATUM% (datum pořízení fotky) a %MESTO%. Vyber formát jmen, u sportu zapni čísla dresů a přidej týmy. Město, kraj, zemi a zdroj si označ ☆ jako oblíbené. Rozpracovaný popisek si program pamatuje i po zavření. Začít můžeš ze vzoru (politika, hokej, fotbal, reportáž) nebo ze své šablony z Photo Mechanicu.", "Before shooting you prepare a caption with placeholders: %JMENA% (names left to right), %DATUM% (shooting date) and %MESTO%. Pick the name format, for sport turn on jersey numbers and add teams. Mark city, region, country and source ☆ as favourites. An unfinished caption is remembered even after closing. Start from a template (politics, hockey, football, reportage) or your Photo Mechanic template.", "Pred fotením si pripravíš popis so značkami %JMENA%, %DATUM% a %MESTO%. Vyber formát mien, pri športe zapni čísla dresov a pridaj tímy. Mesto, kraj, krajinu a zdroj si označ ☆ ako obľúbené. Rozpracovaný popis si program pamätá aj po zatvorení.", "Fotózás előtt elkészíted a képaláírást jelölőkkel: %JMENA%, %DATUM%, %MESTO%. Válaszd ki a névformátumot, sportnál kapcsold be a mezszámokat és add hozzá a csapatokat. A várost, megyét, országot és forrást jelöld ☆ kedvencnek. A félkész képaláírást a program bezárás után is megjegyzi."],
+s3_p:["Před focením si připravíš popisek se značkami: %JMENA% (jména zleva doprava), %DATUM% (datum pořízení fotky) a %MESTO%. Vyber formát jmen, u týmových sportů zapni čísla dresů a přidej týmy. Začít můžeš ze vzoru – politika, reportáž, hokej, fotbal, volejbal, para hokej, tenis, atletika, plavání – nebo ze své šablony z Photo Mechanicu. Rozpracovaný popisek si program pamatuje i po zavření.", "Before shooting you prepare a caption with placeholders: %JMENA% (names left to right), %DATUM% (shooting date) and %MESTO%. Pick the name format, for team sports turn on jersey numbers and add teams. Start from a template – politics, reportage, hockey, football, volleyball, para hockey, tennis, athletics, swimming – or your Photo Mechanic template. An unfinished caption is remembered even after closing.", "Pred fotením si pripravíš popis so značkami %JMENA%, %DATUM% a %MESTO%. Vyber formát mien, pri tímových športoch zapni čísla dresov a pridaj tímy. Začať môžeš zo vzoru – politika, reportáž, hokej, futbal, volejbal, para hokej, tenis, atletika, plávanie – alebo zo svojej šablóny z Photo Mechanicu.", "Fotózás előtt elkészíted a képaláírást jelölőkkel: %JMENA%, %DATUM%, %MESTO%. Válaszd ki a névformátumot, csapatsportnál kapcsold be a mezszámokat és add hozzá a csapatokat. Kezdhetsz mintából – politika, riport, jégkorong, labdarúgás, röplabda, parajégkorong, tenisz, atlétika, úszás – vagy a Photo Mechanic sablonodból."],
 s4_t:["Popsat fotky", "Caption photos", "Popísať fotky", "Fotók feliratozása"],
-s4_p:["Vyber popisek a složku. Krok 1 – Načíst a rozpoznat – ukáže, kdo je na fotkách, a nic nezapíše. Krok 2 – Zapsat popisky – je zapíše do JPEGů; Photo Mechanic je hned uvidí. Se zapnutým hlídáním složky se nové fotky (třeba export z Lightroomu) popíšou samy, dokud aplikace běží.", "Choose the caption and folder. Step 1 – Load and recognise – shows who is in the photos and writes nothing. Step 2 – Write captions – writes them into the JPEGs; Photo Mechanic sees them immediately. With folder watching, new photos (e.g. a Lightroom export) are captioned automatically while the app runs.", "Vyber popis a priečinok. Krok 1 ukáže, kto je na fotkách (nič nezapíše), krok 2 zapíše popisy do JPEG-ov. So sledovaním priečinka sa nové fotky popíšu samy, kým aplikácia beží.", "Válaszd ki a képaláírást és a mappát. Az 1. lépés megmutatja, ki van a képeken (nem ír semmit), a 2. lépés beírja a feliratokat. Mappafigyeléssel az új fotók maguktól kapnak feliratot, amíg az alkalmazás fut."],
+s4_p:["Vyber popisek a složku (pamatuje se poslední, jinak Plocha). Krok 1 – Načíst a rozpoznat – ukáže, kdo je na fotkách, a nic nezapíše; když si to rozmyslíš, dej ✕ Zrušit. Krok 2 – Zapsat popisky – je zapíše do JPEGů; Photo Mechanic je hned uvidí. Oblíbené popisky si označ ☆. Se zapnutým hlídáním složky se nové fotky popíšou samy, dokud aplikace běží.", "Choose the caption and folder (the last one is remembered, otherwise the Desktop). Step 1 – Load and recognise – shows who is in the photos and writes nothing; changed your mind? Click ✕ Cancel. Step 2 – Write captions – writes them into the JPEGs; Photo Mechanic sees them immediately. Mark favourite captions with ☆. With folder watching, new photos are captioned automatically while the app runs.", "Vyber popis a priečinok (pamätá sa posledný, inak Plocha). Krok 1 ukáže, kto je na fotkách (nič nezapíše) – rozmyslel si si to? Daj ✕ Zrušiť. Krok 2 zapíše popisy do JPEG-ov. Obľúbené popisy si označ ☆. So sledovaním priečinka sa nové fotky popíšu samy, kým aplikácia beží.", "Válaszd ki a képaláírást és a mappát (az utolsót megjegyzi, egyébként az Asztal). Az 1. lépés megmutatja, ki van a képeken (nem ír semmit) – meggondoltad magad? ✕ Mégse. A 2. lépés beírja a feliratokat. A kedvenc feliratokat jelöld ☆-gal. Mappafigyeléssel az új fotók maguktól kapnak feliratot."],
 s5_t:["Kontrola a Učení", "Review and Learning", "Kontrola a Učenie", "Ellenőrzés és Tanulás"],
-s5_p:["Když si program není jistý, jméno nenapíše a fotku označí slovem KONTROLA. V Kontrole klikneš na tvář a určíš, kdo to je – fotka se hned opraví a program se to naučí. V Učení ti sám nabídne opakující se neznámé tváře („Kdo je to?“), fotky opravené v Photo Mechanicu a lidi s málo fotkami.", "When the app isn't sure, it doesn't write the name and tags the photo CHECK. In Review you click a face and say who it is – the photo is fixed and the app learns. In Learning it suggests recurring unknown faces (“Who is it?”), photos corrected in Photo Mechanic and people with few photos.", "Keď si program nie je istý, meno nenapíše a fotku označí slovom KONTROLA. V Kontrole klikneš na tvár a určíš, kto to je. V Učení ti sám ponúkne opakujúce sa neznáme tváre, fotky opravené v Photo Mechanicu a ľudí s málo fotkami.", "Ha a program bizonytalan, nem írja be a nevet, a fotót KONTROLA címkével jelöli. Az Ellenőrzésben rákattintasz az arcra és megadod, ki az. A Tanulásban felajánlja az ismétlődő ismeretlen arcokat, a PM-ben javított fotókat és a kevés fotóval rendelkezőket."],
+s5_p:["Když si program není jistý, jméno nenapíše a fotku označí KONTROLA. V Kontrole klikneš na tvář a vybereš, kdo to je – nebo napíšeš jméno nového člověka a Enter ho rovnou uloží i s tváří. Člověka zády přidáš kliknutím do fotky. Enter = fotka v pořádku a další, Esc = zpět. Program se z každé opravy učí; v Učení ti navíc nabídne opakující se neznámé tváře a lidi s málo fotkami.", "When the app isn't sure, it doesn't write the name and tags the photo CHECK. In Review you click a face and choose who it is – or type a new person's name and Enter saves them with the face. Add someone seen from behind by clicking in the photo. Enter = photo OK and next, Esc = back. The app learns from every fix; Learning also offers recurring unknown faces and people with few photos.", "Keď si program nie je istý, meno nenapíše a fotku označí KONTROLA. V Kontrole klikneš na tvár a vyberieš, kto to je – alebo napíšeš meno nového človeka a Enter ho uloží aj s tvárou. Človeka chrbtom pridáš kliknutím do fotky. Enter = fotka v poriadku a ďalšia, Esc = späť. V Učení ti program ponúkne opakujúce sa neznáme tváre.", "Ha a program bizonytalan, nem írja be a nevet, a fotót KONTROLA címkével jelöli. Az Ellenőrzésben rákattintasz az arcra és kiválasztod, ki az – vagy beírod az új személy nevét, és az Enter az arccal együtt elmenti. Háttal állót a fotóra kattintva adhatsz hozzá. Enter = rendben és következő, Esc = vissza. A Tanulás felajánlja az ismétlődő ismeretlen arcokat."],
 s6_t:["Sdílení, správci a aktualizace", "Sharing, administrators and updates", "Zdieľanie, správcovia a aktualizácie", "Megosztás, kezelők és frissítések"],
-s6_p:["Databázi lidí sdílíte automaticky přes soukromý GitHub (přístupový klíč dostaneš od správce) nebo souborem. Nic se nepřepisuje; přejmenování, sloučení a mazání pro všechny dělají správci – o správcovství požádáš v Nastavení. Program sám hlídá nové verze, bezpečně je nainstaluje a ukáže, co je nového.", "You share the people database automatically via private GitHub (you get the access token from an administrator) or as a file. Nothing is overwritten; renames, merges and deletions for everyone are done by administrators – request the role in Settings. The app watches for new versions, installs them safely and shows what's new.", "Databázu zdieľate automaticky cez súkromný GitHub (kľúč dostaneš od správcu) alebo súborom. Opravy pre všetkých robia správcovia – o správcovstvo požiadaš v Nastaveniach. Program sám sleduje nové verzie.", "Az adatbázist automatikusan privát GitHubon (a tokent a kezelőtől kapod) vagy fájlként osztjátok meg. A mindenkire érvényes javításokat a kezelők végzik – a szerepet a Beállításokban kérheted. A program figyeli az új verziókat."],
+s6_p:["Databázi lidí sdílíte automaticky přes soukromý GitHub (přístupový klíč dostaneš od správce) nebo souborem. Když synchronizace běží, vlevo dole se točí ⟳, pak naskočí zelené ✓. Nic se nepřepisuje; přejmenování, sloučení a mazání pro všechny dělají správci – o správcovství požádáš v Nastavení. Program sám hlídá nové verze, bezpečně je nainstaluje a ukáže, co je nového.", "You share the people database automatically via private GitHub (you get the access token from an administrator) or as a file. While syncing, ⟳ spins at the bottom left, then a green ✓ appears. Nothing is overwritten; renames, merges and deletions for everyone are done by administrators – request the role in Settings. The app watches for new versions, installs them safely and shows what's new.", "Databázu zdieľate automaticky cez súkromný GitHub (kľúč dostaneš od správcu) alebo súborom. Keď synchronizácia beží, vľavo dole sa točí ⟳, potom naskočí zelené ✓. Opravy pre všetkých robia správcovia – o správcovstvo požiadaš v Nastaveniach. Program sám sleduje nové verzie.", "Az adatbázist automatikusan privát GitHubon (a tokent a kezelőtől kapod) vagy fájlként osztjátok meg. Szinkronizálás közben bal lent forog a ⟳, utána zöld ✓ jelenik meg. A mindenkire érvényes javításokat a kezelők végzik. A program figyeli az új verziókat."],
 c1:["Tady popisuješ fotky – to je hlavní obrazovka.","This is where you caption photos – the main screen.","Tu popisuješ fotky – to je hlavná obrazovka.","Itt feliratozod a fotókat – ez a fő képernyő."],
 c2:["Vyber popisek – připravený text pro dnešní focení.", "Pick a caption – the text prepared for today's shoot.", "Vyber popis – pripravený text pre dnešné fotenie.", "Válassz képaláírást – a mai fotózás előkészített szövegét."],
 c3:["Složka s fotkami – klikni na cestu a vyber třeba složku, kam exportuješ z Lightroomu.", "The photo folder – click the path and choose e.g. the folder you export to from Lightroom.", "Priečinok s fotkami – klikni na cestu a vyber napr. priečinok, kam exportuješ z Lightroomu.", "A fotómappa – kattints az útvonalra, és válaszd pl. a Lightroom-export mappáját."],
@@ -1564,7 +1605,7 @@ c4:["Hlídání složky: nové fotky, které do ní uložíš (třeba export z L
 c5:["Krok 1 fotky načte a rozpozná (nic nezapíše), krok 2 zapíše popisky do fotek. Krok 1 můžeš vynechat.", "Step 1 loads and recognises the photos (writes nothing), step 2 writes the captions. You can skip step 1.", "Krok 1 fotky načíta a rozpozná (nič nezapíše), krok 2 zapíše popisy. Krok 1 môžeš vynechať.", "Az 1. lépés betölti és felismeri a fotókat (nem ír), a 2. beírja a feliratokat. Az 1. kihagyható."],
 c6:["Text popisku se značkami – tlačítky vložíš jména, datum a město. Rozpracovaný popisek si program pamatuje i po zavření.", "Caption text with placeholders – buttons insert names, date and city. An unfinished caption is remembered even after closing.", "Text popisu so značkami – tlačidlami vložíš mená, dátum a mesto. Rozpracovaný popis si program pamätá.", "Képaláírás jelölőkkel – a gombok beszúrják a neveket, a dátumot és a várost. A félkész szöveget a program megjegyzi."],
 c7:["U sportu zapni Čísla dresů a přidej oba týmy s barvou dresů. U politiky, reportáže a ostatních akcí nech vypnuté.", "For sport turn on Jersey numbers and add both teams with jersey colours. For politics, reportage and other events leave it off.", "Pri športe zapni Čísla dresov a pridaj oba tímy. Pri politike a reportáži nechaj vypnuté.", "Sportnál kapcsold be a Mezszámokat és add hozzá a csapatokat. Politikánál és riportnál hagyd kikapcsolva."],
-c8:["Databáze: lidé, kluby, skupiny, strany a sdílení s kolegy.","Database: people, clubs, groups, parties and sharing with colleagues.","Databáza: ľudia, kluby, skupiny, strany a zdieľanie s kolegami.","Adatbázis: személyek, klubok, csoportok, pártok és megosztás."],
+c8:["Databáze: lidé, kluby a týmy (každý patří k jednomu sportu), skupiny a sporty, strany a sdílení. Nově přidaní lidé jsou nahoře oranžově, dokud je nedoplníš.", "Database: people, clubs & teams (each belongs to one sport), groups & sports, parties and sharing. Newly added people are at the top in orange until you complete them.", "Databáza: ľudia, kluby a tímy (každý patrí k jednému športu), skupiny a športy, strany a zdieľanie.", "Adatbázis: személyek, klubok és csapatok (mindegyik egy sportághoz tartozik), csoportok és sportágak, pártok, megosztás."],
 c9:["Tady přidáš člověka a fotky jeho tváře.","Add a person and photos of their face here.","Tu pridáš človeka a fotky jeho tváre.","Itt adhatsz hozzá személyt és arcfotókat."],
 c10:["Učení: program sám nabídne, co se může naučit – opakující se neznámé tváře, fotky opravené v Photo Mechanicu a lidi s málo fotkami.", "Learning: the app suggests what it can learn – recurring unknown faces, photos corrected in Photo Mechanic and people with few photos.", "Učenie: program sám ponúkne, čo sa môže naučiť – opakujúce sa neznáme tváre, fotky opravené v Photo Mechanicu a ľudí s málo fotkami.", "Tanulás: a program felajánlja, mit tanulhat – ismétlődő ismeretlen arcok, Photo Mechanicben javított fotók, kevés fotóval rendelkezők."],
 c11:["Nastavení: aktualizace a modely rozpoznávání.","Settings: updates and recognition models.","Nastavenia: aktualizácie a modely rozpoznávania.","Beállítások: frissítések és felismerési modellek."],
@@ -1594,7 +1635,7 @@ k_ulozeno:["Uloženo – popisek je opravený","Saved – caption updated","Ulo�
 k_popisek:["Popisek ve fotce","Caption in the photo","Popis vo fotke","Képaláírás a fotóban"],
 k_tvare:["Tváře zleva doprava","Faces from left to right","Tváre zľava doprava","Arcok balról jobbra"],
 k_nic_dalsiho:["Žádná další fotka ke kontrole.","No more photos to review.","Žiadna ďalšia fotka na kontrolu.","Nincs több ellenőrizendő fotó."],
-c13:["Kontrola: fotky se štítkem KONTROLA. Klikneš na tvář, určíš kdo to je, a fotka se hned opraví.","Review: photos tagged CHECK. Click a face, say who it is, and the photo is fixed right away.","Kontrola: fotky so štítkom KONTROLA. Klikneš na tvár, určíš kto to je, a fotka sa hneď opraví.","Ellenőrzés: az ELLENŐRZÉS címkés fotók. Kattints egy arcra, add meg, ki az, és a fotó azonnal javul."],
+c13:["Kontrola: fotky se štítkem KONTROLA. Klikneš na tvář, určíš kdo to je (nebo napíšeš nové jméno a Enter), a fotka se hned opraví. Enter = v pořádku a další, Esc = zpět.", "Review: photos tagged CHECK. Click a face, say who it is (or type a new name and Enter), and the photo is fixed right away. Enter = OK and next, Esc = back.", "Kontrola: fotky so štítkom KONTROLA. Klikneš na tvár, určíš kto to je (alebo napíšeš nové meno a Enter). Enter = v poriadku a ďalšia, Esc = späť.", "Ellenőrzés: a KONTROLA címkés fotók. Kattints egy arcra, add meg, ki az (vagy írj új nevet és Enter). Enter = rendben és következő, Esc = vissza."],
 h_pole:["Údaje do fotky (jako v Photo Mechanicu)","Photo details (as in Photo Mechanic)","Údaje do fotky (ako vo Photo Mechanicu)","Fotóadatok (mint a Photo Mechanicben)"],
 pole_hint:["Zapíšou se do každé fotky s tímto popiskem. Vyplň jen to, co chceš – prázdná pole zůstanou ve fotce beze změny.", "Written into every photo with this caption. Fill in only what you need – empty fields leave the photo unchanged.", "Zapíšu sa do každej fotky s týmto popisom. Prázdne polia zostanú bez zmeny.", "Minden fotóba bekerülnek ezzel a képaláírással. Az üres mezők nem változnak."],
 f_mesto:["Město (City)","City","Mesto (City)","Város (City)"],
@@ -1886,7 +1927,7 @@ function kresliDb(){if(!DB)return; filtry(); kresliOsoby(); kresliKluby(); kresl
 function filtry(){const nast=(id,vse,hodn)=>{const s=$(id),cur=s.options.length?s.value:"*";
   s.innerHTML=`<option value="*">${t(vse)}</option><option value="">${t("bez")}</option>`+hodn.map(h=>`<option>${esc(h)}</option>`).join("");
   s.value=[...s.options].some(o=>o.value===cur)?cur:"*";};
-  nast("#fSkupina","vse_skupiny",DB.skupiny.map(s=>s.nazev)); nast("#fKlub","vse_kluby",DB.kluby.map(k=>k.nazev)); nast("#fStrana","vse_strany",DB.strany.map(s=>s.nazev));}
+  {const s=$("#fSkupina"),cur=s.options.length?s.value:"*"; s.innerHTML=`<option value="*">${t("vse_skupiny")}</option><option value="">${t("bez")}</option>`+moznostiSkupin(); s.value=[...s.options].some(o=>o.value===cur)?cur:"*";} nast("#fKlub","vse_kluby",DB.kluby.map(k=>k.nazev)); nast("#fStrana","vse_strany",DB.strany.map(s=>s.nazev));}
 let RAZENI={k:"jmeno",smer:1};
 const velikostTxt=b=>!b?"—":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" kB";
 function filtrovane(){if(!DB)return[]; const q=$("#fHledat").value.trim().toLowerCase(), fs=$("#fSkupina").value, fk=$("#fKlub").value, fp=$("#fStrana").value, fu=$("#fPuvod").value;
@@ -1936,6 +1977,9 @@ function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.text
 function datalist(id,hodn){return `<datalist id="${id}">${hodn.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>`}
 
 // --- editace osoby
+function volbaKlubu(vybrany){const sk={}; DB.kluby.forEach(k=>{(sk[k.sport||""]=sk[k.sport||""]||[]).push(k)});
+  const opt=k=>`<option value="${esc(k.nazev)}" ${k.nazev===vybrany?"selected":""}>${esc(k.nazev)}</option>`;
+  return Object.keys(sk).sort((a,b)=>(a?0:1)-(b?0:1)||skupinaNazev(a).localeCompare(skupinaNazev(b))).map(s=>`<optgroup label="${esc(s?skupinaNazev(s):t_raw("bez_sportu"))}">${sk[s].map(opt).join("")}</optgroup>`).join("")}
 async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(x=>x.jmeno===jmeno):{jmeno:"",skupina:$("#fSkupina").value.replace("*",""),klub:"",cislo:"",strana:"",popis:"",popisy:{},jmena:{}};
   const fr=jmeno?await api("/api/fotky?jmeno="+encodeURIComponent(jmeno)):{fotky:[],tvari:{}};
   let fotky=fr.fotky; const tvari=fr.tvari||{}, verze={}, nove=[], smazane=[];
@@ -1949,7 +1993,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
      ${Object.keys(JMENA_JAZYKU).map(j=>`<div class="g2"><div>${j!==JP()?`<label class="f">${t("f_funkce_j")} · ${JMENA_JAZYKU[j]}</label><input type="text" data-popis="${j}" value="${esc((o.popisy||{})[j]||"")}">`:`<label class="f">${t("f_funkce_j")} · ${JMENA_JAZYKU[j]}</label><input type="text" disabled value="${esc(o.popis||"")}" title="↑">`}</div>
        <div><label class="f">${t("f_jmeno")} · ${JMENA_JAZYKU[j]}</label><input type="text" data-jmeno="${j}" value="${esc((o.jmena||{})[j]||"")}" placeholder="${esc(o.jmeno||"")}"></div></div>`).join("")}
    </details>
-   <div class="g2"><div><label class="f">${t("col_klub")}</label><select id="eKl"><option value="">${t("no_klub")}</option>${DB.kluby.map(k=>`<option ${k.nazev===o.klub?"selected":""}>${esc(k.nazev)}</option>`).join("")}</select></div>
+   <div class="g2"><div><label class="f">${t("col_klub")}</label><select id="eKl"><option value="">${t("no_klub")}</option>${volbaKlubu(o.klub)}</select></div>
    <div><label class="f">${t("col_cislo")}</label><input type="text" id="eCi" value="${esc(o.cislo)}" inputmode="numeric"></div></div>
    ${jmeno&&o.klub?`<p class="hint" style="margin:6px 0 0">${t("prestup_hint")}</p>`:""}
    <label class="f" style="margin-top:16px">${t("h_fotky_osoby")} <span class="hint">· ${t("fotky_hint")}</span></label>
@@ -2016,6 +2060,8 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
   const p=dialog(html,tl); kresliFotky();
   hlidejPodobna($("#eJm"),$("#ePodobna"),j=>{zavriDlg();editOsoba(j)});
   $("#ePridat").onclick=()=>$("#eFile").click();
+  $("#eKl").onchange=()=>{const k=DB.kluby.find(x=>x.nazev===$("#eKl").value), sk=$("#eSk");    // hráč klubu → sport klubu
+    if(k&&k.sport&&sk&&!sk.value.trim())sk.value=k.sport};
   $("#eFile").onchange=async e=>{const pridane=[];
     for(const f of e.target.files){const x=await ctiSoubor(f,false);const n={nazev:x.nazev,data:x.data,url:"data:image/jpeg;base64,"+x.data};nove.push(n);pridane.push(n)}
     e.target.value=""; kresliFotky();
@@ -2061,14 +2107,21 @@ async function smazVybrane(){const jm=[...VYBER]; if(!jm.length||!await potvrd(t
 // --- kluby
 function zkratka(k){const sl=k.split(/\s+/).filter(w=>!/^(HC|FC|SK|MFK|FK|TJ|AC|BK|HK|SC|1\.)$/i.test(w));return((sl[0]||k)[0]||"x").toLowerCase()}
 function kresliKluby(){const z=DB.znak_kodu||"=";
-  $("#dbKluby").innerHTML=!DB.kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
-   ${DB.kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev);return `<tr data-k="${esc(k.nazev)}"><td><b>${esc(k.nazev)}</b></td><td>${k.pocet}</td><td>${k.s_tvari} / ${k.pocet}</td>
+  const fs=$("#fSportKlub"), cur=fs.options.length?fs.value:"*";
+  fs.innerHTML=`<option value="*">${t("vse_sporty")}</option><option value="">${t("bez_sportu")}</option>`+SPORTY().map(x=>`<option value="${esc(x.nazev)}">${esc(skupinaNazev(x.nazev))}</option>`).join("");
+  fs.value=[...fs.options].some(o=>o.value===cur)?cur:"*";
+  const kluby=DB.kluby.filter(k=>fs.value==="*"||(k.sport||"")===fs.value)
+    .sort((a,b)=>(a.sport?0:1)-(b.sport?0:1)||skupinaNazev(a.sport||"").localeCompare(skupinaNazev(b.sport||""))||a.nazev.localeCompare(b.nazev));
+  const selSport=k=>`<select class="sp" style="width:auto;min-width:150px;padding:4px 28px 4px 8px" ${k.sport_odhad?`title="${esc(t_raw("sport_odhad_tt"))}"`:""}><option value="">${t("bez_sportu")}</option>${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===k.sport?"selected":""}>${esc(skupinaNazev(x.nazev))}${x.nazev===k.sport&&k.sport_odhad?" ?":""}</option>`).join("")}</select>`;
+  $("#dbKluby").innerHTML=!kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_sport")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
+   ${kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev);return `<tr data-k="${esc(k.nazev)}"><td><b>${esc(k.nazev)}</b></td><td>${selSport(k)}</td><td>${k.pocet}</td><td>${k.s_tvari} / ${k.pocet}</td>
      <td><input type="text" class="zk" value="${esc(zk)}" style="width:60px;padding:5px 9px"> <span class="hint kd">${esc(z+zk+"17"+z)}</span></td>
      <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">💡 ${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sm pri" onclick="exportKody()">${t("export_vse")}</button></div>`;
   $("#dbKluby").querySelectorAll("[data-pa]").forEach(b=>b.onclick=()=>slucDialog("klub",b.dataset.pa,DB.kluby.map(x=>x.nazev),b.dataset.pb));
   $("#dbKluby").querySelectorAll("tr[data-k]").forEach(tr=>{const k=tr.dataset.k, inp=tr.querySelector(".zk");
+    tr.querySelector("select.sp").onchange=async e=>{try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:e.target.value});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
     inp.oninput=()=>tr.querySelector(".kd").textContent=z+inp.value.trim()+"17"+z;
     inp.onchange=()=>api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:inp.value});
     tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
@@ -2092,7 +2145,11 @@ async function slucDialog(typ,zdroj,vse,navrh){const jine=vse.filter(x=>x!==zdro
   if(!ok||!cil)return;
   const [z,c]=smer==="z"?[cil,zdroj]:[zdroj,cil];
   try{await api("/api/sprava",{op:"sluc",typ,zdroj:z,cil:c});toast(t("sloucit_ok",{a:z,b:c}));await nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
-async function novyKlub(){const n=await zeptej(t("nazev_klubu")); if(n)try{await api("/api/sprava",{op:"vytvor_klub",nazev:n});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+async function novyKlub(){let n="",sp="";const fs=$("#fSportKlub")?$("#fSportKlub").value:"";
+  const ok=await dialog(`<h2>${t("novy_klub_h")}</h2><label class="f">${t("nazev_klubu")}</label><input type="text" id="nkNazev">
+    <label class="f">${t("col_sport")}</label><select id="nkSport"><option value="">${t("bez_sportu")}</option>${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===fs?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("")}</select>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:d=>{n=d.querySelector("#nkNazev").value.trim();sp=d.querySelector("#nkSport").value}}]);
+  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
 async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,true);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,text:f.data});
   toast(r.vytvoreno.map(v=>`${v.klub} (${v.hracu}${v.bez_cisla?" + "+v.bez_cisla+" "+t("bez_cisla"):""})${v.spojeno?" ✓ "+t("spojeno_s_klubem"):""}`).join(", "));await nactiDb();await nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
@@ -2101,9 +2158,14 @@ async function exportKody(rows){rows=rows||[...document.querySelectorAll("#dbKlu
   try{const r=await api("/api/export_kody",{kluby});toast(t("ulozeno_do",{f:r.soubor}))}catch(e){toast(e.message)}}
 
 // --- skupiny a strany
-function kresliSkupiny(){$("#dbSkupiny").innerHTML=!DB.skupiny.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_nazev")}</th><th>${t("col_pocet")}</th><th></th></tr>
-  ${DB.skupiny.map(s=>`<tr data-s="${esc(s.nazev)}"><td><b>${esc(s.nazev)}</b></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
-  $("#dbSkupiny").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+const PORADI_TYPU={tym:0,jednotlivci:1,jine:2};
+function kresliSkupiny(){const sk=[...DB.skupiny].sort((a,b)=>PORADI_TYPU[a.typ||"jine"]-PORADI_TYPU[b.typ||"jine"]||skupinaNazev(a.nazev).localeCompare(skupinaNazev(b.nazev)));
+  const selTyp=s=>`<select class="typ" style="width:auto;min-width:230px;padding:4px 28px 4px 8px">${["tym","jednotlivci","jine"].map(x=>`<option value="${x}" ${x===(s.typ||"jine")?"selected":""}>${t("typ_"+x)}</option>`).join("")}</select>`;
+  $("#dbSkupiny").innerHTML=!sk.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_nazev")}</th><th>${t("col_typ")}</th><th>${t("col_pocet")}</th><th></th></tr>
+  ${sk.map(s=>`<tr data-s="${esc(s.nazev)}"><td><b>${esc(skupinaNazev(s.nazev))}</b>${s.typ!=="jine"&&s.klubu?` <span class="hint">· ${t("pocet_klubu",{n:s.klubu})}</span>`:""}</td><td>${selTyp(s)}</td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
+  $("#dbSkupiny").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;
+    tr.querySelector("select.typ").onchange=async e=>{try{await api("/api/sprava",{op:"typ_skupiny",skupina:s,typ:e.target.value});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
+    tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fSkupina").value=s;kresliOsoby()}
     if(a==="sluc")slucDialog("skupina",s,DB.skupiny.map(x=>x.nazev));
     if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
@@ -2111,7 +2173,11 @@ function kresliSkupiny(){$("#dbSkupiny").innerHTML=!DB.skupiny.length?`<div clas
       const ok=await dialog(`<h2>${esc(t("q_smaz_skupinu",{s}))}</h2>${pocet?`<label class="f">${t("presun_lidi")}</label><select id="dCil">${jine.map(x=>`<option>${esc(x.nazev)}</option>`).join("")}<option value="">${t("smazat_i_lidi")}</option></select>`:""}`,
         ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{const c=d.querySelector("#dCil");cil=c?c.value:""}}]);
       if(ok)try{await api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil});toast(t("smazano"));nactiDb()}catch(e){toast(e.message)}}})});}
-async function novaSkupina(){const n=await zeptej(t("nazev_skupiny"));if(n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n});nactiDb()}catch(e){toast(e.message)}}
+async function novaSkupina(){let n="",typ="jine";
+  const ok=await dialog(`<h2>${t("nova_skupina_h")}</h2><label class="f">${t("nazev_skupiny")}</label><input type="text" id="nsNazev">
+    <label class="f">${t("col_typ")}</label><select id="nsTyp">${["tym","jednotlivci","jine"].map(x=>`<option value="${x}" ${x==="jine"?"selected":""}>${t("typ_"+x)}</option>`).join("")}</select>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:d=>{n=d.querySelector("#nsNazev").value.trim();typ=d.querySelector("#nsTyp").value}}]);
+  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n,typ});nactiDb()}catch(e){toast(e.message)}}
 function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_strana")}</th><th>${t("col_pocet")}</th><th></th></tr>
   ${DB.strany.map(s=>`<tr data-s="${esc(s.nazev)}"><td><span class="tag">${esc(s.nazev)}</span></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
   $("#dbStrany").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
@@ -2347,10 +2413,12 @@ function kresliMalo(){const box=$("#uMalo"); if(!UC||!box)return;
 // =================================================================== SOUPISKA ZE ZÁPISU
 let ZP=null;
 async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; $("#zpStav").textContent=t("zp_cteni");
-  try{const f=await ctiSoubor(f0,false); const r=await api("/api/zapis/rozbor",{nazev_souboru:f.nazev,data:f.data});
+  try{const f=await ctiSoubor(f0,false); const r=await api("/api/zapis/rozbor",{nazev_souboru:f.nazev,data:f.data}); if(!DB)await nactiDb();
     r.tymy.forEach(tm=>{tm.klub=(r.kluby.find(k=>bezDiakr(k)===bezDiakr(tm.nazev))||tm.nazev);
       const zk=(r.zkratky||{})[tm.klub]; if(zk){tm.lide.forEach(o=>{if(o.kod.startsWith(tm.predpona))o.kod=zk+o.kod.slice(tm.predpona.length)}); tm.predpona=zk}
       tm.lide.forEach(o=>{o.suf=o.kod.startsWith(tm.predpona)?o.kod.slice(tm.predpona.length):o.kod})});
+    {const zn=r.tymy.map(tm=>(DB.kluby.find(k=>bezDiakr(k.nazev)===bezDiakr(tm.klub))||{}).sport).find(x=>x)||"";
+     $("#zpSport").innerHTML=`<option value="">${t("bez_sportu")}</option>`+SPORTY().filter(x=>x.typ==="tym").map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===zn?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("");}
     ZP=r; $("#zpStav").textContent=t("zp_precteno",{z:r.zpusob,n:r.tymy.reduce((a,tm)=>a+tm.lide.length,0)});
     const i=r.info||{}, A=(r.tymy[0]||{}).klub||"", B=(r.tymy[1]||{}).klub||"";
     $("#zpAkceNazev").value=[A,B].filter(Boolean).join(" - ");
@@ -2395,7 +2463,7 @@ function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne(
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
 function zpZrusit(){ZP=null; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t("zp_zruseno"))}
 async function zpUloz(nahrat){if(!ZP)return; const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
-  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,
+  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
     toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); if(nahrat){await nactiStav(r.akce||$("#selAkce").value); nactiDb()}}catch(e){toast(e.message)}}
 
@@ -2679,7 +2747,11 @@ async function uceniPojmenuj(ci){const c=UC.nezname[ci], jm=($(`.u-jm[data-c="${
   toast(t("u_hotovo",{j:jmeno,n:hotovo})); if(nova)DB=null; nactUceniZnovu()}
 async function uceniSkryj(ci){try{await api("/api/uceni/skryt",{clenove:UC.nezname[ci].clenove.slice(0,60)})}catch(e){toast(e.message);return} UC.nezname.splice(ci,1); kresliUceni()}
 function nactUceniZnovu(){nactiUceni(false)}
-const SKUPINY_PREKLAD={"Ostatní":"skupina_ostatni","Politici":"skupina_politici","Hokej":"skupina_hokej","Fotbal":"skupina_fotbal","Reportáž":"skupina_reportaz"};
+const SKUPINY_PREKLAD={"Ostatní":"skupina_ostatni","Politici":"skupina_politici","Hokej":"skupina_hokej","Fotbal":"skupina_fotbal","Reportáž":"skupina_reportaz","Tenis":"skupina_tenis","Atletika":"skupina_atletika","Para hokej":"skupina_parahokej","Volejbal":"skupina_volejbal","Plavání":"skupina_plavani"};
+const TYP_SK=s=>((DB&&DB.skupiny||[]).find(x=>x.nazev===s)||{}).typ||"jine";
+const SPORTY=()=>(DB&&DB.skupiny||[]).filter(x=>x.typ!=="jine");
+function moznostiSkupin(vybrana){const o=x=>`<option value="${esc(x.nazev)}" ${x.nazev===vybrana?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`;
+  const sp=SPORTY(), jn=(DB.skupiny||[]).filter(x=>x.typ==="jine"); return (sp.length?`<optgroup label="${esc(t_raw("skupiny_sporty"))}">${sp.map(o).join("")}</optgroup>`:"")+(jn.length?`<optgroup label="${esc(t_raw("skupiny_ostatni"))}">${jn.map(o).join("")}</optgroup>`:"")}
 function skupinaNazev(s){return SKUPINY_PREKLAD[s]?t_raw(SKUPINY_PREKLAD[s]):s}
 
 // =================================================================== STATISTIKY (správci)
@@ -2758,18 +2830,24 @@ function kresliSdileneOsoby(){if(!SO){$("#soSeznam").innerHTML=`<p class="hint">
 async function restartovat(){try{await api("/api/restart",{}); toast(t("restartuji"))}catch(e){toast(e.message)}}
 
 // --- návod v aplikaci (jednoduchý převod Markdownu – text je z programu, přesto se vše escapuje)
-function mdNaHtml(md){const radky=md.split("\n"); let out="", vSeznamu=false, vKodu=false;
+function mdNaHtml(md){const radky=md.split("\n"); let out="", vSeznamu=false, vKodu=false, vTab=0;
   const inl=x=>esc(x).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
   for(const r of radky){
     if(r.startsWith("```")){out+=vKodu?"</pre>":"<pre class='log' style='white-space:pre'>"; vKodu=!vKodu; continue}
     if(vKodu){out+=esc(r)+"\n"; continue}
+    if(/^\|.*\|\s*$/.test(r)){const b=r.trim().slice(1,-1).split("|").map(x=>x.trim());
+      if(vSeznamu){out+="</ul>";vSeznamu=false}
+      if(b.every(x=>/^:?-+:?$/.test(x)))continue;
+      if(!vTab)out+="<table class='navtab'>"; const tg=vTab?"td":"th"; vTab++;
+      out+="<tr>"+b.map(x=>`<${tg}>${inl(x)}</${tg}>`).join("")+"</tr>"; continue}
+    if(vTab){out+="</table>";vTab=0}
     const li=r.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);
     if(li){if(!vSeznamu){out+="<ul>";vSeznamu=true} out+=`<li>${inl(li[1])}</li>`; continue}
     if(vSeznamu&&!/^\s{2,}/.test(r)){out+="</ul>";vSeznamu=false}
     if(/^---\s*$/.test(r)){out+="<hr>";continue}
     const h=r.match(/^(#{1,3})\s+(.*)/); if(h){out+=`<h${h[1].length+1}>${inl(h[2])}</h${h[1].length+1}>`; continue}
     if(r.trim())out+=`<p>${inl(r)}</p>`;}
-  if(vSeznamu)out+="</ul>"; return out}
+  if(vSeznamu)out+="</ul>"; if(vTab)out+="</table>"; return out}
 async function ukazNavod(){let r; try{r=await api("/api/navod?jazyk="+LANG)}catch(e){toast(e.message);return}
   await dialog(`<div class="navod" style="max-height:68vh;overflow:auto;padding-right:8px">${mdNaHtml(r.text)}</div>`,["|",{t:t("zavrit"),cls:"pri",v:true}]);}
 async function kontakt(){try{const r=await api("/api/kontakt",{}); if(!STAV.mac)location.href=r.url}catch(e){toast(e.message)}}
@@ -2797,13 +2875,14 @@ const IK={
  popis:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg>',
  uceni:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
  moje:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg>',
+ dres:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/><path d="M10.5 12.5h3v5"/></svg>',
  sdil:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>'};
-const SLIDY=[["s1",IK.tvar,"#4facfe,#6a5cff"],["s7",IK.moje,"#ff9a8b,#ff6a88"],["s2",IK.lide,"#43c6ac,#1c92d2"],["s3",IK.akce,"#f7971e,#ff5e62"],
-  ["s4",IK.popis,"#0a84ff,#5e5ce6"],["s5",IK.uceni,"#a18cd1,#7b5cff"],["s6",IK.sdil,"#11998e,#38ef7d"]];
+const SLIDY=[["s1",IK.tvar,"#4facfe,#6a5cff"],["s8",IK.uceni,"#f093fb,#f5576c"],["s7",IK.moje,"#ff9a8b,#ff6a88"],["s2",IK.lide,"#43c6ac,#1c92d2"],["s3",IK.akce,"#f7971e,#ff5e62"],
+  ["s9",IK.dres,"#f83600,#f9d423"],["s4",IK.popis,"#0a84ff,#5e5ce6"],["s5",IK.uceni,"#a18cd1,#7b5cff"],["s6",IK.sdil,"#11998e,#38ef7d"]];
 function pruvodce(){let i=0; const d=$("#dlg"); d.classList.add("tour"); $("#ovl").classList.add("on");
   const kresli=()=>{const [k,ik,g]=SLIDY[i], posl=i===SLIDY.length-1;
     d.innerHTML=`<div class="krok">${t("t_krok",{a:i+1,b:SLIDY.length})}</div><div class="ill" style="background:linear-gradient(145deg,${g})">${ik}</div>
-     <h2>${t(k+"_t")}</h2><p>${t(k+"_p")}</p>${k==="s7"?pruvodceMoje():""}<div class="dots">${SLIDY.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
+     <h2>${t(k+"_t")}</h2>${k==="s8"?t(k+"_p"):`<p>${t(k+"_p")}</p>`}${k==="s7"?pruvodceMoje():""}<div class="dots">${SLIDY.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
      <div class="btns">${i?`<button class="btn" id="tZpet">${t("t_zpet")}</button>`:`<button class="btn ghost" id="tSkip">${t("t_preskocit")}</button>`}<div class="sp"></div>
      ${posl?`<button class="btn" id="tKonec">${t("t_zacit")}</button><button class="btn pri" id="tProhl">${t("t_prohlidka")}</button>`:`<button class="btn pri" id="tDal">${t("t_dalsi")}</button>`}</div>`;
     const b=id=>d.querySelector(id);
@@ -2825,11 +2904,11 @@ async function zeptejSeNaMoje(){if(!STAV||STAV.moje_dotaz)return; const m=STAV.m
   const ok=await dialog(`<h2>${t("moje_dotaz_h")}</h2><p>${t("s7_p")}</p>${pruvodceMoje()}`,["|",{t:t("pozdeji"),v:false},{t:t("ulozit"),cls:"pri",v:true}]);
   if(ok){pruvodceMojeUloz(); toast(t("moje_ulozeno"))}}
 function pruvodceHotovo(){api("/api/pruvodce",{hotovo:true}).catch(()=>{})}
-const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#vstup","c3"],["popsat",'label:has(#hlidat)',"c4"],
+const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#akceHvezda","c18"],["popsat","#vstup","c3"],["popsat",'label:has(#hlidat)',"c4"],
   ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce","#aZnacky","c14"],["akce",'label:has(#aDresy)',"c7"],
-  ["akce","#pMesto","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
-  ["nastaveni","#kartaAkt","c11"],["nastaveni",".nav-bottom","c12"]];
-async function prohlidka(){let i=0; const spot=$("#spot"), tip=$("#tip");
+  ["akce","#pMesto","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["zapis",'nav a[data-p="zapis"]',"c17"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
+  ["nastaveni","#kartaAkt","c11"],["nastaveni","#syncMini","c19"],["nastaveni",".nav-bottom","c12"]];
+async function prohlidka(){let i=0, smer=1; const spot=$("#spot"), tip=$("#tip");
   const konec=()=>{spot.style.display="none";tip.style.display="none";document.removeEventListener("keydown",kl);ukaz("popsat");pruvodceHotovo()};
   const kl=e=>{if(e.key==="Escape")konec(); if(e.key==="ArrowRight")krok(1); if(e.key==="ArrowLeft"&&i)krok(-1)};
   document.addEventListener("keydown",kl);
@@ -2837,7 +2916,7 @@ async function prohlidka(){let i=0; const spot=$("#spot"), tip=$("#tip");
     if(str==="akce"&&!$("#p-akce").classList.contains("on"))await upravAkci(); else if(str!=="akce")ukaz(str);
     if(str==="db")prepniTab("osoby");
     await new Promise(r=>setTimeout(r,120));
-    const el=document.querySelector(sel); if(!el){krok(1);return}
+    const el=document.querySelector(sel); if(!el||!el.getClientRects().length){const n=i+smer; if(n>=0&&n<KROKY.length)krok(smer);else konec();return}
     el.scrollIntoView({block:"center",behavior:"instant"}); await new Promise(r=>setTimeout(r,60));
     const r=el.getBoundingClientRect(), pad=6;
     Object.assign(spot.style,{display:"block",left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+2*pad)+"px",height:(r.height+2*pad)+"px"});
@@ -2849,7 +2928,7 @@ async function prohlidka(){let i=0; const spot=$("#spot"), tip=$("#tip");
     if(top+th>H-12)top=r.top-th-14; if(top<12){top=Math.min(H-th-12,Math.max(12,r.top));left=r.right+14>W-tw-12?Math.max(12,r.left-tw-14):r.right+14}
     Object.assign(tip.style,{top:top+"px",left:left+"px"});
     $("#pDal").onclick=()=>posl?konec():krok(1); if($("#pZpet"))$("#pZpet").onclick=()=>krok(-1); $("#pSkip").onclick=e=>{e.preventDefault();konec()};}
-  function krok(d){i=Math.max(0,Math.min(KROKY.length-1,i+d));kresli()}
+  function krok(d){smer=d<0?-1:1;i=Math.max(0,Math.min(KROKY.length-1,i+d));kresli()}
   kresli();}
 
 // =================================================================== UČENÍ + START

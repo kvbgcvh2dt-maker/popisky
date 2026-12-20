@@ -1,0 +1,24 @@
+# Template caption – edit the text and fields. Author, copyright and source come from Settings → My details.
+VERZE_AKCE: 2
+POPISEK:
+Volleyball league game Home vs Away, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (from left)
+SPOJKA: and
+SKUPINY: Volejbal
+TYMY:
+
+KLICOVA_SLOVA: volleyball
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: en
+CISLA_DRESU: ano

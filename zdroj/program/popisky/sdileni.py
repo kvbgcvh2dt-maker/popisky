@@ -166,6 +166,9 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                         z.write(f, f"vyrezy/{o.jmeno}/{typ}/{f.name}")
                         pocty["vyrezu"] = pocty.get("vyrezu", 0) + 1
         z.writestr("zkratky.json", json.dumps({k: v for k, v in zkr.items() if k in kluby_ven}, ensure_ascii=False))
+        from . import sporty as _sp                       # ke kterému sportu klub patří, typy vlastních skupin
+        z.writestr("sporty.json", json.dumps({"kluby": {k: v for k, v in _sp.nacti_kluby().items() if k in kluby_ven},
+                                              "typy": _sp.nacti_typy()}, ensure_ascii=False))
         from .kody import nacti as nacti_kody
         kd = {k: v for k, v in nacti_kody().items() if k in kluby_ven}
         if bez_osob:
@@ -426,6 +429,15 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 r["zkratky"] += 1
         if provest and r["zkratky"]:
             uloz_zkratky(zk)
+    if "sporty.json" in z.namelist():         # sport klubů a typy skupin: jen doplnit
+        try:
+            imp = json.loads(z.read("sporty.json"))
+        except Exception:
+            imp = {}
+        if provest and isinstance(imp, dict):
+            from . import sporty as _sp
+            kl = {(S._najdi_klub(k) or _cisty(k)): v for k, v in (imp.get("kluby") or {}).items() if isinstance(k, str)}
+            _sp.dopln(kl, imp.get("typy"))
     if "kody.json" in z.namelist():           # kódy z Photo Mechanicu: jen doplnit, moje zůstávají
         try:
             imp = json.loads(z.read("kody.json"))

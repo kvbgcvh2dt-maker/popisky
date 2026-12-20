@@ -1,16 +1,39 @@
-# Popisky – automatikus képaláírás személyfelismeréssel
+# Popisky – automatikus képaláírások személyfelismeréssel
 
 © 2026 Lukáš Kaboň · **info@lukaskabon.cz** – hibák, ötletek és kérdések ide (az alkalmazásban: *Beállítások → Névjegy → E-mail írása*; a programverzió automatikusan bekerül).
 
 Más nyelveken: `NAVOD.md` (čeština), `NAVOD_EN.md` (English), `NAVOD_SK.md` (slovensky).
 
-A program a Macen megtalálja a fotókon (JPEG) szereplő embereket, felismeri őket **arcuk** vagy **mezszámuk** alapján, és nevüket beírja az előkészített képaláírásba. A képaláírást, a neveket (IPTC *Person Shown*), a kulcsszavakat és további adatokat közvetlenül a fájlba írja, így a Photo Mechanic azonnal látja őket.
+A program a Maceden megkeresi a fotókon (JPEG) az embereket, felismeri őket **arc** vagy **mezszám** alapján, és a nevüket beírja az előkészített képaláírásba. A képaláírást, a neveket (IPTC *Person Shown*), a kulcsszavakat és más adatokat közvetlenül a fájlba írja, így a Photo Mechanic azonnal látja őket.
 
 **Mi marad nálad és mi megosztott**
 
-- A felismerés a Maceden fut. **A fotók és feliratuk sehová sem kerülnek.**
-- Ha bekapcsolod a **megosztást a kollégákkal**, egy privát GitHub-tárolóba kerül a **személyek adatbázisa**: nevek, csoport, párt és tisztség, kis arckivágások, tanult arcok és csapatkeretek. Így a kollégák ugyanazokat az embereket ismerik fel. Kiválasztott személyeket kizárhatsz a megosztásból (10. fejezet).
-- A program a **frissítések** miatt is csatlakozik az internethez (csak aláírt csomagokat tölt le a GitHubról).
+- A felismerés a Maceden fut. **A fotók és feliratuk sehová nem kerülnek.**
+- Ha bekapcsolod a **megosztást a kollégákkal**, a **személyek adatbázisa** egy privát GitHub-tárolóba kerül: nevek, csoport, párt és tisztség, kis arckivágások, tanult arcok és csapatkeretek. Így a kollégák ugyanazokat az embereket ismerik fel. Kiválasztott személyeket kizárhatsz a megosztásból (10. fejezet).
+- A program még a **frissítések** miatt csatlakozik az internethez (csak aláírt csomagokat tölt le a GitHubról).
+
+---
+
+## Mit tud a program – áttekintés
+
+| Mit | Hol | Fejezet |
+|---|---|---|
+| Felismeri az embereket **arc**, sportolóknál a **mez száma és a vezetéknév** alapján | automatikusan | 6 |
+| A képaláírásba beírja a **neveket balról jobbra**, a dátumot, várost, tisztséget, pártot vagy klubot | Képaláírás szerkesztése | 5 |
+| A feliratot, a neveket (*Person Shown*), kulcsszavakat és ügynökségi mezőket **közvetlenül a JPEG-be** írja – a Photo Mechanic azonnal látja | Fotók feliratozása | 6 |
+| **Figyeli a mappát** – a fotózás közben exportált képeket magától feliratozza | Fotók feliratozása | 6 |
+| A bizonytalan fotók **ellenőrzése**: kattintás az arcra, a fotóra (háttal álló), Enter / Esc / → billentyűk | Ellenőrzés | 7 |
+| **Új személy közvetlenül a fotóról** – írd be a nevet, Enter; az Adatbázisban narancssárgán *ÚJ*, amíg ki nem egészíted | Ellenőrzés, Adatbázis | 7, 4 |
+| **Tanul** minden javításból, felajánlja az ismétlődő ismeretlen arcokat és a Photo Mechanicben tett javításokat | Tanulás | 8 |
+| Személyek, **sportágak** (csapat és egyéni), klubok és csapatok, csoportok és pártok adatbázisa; duplikátumok **összevonása** | Adatbázis | 4 |
+| Photo Mechanic **Code Replacements** – import, export, nevek a feliratban pontosan a kódok szerint | Adatbázis → Klubok és csapatok | 9 |
+| **Keret jegyzőkönyvből** – a jegyzőkönyv fotójából vagy PDF-jéből kódokat és kereteket készít | Keret jegyzőkönyvből | 9 |
+| Az **adatbázis megosztása** a kollégákkal privát GitHubon, mentések | Adatbázis → Megosztás | 10 |
+| Kezelők: javítások mindenkinek, statisztika, kezelés iPhone-ról | Kezelés | 11 |
+| Diagnosztika a támogatáshoz, **automatikus frissítések** | Beállítások | 11, 12 |
+| Négy programnyelv (CZ / SK / EN / HU) és külön a feliratok nyelve | bal lent, Beállítások | 2, 4 |
+
+**Leggyorsabb kezdés:** menj végig a bemutatón (magától megnyílik, egyébként **?** bal lent) → a *Képaláírás szerkesztése* oldalon válassz mintát és mentsd → a *Fotók feliratozása* oldalon válaszd ki a mappát és kattints a *Betöltés és felismerés* gombra → az *Ellenőrzésben* add meg, akit a program nem ismert fel → *Feliratok beírása*.
 
 ---
 
@@ -19,21 +42,22 @@ A program a Macen megtalálja a fotókon (JPEG) szereplő embereket, felismeri �
 1. Csomagold ki a ZIP-et, pl. a Dokumentumok mappába. A `Popisky` mappát utána ne helyezd át (ha mégis, futtasd újra a telepítést).
 2. Nyisd meg a **Terminál** alkalmazást (Spotlight → „Terminál“), és írd be: `bash ` (szóközzel a végén).
 3. Húzd az **Instalace.command** fájlt a Terminál ablakába, és nyomj Entert.
-4. A telepítés néhány percig tart. Letölti a Pythont, a könyvtárakat és az exiftoolt (ellenőrzi az ellenőrzőösszegét), és létrehozza a **Popisky.app** alkalmazást. A végén a Terminál ablaka magától bezárul.
+4. A telepítés néhány percig tart. Letölti a Pythont, a könyvtárakat és az exiftoolt (ellenőrzi az ellenőrzőösszegét), és létrehozza a **Popisky.app** alkalmazást. A végén a Terminál ablak magától bezárul.
 
 Ezután a Popisky.app-ot dupla kattintással indítsd (Terminál ablak nélkül fut), és áthúzhatod a Dockba. Követelmények: macOS 12 vagy újabb, internet a telepítéskor. M1 vagy újabb chipes Macen gyorsabb.
 
-Első indításkor megjelenik egy **bemutató** és egy választható **gombtúra**. Bármikor újraindíthatod a bal alsó **?** gombbal. A bemutató rögtön megkérdezi az adataidat.
+Első indításkor megjelenik a **bemutató**: mit tud a program, a saját adataid (név, copyright, forrás), adatbázis, képaláírások, sport és keretek, feliratozás, Ellenőrzés és megosztás. A végén elindíthatod a **körbevezetést**, amely közvetlenül az alkalmazásban mutatja meg a gombokat (→ / ← előre és vissza, Esc vége). Mindkettőt bármikor újraindíthatod a bal alsó **?** gombbal vagy a *Beállítások → Kalauz* részben.
 
 ---
 
 ## 2. Ablak és kezelés
 
 - Az **ablak** először a képernyő kb. 90 %-án nyílik meg. Ha átméretezed vagy áthelyezed, a program megjegyzi.
-- A **dobozok** minden oldalon **összecsukhatók** (▾ a doboz jobb felső sarkában) vagy **áthúzhatók** (fogantyú ⋮⋮). Az elrendezés megmarad.
-- **Nyelv** a bal alsó sarokban: **CZ / SK / EN / HU**.
+- A **dobozok** minden oldalon **összecsukhatók** (▾ a doboz jobb felső sarkában) vagy **áthúzhatók** (fogantyú ⋮⋮). Az elrendezést a program megjegyzi.
+- **Nyelv** bal lent: **CZ / SK / EN / HU**.
 - **Megjelenés** – világos ☀, rendszer ◐ vagy sötét ☾ – bal lent a nyelv alatt.
-- Bal lent látod a program állapotát és a **☁️ Szinkronizálva …** feliratot (ha be van kapcsolva a megosztás – kattintással azonnal szinkronizál).
+- Bal lent látod a program állapotát és a megosztás állapotát (ha be van kapcsolva): szinkronizálás közben forog a **⟳ Szinkronizálás…**, utána zöld **✓ Épp most szinkronizálva** jelenik meg, majd **☁️ Szinkronizálva … ezelőtt**. Kattintással azonnal szinkronizálhatsz.
+- **Pöttyök az oldalsávban:** az *Ellenőrzésnél* = ellenőrizendő fotók, az *Adatbázisnál* = kiegészítendő új személyek, a *Beállításoknál* = kész frissítés.
 - *Beállítások → Program*: **Alkalmazás újraindítása** és **Alapbeállítások** (visszaállítja a felismerési küszöböket, a megjelenítést, az ablakméretet és a dobozok elrendezését; az adataid, az adatbázis, a képaláírások és a megosztás megmaradnak).
 
 ---
@@ -45,11 +69,11 @@ Popisky/
 ├── Popisky.app          ← az alkalmazás (a telepítés hozza létre)
 ├── akce/                ← mentett képaláírások (szöveg, névformátum, csapatok, fotóadatok)
 ├── databaze/
-│   ├── tvare/           ← az emberek referenciafotói (Csoport/Név/fotók.jpg)
+│   ├── tvare/           ← személyek referenciafotói (Csoport/Név/fotók.jpg)
 │   ├── soupisky/        ← csapatkeretek (Klub.csv: szám;név)
 │   └── naucene/         ← amit a program a javításaidból tanult (ne töröld)
-├── vstup/               ← alapértelmezett mappa a feliratozandó fotóknak (választhatsz mást)
-├── hotovo/              ← minden futás áttekintése (_prehled.csv), ill. fotómásolatok
+├── vstup/               ← alapértelmezett mappa a feliratozandó fotókkal (választhatsz mást)
+├── hotovo/              ← minden futás áttekintése (_prehled.csv), vagy a fotók másolatai
 ├── Zálohy/              ← adatbázis-mentések
 ├── Ke smazání/          ← az Ellenőrzésben törlésre jelölt fotók
 ├── export/              ← exportok a Photo Mechanichez és adatbázisfájlok megosztáshoz
@@ -57,34 +81,49 @@ Popisky/
 └── nastaveni.txt        ← haladó beállítások (érzékenység)
 ```
 
-A rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktualizace` (programállapot) mappákat ne töröld.
+Ne töröld a rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktualizace` (programállapot) mappákat.
 
-**Hová ír:** alapból a program **közvetlenül a JPEG-jeidbe** ír, akárcsak a Photo Mechanic – nem készülnek másolatok. Csak a metaadatok változnak, a kép nem. Ha kikapcsolod a *Közvetlenül a fotókba* kapcsolót, a feliratozott másolatok a `hotovo/<képaláírás neve>/` mappában jönnek létre.
+**Hová ír:** alapból a program **közvetlenül a JPEG-jeidbe** ír, mint a Photo Mechanic – nem készülnek másolatok. Csak a metaadatok változnak, a kép nem. Ha kikapcsolod a *Közvetlen írás a fotókba* kapcsolót, a feliratozott másolatok a `hotovo/<képaláírás neve>/` mappába kerülnek.
 
 ---
 
-## 4. Adatbázis: személyek, klubok, csoportok és pártok
+## 4. Adatbázis: személyek, sportágak, klubok, csoportok és pártok
 
-Az **Adatbázis** rész fülei:
+**Hogyan kapcsolódik össze**
 
-- **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**. A táblázat fölött a **személyek száma** (saját / kollégáktól) és **Saját / Kollégáktól** szűrő. Oszlopnévre kattintva rendezhetsz; a **Méret** oszlop a lemezhelyet mutatja. A *Kijelöltek szerkesztése* egy személynél megnyitja az adatait, többnél előre kitölti a közös értékeket.
-- **Több ember a képen:** ha a hozzáadott fotón több arc van, a program egymás mellett mutatja őket, és rákattintasz a helyesre. A többi arcot az adatbázisbeli másolatból kivágja és letakarja. A már mentett, több arcot tartalmazó fotókon sárga **2× arc** címke van. A választás után a program **a kép többi arcát** is felajánlja – írd be a nevet, és új személy jön létre.
-- **Klubok:** létrehozás, átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet).
-- A **Photo Mechanic kódok** a teljes szöveget is tartalmazhatják (`V31  kapus Jan Novák`) – a program a tiszta nevet és a tisztséget veszi át; a szám nélküli kódok (edzők) is betöltődnek. Névformátum **mint a Photo Mechanic kód** (`<pm>`). Keresés kód szerint (`V12`). A fotó feliratában már szereplő nevek az ismeretlen arcokhoz kerülnek. Az Ellenőrzésben a **🩺 Diagnosztikához** gomb csatolja a fotót.
-- **Összevonás:** a kluboknál, csoportoknál és pártoknál *Összevonás* gomb. A csak kis/nagybetűben vagy ékezetben eltérő nevek automatikusan összevonódnak.
-- **Ellenőrzés:** a fotóra kattintva arc nélküli személyt adhatsz hozzá; *Enter* = rendben és következő, *Esc* = vissza; *Mindenki figyelmen kívül* a közönséghez.
-- **Keret jegyzőkönyvből** (oldalsáv): tölts fel fotót vagy PDF-et; a program elkészíti a Photo Mechanic kódokat, és felveheti a kereteket és a mérkőzés feliratát. Kedvenc feliratok (☆), javasolt személy fotói, számok a nevek után.
-- **Csoportok:** alapból Politikusok, Jégkorong, Labdarúgás és Riport (mint a minták); továbbiak hozzáadhatók.
-- **Pártok:** maguktól jönnek létre, ha egy személynél megadod; mindenkinél egyszerre átnevezhetők.
+- Mindenki egy **csoportba** tartozik. A csoport vagy **sportág** (Jégkorong, Tenisz…), vagy más csoport (Politikusok, Riport). A csoportokból tudja a felirat, kiket várjon a képeken.
+- A **csapatsportnak** (jégkorong, labdarúgás, röplabda, parajégkorong) **klubjai és csapatai** vannak kerettel: mezszámok, Photo Mechanic kódok. A játékosnak klubja és száma van.
+- Az **egyéni sportágnak** (tenisz, atlétika, úszás) nem kell más – elég a név és a fotók. Klubot megadhatsz, szám nem kell.
+- Minden klub **egy sportághoz** tartozik. Ha egy személynek klubot választasz, a csoport (sportág) magától kitöltődik.
+
+| Sportág | Típus | Klub | Mezszám |
+|---|---|---|---|
+| Jégkorong, Labdarúgás, Röplabda, Parajégkorong | csapat | igen, kerettel | igen |
+| Tenisz, Atlétika, Úszás | egyéni | nem kötelező | nem kell |
+| Politikusok, Riport | egyéb | – | – |
+
+Az **Adatbázis** résznek fülei vannak:
+
+- **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**. A táblázat fölött a **személyek száma** (saját / kollégáktól) és **Saját / Kollégáktól** szűrő. Nagy adatbázisnál 200 soronként jelenik meg (*Továbbiak*), a keresés és a *Mind kijelölése* azonban a teljes adatbázison működik. Oszlopnévre kattintva rendezhetsz; a **Méret** oszlop a lemezhelyet mutatja. A *Kijelöltek szerkesztése* egy személynél megnyitja az adatait, többnél előre kitölti a közös értékeket; tömeges szerkesztés után a **Kész ✓** gombbal szünteted meg a kijelölést. A **✕ Szűrők törlése** egy kattintással visszaállítja a szűrőket. Kereshetsz név és Photo Mechanic kód (`V12`) szerint is.
+- **Kiegészítendő új személyek:** akit az Ellenőrzésben adsz hozzá, az a lista **tetején narancssárgán, ÚJ · pótold jelöléssel** áll (rámutatva látod, mikor, melyik képaláírásnál és melyik fotón jött létre). A táblázat fölött egy sor mutatja az új személyek számát, *Csak az újak* és *Mind rendben* gombbal; a szűrőben *🆕 Új – kiegészítendő*. Kattints a sorra, add meg a klubot, számot vagy tisztséget és mentsd – a jelölés eltűnik. Ha nincs mit kiegészíteni, elég a név melletti **✓**. A jelölés csak nálad látszik, nem megosztott.
+- **Több ember a képen:** ha a hozzáadott fotón több arc van, a program egymás mellett mutatja őket, és rákattintasz a helyesre. A többi arcot az adatbázisbeli másolatból kivágja és letakarja (az eredeti fotód nem változik). A már mentett, több arcot tartalmazó fotókon sárga **2× arc** címke van – kattintással választhatsz. A választás után a program **a kép többi arcát** is felajánlja – írd be a nevet, és új személy jön létre (vagy a fotó a már meglévő személyhez kerül). Név nélkül az arc nem kerül felhasználásra.
+- **Klubok és csapatok:** *+ Új klub / csapat* (név és sportág), átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet). A **Sportág** oszlopban választod ki, melyik sportághoz tartozik a klub; a lista sportág szerint szűrhető. Ha hiányzik, a program a játékosok alapján becsli (kérdőjellel).
+- **Összevonás:** a kluboknál, csoportoknál és pártoknál *Összevonás* gomb – kiválasztod, mivel egyesüljön, és melyik név maradjon. Semmi sem törlődik: a játékosok egy keretbe kerülnek (azonos számnál a megmaradó klub nyer), csoportoknál ugyanannak az embernek a fotói is egyesülnek. A csak kis/nagybetűben vagy ékezetben eltérő neveket („HC Vitkovice ridera“ és „HC Vítkovice Ridera“) a program indításkor magától összevonja. Ha két klubnak többségében ugyanazok a játékosai, a program felajánlja az összevonást, a Photo Mechanic import pedig egyből összevonja őket.
+- **Csoportok és sportágak:** alapból a Jégkorong, Labdarúgás, Röplabda, Parajégkorong (csapat), Tenisz, Atlétika, Úszás (egyéni) sportágak, valamint a Politikusok és Riport csoportok. Újat a *+ Új csoport / sportág* gombbal adsz hozzá, a **Típus** oszlopban: *Csapatsport*, *Egyéni sportág* vagy *Egyéb*.
+- **Pártok:** maguktól jönnek létre, amikor egy személynél pártot írsz; mindenkinél egyszerre átnevezhetők.
 - **Megosztás:** megosztás a kollégákkal, mentés, export és import (10. fejezet).
 
-A nevek **Keresztnév Vezetéknév** formában tárolódnak („NOVÁK Jan“ → „Jan Novák“). A törölt elemek a `databaze/kos` mappába kerülnek, onnan visszaállíthatók. Lent: adatbázisméret, *Adatbázis zsugorítása* és *Kuka ürítése*.
+A nevek **Keresztnév Vezetéknév** formában tárolódnak (pl. „NOVÁK Jan“ → „Jan Novák“). A törölt elemek a `databaze/kos` mappába kerülnek, ahonnan visszaállíthatók. Lent az adatbázis mérete, *Adatbázis kicsinyítése* és *Kuka ürítése*.
 
 ---
 
 ### Az alkalmazás nyelve és a feliratok nyelve
 
-Ez két külön beállítás. Az **alkalmazás nyelvét** bal lent váltod (CZ / SK / EN / HU), a **feliratok nyelve** a *Beállítások → Saját adatok* alatt van. A tisztségek a közös adatbázisban nyelvenként külön vannak. A feliratba a felirat nyelvén megadott tisztség kerül; ha hiányzik, nem kerül be semmi, és a fotó ellenőrzésre kerül. Más nyelvet a program sosem használ. A személy szerkesztésénél: **Tisztség más nyelveken és a név alakja**.
+Ez két külön beállítás. Az **alkalmazás nyelvét** (menük és gombok) bal lent váltod: CZ / SK / EN / HU. A **feliratok nyelve** a *Beállítások → Saját adatok* részben van. Így a program lehet magyarul, a feliratokat pedig írhatod angolul egy ügynökségnek. Egy képaláírásnak saját nyelve is lehet (*Képaláírás szerkesztése → A képaláírás nyelve*).
+
+**A tisztségek a közös adatbázisban nyelvenként külön tárolódnak** („miniszterelnök“ / „Czech Prime Minister“ / „předseda vlády“). A felirat a felirat nyelvén lévő tisztséget használja. Ha hiányzik, **semmi sem kerül be**, és a fotó ellenőrzésre jelölődik („hiányzó tisztség (EN)“). Más nyelvet a program sosem használ. A kollégákkal való szinkronizáláskor minden nyelv külön töltődik ki, így semmi sem íródik felül.
+
+A személy szerkesztésekor a tisztség alatt nyitható ki a **Tisztség más nyelveken és a név alakja** rész. A név alakját csak ott töltsd ki, ahol eltér (pl. magyarul „Babiš Andrej“). A **Hiányzó tisztség (EN)** szűrő megmutatja, kinek nincs tisztsége a te nyelveden. Ha egy tisztség rossz nyelven van, jelöld ki a személyeket, és a *Kijelöltek szerkesztése* részben használd a **A tisztség rossz nyelven van – áthelyezés** lehetőséget.
 
 ---
 
@@ -92,40 +131,40 @@ Ez két külön beállítás. Az **alkalmazás nyelvét** bal lent váltod (CZ /
 
 Az oldalsávban **Képaláírás szerkesztése** (vagy a *Fotók feliratozása* oldalon a *Szerkesztés* / *+ Új képaláírás* gomb).
 
-**A képaláírás szövegét** írd meg a szokásos módon, és szúrd be a jelölőket:
+Írd meg a **képaláírás szövegét** a szokásos módon, és szúrd be a jelölőket:
 
 - `<JMENA>` – nevek balról jobbra, pl. „(balról) Jan Novák (ANO) és Eva Malá (ODS)“,
-- `<DATUM>` – a fotó készítésének dátuma szavakkal, többnapos eseménynél minden fotónál a helyes,
+- `<DATUM>` – a fotó készítésének dátuma szavakkal („2026. december 8.“), többnapos eseménynél minden fotónál a helyes,
 - `<MESTO>` – a város a fotóadatokból.
 
-A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
+A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
-**Headline (cím):** mező a képaláírás szövege fölött; jelölőket is tartalmazhat. A szöveg a **Description / Caption** mező.
+**Headline (cím):** a képaláírás szövege fölötti mező; jelölőket is tartalmazhat. XMP-be és IPTC-be is beíródik, mint a Photo Mechanicben. A képaláírás szövege a **Description / Caption** mező.
 
-**Jelölőstílus** a szerkesztő jobb felső sarkában: `<JMENA>`, `%JMENA%`, `#JMENA#` vagy **Egyéni…** – karakter elé és mögé (pl. `$JMENA$`). A program minden stílust ért. (Kapcsos zárójelet `{ }` ne használj – azt a Photo Mechanic használja.)
+**Jelölőstílus** a szerkesztő jobb felső sarkában: `<JMENA>`, `%JMENA%`, `#JMENA#` vagy **Egyéni…** – megadod az előtte és utána álló karaktert. A program minden stílust ért, így a régebbi feliratok is működnek. (Kapcsos zárójelet `{ }` ne használj – azt a Photo Mechanic használja.)
 
 **Nevek:**
 
-- **Névformátum:** csak név; Jan Novák (párt); Jan Novák (tisztség / klub); Jan Novák (klub); tisztség Jan Novák; Jan Novák (klub, 17-es szám); **Jan Novák z HC Vítkovice Ridera** („klubból“); vagy **Egyéni** – saját formátum, pl. `polgármester <jmeno> (<strana>)`. Használható: `<jmeno>` (név), `<funkce>` (tisztség), `<klub>`, `<strana>` (párt), `<cislo>` (szám). Az üres adat az előtte álló kötőszóval együtt kimarad.
-- **„(balról)“ és az „és“ kötőszó** – hogyan kezdődjön és kapcsolódjon a névsor.
-- **Kire számít a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban az adatbázis **minden** személyével összeveti: a képaláírás csoportjaiba tartozókat normál egyezésnél írja be, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben felajánlja.
-- **Meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>`-t tartalmazó Photo Mechanic-felirat csak kiegészül.
+- **Névformátum:** csak név; Jan Novák (párt); Jan Novák (tisztség / klub); Jan Novák (klub); tisztség Jan Novák; Jan Novák (klub, 17-es); **Jan Novák (HC Vítkovice Ridera)**; **mint a Photo Mechanic kód** (`<pm>`); vagy **Egyéni** – magad írod, pl. `polgármester <jmeno> (<strana>)`. Használható: `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. Az üres adat az előtte álló kötőszóval együtt kimarad.
+- **„(balról)“ és az „és“ kötőszó** – hogyan kezdődjön és kapcsolódjon a nevek felsorolása. A mondat eleji nagybetűt a program magától beállítja.
+- **Kiket vár a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban **mindenkivel** összeveti az adatbázisban: a felirat csoportjaiba tartozókat normál egyezésnél beírja, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben ajánlja fel.
+- **A meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>` jelölőt tartalmazó Photo Mechanic felirat csak kiegészül.
 
-**Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Jégkorongnál, labdarúgásnál és más sportoknál kapcsold be, és add hozzá mindkét csapatot; politikánál, riportnál hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatnak ugyanaz a szám van: válaszd a listából, kattints a **körre**, vedd fel a **💧 pipettával**, vagy hagyd **Automatikus**-on.
+**Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **💧 pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
 
-**Fotóadatok** (mint a Photo Mechanicban): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions** (utasítások a szerkesztőségnek). Az üres mezők nem változnak. Az üres szerzőt, copyrightot és forrást a *Saját adatok* tölti ki.
+**Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 
-**Ügynökségi mezők** (AP, EPA…) állandók: szerző beosztása, Credit, Caption Writer, Title, Job ID, kategóriák és országkód. A fotó egyedi azonosítói nem kerülnek át. **English AP** dátumstílus = „Thursday, Dec. 10, 2026“.
+**Ügynökségi mezők** (AP, EPA, Reuters…) a fotóadatokban állandóak, és a Photo Mechanic sorrendjében vannak: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Kategória, Kiegészítő kategóriák és Országkód. Ügynökségi sablon betöltésekor maguktól kitöltődnek; egy adott fotó egyedi azonosítói sosem kerülnek át. Az **English AP** dátumstílus „Thursday, Dec. 10, 2026“, az **English** „10 December 2026“ (EPA).
 
-**További mezők:** ha a Photo Mechanicben további mezőket használsz (Headline, Sublocation, Job ID, Credit…), add hozzá a *+ Mező hozzáadása* gombbal. Ha betöltöd egy kolléga .XMP sablonját, a további mezői maguktól megjelennek. Csak IPTC/XMP szöveges mezők írhatók.
+**További mezők:** ha a Photo Mechanicben további mezőket használsz (Headline, Sublocation, Job ID, Credit…), a *+ Mező hozzáadása* gombbal adhatod hozzá őket. Csak szöveges IPTC/XMP mezők írhatók.
 
-**Dátum nyelve:** a szerkesztő jobb felső sarkában. Alapértelmezés: az alkalmazás nyelve.
+**Dátum nyelve:** a szerkesztő jobb felső sarkában. Alapértelmezés az alkalmazás nyelve.
 
-**Minták:** Politika, Jégkorong, Labdarúgás és **Riport** (minden más – csak név vagy „Jan Novák klubból“). Nyisd meg a mintát, módosítsd, és mentsd új néven. A minták az alkalmazás nyelvén vannak – nyelvváltáskor a nem módosított minták az új nyelvűre cserélődnek.
+**Minták:** Politika, **Riport** (minden más), Jégkorong, Labdarúgás, Röplabda, Parajégkorong (mezszámokkal), Tenisz, Atlétika és Úszás (név és zárójelben a klub, ha van). Nyisd meg a mintát, módosítsd, és mentsd új néven. A minták az alkalmazás nyelvén vannak – nyelvváltáskor a nem módosított minták az új nyelvűre cserélődnek.
 
 **Kedvenc értékek:** a Város, Megye, Ország és Forrás mezőknél kattints a ☆-ra – az érték elsőként jelenik meg. Ismert város kiválasztásakor a megye és az ország kitöltődik. Új képaláírás a kedvencekből vagy az utolsóból veszi át a megyét, országot, forrást.
 
-**Félkész képaláírás:** a szerkesztő megjegyzi, amit írsz – az alkalmazás bezárása után is. A *Módosítások elvetése* visszaállítja a mentett állapotot.
+**Félkész képaláírás:** a szerkesztő folyamatosan megjegyzi, amit írsz – akkor is, ha bezárod az alkalmazást. Az *Elvetés* visszaállítja a mentett állapotot.
 
 **Alapértelmezett képaláírásom** (*Beállítások → Saját adatok*): töltsd fel a Photo Mechanic sablonodat (.XMP), és minden új képaláírás a te stílusodban töltődik ki.
 
@@ -133,49 +172,103 @@ A `[[ ]]` közti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 ## 6. Fotók feliratozása
 
-1. Válaszd ki a **Képaláírást** és a **Fotók** mappát – kattints a mappa útvonalára (vagy *Mappa kiválasztása…*). A fotókat pl. Lightroom-exporttal tedd bele.
-2. **1. lépés · Betöltés és felismerés:** a program betölti a fotókat a kiválasztott mappából, és megmutatja, ki van rajtuk. **Még semmit sem ír be** (a kártyákon NINCS BEÍRVA jelzés).
+1. Válaszd ki a **Képaláírást** és a **Fotókat** – kattints a mappa útvonalára (vagy *Mappa kiválasztása…*). A fotókat tedd bele pl. Lightroom-exporttal.
+2. **1. lépés · Betöltés és felismerés:** a program betölti a kiválasztott mappa fotóit, és megmutatja, ki van rajtuk. **A fotókba még semmit sem ír** (a kártyákon NINCS BEÍRVA címke).
 3. Szükség esetén javíts az **Ellenőrzésben** (7. fejezet).
-4. **2. lépés · Feliratok beírása:** beírja a képaláírást, neveket és adatokat – a javításaiddal együtt. Az 1. lépés kihagyható, rögtön ide is kattinthatsz.
+4. **2. lépés · Feliratok beírása:** beírja a feliratot, a neveket és az adatokat – a javításaiddal együtt. Az 1. lépés kihagyható.
 
 Az eredmények alatt a **mi a következő** panel: *Ellenőrzés*, *Feliratok beírása*, *🔎 Újrafelismerés* (ha közben új embereket adtál hozzá), *↻ Frissítés*.
 
-**Mappa figyelése:** ha be van kapcsolva és az alkalmazás fut, minden új fotó, amelyet a mappába mentesz (pl. folyamatos Lightroom-export egy hosszabb eseményen), néhány másodpercen belül **magától felismerésre és feliratozásra kerül** – beavatkozás nélkül. A bizonytalan fotók KONTROLA kulcsszót kapnak.
+**Mappa figyelése:** ha be van kapcsolva és az alkalmazás fut, minden új fotó, amelyet a mappába mentesz (pl. folyamatos Lightroom-export egy hosszabb eseményen), néhány másodpercen belül **magától felismerésre és feliratozásra kerül**. A bizonytalan fotók KONTROLA címkét kapnak.
 
 **A már feliratozott fotókat is:** alapból kihagyja őket; kapcsold be, ha újra akarod készíteni a feliratokat (pl. új személyek hozzáadása után).
 
-Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben egyértelmű csapattal → beíródik; bizonytalan arc → nem íródik be, a fotó **KONTROLA** jelölést kap; arc és szám ellentmond → az arc nyer, a fotó KONTROLA jelölést kap. A nevek balról jobbra sorakoznak, a háttérben állók kimaradnak. Az okok a `hotovo/<képaláírás>/_prehled.csv` fájlban is.
+Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben egyértelmű csapattal → beíródik; bizonytalan arc → nem íródik be, a fotó **KONTROLA** címkét kap; az arc és a szám ellentmond → az arc nyer, a fotó KONTROLA címkét kap. A nevek balról jobbra rendeződnek, a háttérben lévők figyelmen kívül maradnak. Az okok a `hotovo/<képaláírás>/_prehled.csv` fájlban is ott vannak.
+
+- **Kedvenc képaláírások:** ☆ csillag a képaláírás választó mellett – a kedvencek a lista tetején vannak.
+- **Fotómappa** indításkor az utoljára használt, egyébként az Asztal; a mappaválasztó ott nyílik meg.
+- **Betöltés elvetése:** a *Betöltés és felismerés* után megjelenik a *✕ Mégse – semmit sem ír* gomb. Elveti a betöltött eredményeket (az Ellenőrzésből is eltűnnek), és a fotókba semmi sem íródik. Akiket közben az Ellenőrzésben megadtál, az adatbázisban maradnak.
 
 ---
 
 ## 7. Ellenőrzés
 
-Azok a fotók, amelyeknél a program bizonytalan volt (piros pont az **Ellenőrzés** mellett):
+Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenőrzésnél**). Kattints egy fotóra – keretek jelennek meg az emberek körül: **zöld** = felismert, **narancs** = te döntesz, **szaggatott** = háttér.
 
-1. Kattints a fotóra – keretek az arcok körül (zöld = felismert, narancs = dönts, szaggatott = háttér).
-2. **Kattints egy arcra** → „Ki ez?“: *Igen, ő …*, *Keresés az adatbázisban* (ékezet nélkül is működik), *Új személy*, *Kihagyás*, *Név eltávolítása*.
-3. A fotó **azonnal javul** (betöltött fotóknál az előnézet javul, és a 2. lépésben íródik be), a program megjegyzi az arcot.
-4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Kézzel: *🔎 Ellenőrizendő fotók újrafelismerése*.
-5. **Felesleges fotók:** ✕ a kártyán → *Áthelyezés: „Ke smazání“* (magad törlöd) vagy *Csak eltávolítás a listából*. A program magától soha nem töröl fotót.
+**Ki ez?**
+
+1. **Kattints egy arcra** → „Ki ez?“ ablak: *Igen, ő …*, keresés az adatbázisban (ékezet nélkül és `V12` kód szerint is működik), *Új személy*, *Kihagyás*, *Név eltávolítása*.
+2. A **javasolt személy** gombja alatt az adatbázisbeli fotóinak előnézete látszik – azonnal látod, hogy stimmel-e. Játékosoknál a név után a Photo Mechanic kód áll, pl. *Dominik Hrachovina (V49)* (kód nélkül a mezszám).
+3. A fotó **azonnal javul** (betöltött fotóknál az előnézet; a fájlba a 2. lépésben íródik), és a program megjegyzi az arcot.
+4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Közben jobbra lent egy lebegő címke látszik: *Többi fotó ellenőrzése…* (az ablak nem ugrál). Kézzel: *🔎 Ellenőrizendő fotók újrafelismerése*.
+
+**Új személy közvetlenül a fotóról**
+
+- A „Ki ez?“ ablakban írd be a teljes nevet. Ha az adatbázis nem ismeri, az első sor **➕ Új személy: „…”** – az Enter (vagy kattintás) az arcfotóval együtt elmenti.
+- Rögtön megkapja a **képaláírás szerinti csoportot** (jégkorongmeccsnél *Jégkorong*, politikai feliratnál *Politikusok*).
+- Az Adatbázisban ezután a **tetején narancssárgán, ÚJ · pótold jelöléssel** áll, amíg meg nem adod a klubot, számot vagy tisztséget (4. fejezet).
+- Az *Új személy* a részletes űrlapot nyitja meg (csoport, klub, szám rögtön).
+
+**További lehetőségek**
+
+- **Arc nélküli személy** (háttal, takarásban): kattints a fotón oda, ahol áll – ugyanúgy adod hozzá, mint egy arcot, és a neve balról jobbra a helyére kerül a feliratban.
+- **Közönség, szurkolók:** *Mindenki figyelmen kívül hagyása* egy kattintással.
+- **A fotó rendben van** mindig a jobb oszlop tetején, ugyanott van, akár egy, akár ötven ember van a képen.
+- **Felesleges fotók:** ✕ a kártyán → *Áthelyezés a „Ke smazání“ mappába* (te törlöd) vagy *Csak eltávolítás a listáról*. A program sosem töröl fotót.
+- A **🩺 Diagnosztikához** (jobbra fent) csatolja ezt a fotót a fejlesztőnek szánt diagnosztikához.
+
+**Gyorsan billentyűzetről**
+
+| Billentyű | Mit csinál |
+|---|---|
+| Enter | A fotó rendben van, és megnyílik a következő (a „Ki ez?“ ablakban az első sort választja) |
+| Esc | Vissza a fotók listájára (vagy bezárja a „Ki ez?“ ablakot) |
+| → | Következő fotó |
+
+Ha a fotón az utolsó személyt is megadod, a következő fotó magától megnyílik.
+
+**Mi mentődik automatikusan**
+
+- Amint egy archoz személyt választasz (akár olyan keretbeli játékost, akinek még nincs fotója), az arca az adatbázisba kerül, és legközelebb a program felismeri.
+- **Névszínek az eredményekben:** zöld = arc, kézi megadás vagy felirat alapján; kék = mezszám alapján. Amikor jóváhagyod a fotót (*A fotó rendben van*), a szám vagy felirat alapján felismert arcok az adatbázisba kerülnek, így legközelebb arc alapján is felismeri őket.
 
 ---
 
 ## 8. Tanulás
 
-A program minden ellenőrzési döntésből magától tanul. A **Tanulás** oldal emellett felajánlja, mit tanulhat még – haladj fentről lefelé:
+A program az Ellenőrzés minden döntéséből tanul. A **Tanulás** oldal ezen felül maga ajánlja fel, mit tanulhat még – elég fentről végigmenni rajta:
 
-1. **Ki ez? – ismétlődő ismeretlen arcok.** A program csoportosítja a több fotón látott, de ismeretlen arcokat. Írd be a nevet és kattints a *Mentés* gombra – a név bekerül az összes fotóba, és legközelebb felismeri. Új személyt azonnal létrehoz. Ha nem tudod, kattints a *Nem tudom* gombra.
-2. **Javítva a Photo Mechanicben.** Ha feliratozás után a PM-ben módosítottad a neveket: *Javított fotók keresése*, majd *Tanulás ezekből a fotókból*.
-3. **Kevés fotóval rendelkezők.** A *Fotók hozzáadása* megnyitja a személyt – adj hozzá 3–10 arcfotót.
+1. **Ki ez? – ismétlődő ismeretlen arcok.** A program csoportosítja a több fotón látott, de ismeretlen arcokat. Írd be a nevet és kattints a *Mentés* gombra – a név bekerül az összes fotóba, és legközelebb felismeri. Új személyt azonnal létrehoz (rákérdez a csoportra). Ha nem tudod, kattints a *Nem tudom* gombra, és a csoport eltűnik.
+2. **Photo Mechanicben javítva.** Ha feliratozás után a PM-ben módosítottad a neveket, kattints a *Javított fotók keresése* gombra – látod, mit írt a program és mit javítottál. A *Tanulás ezekből a fotókból* megjegyzi a javításokat.
+3. **Kevés fotóval rendelkezők.** Őket a program nehezebben ismeri fel. Mindegyiknél látod a klubot, számot, pártot vagy tisztséget és a kódot; a lista lapozható. A *Fotók hozzáadása* megnyitja a személyt – adj hozzá 3–10 arcfotót.
 
-Fent összesítés: hány embert ismer, hány arcot tanult, hány tévedést jegyzett meg, hány fotó vár ellenőrzésre.
+Fent összesítés: hány embert ismer a program, hány arcot tanult, hány tévedésre emlékszik és hány fotó vár az Ellenőrzésben.
 
 ---
 
 ## 9. Photo Mechanic (import / export)
 
-- **Sablon (.XMP):** *Képaláírás szerkesztése → Mentés PM-sablonként* létrehozza az `export/<képaláírás>.XMP` fájlt (a PM-ben: *Metadata Template → Load*). A *Képaláírás betöltése PM-ből* átveszi a feliratot, kulcsszavakat és mezőket a sablonodból vagy egy feliratozott fotóból.
-- **Code Replacements:** *Adatbázis → Klubok → Import PM-ből / Export PM-hez* (pl. `=v17=` → Jan Novák). A **kódjel** (pl. `/v17/`) ugyanott állítható.
+- **Sablon (.XMP):** *Képaláírás szerkesztése → Mentés PM-sablonként* létrehozza az `export/<képaláírás>.XMP` fájlt (a PM-ben: *Metadata Template → Load*). A *Képaláírás betöltése PM-ből* átveszi a feliratot, a kulcsszavakat és a mezőket a sablonodból vagy egy feliratozott fotóból.
+- **Code Replacements:** *Adatbázis → Klubok és csapatok → Import PM-ből / Export PM-hez* (pl. `=v17=` → Jan Novák). A **kódkaraktert** (pl. `/v17/`) ugyanott állítod be.
+  - A kód szövege teljes is lehet, ahogy a feliratokba írod: `V31  kapus Jan Novák`. A program kiveszi belőle a tiszta nevet (Jan Novák) és a tisztséget (kapus), a teljes szöveget pedig megjegyzi. A szám nélküli kódok (`VT  edző …`) is betöltődnek. Az azonos nevű klub (ékezet nélkül is) egyesül a már meglévővel.
+  - Szeretnéd, hogy a feliratban a nevek pontosan a kódok szerint legyenek? Válaszd a **mint a Photo Mechanic kód** névformátumot (`<pm>` jelölő). A `<kod>` jelölő magát a kódot írja ki.
+  - Az Adatbázisban és az Ellenőrzésben személyválasztáskor kód szerint is kereshetsz – írd be: `V12`.
+- **A fotó feliratában már szereplő nevek:** ha a Photo Mechanicben nevet írsz a feliratba (pl. kóddal), a program felhasználja – ismeretlen archoz rendeli (több embernél balról jobbra), és a nevet a feliratban hagyja. Akit arcról ismer, azt nem rendeli hozzá olyan archoz, amely nem hasonlít rá.
+- **Számok és nevek a mezeken:** a program a számot közeli felvételen is olvassa, ahol csak az arc látszik, és felismeri a mez hátán lévő vezetéknevet is. Arc nélküli alakot (néző üveg mögött, tükröződés) már nem jelez ismeretlen személyként.
+
+### Keret jegyzőkönyvből
+
+Az oldalsáv **Keret jegyzőkönyvből** pontja. Akkor hasznos, ha olyan csapat jön a meccsre, amely még nincs az adatbázisban.
+
+1. **Töltsd fel a jegyzőkönyv fotóját** a telefonról (JPEG, HEIC) **vagy a PDF-et** (jégkorong, labdarúgás…). A program beolvassa mindkét csapatot, a számokat, neveket és edzőket, a dátumot, a versenyt és a helyszínt.
+2. Válaszd ki a **sportágat** (Jégkorong, Labdarúgás, Röplabda…) – a klubok ehhez kerülnek, és a mérkőzés felirata ennek játékosait várja. Csapatonként állítsd be a **klubot az adatbázisban** (felajánlja a hasonló meglévőt), a **kódbetűt** (ha a klubnak már van, azt használja) és a **név utáni szöveget** (cseh feliratoknál a várost a program maga ragozza).
+3. A táblázatban bármit átírhatsz, sort kikapcsolhatsz, vagy **⇄** felcserélheted a kereszt- és vezetéknevet. Lent a kódok előnézete `K12⇥Jan Novák z Kladna` formában.
+4. Mentés:
+   - *Fájl mentése a Photo Mechanichez* `.txt`-t készít a Code Replacements számára (`export` mappa),
+   - *Mentés és hozzáadás az adatbázishoz* a kereteket is kiegészíti, és rögtön **létrehozhatja a mérkőzés feliratát**,
+   - *Mégse* mindent elvet mentés nélkül.
+
+Egy meccs két csapatának **különböző kódbetűje** kell legyen (különben a Photo Mechanicben a kódok felülírnák egymást) – a program figyelmeztet. Különböző meccsek különböző klubjainak lehet azonos betűje, az adatbázisban nem keverednek.
 
 ---
 
@@ -191,7 +284,7 @@ Fent összesítés: hány embert ismer, hány arcot tanult, hány tévedést jeg
 2. **Nevem a megosztásban** – minden kollégának más.
 3. **Hozzáférési token** (`github_pat_…`) – a kezelőtől kapod. Mentés, majd *Kapcsolat ellenőrzése*.
 
-A program ezután magától szinkronizál: **indításkor**, **15 percenként** letölti a kollégák újdonságait, **a változásod után egy percen belül** feltölti, és **bezáráskor** feltölti az utolsó változásokat. Ha az alkalmazás nem fut, nincs szinkronizálás – a következő indításkor pótolja. Azonnal a bal alsó **☁️** ikonra kattintva szinkronizálhatsz.
+A program ezután magától szinkronizál: **indításkor**, **15 percenként** letölti a kollégák újdonságait, **a változásod után egy percen belül** feltölti, és **bezáráskor** feltölti az utolsó változásokat. Ha az alkalmazás nem fut, nincs szinkronizálás – a következő indításkor pótolja. Szinkronizálás közben bal lent forog a **⟳**; rákattintva azonnal szinkronizálhatsz.
 
 Semmi sem íródik felül, az adatbázisok kiegészítik egymást. A mindenkire érvényes átnevezést, összevonást és törlést a **kezelők** végzik (11. fejezet); mások javaslatot küldenek.
 
@@ -209,28 +302,38 @@ Semmi sem íródik felül, az adatbázisok kiegészítik egymást. A mindenkire 
 
 Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett – csak a kezelők látják.
 
-- **Hogyan lehetsz kezelő:** *Beállítások → Szerepem a közös adatbázisban*. A **fő kezelő** egyszer igazolja magát a `Popisky-soukromy-klic.pem` kulccsal. A **kolléga** a *Kezelői jog kérése* gombra kattint (a megosztásnak beállítva kell lennie). Ha bármely kezelő jóváhagyja, a kolléga alkalmazása egy percen belül felajánlja az **újraindítást**, és megjelenik a Kezelés rész.
-- A kollégának **nem kell külön kulcs** – ugyanaz a hozzáférési token elég. Az aláírókulcsot az alkalmazás maga hozza létre.
+- **Hogyan lehetsz kezelő:** *Beállítások → Szerepem a közös adatbázisban*. A **fő kezelő** egyszer igazolja magát a `Popisky-soukromy-klic.pem` kulccsal (a kulcs sehová nem mentődik és nem küldődik el). A **kolléga** a *Kezelői jog kérése* gombra kattint (a megosztásnak beállítva kell lennie). Ha bármely kezelő jóváhagyja, a kolléga alkalmazása egy percen belül felajánlja az **újraindítást**, és megjelenik a Kezelés rész.
+- A kollégának **nem kell külön kulcs** – ugyanaz a hozzáférési token elég. Az aláírókulcsot az alkalmazás maga hozza létre, és a Kulcskarikába menti.
 - **Eltávolítás:** az *Adatbázis szerkesztése → Kezelők* részben bármely kezelő eltávolíthat helyettest; a fő kezelő nem távolítható el. További javításait senki sem fogadja el; a korábbiak a *Javítások története* részben visszavonhatók.
-- A **kezelői javítások mindenkinél érvényesülnek**, mások **javaslatot** küldenek. **Lehetséges duplikátumok**, **Javítások története**.
-- **Statisztika:** fent az aktuális állapot – személyek a közös és a saját adatbázisban, kollégák (és ki használ régebbi verziót), ellenőrzésre váró fotók, méret a GitHubon, utolsó szinkronizálás. Lent használat időszakonként, grafikon, csoportok és kollégák táblázata. Az utolsó ismert állapot azonnal megjelenik.
-- **Személyek a közös adatbázisban** (Adatbázis szerkesztése): mindenki, akit a kollégák megosztanak, ki és hány fotóval.
+- A **kezelői javítások** (átnevezés, két személy összevonása, személy vagy egy arc törlése) **mindenkinél érvényesülnek**. Mások **javaslatot** küldenek jóváhagyásra.
+- **Lehetséges duplikátumok:** ugyanaz a személy különbözően írva („Andrej Babis“ / „Babiš Andrej“); fotóval rendelkezőknél a program az arcokat is összeveti.
+- **Javítások története:** ki, mit és mikor; a kezelő visszavonhatja a javítást.
+- **Statisztika:** fent az aktuális állapot – személyek a közös és a saját adatbázisban, kollégák (és ki használ régebbi verziót), ellenőrzésre váró fotók, méret a GitHubon, utolsó szinkronizálás. Lent használat hetente / havonta / összesen, grafikon, csoportok és kollégák táblázata. Csak számok és az adatbázisbeli nevek számítanak – fotók és feliratok nem.
+- **Személyek a közös adatbázisban** (Adatbázis szerkesztése): mindenki, akit a kollégák megosztanak, ki osztja meg és hány fotóval, és megvan-e nálad is; kereséssel és csoportszűrővel.
 
-Minden javítás **digitálisan aláírt** a kezelő kulcsával.
+Minden javítás **digitálisan aláírt** a kezelő kulcsával – jogosultság nélküli kolléga nem hamisíthatja, még GitHub-hozzáféréssel sem.
 
 ---
 
 <!-- jen-spravci -->
 ### Kezelés telefonról (iPhone)
 
-*Adatbázis szerkesztése → Kezelés telefonról → Telefon összekapcsolása* QR-kódot mutat. iPhone-on olvasd be a Kamerával, nyisd meg Safariban, majd *Megosztás → Főképernyőhöz adás*. A telefonos javítások javaslatként mennek el – a kezelő Macje a szinkronizáláskor aláírja és kiküldi őket. Az adminisztrátori kulcs sosem kerül a telefonra.
+A közös adatbázis áttekintését és a javításokat iPhone-ról is végezheted, App Store nélkül.
+
+1. *Adatbázis szerkesztése → Kezelés telefonról → Telefon összekapcsolása* QR-kódot mutat.
+2. iPhone-on irányítsd rá a Kamerát, nyisd meg a linket Safariban, majd *Megosztás → Főképernyőhöz adás*.
+3. A telefonon van **Áttekintés**, **Személyek**, **Ellenőrzés** (eltérő írásmód, hasonló és felcserélt nevek, eltérő pártok és tisztségek a kollégáknál, hiányzó tisztségek) és **Javítások**.
+
+A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szinkronizáláskor maga írja alá és küldi ki őket** – a kezelői kulcs sosem kerül a telefonra. Ha elveszíted a telefont, használd a *Telefon leválasztása* gombot.
+
+*Egyszer az elején* a `popisky` tároló tulajdonosának be kell kapcsolnia a Pages-t a GitHubon: *Settings → Pages → Build and deployment → Deploy from a branch → main / docs → Save*.
 
 <!-- /jen-spravci -->
 ---
 
 ### Ha valami nem működik – diagnosztika
 
-*Beállítások → Diagnosztika a támogatáshoz → Diagnosztika létrehozása* egy `Popisky-diagnostika-….zip` fájlt készít – küldd el a fejlesztőnek. Hozzáférési kulcsokat nem tartalmaz.
+*Beállítások → Diagnosztika a támogatáshoz → Diagnosztika létrehozása* egy `Popisky-diagnostika-….zip` fájlt készít (a Finderben megjelenik) – küldd el a fejlesztőnek. Tartalmazza a program és a macOS verzióját, a beállításokat, feliratokat, kereteket, a hibanaplót és az utolsó futást; hozzáférési kulcsokat és tokeneket nem tartalmaz. Bejelölve a hibával vagy arc nélkül végződött fotókat is csatolja (legfeljebb 10, kicsinyítve) az elemzéssel együtt. Egy konkrét problémás fotót az Ellenőrzésben a **🩺 Diagnosztikához** gombbal adhatsz hozzá – ez elsőként kerül csatolásra.
 
 ---
 
@@ -240,7 +343,7 @@ Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 
 - A program figyeli az új verziókat (néhány óránként, futás közben is) és előkészíti őket; a következő indításkor lépnek életbe, vagy azonnal az *Újraindítás és befejezés* gombbal.
 - Minden frissítés **digitálisan aláírt** és ellenőrzőösszeggel ellenőrzött, csak https-en töltődik le.
-- **A kihagyott verziók nem gond** – minden frissítés a teljes programot tartalmazza. Indítás után látod az összes kihagyott verzió **újdonságait** (előzmények: *Beállítások → Bemutató → Újdonságok*).
+- **A kihagyott verziók nem gond** – minden frissítés a teljes programot tartalmazza. Indítás után látod az összes kihagyott verzió **újdonságait** (előzmények: *Beállítások → Kalauz → Újdonságok*).
 - Ha az új verzió nem indul el, az indító visszaállítja az előzőt. Az adataidat a frissítés soha nem módosítja.
 - *Felismerő modellek:* az arcmodell cseréje – a program mindent újraszámol, és vissza lehet váltani.
 - **Új modellek:** ha jobb felismerő modell jelenik meg, a frissítéssel együtt érkezik (aláírva). Az alkalmazás mindenkinél letölti, és az *Újdonságok* ablakban értesülsz róla.
@@ -249,32 +352,32 @@ Minden javítás **digitálisan aláírt** a kezelő kulcsával.
 
 ## 13. Beállítások
 
-- **Saját adatok:** szerző, copyright és forrás (szerkesztőség vagy ügynökség) – minden fotóba bekerül, hacsak a képaláírás mást nem ad meg. **Alapértelmezett képaláírásom** .XMP-ből.
+- **Saját adatok:** szerző, copyright és forrás (szerkesztőség vagy ügynökség) – minden fotóba bekerülnek, hacsak a képaláírás mást nem ad meg. **Alapértelmezett képaláírásom** .XMP-ből.
 - **Írás a fotókba**, **nyelv**, **bemutató**, **újdonságok**, **Alkalmazás újraindítása**, **Alapbeállítások**.
-- **Lemezterület:** mi mennyit foglal és *Hely felszabadítása* (törli az előző programverziót, az eszközök dokumentációját és a régi naplókat – fotókat, adatbázist, mentéseket soha). A méret nagy részét a Python a könyvtárakkal (~150 MB) és a modellek (~40 MB) adják.
-- **Szerepem a közös adatbázisban** (kezelői kérés).
-- Haladó beállítások a `nastaveni.txt` fájlban: felismerési érzékenység (`JISTA_SHODA`, `MOZNA_SHODA`), a rekordok megőrzési ideje (`ZAZNAMY_DNU`) és mások.
+- **Lemezterület:** mi mennyi helyet foglal, és *Hely felszabadítása* (törli a program előző verzióját, az eszközök dokumentációját és a régi naplókat – fotókat, adatbázist és mentéseket soha).
+- **Szerepem a közös adatbázisban** (kezelői jog kérése).
+- Haladó beállítások a `nastaveni.txt` fájlban: felismerési érzékenység (`JISTA_SHODA`, `MOZNA_SHODA`), meddig őrizze a rekordokat (`ZAZNAMY_DNU`) stb.
 
 ---
 
 ## 14. Adatvédelem és biztonság
 
-**Az adataid:** az arclenyomatok biometrikus adatok. A `databaze/` mappában vannak (csak a te macOS-fiókod férhet hozzá) és – ha bekapcsolod a megosztást – a kollégák privát tárolójában. Egy személyt az alkalmazásban törölhetsz; a kezelő mindenkinél törli.
+**Az adataid:** az arclenyomatok biometrikus adatok. A `databaze/` mappában vannak (csak a Mac-fiókod fér hozzá), és – ha bekapcsolod a megosztást – a kollégák privát tárolójában. Személyt az alkalmazásban törölsz; a kezelő mindenkinél törli.
 
 **A program:**
 
-- Az ablak csak a Macen belül (127.0.0.1) kommunikál a programmal, a böngészőben megnyitott weboldalak nem érik el: minden indításkor véletlen titkos kulcs, a cím és az eredet ellenőrzése, szigorú oldalbiztonsági szabályzat. Minden felület rosszindulatú adatokkal tesztelt.
-- A frissítések és a kezelői javítások digitálisan aláírtak; a hálózatról minden csak https-en, ellenőrzött tanúsítvánnyal érkezik.
-- A csomagokat (adatbázis, mentések, frissítések) veszélyes útvonalak, „zip-bombák“ és óriásfájlok ellen ellenőrzi. Csak valódi JPEG-eket dolgoz fel (más fájlra mutató hivatkozásokat nem).
-- A megosztási token és a kezelő aláírókulcsa a **macOS Kulcskarikában** van.
-- A program magától soha nem töröl fotót, és nem nyit meg programokat vagy szkripteket.
+- Az ablak csak a Macen belül (127.0.0.1) kommunikál a programmal, böngészőből weboldalak nem érik el: minden indításkor véletlen titkos kulcs, a cím és a kérés eredetének ellenőrzése, szigorú biztonsági házirend.
+- A frissítések és a kezelői javítások digitálisan aláírtak; minden a hálózatról csak https-en, ellenőrzött tanúsítvánnyal.
+- A csomagokat (adatbázis, mentések, frissítések) a program veszélyes útvonalak, „zip-bombák“ és óriásfájlok ellen ellenőrzi. Csak valódi JPEG-eket dolgoz fel.
+- A megosztási token és a kezelői aláírókulcs a **macOS Kulcskarikában** van.
+- A program sosem töröl magától fotót, és nem nyit meg programokat vagy szkripteket.
 
-**Amire neked kell figyelned:** a `Popisky-soukromy-klic.pem` privát kulcsot és a GitHub-tokent soha ne tedd közzé; a tokent csak megbízható kollégáknak add, és ha kiszivárog, töröld a GitHubon és készíts újat. Az alkalmazás nincs aláírva az Apple-nél (ehhez fizetős Apple Developer fiók kell), ezért a telepítés oldja fel – a telepítőt csak a kezelőtől fogadd el.
+**Amire neked kell figyelned:** a `Popisky-soukromy-klic.pem` privát kulcsot és a GitHub tokent soha ne tedd közzé; a tokent csak megbízható kollégáknak küldd, és ha kiszivárog, töröld a GitHubon és hozz létre újat. Az alkalmazás nincs aláírva az Apple-nél (ehhez fizetős Apple Developer fiók kell), ezért a telepítés oldja fel – a telepítőt csak a kezelőtől fogadd el.
 
 ---
 
 ## 15. Ha valami nem működik
 
 - Írj az **info@lukaskabon.cz** címre (az alkalmazásban *Beállítások → Névjegy → E-mail írása*).
-- Csatold a Popisky mappából a `.aktualizace/aplikace.log` és `.aktualizace/spoustec.log` fájlokat (rejtett fájlok a Finderben: ⌘⇧.).
+- Csatold a Popisky mappából a `.aktualizace/aplikace.log` és `.aktualizace/spoustec.log` fájlokat (a rejtett fájlokat a Finderben ⌘⇧. mutatja).
 - Gyakran segít a *Beállítások → Program → Alkalmazás újraindítása*.

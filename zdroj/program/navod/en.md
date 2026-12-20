@@ -14,6 +14,29 @@ On your Mac the app finds people in photos (JPEG), recognises them by **face** o
 
 ---
 
+## What the app can do – overview
+
+| What | Where | Chapter |
+|---|---|---|
+| Recognises people by **face**, athletes also by the **number and surname on the jersey** | automatically | 6 |
+| Fills the caption with **names left to right**, date, city, role, party or club | Edit caption | 5 |
+| Writes caption, names (*Person Shown*), keywords and agency fields **straight into the JPEG** – Photo Mechanic sees them at once | Caption photos | 6 |
+| **Watches a folder** – photos exported during the shoot are captioned by themselves | Caption photos | 6 |
+| **Review** of uncertain photos: click a face, click in the photo (person from behind), keys Enter / Esc / → | Review | 7 |
+| **New person straight from the photo** – type the name, Enter; in Database they stay orange *NEW* until you complete them | Review, Database | 7, 4 |
+| **Learns** from every fix, offers recurring unknown faces and corrections made in Photo Mechanic | Learning | 8 |
+| Database of people, **sports** (team and individual), clubs & teams, groups and parties; **merging** duplicates | Database | 4 |
+| Photo Mechanic **Code Replacements** – import, export, names in the caption exactly as in your codes | Database → Clubs & teams | 9 |
+| **Roster from match sheet** – prepares codes and rosters from a photo or PDF of the match sheet | Roster from match sheet | 9 |
+| **Sharing the database** with colleagues via private GitHub, backups | Database → Sharing | 10 |
+| Administrators: fixes for everyone, statistics, management from an iPhone | Administration | 11 |
+| Diagnostics for support, **automatic updates** | Settings | 11, 12 |
+| Four app languages (CZ / SK / EN / HU) and a separate caption language | bottom left, Settings | 2, 4 |
+
+**Quickest start:** go through the guide (it opens by itself, otherwise **?** at the bottom left) → in *Edit caption* pick a template and save the caption → in *Caption photos* choose the folder and click *Load and recognise* → in *Review* fill in whoever the app didn't recognise → *Write captions into photos*.
+
+---
+
 ## 1. Installation (once)
 
 1. Unzip, e.g. into Documents. Don't move the `Popisky` folder afterwards (if you do, run the installation again).
@@ -23,7 +46,7 @@ On your Mac the app finds people in photos (JPEG), recognises them by **face** o
 
 Then start Popisky.app with a double-click (no Terminal window) and drag it to the Dock. Requirements: macOS 12 or newer, internet during installation. A Mac with an M1 chip or newer is faster.
 
-On first start a **guide** and an optional **tour** of the buttons appear. Start them any time with **?** at the bottom left. The guide asks for your details right away (name, copyright, source).
+On first start the **guide** appears: what the app can do, your details (name, copyright, source), database, captions, sport and rosters, captioning, Review and sharing. At the end you can start a **tour** that shows the buttons right in the app (arrows → / ← forward and back, Esc to finish). Start both any time with **?** at the bottom left or *Settings → Guide*.
 
 ---
 
@@ -33,7 +56,8 @@ On first start a **guide** and an optional **tour** of the buttons appear. Start
 - **Boxes** on every page can be **collapsed** (▾ at the top right of a box) or **dragged** elsewhere (handle ⋮⋮). The layout is remembered.
 - **Language** at the bottom left: **CZ / SK / EN / HU**.
 - **Appearance** – light ☀, system ◐ or dark ☾ – switch at the bottom left below the language.
-- At the bottom left you see the app status and **☁️ Synced …** (when sharing is on – click to sync now).
+- At the bottom left you see the app status and the sharing status (when sharing is on): while syncing, **⟳ Syncing…** spins, when done a green **✓ Synced just now** appears, then **☁️ Synced … ago**. Click to sync now.
+- **Dots in the sidebar:** at *Review* = photos waiting for review, at *Database* = new people to complete, at *Settings* = an update is ready.
 - *Settings → App*: **Restart the app** and **Default settings** (restores recognition thresholds, display, window size and box layout; your details, database, captions and sharing stay).
 
 ---
@@ -63,123 +87,188 @@ Do not delete the hidden folders `.prostredi` (Python), `.nastroje` (exiftool) a
 
 ---
 
-## 4. Database: people, clubs, groups and parties
+## 4. Database: people, sports, clubs, groups and parties
+
+**How it fits together**
+
+- Everyone belongs to one **group**. A group is either a **sport** (Ice hockey, Tennis…) or another group (Politicians, Reportage). From the groups a caption knows whom to expect in the photos.
+- A **team sport** (hockey, football, volleyball, para hockey) has **clubs & teams** with a roster: jersey numbers, Photo Mechanic codes. A player has a club and a number.
+- An **individual sport** (tennis, athletics, swimming) needs nothing else – a name and photos are enough. You can fill in a club, no number is needed.
+- Every club belongs to **one sport**. When you choose a club for a person, the group (sport) is filled in automatically.
+
+| Sport | Type | Club | Jersey number |
+|---|---|---|---|
+| Ice hockey, Football, Volleyball, Para ice hockey | team | yes, with roster | yes |
+| Tennis, Athletics, Swimming | individual | optional | not needed |
+| Politicians, Reportage | other | – | – |
 
 The **Database** section has tabs:
 
-- **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**. Above the table you see the **number of people** (mine / from colleagues) and a **Mine / From colleagues** filter. Click a column name to sort (e.g. by photos or size); **Size** shows how much disk space a person takes. *Edit selected* with one person opens their details; with several, it prefills what they have in common.
-- **Photo with several people:** when an added photo contains several faces, the app shows them side by side and you click the one that belongs to the person. The other faces are cut off and covered in the database copy (your original photo is not changed). Photos already in the database with several faces have a yellow **2× face** label – click it to choose. After choosing, the app also offers the **other faces in the photo**: type a name to create another person (or add the photo to someone already in the database).
-- **Clubs:** create, rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9).
-- **Photo Mechanic codes** can contain the whole text (`V31  goalkeeper Jan Novák`) – the program keeps the clean name and the role; codes without a number (coaches) are imported too. Caption format **as the Photo Mechanic code** (`<pm>`). Search by code (`V12`) in Database and Review. Names already written in the photo caption are used for unknown faces. In Review, **🩺 Add to diagnostics** attaches the current photo to diagnostics.
-- **Merge:** clubs, groups and parties have a *Merge* button. Names differing only in case/diacritics are merged automatically; clubs sharing most players are offered for merging and a PM import merges into them.
-- **Review:** click anywhere in the photo to add someone without a visible face; *Enter* = photo OK and next photo, *Esc* = back to the list; after the last person is assigned the next photo opens by itself; *Ignore everyone* for crowds.
-- **Roster from match sheet** (sidebar): upload a photo or PDF of the match sheet; the program prepares Photo Mechanic codes (`K12⇥Jan Novák of Kladno`) and can add the rosters and a match caption. Favourite captions (☆), suggested person shows database photos, numbers after names.
-- **Groups:** by default Politicians, Ice hockey, Football and Reportage (like the caption templates); add your own.
+- **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**. Above the table you see the **number of people** (mine / from colleagues) and a **Mine / From colleagues** filter. The table scrolls on its own and the header stays on top; a large database shows 200 rows at a time (*Show more*), but search and *Select all* work on the whole database. Click a column name to sort (e.g. by photos or size); **Size** shows how much disk space a person takes. *Edit selected* with one person opens their details; with several, it prefills what they have in common; after a bulk edit clear the selection with **Done ✓**. **✕ Clear filters** resets the filters in one click. You can search by name and by the Photo Mechanic code (`V12`).
+- **New people to complete:** someone you add in Review appears **at the top in orange marked NEW · complete** (hover to see when, for which caption and in which photo they were created). Above the table there is a line with the number of new people, *Show only new* and *All are fine*; the filter has *🆕 Newly added*. Click the row, fill in club, number or role and save – the mark disappears. If there is nothing to add, just click **✓** next to the name. The mark is only on your Mac, it is not shared.
+- **Photo with several people:** when an added photo contains several faces, the app shows them side by side and you click the one that belongs to the person. The other faces are cut off and covered in the database copy (your original photo is not changed). Photos already in the database with several faces have a yellow **2× face** label – click it to choose. Such photos are not shrunk. After choosing, the app also offers the **other faces in the photo**: type a name to create another person (or add the photo to someone already in the database). Without a name the face is not used.
+- **Clubs & teams:** *+ New club / team* (name and sport), rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9). In the **Sport** column choose which sport the club belongs to; the list can be filtered by sport. If a club has no sport, the app guesses it from the players (with a question mark) – choose it to make it certain.
+- **Merge:** clubs, groups and parties have a *Merge* button – choose what to join it with and which name stays. Nothing is deleted: players are joined into one roster (with the same number, the club that stays wins), groups also join photos of the same person. Names differing only in case or diacritics (“HC Vitkovice ridera” and “HC Vítkovice Ridera”) are merged automatically at start. When two clubs share most players, the app offers to merge them and a Photo Mechanic import merges into them directly.
+- **Groups & sports:** by default the sports Ice hockey, Football, Volleyball, Para ice hockey (team), Tennis, Athletics, Swimming (individual) and the groups Politicians and Reportage. Add another sport or group with *+ New group / sport* and choose *Team sport*, *Individual sport* or *Other* in the **Type** column. Delete what you don't need (people are moved elsewhere).
 - **Parties:** created when you type a party at a person; can be renamed for everyone at once.
 - **Sharing:** sharing with colleagues, backup, export and import (chapter 10).
 
-Names are stored as **First Last** (“NOVÁK Jan” becomes “Jan Novák”). Deleted items go to `databaze/kos`, from where they can be restored. At the bottom: database size, *Shrink database* and *Empty bin*.
+Names are stored as **First name Surname** (e.g. “NOVÁK Jan” becomes “Jan Novák”). Deleted items go to `databaze/kos`, from where they can be restored. At the bottom you see the database size, *Shrink database* and *Empty bin*.
 
 ---
 
 ### App language and caption language
 
-These are two separate settings. The **app language** (menus and buttons) is switched bottom left: CZ / SK / EN / HU. The **caption language** is in *Settings → My details*. You can have the app in Czech and write captions in English for an agency. A single caption can also have its own language (*Edit caption → Caption language*).
+These are two different settings. The **app language** (menus and buttons) is at the bottom left: CZ / SK / EN / HU. The **caption language** is in *Settings → My details*. So you can run the app in Czech and write captions in English for an agency. A single caption can have its own language too (*Edit caption → Caption language*), e.g. the newspaper in Czech and AP in English.
 
-**People's roles are stored separately for each language in the shared database** (“předseda vlády” / “Czech Prime Minister”…). The caption uses the role in the caption's language. If it is missing, **nothing is inserted** and the photo is flagged for checking (“missing role (EN)”). Another language is never used. Syncing with colleagues fills in each language separately, so nothing gets overwritten.
+**People's roles are stored separately for each language in the shared database** (“předseda vlády” / “Czech Prime Minister” / “predseda vlády” / “miniszterelnök”). The caption uses the role in the caption's language. If it is missing, **nothing is inserted** and the photo is flagged for checking (“missing role (EN)”). Another language is never used. Syncing with colleagues fills in each language separately, so your Czech role is not overwritten by a colleague's English one and vice versa.
 
-When editing a person, open **Role in other languages and name form**. Fill in a name for a language only where it is written differently (e.g. Hungarian “Babiš Andrej”). The **Missing role (EN)** filter shows who has no role in your language. Roles from older versions got their language automatically; if one is wrong, select the people and use **Role entered in the wrong language – move** in *Edit selected*.
+When editing a person, open **Role in other languages and name form** below the role. Fill in a name for a language only where it is written differently (e.g. Hungarian “Babiš Andrej”). The **Missing role (EN)** filter shows who has no role in your language. Roles from older versions got their language automatically; if one is in the wrong language, select the people and use **Role entered in the wrong language – move** in *Edit selected*.
 
 ---
 
 ## 5. Edit caption
 
-In the sidebar **Edit caption** (or on *Caption photos* the buttons *Edit* / *+ New caption*).
+In the sidebar **Edit caption** (or *Edit* / *+ New caption* on the *Caption photos* page).
 
-**Caption text** – write it as usual and insert placeholders:
+Write the **caption text** as usual and insert placeholders:
 
-- `<JMENA>` – names from left to right, e.g. “(from left) Jan Novák (ANO) and Eva Malá (ODS)”,
-- `<DATUM>` – the date the photo was taken, in words (“8 December 2026”), correct for every photo of a multi-day event,
+- `<JMENA>` – names left to right, e.g. “(from left) Jan Novák (ANO) and Eva Malá (ODS)”,
+- `<DATUM>` – the date the photo was taken, in words (“8 December 2026”); for multi-day events the right date for each photo,
 - `<MESTO>` – the city from the photo fields.
 
-Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured: <JMENA>.]]` Text in `[[ ]]` is left out when nobody is recognised.
+Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured <JMENA>.]]` → “Modernisation of the Tatra Trucks plant, 8 December 2026, Kopřivnice. Pictured (from left) Jan Novák (ANO).” Text in `[[ ]]` is left out when the app recognises nobody in the photo.
 
-**Headline:** a field at the top above the caption text; it may contain placeholders too. Written to XMP and IPTC like in Photo Mechanic. The caption text is the **Description / Caption** field.
+**Headline:** the field above the caption text; it can contain placeholders too (e.g. “President's visit, <MESTO>”). It is written to XMP and IPTC like in Photo Mechanic. The caption text is the **Description / Caption** field.
 
-**Placeholder style** – choose at the top right of the editor: `<JMENA>`, `%JMENA%`, `#JMENA#` or **Custom…** – pick a character before and after (e.g. `$JMENA$`, `«JMENA»`). The app understands all styles, so older captions keep working. (Don't use curly braces `{ }` – Photo Mechanic uses them.)
+**Placeholder style** at the top right of the editor: `<JMENA>`, `%JMENA%`, `#JMENA#` or **Custom…** – choose the character before and after (e.g. `$JMENA$`, `«JMENA»`). The app understands all styles, so older captions keep working. (Don't use curly braces `{ }` – Photo Mechanic uses them.)
 
 **Names:**
 
-- **Name format:** name only; Jan Novák (party); Jan Novák (role / club); Jan Novák (club); role Jan Novák; Jan Novák (club, no. 17); **Jan Novák z HC Vítkovice Ridera** (“from club”); or **Custom** – write your own, e.g. `Mayor <jmeno> (<strana>)`. You can use `<jmeno>` (name), `<funkce>` (role), `<klub>` (club), `<strana>` (party), `<cislo>` (number). An empty field is left out together with the connecting word before it.
-- **“(from left)” and the joining word “and”** – how the list of names starts and is joined.
-- **Who to expect:** groups (Politicians, Hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written at a normal match, others (e.g. a politician at a football match) only at a very sure match, otherwise they are offered in Review.
-- **Replace existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption containing `<JMENA>` is only filled in.
+- **Name format:** name only; Jan Novák (party); Jan Novák (role / club); Jan Novák (club); role Jan Novák; Jan Novák (club, no. 17); **Jan Novák of HC Vítkovice Ridera**; **as the Photo Mechanic code** (`<pm>`); or **Custom** – write your own, e.g. `mayor <jmeno> (<strana>)`. You can use `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. An empty value is left out together with the word before it.
+- **“(from left)” and the word “and”** – how the list of names starts and is joined. A capital letter at the start of a sentence is set automatically.
+- **Who the app expects:** groups (Politicians, Ice hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written on a normal match, others (e.g. a politician at a football match) only on a very sure match, otherwise they are offered in Review.
+- **Overwrite the existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption with the `<JMENA>` placeholder is only completed.
 
-**Jersey numbers (sport):** a switch in the Teams and jersey numbers card. Turn it on for hockey, football and other sports and add both teams; leave it off for politics, reportage and other events. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **💧 eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
+**Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **💧 eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
-**Photo fields** (as in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions**. Empty fields leave the photo unchanged. Empty author, copyright and source are taken from *My details*.
+**Photo fields** (like in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions** (notes for the newsroom). Empty fields stay unchanged in the photo. Empty author, copyright and source are taken from *My details*.
 
-**Agency fields** (AP, EPA, Reuters…) are permanent in Photo fields, ordered like in Photo Mechanic: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Category, Supplemental Categories (comma-separated) and Country Code. They fill in from an agency template; unique IDs of a specific photo (AP Item Id etc.) are never copied. Date style **English AP** writes “Thursday, Dec. 10, 2026”, **English** “10 December 2026” (EPA).
+**Agency fields** (AP, EPA, Reuters…) are fixed in the photo fields and ordered like in Photo Mechanic: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Category, Supplemental Categories (comma-separated) and Country Code. Loading an agency template fills them in; unique IDs of a particular photo (AP Item Id etc.) are never taken over. Date style **English AP** writes “Thursday, Dec. 10, 2026”, **English** “10 December 2026” (EPA).
 
-**More fields:** if you use extra Photo Mechanic fields (Headline, Sublocation, Job ID, Credit…), add them with *+ Add field*. When you load a colleague's .XMP template (*Load caption from PM*), their extra fields appear automatically. Only IPTC/XMP text fields can be written.
+**More fields:** if you use more fields in Photo Mechanic (Headline, Sublocation, Job ID, Credit…), add them with *+ Add field*. When you load a colleague's .XMP template (*Load caption from PM*), their extra fields are added automatically. Only text IPTC/XMP fields can be written.
 
-**Date language:** top right of the editor – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.
+**Date language:** at the top right of the editor – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.
 
-**Templates:** Politics, Hockey, Football and **Reportage** (everything else – name only or “Jan Novák from club”). Open a template, adjust it and save it under a new name. Templates are in the app language – after switching the language, unchanged templates are replaced by those in the new language.
+**Templates:** Politics, **Reportage** (everything else), Ice hockey, Football, Volleyball, Para ice hockey (with jersey numbers), Tennis, Athletics and Swimming (name and the club in brackets if the person has one). Open a template, edit it and save it under a new name. Templates are in the app language – after switching the language, unchanged templates are replaced by templates in the new language.
 
-**Favourite values:** for City, Region, Country and Source click ☆ – the value becomes a favourite and is offered first (recent values below). Picking a known city fills in region and country. A new caption takes region, country and source from favourites or the last caption.
+**Favourite values:** for City, Region, Country and Source click ☆ – the value becomes a favourite and is offered first (recently used values below). Picking a city you already know fills in region and country. A new caption takes region, country and source from favourites or from the last caption.
 
-**Unfinished caption:** the editor keeps what you type – even if you close the app. When you open the same caption (or a new one) again, the unfinished text is restored; *Discard changes* goes back to the saved version.
+**Unfinished caption:** the editor keeps remembering what you type – even if you close the app. Next time you open the same caption (or a new one), the unfinished text is restored; *Discard changes* returns the saved state.
 
-**My default caption** (*Settings → My details*): upload your Photo Mechanic template (.XMP) and every new caption is pre-filled in your style.
+**My default caption** (*Settings → My details*): upload your Photo Mechanic template (.XMP) and every new caption is prefilled the way you are used to.
 
 ---
 
 ## 6. Caption photos
 
-1. Choose the **Caption** and the **Photos** folder – click the folder path (or *Choose folder…*). Put photos there e.g. by exporting from Lightroom.
-2. **Step 1 · Load and recognise:** the app loads the photos from the chosen folder and shows who is in them. **Nothing is written yet** (cards are marked NOT WRITTEN).
+1. Choose the **Caption** and the **Photos** – click the folder path (or *Choose folder…*). Put photos there e.g. by exporting from Lightroom.
+2. **Step 1 · Load and recognise:** the app loads the photos from the chosen folder and shows who is in them. **Nothing is written into the photos yet** (cards are labelled NOT WRITTEN).
 3. Fix anything in **Review** if needed (chapter 7).
-4. **Step 2 · Write captions into photos:** writes caption, names and fields – including your fixes. You can skip step 1 and click here straight away.
+4. **Step 2 · Write captions into photos:** writes the caption, names and fields – including your fixes. You can skip step 1 and click here straight away.
 
-Below the results a **what next** panel offers *Review*, *Write captions*, *🔎 Re-recognise* (after adding people) and *↻ Refresh*.
+Below the results there is a **what next** panel: *Review*, *Write captions*, *🔎 Recognise again* (when you have added people meanwhile), *↻ Refresh*.
 
-**Watch folder:** when it is on and the app is running, every new photo you save into the folder (e.g. a continuous Lightroom export during a long event) is **recognised and captioned automatically** within seconds – no action needed. Uncertain photos get the KONTROLA keyword.
+**Watch folder:** when it is on and the app is running, every new photo you save into the folder (e.g. a continuous Lightroom export during a long event) is **recognised and captioned by itself** within a few seconds – no action needed. Uncertain photos get the CHECK label.
 
-**Also caption photos the app has captioned before:** normally they are skipped; switch on to create the captions again (e.g. after adding people).
+**Caption photos the app has already captioned:** normally they are skipped; turn this on to create the captions again (e.g. after adding people to the database).
 
-How the app decides: sure face → name written; jersey number on the roster with a clear team → written; unsure face → not written, photo tagged **KONTROLA**; face and number disagree → the face wins and the photo is tagged KONTROLA. Names are ordered left to right; people in the background are ignored. Reasons are also in `hotovo/<caption>/_prehled.csv`.
+How the app decides: sure face → the name is written; jersey number on a roster with a clear team → written; unsure face → not written and the photo gets **CHECK**; face and number disagree → the face wins and the photo gets CHECK. Names are ordered left to right, people in the background are ignored. Reasons are also in `hotovo/<caption>/_prehled.csv`.
+
+- **Favourite captions:** the ☆ star next to the caption choice – favourites are at the top of the list.
+- **Photo folder** after start is the last one used, otherwise the Desktop; the folder picker opens there.
+- **Cancel loading:** after *Load and recognise* there is a *✕ Cancel – write nothing* button. It discards the loaded results (they also disappear from Review) and nothing is written into the photos. People you identified in Review meanwhile stay in the database.
 
 ---
 
 ## 7. Review
 
-Photos the app was unsure about (red dot at **Review**):
+Photos the app wasn't sure about (red dot at **Review**). Click a photo – you see frames around people: **green** = recognised, **orange** = you decide, **dashed** = background.
 
-1. Click a photo – frames around faces (green = recognised, orange = decide, dashed = background).
-2. **Click a face** → “Who is it?”: *Yes, it is …*, *Find in database* (works without diacritics too), *New person*, *Ignore*, *Remove name*.
-3. The photo is **fixed immediately** (for loaded photos the preview is fixed and written in step 2) and the face is remembered.
-4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Manually with *🔎 Re-recognise photos to review*.
-5. **Unneeded photos:** ✕ on a card → *Move to “Ke smazání”* (you delete them yourself) or *Only remove from list*. The app never deletes a photo by itself.
+**Say who it is**
+
+1. **Click a face** → “Who is it?” window: *Yes, it's …*, search the database (works without diacritics and by code `V12`), *New person*, *Ignore*, *Remove name*.
+2. The **suggested person** shows previews of their database photos under the button – you see at once whether it fits. Players have their Photo Mechanic code after the name, e.g. *Dominik Hrachovina (V49)* (without a code, the jersey number).
+3. The photo is **fixed right away** (for loaded photos the preview; the file is written in step 2) and the app remembers the face.
+4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *🔎 Recognise photos to review again*.
+
+**New person straight from the photo**
+
+- In the “Who is it?” window type the full name. If the database doesn't know it, the first row is **➕ Add new person “…”** – Enter (or a click) saves them together with the face photo.
+- They get the **group from the caption** right away (*Ice hockey* for a hockey match, *Politicians* for a politics caption).
+- In Database they then stay **at the top in orange marked NEW · complete** until you add club, number or role (chapter 4).
+- *New person* opens the detailed form (group, club and number right away).
+
+**More options**
+
+- **Person without a face** (from behind, covered): click in the photo where they are – you add them like a face and the name is written into the caption in the right place from left to right.
+- **Audience, fans:** *Ignore everyone in the photo* in one click.
+- **Photo is fine** is always at the top of the right column, in the same place whether there is one person in the photo or fifty.
+- **Unneeded photos:** ✕ on the card → *Move to “Ke smazání”* (you delete them yourself) or *Just remove from the list*. The app never deletes a photo itself.
+- **🩺 Add to diagnostics** (top right) attaches this photo to the diagnostics for the developer.
+
+**Quickly from the keyboard**
+
+| Key | What it does |
+|---|---|
+| Enter | Photo is fine and the next one opens (in the “Who is it?” window it picks the first row) |
+| Esc | Back to the photo list (or closes the “Who is it?” window) |
+| → | Next photo |
+
+When you identify the last person in a photo, the next photo opens by itself.
+
+**What is saved automatically**
+
+- As soon as you choose a person for a face (even a roster player without a photo yet), their face is saved to the database and the app recognises them next time.
+- **Name colours in results:** green = by face, by hand or from the caption; blue = by jersey number. When you approve a photo (*Photo is fine*), faces recognised by number or caption are saved to the people in the database, so next time the app recognises them by face too.
 
 ---
 
 ## 8. Learning
 
-The app learns from every decision in Review by itself. The **Learning** page also suggests what else it can learn – just go through it from the top:
+The app learns from every decision in Review. The **Learning** page also suggests what else it can learn – just go through it from the top:
 
-1. **Who is it? – recurring unknown faces.** The app groups faces it saw in several photos but doesn't know. Type the name (it suggests people from the database) and click *Save* – the name is added to all those photos and the app recognises the person next time. A new person is created right away (it asks for the group). If you don't know, click *Don't know*.
+1. **Who is it? – recurring unknown faces.** The app groups faces it has seen in several photos but doesn't know. Type a name (it suggests people from the database) and click *Save* – the name is added to all those photos and next time the app recognises the person itself. A new person is created right away (it asks for the group). If you don't know, click *Don't know* and the group disappears.
 2. **Corrected in Photo Mechanic.** If you changed names in PM after captioning, click *Find corrected photos* – you see what the app wrote and what you corrected. *Learn from these photos* remembers the corrections.
-3. **People with few photos.** The app recognises them less well – *Add photos* opens the person; add 3–10 face photos.
+3. **People with few photos.** The app recognises them less reliably. Each shows club, number, party or role and code; the list is paged. *Add photos* opens the person – add 3–10 face photos.
 
-At the top there is a summary: how many people the app knows, how many faces it learned, how many mistakes it remembers and how many photos wait in Review.
+At the top you see a summary: how many people the app knows, how many faces it has learned, how many mistakes it remembers and how many photos wait in Review.
 
 ---
 
 ## 9. Photo Mechanic (import / export)
 
-- **Template (.XMP):** *Edit caption → Save as PM template* creates `export/<caption>.XMP` (load it in PM via *Metadata Template → Load*). *Load caption from PM* takes caption, keywords and fields from your template or a captioned photo.
-- **Code Replacements:** *Database → Clubs → Import from PM / Export for PM* (e.g. `=v17=` → Jan Novák). The **code character** (e.g. `/v17/`) is set there too.
+- **Template (.XMP):** *Edit caption → Save as PM template* creates `export/<caption>.XMP` (load it in PM via *Metadata Template → Load*). *Load caption from PM* takes over caption, keywords and fields from your template or a captioned photo.
+- **Code Replacements:** *Database → Clubs & teams → Import from PM / Export for PM* (e.g. `=v17=` → Jan Novák). Set the **code character** (e.g. `/v17/`) there too.
+  - The code text can be complete, as you write it in captions: `V31  goalkeeper Jan Novák of the Home team`. The app takes the clean name (Jan Novák) and role (goalkeeper) and remembers the whole text. Codes without a number (`VT  coach …`, `V  player without number`) are imported too. A club with the same name (even without diacritics) is joined with the one you already have.
+  - Want names in the caption exactly as in your codes? Choose the name format **as the Photo Mechanic code** (placeholder `<pm>`). The `<kod>` placeholder writes the code itself.
+  - In Database and when choosing a person in Review you can search by code – type `V12`.
+- **Names already in the photo caption:** when you write a name in the caption in Photo Mechanic (e.g. with a code), the app uses it – it assigns it to an unknown face (several people left to right) and leaves the name in the caption. A person it knows by face is not assigned to a face that doesn't resemble them.
+- **Numbers and names on jerseys:** the app reads the number even in a close-up where only the face is visible, and recognises the surname on the back of the jersey. A figure without a face (a spectator behind glass, a reflection) is no longer reported as an unknown person.
+
+### Roster from match sheet
+
+The **Roster from match sheet** item in the sidebar. Handy when a team comes to the match that you don't have in the database yet.
+
+1. **Upload a photo of the match sheet** from your phone (JPEG, HEIC) **or a PDF** (hockey, football…). The app reads both teams, numbers, names and coaches, date, competition and venue.
+2. Choose the **sport** (Ice hockey, Football, Volleyball, Para ice hockey…) – the clubs are assigned to it and the match caption expects its players. For each team set the **club in the database** (it offers a similar one you already have), the **code letter** (used if the club already has one) and the **text after the name** (*of Kladno* – in Czech the app declines the town itself).
+3. In the table you can rewrite anything, switch a row off or **⇄** swap first name and surname. Below is a preview of the codes in the form `K12⇥Jan Novák z Kladna`.
+4. Save:
+   - *Save file for Photo Mechanic* creates a `.txt` for Code Replacements (folder `export`),
+   - *Save and add to database* also fills the rosters and can **create the match caption** right away,
+   - *Cancel* discards everything without saving.
+
+The two teams of one match must have **different code letters** (otherwise the codes would overwrite each other in Photo Mechanic) – the app warns you. Different clubs from different matches may share a letter; they don't get mixed in the database.
 
 ---
 
@@ -187,25 +276,25 @@ At the top there is a summary: how many people the app knows, how many faces it 
 
 *Database → Sharing*
 
-**What is shared:** the people database – names, group, party, role, face crops, learned faces, rosters. **Not shared:** photos and their captions.
+**What is shared:** the people database – names, group, party, role, face crops, learned faces, rosters. Photos and their captions are **not** shared.
 
-**Automatically via private GitHub** (card Shared database with colleagues):
+**Automatically via private GitHub** (Shared database with colleagues card):
 
-1. The repository is pre-filled (`kvbgcvh2dt-maker/popisky-databaze`, private).
-2. **My name in sharing** – different for every colleague.
-3. **Access token** (`github_pat_…`) – you get it from the administrator. Save and *Test connection*.
+1. The repository is prefilled (`kvbgcvh2dt-maker/popisky-databaze`, private).
+2. **My name in sharing** – different for each colleague.
+3. The **access token** (`github_pat_…`) is sent to you by an administrator. Save it and click *Check connection*.
 
-The app then syncs by itself: **at start**, **every 15 minutes** it downloads colleagues' news, **within a minute of your change** it uploads it and **on close** it uploads the last changes. When the app isn't running nothing syncs – it catches up at the next start. Sync immediately by clicking **☁️** at the bottom left.
+Then the app syncs by itself: **at start**, **every 15 minutes** it downloads colleagues' news, **within a minute of your change** it uploads it and **on close** it uploads the last changes. When the app isn't running nothing syncs – it catches up at the next start. While it syncs, **⟳** spins at the bottom left; click it to sync now.
 
 Nothing is overwritten; databases complement each other. Renames, merges and deletions for everyone are done by **administrators** (chapter 11); others send proposals.
 
-**Advanced – people I don't want to share:** people on this list are not sent to colleagues (not even their renames). What colleagues received earlier stays with them.
+**Advanced – people I don't want to share:** people on this list are not sent to colleagues (nor their renames). What colleagues received earlier stays with them.
 
 **As a file:** *Export database* creates a `.zip` (e-mail, AirDrop…) – choose groups and clubs, or **All** with one click; *Choose database file…* shows a preview, then *Merge*.
 
-**Backup:** *Back up database* saves everything (faces, rosters, learning, captions, settings) to `Popisky/Zálohy`; the app also backs up once a day by itself (last 3 kept). *Restore from backup…* brings the state back – the current one is backed up first. Copy a backup to an external drive from time to time.
+**Backup:** *Back up database* saves everything (faces, rosters, learned data, captions, settings) into `Popisky/Zálohy`; the app also backs up by itself once a day (last 3 kept). *Restore from backup…* returns that state – the current one is backed up first. Copy a backup to an external drive from time to time.
 
-*How to create the access token (administrator):* GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token (direct: github.com/settings/personal-access-tokens/new). *Repository access:* only `popisky-databaze`; *Permissions → Contents:* **Read and write**.
+*How to create an access token (administrator):* GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token (directly: github.com/settings/personal-access-tokens/new). *Repository access:* only `popisky-databaze`; *Permissions → Contents:* **Read and write**.
 
 ---
 
@@ -213,38 +302,38 @@ Nothing is overwritten; databases complement each other. Renames, merges and del
 
 The **Administration** section in the sidebar (Database editing, Statistics) is hidden – only administrators see it.
 
-- **Becoming an administrator:** *Settings → My role in the shared database*. The **main administrator** verifies once with *I am the main administrator – verify with key (.pem)* and the file `Popisky-soukromy-klic.pem` (the key is never stored or sent). A **colleague** clicks *Request administrator role* (sharing must be set up). Administrators see the request in *Database editing*; once any administrator approves it, the colleague's app offers a **restart** within a minute and the Administration section appears.
-- A colleague **needs no extra key** – the same sharing access token as everyone else is enough. The app creates the administrator's signing key itself and stores it in the Keychain.
-- **Removal:** in *Database editing → Administrators* any administrator can remove a deputy (*Remove*); the main administrator cannot be removed. Their further fixes are then rejected; earlier ones can be undone in *History of fixes*. If sharing were misused, create a new access token on GitHub and give it only to trusted colleagues.
+- **How to become an administrator:** *Settings → My role in the shared database*. The **main administrator** verifies once with *I am the main administrator – verify with key (.pem)* and the file `Popisky-soukromy-klic.pem` (the key is neither stored nor sent anywhere). A **colleague** clicks *Request administrator role* (sharing must be set up). The request appears to administrators in *Database editing*; once any administrator approves it, the colleague's app offers a **restart** within a minute and the Administration section appears.
+- A colleague **needs no other key** – the same sharing access token as everyone else is enough. The app creates the administrator signing key itself and stores it in the Keychain.
+- **Removing:** in *Database editing → Administrators* any administrator can remove a deputy (*Remove*); the main administrator cannot be removed. Their further fixes are then rejected by everyone; earlier ones can be reverted in *Fix history*. In case of misuse of sharing, create a new access token on GitHub and send it only to trusted colleagues.
 - **Administrators' fixes** (rename, merge two people, delete a person or one face) are **applied for everyone**. Others send **proposals to approve**.
-- **Possible duplicates:** the same person written differently; for people with photos the faces are compared too.
-- **History of fixes:** who, what and when; an administrator can undo a fix.
-- **Statistics:** at the top the current state – people in the shared and your database, sharing colleagues (and who is on an older version), photos to review, size on GitHub, last sync. Below usage per week / month / total, a chart of captioned photos, the shared database by group and a colleagues table. The last known state appears immediately; fresh data from GitHub load by themselves. Only numbers and database names are counted.
-- **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos and whether the person is in your database too; with search and group filter.
+- **Possible duplicates:** the same person written differently (“Andrej Babis” / “Babiš Andrej”); for people with photos the app also compares faces.
+- **Fix history:** who, what and when; an administrator can revert a fix.
+- **Statistics:** at the top the current state – people in the shared and your database, sharing colleagues (and who is on an older version), photos to review, size on GitHub, last sync. Below usage per week / month / total, a chart of captioned photos, the shared database by group and a colleagues table. The last known state appears immediately; fresh data from GitHub load by themselves. Only numbers and names of people from the database are counted – no photos or captions.
+- **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos they added and whether the person is also in your database; with search and a group filter.
 
-Every fix is **digitally signed** with the administrator's key – a colleague without rights cannot forge it, even with access to GitHub.
+Every fix is **digitally signed** with the administrator key – a colleague without rights cannot forge it, even with access to GitHub.
 
 ---
 
 <!-- jen-spravci -->
-### Managing from your phone (iPhone)
+### Administration from a phone (iPhone)
 
-You can review the shared database and fix it from your iPhone, without the App Store.
+You can see the shared database and make fixes from an iPhone too, without the App Store.
 
-1. *Database editing → Manage from your phone → Link phone* shows a QR code.
-2. On the iPhone point the Camera at it, open the link in Safari and tap *Share → Add to Home Screen*.
-3. The phone shows **Overview**, **People** (search, details), **Review** (different spellings, similar or swapped names, letter case, different parties and roles between colleagues, missing roles) and **Corrections**.
+1. *Database editing → Administration from a phone → Link phone* shows a QR code.
+2. On the iPhone point the Camera at it, open the link in Safari and choose *Share → Add to Home Screen*.
+3. On the phone you have **Overview** (people, photographers, groups), **People** (search, detail), **Checks** (different spellings, similar and swapped names, upper/lower case, different parties and roles among colleagues, missing roles) and **Fixes**.
 
-Corrections from the phone (rename, merge, delete, group, party and roles) are sent as proposals. **Popisky on your Mac signs and distributes them at the next sync** – the administrator key never goes to the phone. *Unlink phone* revokes the link if you lose the phone.
+Fixes from the phone (rename, merge, delete, group, party and roles) are sent as a proposal. **Popisky on your Mac signs and distributes them at the next sync** – the administrator key never goes to the phone. So fixes are applied once Popisky runs on your Mac (it syncs every 15 minutes). If you lose the phone, use *Unlink phone*: the existing link stops working.
 
-*Once*, the owner of the `popisky` repository must enable GitHub Pages: *Settings → Pages → Deploy from a branch → main / docs → Save*.
+*Once at the beginning* the owner of the `popisky` repository on GitHub must turn on Pages: *Settings → Pages → Build and deployment → Deploy from a branch → main / docs → Save*.
 
 <!-- /jen-spravci -->
 ---
 
 ### When something doesn't work – diagnostics
 
-*Settings → Diagnostics for support → Create diagnostics* creates one `Popisky-diagnostika-….zip` file (shown in Finder) – send it to the developer. It contains the app and macOS versions, settings, captions, rosters, the error log and the last run; no access keys or tokens. You can also attach photos that ended with an error or without a found face (max. 10, downscaled).
+*Settings → Diagnostics for support → Create diagnostics* creates one file `Popisky-diagnostika-….zip` (shown in Finder) – send it to the developer. It contains the app and macOS version, settings, captions, rosters, an error log with full traces and the last run; access keys and tokens are not included. Tick the box to attach photos that ended with an error or without a detected face (up to 10, downsized) with an analysis of what the app saw. When an ERROR appears during processing, the *Something wrong? Create diagnostics* button is right below the results. Add a specific problem photo in Review with **🩺 Add to diagnostics** (top right) – it is attached first. Without marking, photos with errors and photos to review are attached (up to 12).
 
 ---
 
@@ -252,43 +341,43 @@ Corrections from the phone (rename, merge, delete, group, party and roles) are s
 
 *Settings → Updates*
 
-- The app checks for new versions (every few hours, also while the app is running) and prepares them; they are applied at the next start, or right away with *Restart and finish*.
-- Every update is **digitally signed** and checksum-verified, downloaded only over https.
-- **Skipped versions are fine** – every update contains the whole program. After the start you see **what's new** in all skipped versions (history: *Settings → Guide → What's new*).
-- If a new version fails to start, the launcher restores the previous one. Your data are never changed by updates.
-- *Recognition models:* switching the face model – the app recalculates everything and you can switch back.
-- **New models:** when a better recognition model comes out, it ships with an update (signed like the program). The app downloads it for everyone, recalculates learned faces from the stored crops and you'll see it in *What's new*. Nothing to do.
+- The app watches for new versions (every few hours, even while running) and prepares them; they are applied at the next start, or right away with *Restart and finish*.
+- Every update is **digitally signed** and verified by checksum, downloaded over https only.
+- **Skipped versions are fine** – every update contains the whole program. After start you see **what's new** in all skipped versions (history: *Settings → Guide → What's new*).
+- If a new version doesn't start, the launcher returns the previous one. Your data are never changed by an update.
+- *Recognition models:* changing the face model – the app recalculates everything and you can go back to the old model.
+- **New models:** when a better recognition model comes out, it ships with an update (signed like the program). The app downloads it for everyone, recalculates learned faces from stored crops and tells you in the *What's new* window. You don't need to do anything.
 
 ---
 
 ## 13. Settings
 
 - **My details:** author, copyright and source (newsroom or agency) – added to every photo unless the caption says otherwise. **My default caption** from .XMP.
-- **Write into photos**, **language**, **guide**, **what's new**, **Restart the app**, **Default settings**.
-- **Disk space:** what takes how much and *Free up space* (deletes the previous app version, tool docs and old logs – never photos, the database or backups). The app also cleans up after every update. Most of the size is Python with libraries (~150 MB) and recognition models (~40 MB) – that's normal.
+- **Writing into photos**, **language**, **guide**, **what's new**, **Restart the app**, **Default settings**.
+- **Disk space:** what takes how much and *Free up space* (deletes the previous program version, tool documentation and old logs – never photos, database or backups). The app also tidies up after each update. Most of the size is Python with libraries (~150 MB) and recognition models (~40 MB) – that's fine.
 - **My role in the shared database** (administrator request).
 - Advanced in `nastaveni.txt`: recognition sensitivity (`JISTA_SHODA`, `MOZNA_SHODA`), how long to keep records (`ZAZNAMY_DNU`) and more.
 
 ---
 
-## 14. Privacy and security
+## 14. Data protection and security
 
-**Your data:** face embeddings are biometric data. They are in the `databaze/` folder (accessible only to your macOS account) and – if you turn on sharing – in your colleagues' private repository. Delete a person in the app; an administrator deletes them for everyone.
+**Your data:** face prints are biometric data. They are in the `databaze/` folder (accessible only to your account on the Mac) and – if you turn on sharing – in the colleagues' private repository. Delete a person in the app; an administrator deletes them for everyone.
 
-**The app:**
+**The program:**
 
-- The window talks to the program only inside your Mac (127.0.0.1) and websites in a browser cannot reach it: a random secret key for every start, checks of address and origin, a strict page security policy. All interfaces are tested with malicious data.
-- Updates and administrators' fixes are digitally signed; everything from the network goes over https with a verified certificate.
-- Packages (database, backups, updates) are checked against dangerous paths, “zip bombs” and huge files. Only real JPEGs are processed (no links to other files).
-- The sharing token and the administrator's signing key are kept in the **macOS Keychain**.
-- The app never deletes photos by itself and never opens programs or scripts.
+- The window talks to the program only inside the Mac (127.0.0.1) and web pages in a browser can't reach it: a random secret key for each start, checks of address and request origin, a strict page security policy. All interfaces are tested with malicious data.
+- Updates and administrators' fixes are digitally signed; everything from the network only over https with a verified certificate.
+- Packages (database, backups, updates) are checked against dangerous paths, “zip bombs” and huge files. Only real JPEGs are processed (not links to other files).
+- The sharing access token and the administrator signing key are in the **macOS Keychain**.
+- The program never deletes photos by itself and never opens programs or scripts.
 
-**What you should take care of:** never publish the private key `Popisky-soukromy-klic.pem` or the GitHub access token; give the token only to colleagues you trust, and if it leaks, delete it on GitHub and create a new one. The app is not signed with Apple (that requires a paid Apple Developer account), so the installation unblocks it – take the installer only from the administrator.
+**What you should watch:** never publish the private key `Popisky-soukromy-klic.pem` or the GitHub access token; send the token only to colleagues you trust, and if it leaks, delete it on GitHub and create a new one. The app is not signed with Apple (that requires a paid Apple Developer account), so the installation unblocks it – take the installer only from your administrator.
 
 ---
 
 ## 15. When something doesn't work
 
 - Write to **info@lukaskabon.cz** (in the app *Settings → About → Write e-mail*).
-- Attach `.aktualizace/aplikace.log` and `.aktualizace/spoustec.log` from the Popisky folder (show hidden files in Finder with ⌘⇧.).
+- Attach the files `.aktualizace/aplikace.log` and `.aktualizace/spoustec.log` from the Popisky folder (show hidden files in Finder with ⌘⇧.).
 - *Settings → App → Restart the app* often helps.

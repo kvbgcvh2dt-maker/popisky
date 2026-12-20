@@ -67,7 +67,7 @@ def test_vsechny_stranky_ve_vsech_jazycich(stranka, jazyk, nadpis):
 def test_akce_klub_a_osoba_pres_okno(stranka):
     pg = stranka
     pg.click("nav a[data-p=db]"); pg.click("#dbTabs a[data-tab=kluby]")
-    pg.click("text=+ Nový klub"); pg.fill("#dlgIn", "HC Vítkovice Ridera"); pg.click("#dlg .btn.pri")
+    pg.click("text=+ Nový klub / tým"); pg.fill("#nkNazev", "HC Vítkovice Ridera"); pg.click("#dlg .btn.pri")
     pg.wait_for_selector("#dbKluby tr[data-k='HC Vítkovice Ridera']")
     # nová osoba s fotkou
     pg.click("#dbTabs a[data-tab=osoby]"); pg.click("text=+ Přidat osobu")

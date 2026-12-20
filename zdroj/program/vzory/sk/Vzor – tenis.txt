@@ -1,0 +1,24 @@
+# Vzorový popis – uprav text a údaje. Autor, copyright a zdroj sa doplnia z Nastavenia → Moje údaje.
+VERZE_AKCE: 2
+POPISEK:
+Tenisový turnaj, %DATUM%, %MESTO%. [[Na snímke %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (zľava)
+SPOJKA: a
+SKUPINY: Tenis
+TYMY:
+
+KLICOVA_SLOVA: tenis
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: sk
+CISLA_DRESU: ne

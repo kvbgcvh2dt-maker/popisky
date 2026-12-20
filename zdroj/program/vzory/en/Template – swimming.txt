@@ -1,0 +1,24 @@
+# Template caption – edit the text and fields. Author, copyright and source come from Settings → My details.
+VERZE_AKCE: 2
+POPISEK:
+Swimming competition, %DATUM%, %MESTO%. [[Pictured: %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (from left)
+SPOJKA: and
+SKUPINY: Plavání
+TYMY:
+
+KLICOVA_SLOVA: swimming
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: en
+CISLA_DRESU: ne

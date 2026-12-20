@@ -65,6 +65,7 @@ VYCHOZI = {
     "VZHLED": "auto",           # auto / svetly / tmavy
     "SPRAVCE_OZNAMENO": "",
     "SKUPINY_ZALOZENY": "",
+    "SPORTY_PRIDANE": "",       # sporty z verze 1.8.15 (Tenis, Atletika, …) už byly založeny
     "MOJE_DOTAZ": "",           # aplikace se už zeptala na Moje údaje (průvodce nebo jednorázové okno po aktualizaci)     # standardní skupiny (Politici, Hokej, Fotbal, Reportáž) už byly založeny     # uživatel už viděl oznámení, že se stal správcem
     "ZNACKY": "<>",             # jak se v okně píšou značky: <JMENA>, %JMENA% nebo #JMENA# (program rozumí všem)       # verze, jejíž novinky už uživatel viděl
     "MOJE_AUTOR": "",           # moje údaje – doplní se do akcí, kde nejsou vyplněné

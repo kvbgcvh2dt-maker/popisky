@@ -124,6 +124,12 @@ def skupina_akce(nazev, db=None):
     db = db or Databaze()
     from collections import Counter
     kluby = {k for k, _ in a.tymy}
+    from . import sporty as SP
+    mapa = SP.nacti_kluby()
+    c = Counter(SP.sport_klubu(k, mapa=mapa)[0] for k in kluby)       # nastavený sport klubů má přednost
+    c.pop("", None)
+    if c:
+        return c.most_common(1)[0][0]
     c = Counter(o.skupina for o in db.osoby.values() if o.skupina and o.klub in kluby)
     if c:
         return c.most_common(1)[0][0]

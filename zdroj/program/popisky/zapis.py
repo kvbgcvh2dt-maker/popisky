@@ -596,7 +596,7 @@ def navrh(slova):
 
 
 # ------------------------------------------------------------------ 4) uložení
-def uloz(tymy, s_funkci=True, nahrat=False, akce=None):
+def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
     """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
     Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu."""
     from . import nastaveni as N
@@ -627,6 +627,14 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None):
     if nahrat:
         from .kody import import_kodu
         vysledek["import"] = import_kodu("\n".join(radky_db), cil.name)
+        sport = " ".join(str(sport or "").split())[:80]
+        if sport:                                  # kluby ze zápisu patří k vybranému sportu (jen když ho ještě nemají)
+            from . import sporty as SP
+            from .sprava import nastav_sport_klubu, _najdi_klub
+            for k in kluby:
+                kk = _najdi_klub(k)
+                if kk and not (SP.sport_klubu(kk)[0]):
+                    nastav_sport_klubu(kk, sport)
     if akce and akce.get("vytvorit"):
         nazev = _bezpecny_nazev(" ".join(str(akce.get("nazev") or " - ".join(kluby)).split()))[:100]
         tymy_db = []
@@ -637,6 +645,8 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None):
         a = N.Akce(nazev=nazev, popisek=str(akce.get("popisek") or "%JMENA%"), format_jmena=str(akce.get("format") or "{pm}"),
                    tymy=tymy_db, mesto=" ".join(str(akce.get("mesto") or "").split())[:80],
                    klicova_slova=[x for x in kluby])
+        if sport:
+            a.skupiny = [sport]
         N.uloz_akci(a, N.AKCE / f"{nazev}.txt")
         vysledek["akce"] = nazev
     return vysledek

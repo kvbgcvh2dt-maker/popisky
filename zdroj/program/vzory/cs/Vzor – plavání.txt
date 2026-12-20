@@ -1,0 +1,24 @@
+# Vzorový popisek – uprav text a údaje. Autor, copyright a zdroj se doplní z Nastavení → Moje údaje.
+VERZE_AKCE: 2
+POPISEK:
+Plavecké závody, %DATUM%, %MESTO%. [[Na snímku %JMENA%.]]
+
+FORMAT_JMENA: {jmeno} ({klub})
+ZLEVA: (zleva)
+SPOJKA: a
+SKUPINY: Plavání
+TYMY:
+
+KLICOVA_SLOVA: plavání
+PREPSAT_POPISEK: ano
+
+MESTO: 
+KRAJ: 
+ZEME: 
+ZDROJ: 
+AUTOR: 
+COPYRIGHT: 
+NALEHAVOST: 5
+INSTRUKCE: 
+JAZYK: cs
+CISLA_DRESU: ne
