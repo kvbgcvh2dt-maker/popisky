@@ -80,7 +80,7 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
                 znam[d["id"]] = {k: (_txt(d.get(k)) if k != "cislo" else str(d.get("cislo") or ""))
                                  for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
                 n += 1
-                hlaseni(_("🔁 Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
+                hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
                           a=d.get("z") or "—", b=d.get("do") or "—"))
         if len(znam) > 3000:                             # starší než tisíce posledních už nejsou potřeba
             for k in sorted(znam, key=lambda x: znam[x]["kdy"])[:len(znam) - 3000]:

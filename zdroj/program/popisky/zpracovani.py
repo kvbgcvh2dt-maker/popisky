@@ -250,11 +250,11 @@ class Popisovac:
         for nazev, barva in akce.tymy:
             klub = self.db.najdi_klub(nazev)
             if not klub:
-                hlaseni(_("⚠️ Chybí soupiska pro tým „{t}“ (databaze/soupisky/{t}.csv)", t=nazev))
+                hlaseni(_("Chybí soupiska pro tým „{t}“ (databaze/soupisky/{t}.csv)", t=nazev))
                 continue
             rgb = dresy.barva_na_rgb(barva)
             if barva and rgb is None:
-                hlaseni(_("⚠️ Neznám barvu „{b}“ – zadej např. bílá, červená nebo #RRGGBB", b=barva))
+                hlaseni(_("Neznám barvu „{b}“ – zadej např. bílá, červená nebo #RRGGBB", b=barva))
             self.tymy.append((klub, rgb))
         # barvy dresů naučené z fotek této akce (doplní / opraví zadané barvy)
         self._barvy_soubor = MEZIPAMET / f"barvy-{''.join(c for c in akce.nazev if c.isalnum() or c in ' -_')[:80]}.json"
@@ -265,7 +265,7 @@ class Popisovac:
             self.vzorky_barev = {}
         self._barvy_hlaseny = set()
         if akce.cisla_dresu and not dresy.DOSTUPNE:
-            hlaseni(_("⚠️ {c} Rozpoznávám jen tváře.", c=dresy.CHYBA))
+            hlaseni(_("{c} Rozpoznávám jen tváře.", c=dresy.CHYBA))
 
         # kandidáti na rozpoznání tváří
         vse = any(normalizuj(s) in ("vše", "vse", "všechny", "vsechny", "*") for s in akce.skupiny)
@@ -342,10 +342,10 @@ class Popisovac:
             return
         self._barvy_hlaseny.add(klub)
         if zadana is None:
-            self.hlaseni(_("🎨 {k}: barvu dresu jsem poznal z fotek – {b} ({h}).", k=klub,
+            self.hlaseni(_("{k}: barvu dresu jsem poznal z fotek – {b} ({h}).", k=klub,
                            b=dresy.nejblizsi_nazev(rgb), h=dresy.rgb_na_hex(rgb)))
         else:
-            self.hlaseni(_("🎨 {k}: hráči mají na fotkách jinou barvu, než je zadaná – používám {b} ({h}).", k=klub,
+            self.hlaseni(_("{k}: hráči mají na fotkách jinou barvu, než je zadaná – používám {b} ({h}).", k=klub,
                            b=dresy.nejblizsi_nazev(rgb), h=dresy.rgb_na_hex(rgb)))
 
     def uc_barvu(self, klub, rgb):

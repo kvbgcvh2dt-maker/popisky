@@ -174,7 +174,7 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
             p.zavri()
         n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
         if dresy.STAV["selhani"]:
-            u.hlas(_("⚠️ Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).",
+            u.hlas(_("Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).",
                      e=dresy.STAV["chyba"]))
         if nanecisto:
             u.hlas(_("Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.", n=u.hotovo, k=n_k))
@@ -183,7 +183,7 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         else:
             u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.", n=u.hotovo, k=n_k, a=akce.nazev))
     except Exception as e:
-        u.hlas(_("❌ Chyba: {e}", e=e))
+        u.hlas(_("Chyba: {e}", e=e))
         DG.zapis_vyjimku("zpracování", e)
         traceback.print_exc()
     finally:
@@ -246,14 +246,14 @@ def _sdileni_beh(vynutit=False, auto=False):
             SYNC.chyba = S.nacti_stav().get("chyba", "")
     except S.ChybaSynchronizace as e:
         SYNC.chyba = str(e)
-        SYNC.hlas("❌ " + str(e))
+        SYNC.hlas("" + str(e))
         st = S.nacti_stav()
         st["chyba"] = str(e)
         S._uloz_stav(st)
     except Exception as e:
         traceback.print_exc()
         SYNC.chyba = str(e)
-        SYNC.hlas("❌ " + str(e))
+        SYNC.hlas("" + str(e))
     finally:
         SYNC.bezi = False
 
@@ -312,18 +312,18 @@ def _aktualizovat():
         u.hlas(_("Hledám aktualizace…"))
         s = A.nainstaluj_vse(hlaseni=u.hlas)
         if s.get("chyba"):
-            u.hlas(_("❌ Chyba: {e}", e=s["chyba"]))
+            u.hlas(_("Chyba: {e}", e=s["chyba"]))
         souhrn = s.get("posledni_instalace") or {}
         for m in souhrn.get("modely", []):
             u.hlas(_("Nainstalován model {m}.", m=m))
         if souhrn.get("aplikace"):
             u.hlas(_("Nová verze {v} je připravená – nasadí se při příštím spuštění.", v=souhrn["aplikace"]))
         for ch in souhrn.get("chyby", []):
-            u.hlas(_("❌ Chyba: {e}", e=ch))
+            u.hlas(_("Chyba: {e}", e=ch))
         if not s.get("chyba") and not souhrn.get("modely") and not souhrn.get("aplikace") and not souhrn.get("chyby"):
             u.hlas(_("Vše je aktuální."))
     except Exception as e:
-        u.hlas(_("❌ Chyba: {e}", e=e))
+        u.hlas(_("Chyba: {e}", e=e))
         traceback.print_exc()
     finally:
         u.bezi = False
@@ -339,7 +339,7 @@ def _prepni_model(typ, mid):
             from .zpracovani import preindexuj
             preindexuj(hlaseni=u.hlas)
     except Exception as e:
-        u.hlas(_("❌ Chyba: {e}", e=e))
+        u.hlas(_("Chyba: {e}", e=e))
         traceback.print_exc()
     finally:
         u.bezi = False
@@ -406,6 +406,16 @@ def _sprava_sdileni(d):
             if not navrh:
                 raise SP.ChybaSpravcu(_("Návrh nenalezen."))
             O.schval_navrh(navrh) if akce == "schvalit_navrh" else O.zamitni_navrh(navrh["id"])
+        elif akce in ("hlaseni_stahnout", "hlaseni_vyrizeno"):
+            if not SP.jsem_spravce():
+                raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+            from . import hlaseni as HL
+            if akce == "hlaseni_stahnout":
+                cil = HL.stahnout(str(d.get("id", "")))
+                if sys.platform == "darwin":
+                    subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
+            else:
+                HL.vyrizeno(str(d.get("id", "")))
         elif akce == "prestupy_videno":
             from . import prestupy as PR
             PR.beru_na_vedomi()
@@ -471,7 +481,7 @@ def _k_vyrizeni():
         from .synchronizace import nacti_stav
         st = nacti_stav()
         from . import prestupy as PR
-        return len(st.get("navrhy", {})) + len(st.get("zadosti", {})) + PR.nove_pocet()
+        return len(st.get("navrhy", {})) + len(st.get("zadosti", {})) + PR.nove_pocet() + len(st.get("hlaseni", {}))
     except Exception:
         return 0
 
@@ -567,7 +577,7 @@ def _uceni():
     try:
         naucit(hlaseni=ULOHA.hlas)
     except Exception as e:
-        ULOHA.hlas(_("❌ Chyba: {e}", e=e))
+        ULOHA.hlas(_("Chyba: {e}", e=e))
         traceback.print_exc()
     finally:
         ULOHA.bezi = False
@@ -1490,6 +1500,19 @@ class Handler(BaseHTTPRequestHandler):
                 if sys.platform == "darwin" and d.get("ukazat", True):
                     subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
                 self._json({"soubor": str(cil), "nazev": cil.name, "velikost": cil.stat().st_size})
+            elif u.path == "/api/hlaseni":
+                from . import hlaseni as HL
+                from . import diagnostika as DG
+                with ULOHA.zamek:
+                    vys, log, slozka = list(ULOHA.vysledky), list(ULOHA.log), ULOHA.vstup
+                try:
+                    r = HL.odeslat(str(d.get("popis", "")), vys, log, slozka, s_fotkami=bool(d.get("fotky", True)))
+                except Exception as e:  # noqa: BLE001
+                    DG.zapis_vyjimku("hlášení problému", e)
+                    return self._json({"chyba": str(e)}, 500)
+                if not r["odeslano"] and sys.platform == "darwin" and d.get("ukazat", True):
+                    subprocess.Popen(["/usr/bin/open", "-R", r["soubor"]])
+                self._json(r)
             elif u.path == "/api/diag_fotka":
                 from . import diagnostika as DG
                 zp = N.ZAZNAMY / f"{re.sub(r'[^0-9a-f]', '', str(d.get('id', '')))}.json"

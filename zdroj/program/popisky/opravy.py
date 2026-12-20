@@ -230,7 +230,7 @@ def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
         if o["typ"] != "zrusit":
             proved(o)
         znama[o["id"]] = o
-        hlaseni(_("🛠 Oprava od {k}: {p}", k=o.get("kdo", "?"), p=popis(o)))
+        hlaseni(_("Oprava od {k}: {p}", k=o.get("kdo", "?"), p=popis(o)))
     s["opravy_neplatne"] = sorted(spatne)[-500:]
     _uloz(s)
     return len(nove)
@@ -339,7 +339,16 @@ def prehled():
                       "podepsal": klice.get(o.get("klic"), "?")} for o in opravy[:300]],
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
         **_prestupy(),
+        "hlaseni": _hlaseni(),
     }
+
+
+def _hlaseni():
+    try:
+        from . import hlaseni as HL
+        return HL.seznam()
+    except Exception:
+        return []
 
 
 def _prestupy():

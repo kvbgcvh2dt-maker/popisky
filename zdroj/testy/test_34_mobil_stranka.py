@@ -107,7 +107,7 @@ def test_mobil_najde_chybu_a_oprava_dojde_ke_vsem(svet, web):
     # Mac správce: při synchronizaci návrhy z mobilu sám podepíše, provede a rozešle
     hlaseni = []
     Y.synchronizovat(hlaseni.append, vynutit=True)
-    assert sum("📱" in h for h in hlaseni) == 2
+    assert sum("Oprava z mobilu" in h for h in hlaseni) == 2
     assert "Andrej Babiš" in _lide() and "Andrej Babis" not in _lide()
     assert not any(k.startswith("navrhy/") for k in g.soubory())
     _prepni("lukas", "petr")

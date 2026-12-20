@@ -237,14 +237,14 @@ function kOsoby(){$("#titulek").textContent="Osoby";
   document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{SKUP=b.dataset.s;kOsoby()});
   document.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)))}
 function radekOsoby(o){const f=o.popisy[JAZYK_F][0]||Object.values(o.popisy).flat()[0]||"";
-  return `<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} 📷</span></div>`}
+  return `<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} </span></div>`}
 
 function kKontrola(){$("#titulek").textContent="Kontrola";
   const skup=[["zapis","Různý zápis jména"],["podobna","Podobná nebo prohozená jména"],["velikost","Velká a malá písmena"],["udaje","Kolegové mají různé údaje"],["strana","Strana napsaná různě"],["jedno","Jen jedno slovo ve jméně"]];
   const bez=OSOBY.filter(o=>!o.popisy[JAZYK_F].length&&o.skupiny[0]!=="Hokej"&&o.skupiny[0]!=="Fotbal");
   $("#obsah").innerHTML=(ISSUES.length?skup.map(([d,n])=>{const v=ISSUES.map((x,i)=>({...x,i})).filter(x=>x.druh===d); if(!v.length)return "";
       return `<div class="card"><h3>${n} · ${v.length}</h3>${v.slice(0,150).map(x=>`<div class="radek" data-i="${x.i}"><div class="t">${esc(x.txt)}</div><span class="mut">›</span></div>`).join("")}</div>`}).join("")
-     :`<div class="card prazdne">✅ Nenašel jsem nic podezřelého.</div>`)
+     :`<div class="card prazdne">Nenašel jsem nic podezřelého.</div>`)
    +`<div class="card"><h3>Chybí funkce</h3><select id="jf">${Object.entries(JAZYKY).map(([k,v])=>`<option value="${k}"${k===JAZYK_F?" selected":""}>${v}</option>`).join("")}</select>
      <p class="mut malo">${bez.length} osob bez funkce v tomto jazyce (bez hokejistů a fotbalistů).</p>${bez.slice(0,100).map(o=>radekOsoby(o)).join("")}</div>`;
   document.querySelectorAll("[data-i]").forEach(r=>r.onclick=()=>oprav(ISSUES[+r.dataset.i]));
@@ -320,7 +320,7 @@ function oprav(x){
       <label>nebo napiš správně</label><input id="vJ" placeholder="${esc(x.o.jmena[0])}"><div class="tlac"><button id="vZ">Zrušit</button><button class="pri" id="vOk">Opravit u všech</button></div>`);
     $("#vZ").onclick=zavri; $("#vOk").onclick=e=>{const na=($("#vJ").value.replace(/\s+/g," ").trim())||x.o.jmena[+document.querySelector("input[name=v]:checked").value];
       provedNavrh(vsechnaJmena(x.o).filter(j=>j!==na).map(j=>["prejmenovat",{z:j,na}]),`sjednocení zápisu ${na}`,e.target)};return}
-  if(x.druh==="podobna"){otevri(`<h2>Je to stejný člověk?</h2><div class="card" style="padding:4px 14px">${x.osoby.map(o=>`<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],o.popisy.cs[0]].filter(Boolean).join(" · "))} · ${o.fotek} 📷</small></div><span class="mut">›</span></div>`).join("")}</div>
+  if(x.druh==="podobna"){otevri(`<h2>Je to stejný člověk?</h2><div class="card" style="padding:4px 14px">${x.osoby.map(o=>`<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],o.popisy.cs[0]].filter(Boolean).join(" · "))} · ${o.fotek} </small></div><span class="mut">›</span></div>`).join("")}</div>
       <p class="mut malo">Když ano, sluč je – vyber, které jméno je správné.</p><div class="vyber">${x.osoby.map((o,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(o.jmeno)}</label>`).join("")}</div>
       <div class="tlac"><button id="vZ">Jsou to různí lidé</button><button class="pri" id="vOk">Sloučit u všech</button></div>`);
     document.querySelectorAll("#sheet [data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));

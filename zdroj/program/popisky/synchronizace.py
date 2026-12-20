@@ -374,9 +374,9 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                         st.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
                         _uloz_stav(st)
                     if SP.prijmi(vzdaleny, i_stejnou=True):
-                        hlaseni(_("⚠️ Seznam správců mezitím změnil jiný správce – svou změnu zopakuj."))
+                        hlaseni(_("Seznam správců mezitím změnil jiný správce – svou změnu zopakuj."))
             elif SP.prijmi(vzdaleny):
-                hlaseni(_("🔑 Seznam správců aktualizován."))
+                hlaseni(_("Seznam správců aktualizován."))
         except Exception:
             pass
     with STAV_ZAMEK:
@@ -427,7 +427,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                             st = nacti_stav()
                             st["mobil_vyrizene"] = (st.get("mobil_vyrizene", []) + [z_mobilu["id"]])[-500:]
                             _uloz_stav(st)
-                        hlaseni(_("📱 Oprava z mobilu provedena: {p}", p=O.popis(o)))
+                        hlaseni(_("Oprava z mobilu provedena: {p}", p=O.popis(o)))
                     else:
                         O.do_fronty(f"navrhy/{z_mobilu['id']}.json", None)   # zopakovaný starý návrh jen uklidit
                     continue
@@ -440,6 +440,11 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                                                          "kdy": str(d.get("kdy", ""))[:20]}
         except Exception:
             continue
+    try:
+        from . import hlaseni as HL                   # hlášení problémů od kolegů (pro správce)
+        HL.prijmi(soubory, maly_json)
+    except Exception:
+        pass
     with STAV_ZAMEK:
         s = nacti_stav()
         s["navrhy"] = navrhy
@@ -462,7 +467,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                 if s.get("k_odeslani", {}).get(k, "×") == fronta.get(k, "×"):
                     s["k_odeslani"].pop(k, None)
             _uloz_stav(s)
-        hlaseni(_("⬆️ Odesláno oprav a návrhů: {n}", n=len(obsah)))
+        hlaseni(_("Odesláno oprav a návrhů: {n}", n=len(obsah)))
 
 
 def _synchronizovat(hlaseni, vynutit):
@@ -477,7 +482,7 @@ def _synchronizovat(hlaseni, vynutit):
     with STAV_ZAMEK:
         stav = nacti_stav()
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy"):
+            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
@@ -508,16 +513,16 @@ def _synchronizovat(hlaseni, vynutit):
             if not isinstance(info, dict) or not isinstance(info.get("casti"), list):
                 raise ValueError
         except Exception:
-            hlaseni(_("⚠️ {c}: poškozený záznam – přeskočeno.", c=clen))
+            hlaseni(_("{c}: poškozený záznam – přeskočeno.", c=clen))
             continue
         if not vynutit and stazeno.get(clen) == info.get("otisk"):
             continue
         casti = info.get("casti") or []
         if (not casti or len(casti) > MAX_CASTI or not all(isinstance(c, dict) for c in casti)
                 or sum(int(c.get("velikost", 0) or 0) for c in casti) > MAX_CASTI * CAST):
-            hlaseni(_("⚠️ {c}: poškozený záznam – přeskočeno.", c=clen))
+            hlaseni(_("{c}: poškozený záznam – přeskočeno.", c=clen))
             continue
-        hlaseni(_("⬇️ Stahuji databázi od: {c}", c=clen))
+        hlaseni(_("Stahuji databázi od: {c}", c=clen))
         with tempfile.TemporaryDirectory() as tmpd:
             zipcesta = Path(tmpd) / "db.zip"
             ok = True
@@ -534,7 +539,7 @@ def _synchronizovat(hlaseni, vynutit):
                         break
                     f.write(data)
             if not ok:
-                hlaseni(_("⚠️ {c}: neúplná data (kolega možná právě nahrává) – zkusím příště.", c=clen))
+                hlaseni(_("{c}: neúplná data (kolega možná právě nahrává) – zkusím příště.", c=clen))
                 continue
             pred = _soubory_db()
             try:
@@ -542,7 +547,7 @@ def _synchronizovat(hlaseni, vynutit):
                 prevod, zahodit_tvar = filtr()
                 r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
             except ChybaSdileni as ex:
-                hlaseni(f"⚠️ {clen}: {ex}")
+                hlaseni(f"{clen}: {ex}")
                 continue
             cizi |= _soubory_db() - pred
         stazeno[clen] = info.get("otisk")
@@ -550,7 +555,7 @@ def _synchronizovat(hlaseni, vynutit):
         souhrn["nove_osoby"] += len(r["nove_osoby"])
         souhrn["nove_fotky"] += r["nove_fotky"]
         souhrn["rozdily"] += r["rozdily"]
-        hlaseni(_("✅ {c}: nových osob {o}, nových fotek {f}.", c=clen, o=len(r["nove_osoby"]), f=r["nove_fotky"]))
+        hlaseni(_("{c}: nových osob {o}, nových fotek {f}.", c=clen, o=len(r["nove_osoby"]), f=r["nove_fotky"]))
     if souhrn["stazeno_od"]:
         from . import opravy as O
         O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
@@ -583,12 +588,12 @@ def _synchronizovat(hlaseni, vynutit):
             casti = [data[i:i + CAST] for i in range(0, len(data), CAST)]
             if len(casti) > MAX_CASTI:
                 raise ChybaSynchronizace(_("Databáze je na sdílení příliš velká."))
-            hlaseni(_("⬆️ Nahrávám svou databázi ({m} MB)…", m=round(len(data) / 1e6, 1)))
+            hlaseni(_("Nahrávám svou databázi ({m} MB)…", m=round(len(data) / 1e6, 1)))
             _nahraj(repo, vetev, nas["jmeno"], casti, otisk, pocty)
             stav["nahrany_otisk"] = otisk
             stav["info_format"] = INFO_FORMAT
             souhrn["nahrano"] = True
-            hlaseni(_("✅ Nahráno: osob {o}, fotek {f}.", o=pocty["osob"], f=pocty["fotek"]))
+            hlaseni(_("Nahráno: osob {o}, fotek {f}.", o=pocty["osob"], f=pocty["fotek"]))
     stav["posledni"] = time.time()
     stav["chyba"] = ""
     _uloz_sync_cast(stav)

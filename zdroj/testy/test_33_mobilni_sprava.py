@@ -66,7 +66,7 @@ def test_mobil_navrh_se_sam_podepise_a_rozesle(svet):
     _do_repa(g, "navrhy/m2.json", _navrh_z_mobilu(par, "m2", "upravit", {"jmeno": "Joe Biden", "zmeny": {"strana": "Demokraté"}}))
     hlaseni = []
     Y.synchronizovat(hlaseni.append, vynutit=True)
-    assert any("📱" in h for h in hlaseni)
+    assert any("Oprava z mobilu" in h for h in hlaseni)
     assert "Andrej Babiš" in _lide() and "Andrej Babis" not in _lide()
     assert cti_info(S._slozka_osoby("Joe Biden"))["strana"] == "Demokraté"
     soubory = g.soubory()

@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.17",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.17.zip",
-  "sha256": "af4ec982994ac1e91256ea4019d4171fdf8b95154837f9096b1a8fd3dfa8aeac",
-  "velikost": 547852,
+  "verze": "2.0.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.0.zip",
+  "sha256": "f8fdff7d8c2c09e3f4153692f5f2d90132b56a11b7eae54028cc5cd914f61754",
+  "velikost": 552840,
   "poznamky": {
-   "cs": "• Kontrola ukáže všechny fotky: přepínač Ke kontrole / V pořádku / Publikum / Všechny s počty. Zkontrolovat a opravit jde i fotky, které program popsal sám; Další jde po fotkách v pořadí.\n• Publikum: fotka s hodně lidmi (výchozí od 20, nastavíš v Popsat fotky) se zpracuje rychle – nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí se nehlásí a nejde do Kontroly. Štítek PUBLIKUM.",
-   "en": "• Review shows all photos: To review / OK / Crowd / All with counts – check and fix photos the app captioned by itself too.\n• Crowd: a photo with many people (from 20 by default, set in Caption photos) is processed quickly – no jersey reading, no unknown people, not sent to Review. CROWD label.",
-   "sk": "• Kontrola ukáže všetky fotky: Na kontrolu / V poriadku / Publikum / Všetky.\n• Publikum: fotka s mnohými ľuďmi (od 20) sa spracuje rýchlo, bez dresov a bez Kontroly.",
-   "hu": "• Az Ellenőrzés minden fotót mutat: Ellenőrizendő / Rendben / Közönség / Mind.\n• Közönség: sok emberes fotó (20-tól) gyorsan, mezolvasás és Ellenőrzés nélkül."
+   "cs": "Verze 2.0 – připravená pro všechny kolegy.\n• Nahlásit problém: v Nastavení (a odkazem vlevo dole) napíšeš, co se stalo, a jedním klikem pošleš správci popis i diagnostiku přes soukromou sdílenou databázi. Správci je vidí v Editaci databáze → Hlášení problémů (Stáhnout / Vyřízeno).\n• Editace databáze: filtr skupin u osob ve sdílené databázi ukazuje všechny skupiny a sporty (i s počty) v jazyce programu.\n• Vzhled: sjednocená pole (číslo, heslo), dvousloupcová pole ve sdílení, zarovnání a mezery; po přepnutí jazyka se přeloží i texty skládané programem. V programu už nejsou emoji.\n• Kontrola: tlačítko Další ukazuje „Další fotka“, když procházíš všechny nebo OK fotky.\n• Návody a průvodce doplněné o hlášení problémů.",
+   "en": "Version 2.0 – ready for all colleagues.\n• Report a problem: in Settings (and via the link at the bottom left) describe what happened and send the description and diagnostics to the administrator in one click via the private shared database. Administrators see them in Database editing → Problem reports.\n• Database editing: the group filter of shared people shows all groups and sports in the app language.\n• Design: consistent fields, alignment and spacing; texts built by the app are translated after switching language. No more emoji in the app.\n• Manuals and guide updated.",
+   "sk": "Verzia 2.0 – pripravená pre všetkých kolegov.\n• Nahlásiť problém: jedným klikom pošleš správcovi popis aj diagnostiku.\n• Filter skupín v Editácii databázy ukazuje všetky skupiny a športy.\n• Zjednotený vzhľad, bez emoji.",
+   "hu": "2.0-s verzió – minden kollégának.\n• Hiba bejelentése: egy kattintással elküldöd a leírást és a diagnosztikát a kezelőnek.\n• Az Adatbázis szerkesztése minden csoportot és sportágat mutat.\n• Egységes megjelenés, emoji nélkül."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.0",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "Verze 2.0 – připravená pro všechny kolegy.\n• Nahlásit problém: v Nastavení (a odkazem vlevo dole) napíšeš, co se stalo, a jedním klikem pošleš správci popis i diagnostiku přes soukromou sdílenou databázi. Správci je vidí v Editaci databáze → Hlášení problémů (Stáhnout / Vyřízeno).\n• Editace databáze: filtr skupin u osob ve sdílené databázi ukazuje všechny skupiny a sporty (i s počty) v jazyce programu.\n• Vzhled: sjednocená pole (číslo, heslo), dvousloupcová pole ve sdílení, zarovnání a mezery; po přepnutí jazyka se přeloží i texty skládané programem. V programu už nejsou emoji.\n• Kontrola: tlačítko Další ukazuje „Další fotka“, když procházíš všechny nebo OK fotky.\n• Návody a průvodce doplněné o hlášení problémů.",
+    "en": "Version 2.0 – ready for all colleagues.\n• Report a problem: in Settings (and via the link at the bottom left) describe what happened and send the description and diagnostics to the administrator in one click via the private shared database. Administrators see them in Database editing → Problem reports.\n• Database editing: the group filter of shared people shows all groups and sports in the app language.\n• Design: consistent fields, alignment and spacing; texts built by the app are translated after switching language. No more emoji in the app.\n• Manuals and guide updated.",
+    "sk": "Verzia 2.0 – pripravená pre všetkých kolegov.\n• Nahlásiť problém: jedným klikom pošleš správcovi popis aj diagnostiku.\n• Filter skupín v Editácii databázy ukazuje všetky skupiny a športy.\n• Zjednotený vzhľad, bez emoji.",
+    "hu": "2.0-s verzió – minden kollégának.\n• Hiba bejelentése: egy kattintással elküldöd a leírást és a diagnosztikát a kezelőnek.\n• Az Adatbázis szerkesztése minden csoportot és sportágat mutat.\n• Egységes megjelenés, emoji nélkül."
+   }
+  },
   {
    "verze": "1.8.17",
    "datum": "2026-12-20",
@@ -387,5 +397,5 @@
    }
   }
  ],
- "podpis": "wWhUELYmBtXt6iRWncsLr/thNDAogxK80NrXXOScKEK2OSnz/5dxzgbFF6nAtVj89Ytj6Twl5LtFAe5OAFNcAg=="
+ "podpis": "v53HrB+MgwrKkcXBuumRDCE4XSJvGElU/cVyRP7wGwDv3eiPJMXDgBLNpv1n3wFlEITiiMekaPVBoSLlaVmtAw=="
 }

@@ -30,7 +30,7 @@ Program na Macu nájde na fotkách (JPEG) ľudí, spozná ich podľa **tváre** 
 | **Súpiska zo zápisu o zápase** – z fotky alebo PDF zápisu pripraví kódy a súpisky | Súpiska zo zápisu | 9 |
 | **Zdieľanie databázy** s kolegami cez súkromný GitHub, zálohy | Databáza → Zdieľanie | 10 |
 | Správcovia: opravy pre všetkých, štatistiky, správa z iPhonu | Správa | 11 |
-| Diagnostika pre podporu, **automatické aktualizácie** | Nastavenia | 11, 12 |
+| **Nahlásenie problému** správcovi jedným klikom, **automatické aktualizácie** | Nastavenia | 11, 12 |
 | Štyri jazyky programu (CZ / SK / EN / HU) a samostatne jazyk popisov | vľavo dole, Nastavenia | 2, 4 |
 
 **Najrýchlejší začiatok:** prejdi sprievodcu (otvorí sa sám, inak **?** vľavo dole) → v *Upraviť popis* si vyber vzor a ulož popis → v *Popísať fotky* vyber priečinok a klikni *Načítať a rozpoznať* → v *Kontrole* doplň, koho program nespoznal → *Zapísať popisy do fotiek*.
@@ -56,7 +56,7 @@ Pri prvom spustení sa ukáže **sprievodca**: čo program vie, tvoje údaje (me
 - **Boxy** na všetkých stránkach môžeš **zbaliť** (▾ vpravo hore v boxe) alebo **pretiahnuť** inam (úchyt ⋮⋮). Rozloženie sa pamätá.
 - **Jazyk** prepneš vľavo dole: **CZ / SK / EN / HU**.
 - **Vzhľad** – svetlý ☀, podľa systému ◐ alebo tmavý ☾ – prepneš vľavo dole pod jazykom.
-- Vľavo dole vidíš stav programu a stav zdieľania (keď je zapnuté): počas synchronizácie sa točí **⟳ Synchronizujem…**, po dokončení naskočí zelené **✓ Synchronizované práve teraz** a potom **☁️ Synchronizované pred …**. Kliknutím synchronizuješ hneď.
+- Vľavo dole vidíš stav programu a stav zdieľania (keď je zapnuté): počas synchronizácie sa točí **⟳ Synchronizujem…**, po dokončení naskočí zelené **✓ Synchronizované práve teraz** a potom **Synchronizované pred …**. Kliknutím synchronizuješ hneď.
 - **Bodky v bočnom paneli:** pri *Kontrole* = fotky čakajú na kontrolu, pri *Databáze* = noví ľudia na doplnenie, pri *Nastaveniach* = pripravená aktualizácia.
 - *Nastavenia → Program*: **Reštartovať aplikáciu** a **Predvolené nastavenia** (vráti prahy rozpoznávania, zobrazenie, veľkosť okna a rozloženie boxov; tvoje údaje, databáza, popisy a zdieľanie zostanú).
 
@@ -105,7 +105,7 @@ Skryté priečinky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace
 Sekcia **Databáza** má záložky:
 
 - **Osoby:** *+ Pridať osobu* (meno, skupina, klub a číslo dresu, strana, funkcia a 3–10 fotiek tváre). Kliknutím na riadok osobu upravíš – premenovanie, iná skupina aj **prestup do iného klubu**. Viac ľudí naraz upravíš alebo zmažeš cez zaškrtnutie. Keď zakladáš novú osobu a podobná už existuje (bez diakritiky, obrátene, s preklepom), program sa spýta **„Podobná osoba už je v databáze“**. Nad tabuľkou je **počet osôb** (moje / od kolegov) a filter **Moje / Od kolegov**. Tabuľka má vlastné rolovanie a hlavička zostáva hore; pri veľkej databáze sa ukazuje po 200 riadkoch (*Zobraziť ďalšie*), hľadanie a *Vybrať všetko* však pracujú s celou databázou. Kliknutím na názov stĺpca radíš (napr. podľa počtu fotiek alebo veľkosti); stĺpec **Veľkosť** ukazuje, koľko osoba zaberá na disku. *Upraviť vybrané* pri jednej osobe otvorí jej údaje, pri viacerých predvyplní, čo majú spoločné; po hromadnej úprave zrušíš výber tlačidlom **Hotovo ✓**. Filtre vrátiš jedným klikom **✕ Zrušiť filtre**. Hľadať môžeš podľa mena aj podľa kódu z Photo Mechanicu (`V12`).
-- **Noví ľudia na doplnenie:** človek, ktorého pridáš v Kontrole, je v zozname **hore oranžovo so značkou NOVÝ · doplň** (po prejdení myšou uvidíš, kedy, pri ktorom popise a na ktorej fotke vznikol). Nad tabuľkou je riadok s počtom nových, *Zobraziť len nových* a *Všetci sú v poriadku*; vo filtri *🆕 Novo pridaní*. Klikni na riadok, doplň klub, číslo alebo funkciu a ulož – značka zmizne. Keď nie je čo doplniť, stačí **✓** pri mene. Značka je len u teba, kolegom sa nezdieľa.
+- **Noví ľudia na doplnenie:** človek, ktorého pridáš v Kontrole, je v zozname **hore oranžovo so značkou NOVÝ · doplň** (po prejdení myšou uvidíš, kedy, pri ktorom popise a na ktorej fotke vznikol). Nad tabuľkou je riadok s počtom nových, *Zobraziť len nových* a *Všetci sú v poriadku*; vo filtri *Novo pridaní*. Klikni na riadok, doplň klub, číslo alebo funkciu a ulož – značka zmizne. Keď nie je čo doplniť, stačí **✓** pri mene. Značka je len u teba, kolegom sa nezdieľa.
 - **Prestup hráča:** otvor hráča, vyber nový klub a ulož (číslo dresu zostane, ak nezadáš nové). Hráč zmizne zo súpisky starého klubu, kód z Photo Mechanicu sa zmení na kód nového klubu a fotky aj naučené tváre zostanú. So zapnutým zdieľaním sa prestup **hneď prejaví u všetkých kolegov** – smie ho urobiť ktokoľvek, platí ten posledný.
 - **Fotka s viacerými ľuďmi:** keď program na pridanej fotke nájde viac tvárí, ukáže ich vedľa seba a ty klikneš na tú, ktorá k osobe patrí. Ostatné tváre sa z kópie v databáze vyrežú a zakryjú (tvoja originálna fotka sa nemení). Fotky, ktoré už v databáze sú a majú viac tvárí, majú žltý štítok **2× tvár** – kliknutím vyberieš správnu. Po výbere program ponúkne aj **ostatné tváre z fotky**: napíš pri nich meno a založí sa ďalšia osoba (alebo sa fotka pridá osobe, ktorá už v databáze je). Bez mena sa tvár nepoužije.
 - **Kluby a tímy:** *+ Nový klub / tím* (názov a šport), premenovať, zmazať, súpiska hráčov, import a export code replacements pre Photo Mechanic (kapitola 9). V stĺpci **Šport** vyberieš, k akému športu klub patrí; zoznam sa dá filtrovať podľa športu. Keď šport chýba, program ho odhadne podľa hráčov (s otáznikom).
@@ -151,7 +151,7 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 - **Koho program čaká:** skupiny (Politici, Hokej…) alebo všetci. Tváre sa ale porovnávajú so **všetkými** ľuďmi v databáze: ľudí zo skupín popisu zapíše pri bežnej zhode, ostatných (napr. politika na futbale) len pri veľmi istej zhode, inak ich ponúkne v Kontrole.
 - **Prepísať existujúci popis:** text z fotoaparátu alebo starý popis sa nahradí; popis z Photo Mechanicu so značkou `<JMENA>` sa len doplní.
 
-**Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri tímových športoch (hokej, futbal, volejbal, para hokej) ho zapni a pridaj oba tímy; pri individuálnych športoch, politike, reportáži a ostatných akciách ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **koliesko** (ľubovoľný odtieň), naber ju **💧 kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám.
+**Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri tímových športoch (hokej, futbal, volejbal, para hokej) ho zapni a pridaj oba tímy; pri individuálnych športoch, politike, reportáži a ostatných akciách ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **koliesko** (ľubovoľný odtieň), naber ju **kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám.
 
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions**. Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 
@@ -178,7 +178,7 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 3. Prípadne oprav v **Kontrole** (kapitola 7).
 4. **Krok 2 · Zapísať popisy do fotiek:** zapíše popis, mená a údaje – aj s tvojimi opravami. Krok 1 môžeš vynechať a kliknúť rovno sem.
 
-Pod výsledkami je panel **čo ďalej**: *Skontrolovať*, *Zapísať popisy*, *🔎 Znova rozpoznať* (keď si medzitým pridal ľudí), *↻ Obnoviť*.
+Pod výsledkami je panel **čo ďalej**: *Skontrolovať*, *Zapísať popisy*, *Znova rozpoznať* (keď si medzitým pridal ľudí), *↻ Obnoviť*.
 
 **Sledovať priečinok:** keď je zapnuté a aplikácia beží, každá nová fotka, ktorú do priečinka uložíš (napr. priebežný export z Lightroomu počas dlhšej akcie), sa do pár sekúnd **sama rozpozná a popíše**. Neisté fotky dostanú štítok KONTROLA.
 
@@ -202,11 +202,11 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 1. **Klikni na tvár** → okno „Kto je to?“: *Áno, je to …*, hľadanie v databáze (funguje bez diakritiky aj podľa kódu `V12`), *Nový človek*, *Ignorovať*, *Odobrať meno*.
 2. **Navrhnutý človek** má pod tlačidlom náhľady svojich fotiek z databázy – hneď vidíš, či sedí. Pri hráčoch je za menom kód z Photo Mechanicu, napr. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 3. Fotka sa **hneď opraví** (pri načítaných fotkách náhľad; do súboru sa zapíše v kroku 2) a program si tvár zapamätá.
-4. **Raz určíš, všade sa opraví:** program toho človeka hneď hľadá aj na ostatných fotkách na kontrolu. Medzitým vpravo dole svieti plávajúci štítok *Hľadám na ďalších fotkách…* (okno sa nehýbe). Ručne: *🔎 Znova rozpoznať fotky na kontrolu*.
+4. **Raz určíš, všade sa opraví:** program toho človeka hneď hľadá aj na ostatných fotkách na kontrolu. Medzitým vpravo dole svieti plávajúci štítok *Hľadám na ďalších fotkách…* (okno sa nehýbe). Ručne: *Znova rozpoznať fotky na kontrolu*.
 
 **Nový človek priamo z fotky**
 
-- V okne „Kto je to?“ napíš celé meno. Keď ho databáza nepozná, prvý riadok je **➕ Pridať nového človeka „…“** – Enter (alebo klik) ho uloží aj s fotkou tváre.
+- V okne „Kto je to?“ napíš celé meno. Keď ho databáza nepozná, prvý riadok je **Pridať nového človeka „…“** – Enter (alebo klik) ho uloží aj s fotkou tváre.
 - Dostane rovno **skupinu podľa popisu** (pri hokejovom zápase *Hokej*, pri popise pre politikov *Politici*).
 - V Databáze je potom hore **oranžovo so značkou NOVÝ · doplň**, kým mu nedoplníš klub, číslo alebo funkciu (kapitola 4).
 - Podrobnejší formulár (skupina, klub, číslo hneď) otvorí *Nový človek*.
@@ -217,7 +217,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 - **Publikum, fanúšikovia:** *Ignorovať všetkých ľudí na fotke* jedným klikom.
 - **Fotka je v poriadku** je vždy hore v pravom stĺpci, na rovnakom mieste, či je na fotke jeden človek alebo päťdesiat.
 - **Nepotrebné fotky:** ✕ na karte → *Presunúť do „Ke smazání“* (zmažeš ich sám) alebo *Len odobrať zo zoznamu*. Program sám žiadnu fotku nemaže.
-- **🩺 Do diagnostiky** (vpravo hore) priloží túto fotku k diagnostike pre vývojára.
+- **Do diagnostiky** (vpravo hore) priloží túto fotku k diagnostike pre vývojára.
 
 **Rýchlo z klávesnice**
 
@@ -334,9 +334,9 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 <!-- /jen-spravci -->
 ---
 
-### Keď niečo nefunguje – diagnostika
+### Keď niečo nefunguje – nahlásenie problému
 
-*Nastavenia → Diagnostika pre podporu → Vytvoriť diagnostiku* vytvorí jeden súbor `Popisky-diagnostika-….zip` (ukáže sa vo Finderi) – pošli ho vývojárovi. Obsahuje verziu programu a macOS, nastavenia, popisy, súpisky, denník chýb a posledné spracovanie; prístupové kľúče a tokeny v ňom nie sú. Zaškrtnutím priložíš aj fotky, ktoré skončili chybou alebo bez nájdenej tváre (najviac 10, zmenšené), a k nim rozbor, čo program na fotke videl. Konkrétnu problémovú fotku pridáš v Kontrole tlačidlom **🩺 Do diagnostiky** – priloží sa prednostne.
+*Nastavenia → Nahlásiť problém* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené*. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
 
 ---
 
@@ -381,6 +381,7 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 ## 15. Keď niečo nefunguje
 
-- Napíš na **info@lukaskabon.cz** (v aplikácii *Nastavenia → O aplikácii → Napísať e-mail*).
+- Najrýchlejšie je *Nastavenia → Nahlásiť problém*.
+- Alebo napíš na **info@lukaskabon.cz** (v aplikácii *Nastavenia → O aplikácii → Napísať e-mail*).
 - Prilož súbory `.aktualizace/aplikace.log` a `.aktualizace/spoustec.log` z priečinka Popisky (skryté súbory zobrazíš vo Finderi klávesmi ⌘⇧.).
 - Často pomôže *Nastavenia → Program → Reštartovať aplikáciu*.

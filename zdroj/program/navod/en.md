@@ -30,7 +30,7 @@ On your Mac the app finds people in photos (JPEG), recognises them by **face** o
 | **Roster from match sheet** – prepares codes and rosters from a photo or PDF of the match sheet | Roster from match sheet | 9 |
 | **Sharing the database** with colleagues via private GitHub, backups | Database → Sharing | 10 |
 | Administrators: fixes for everyone, statistics, management from an iPhone | Administration | 11 |
-| Diagnostics for support, **automatic updates** | Settings | 11, 12 |
+| **Report a problem** to the administrator in one click (with diagnostics), **automatic updates** | Settings | 11, 12 |
 | Four app languages (CZ / SK / EN / HU) and a separate caption language | bottom left, Settings | 2, 4 |
 
 **Quickest start:** go through the guide (it opens by itself, otherwise **?** at the bottom left) → in *Edit caption* pick a template and save the caption → in *Caption photos* choose the folder and click *Load and recognise* → in *Review* fill in whoever the app didn't recognise → *Write captions into photos*.
@@ -56,7 +56,7 @@ On first start the **guide** appears: what the app can do, your details (name, c
 - **Boxes** on every page can be **collapsed** (▾ at the top right of a box) or **dragged** elsewhere (handle ⋮⋮). The layout is remembered.
 - **Language** at the bottom left: **CZ / SK / EN / HU**.
 - **Appearance** – light ☀, system ◐ or dark ☾ – switch at the bottom left below the language.
-- At the bottom left you see the app status and the sharing status (when sharing is on): while syncing, **⟳ Syncing…** spins, when done a green **✓ Synced just now** appears, then **☁️ Synced … ago**. Click to sync now.
+- At the bottom left you see the app status and the sharing status (when sharing is on): while syncing, **⟳ Syncing…** spins, when done a green **✓ Synced just now** appears, then **Synced … ago**. Click to sync now.
 - **Dots in the sidebar:** at *Review* = photos waiting for review, at *Database* = new people to complete, at *Settings* = an update is ready.
 - *Settings → App*: **Restart the app** and **Default settings** (restores recognition thresholds, display, window size and box layout; your details, database, captions and sharing stay).
 
@@ -105,7 +105,7 @@ Do not delete the hidden folders `.prostredi` (Python), `.nastroje` (exiftool) a
 The **Database** section has tabs:
 
 - **People:** *+ Add person* (name, group, club and jersey number, party, role and 3–10 face photos). Click a row to edit – rename, change group, or **transfer to another club**. Select several people to edit or delete them at once. When you add a person and a similar one already exists (no diacritics, reversed, typo), the app asks **“A similar person is already in the database”**. Above the table you see the **number of people** (mine / from colleagues) and a **Mine / From colleagues** filter. The table scrolls on its own and the header stays on top; a large database shows 200 rows at a time (*Show more*), but search and *Select all* work on the whole database. Click a column name to sort (e.g. by photos or size); **Size** shows how much disk space a person takes. *Edit selected* with one person opens their details; with several, it prefills what they have in common; after a bulk edit clear the selection with **Done ✓**. **✕ Clear filters** resets the filters in one click. You can search by name and by the Photo Mechanic code (`V12`).
-- **New people to complete:** someone you add in Review appears **at the top in orange marked NEW · complete** (hover to see when, for which caption and in which photo they were created). Above the table there is a line with the number of new people, *Show only new* and *All are fine*; the filter has *🆕 Newly added*. Click the row, fill in club, number or role and save – the mark disappears. If there is nothing to add, just click **✓** next to the name. The mark is only on your Mac, it is not shared.
+- **New people to complete:** someone you add in Review appears **at the top in orange marked NEW · complete** (hover to see when, for which caption and in which photo they were created). Above the table there is a line with the number of new people, *Show only new* and *All are fine*; the filter has *Newly added*. Click the row, fill in club, number or role and save – the mark disappears. If there is nothing to add, just click **✓** next to the name. The mark is only on your Mac, it is not shared.
 - **Player transfer:** open the player, choose the new club and save (the jersey number stays unless you enter a new one). The player leaves the old club's roster, the Photo Mechanic code changes to the new club's code (e.g. *V49* → *Z49*) and photos and learned faces stay. With sharing on, the transfer **applies for all colleagues right away** – anyone may do it, the latest one counts. If the number is taken in the new club, the player is there without a number for now. Works the same for hockey, football and other sports.
 - **Photo with several people:** when an added photo contains several faces, the app shows them side by side and you click the one that belongs to the person. The other faces are cut off and covered in the database copy (your original photo is not changed). Photos already in the database with several faces have a yellow **2× face** label – click it to choose. Such photos are not shrunk. After choosing, the app also offers the **other faces in the photo**: type a name to create another person (or add the photo to someone already in the database). Without a name the face is not used.
 - **Clubs & teams:** *+ New club / team* (name and sport), rename, delete, player roster, import/export of Photo Mechanic code replacements (chapter 9). In the **Sport** column choose which sport the club belongs to; the list can be filtered by sport. If a club has no sport, the app guesses it from the players (with a question mark) – choose it to make it certain.
@@ -151,7 +151,7 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 - **Who the app expects:** groups (Politicians, Ice hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written on a normal match, others (e.g. a politician at a football match) only on a very sure match, otherwise they are offered in Review.
 - **Overwrite the existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption with the `<JMENA>` placeholder is only completed.
 
-**Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **💧 eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
+**Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
 **Photo fields** (like in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions** (notes for the newsroom). Empty fields stay unchanged in the photo. Empty author, copyright and source are taken from *My details*.
 
@@ -178,7 +178,7 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 3. Fix anything in **Review** if needed (chapter 7).
 4. **Step 2 · Write captions into photos:** writes the caption, names and fields – including your fixes. You can skip step 1 and click here straight away.
 
-Below the results there is a **what next** panel: *Review*, *Write captions*, *🔎 Recognise again* (when you have added people meanwhile), *↻ Refresh*.
+Below the results there is a **what next** panel: *Review*, *Write captions*, *Recognise again* (when you have added people meanwhile), *↻ Refresh*.
 
 **Watch folder:** when it is on and the app is running, every new photo you save into the folder (e.g. a continuous Lightroom export during a long event) is **recognised and captioned by itself** within a few seconds – no action needed. Uncertain photos get the CHECK label.
 
@@ -202,11 +202,11 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 1. **Click a face** → “Who is it?” window: *Yes, it's …*, search the database (works without diacritics and by code `V12`), *New person*, *Ignore*, *Remove name*.
 2. The **suggested person** shows previews of their database photos under the button – you see at once whether it fits. Players have their Photo Mechanic code after the name, e.g. *Dominik Hrachovina (V49)* (without a code, the jersey number).
 3. The photo is **fixed right away** (for loaded photos the preview; the file is written in step 2) and the app remembers the face.
-4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *🔎 Recognise photos to review again*.
+4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *Recognise photos to review again*.
 
 **New person straight from the photo**
 
-- In the “Who is it?” window type the full name. If the database doesn't know it, the first row is **➕ Add new person “…”** – Enter (or a click) saves them together with the face photo.
+- In the “Who is it?” window type the full name. If the database doesn't know it, the first row is **Add new person “…”** – Enter (or a click) saves them together with the face photo.
 - They get the **group from the caption** right away (*Ice hockey* for a hockey match, *Politicians* for a politics caption).
 - In Database they then stay **at the top in orange marked NEW · complete** until you add club, number or role (chapter 4).
 - *New person* opens the detailed form (group, club and number right away).
@@ -217,7 +217,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 - **Audience, fans:** *Ignore everyone in the photo* in one click.
 - **Photo is fine** is always at the top of the right column, in the same place whether there is one person in the photo or fifty.
 - **Unneeded photos:** ✕ on the card → *Move to “Ke smazání”* (you delete them yourself) or *Just remove from the list*. The app never deletes a photo itself.
-- **🩺 Add to diagnostics** (top right) attaches this photo to the diagnostics for the developer.
+- **Add to diagnostics** (top right) attaches this photo to the diagnostics for the developer.
 
 **Quickly from the keyboard**
 
@@ -310,6 +310,7 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **Administrators' fixes** (rename, merge two people, delete a person or one face) are **applied for everyone**. Others send **proposals to approve**.
 - **Possible duplicates:** the same person written differently (“Andrej Babis” / “Babiš Andrej”); for people with photos the app also compares faces.
 - **Fix history:** who, what and when; an administrator can revert a fix.
+- **Problem reports:** what colleagues report from the app (*Settings → Report a problem*) appears here with the description, app version and diagnostics size; a dot shows at *Database editing*. *Download* saves the diagnostics to `Popisky/export/Hlášení`, *Done* removes the report.
 - **Player transfers:** anyone can transfer a player and it applies for everyone at once. Administrators see it in *Database editing → Player transfers* (who, when, from where to where); new transfers by colleagues are highlighted and a dot shows at *Database editing* until you click *Got it*. Undo a mistaken transfer with *Undo* – the player returns to the original club for everyone.
 - **Statistics:** at the top the current state – people in the shared and your database, sharing colleagues (and who is on an older version), photos to review, size on GitHub, last sync. Below usage per week / month / total, a chart of captioned photos, the shared database by group and a colleagues table. The last known state appears immediately; fresh data from GitHub load by themselves. Only numbers and names of people from the database are counted – no photos or captions.
 - **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos they added and whether the person is also in your database; with search and a group filter.
@@ -334,9 +335,11 @@ Fixes from the phone (rename, merge, delete, group, party and roles) are sent as
 <!-- /jen-spravci -->
 ---
 
-### When something doesn't work – diagnostics
+### When something doesn't work – report a problem
 
-*Settings → Diagnostics for support → Create diagnostics* creates one file `Popisky-diagnostika-….zip` (shown in Finder) – send it to the developer. It contains the app and macOS version, settings, captions, rosters, an error log with full traces and the last run; access keys and tokens are not included. Tick the box to attach photos that ended with an error or without a detected face (up to 10, downsized) with an analysis of what the app saw. When an ERROR appears during processing, the *Something wrong? Create diagnostics* button is right below the results. Add a specific problem photo in Review with **🩺 Add to diagnostics** (top right) – it is attached first. Without marking, photos with errors and photos to review are attached (up to 12).
+*Settings → Report a problem* (or the **Report a problem** link at the bottom left under the copyright): briefly describe what happened and click **Send to administrator**. The app attaches diagnostics – app and macOS version, settings, captions, rosters, error log with full traces and the last run; access keys and tokens are never included. Tick the box to attach photos that ended with an error or without a detected face (downsized) with an analysis of what the app saw. Mark a specific problem photo in Review with **Add to diagnostics** – it is attached first.
+
+The report goes through the private shared database – in the app only administrators see it in *Database editing → Problem reports*, where they download it (saved to `Popisky/export/Hlášení` and shown in Finder) and mark it *Done* once solved (which removes it from the shared database). Without sharing, the diagnostics file is just saved and shown in Finder – send it by e-mail. *Only save the file* creates diagnostics without sending.
 
 ---
 
@@ -381,6 +384,7 @@ Fixes from the phone (rename, merge, delete, group, party and roles) are sent as
 
 ## 15. When something doesn't work
 
-- Write to **info@lukaskabon.cz** (in the app *Settings → About → Write e-mail*).
+- The quickest way is *Settings → Report a problem* – the administrator gets your description and the diagnostics.
+- Or write to **info@lukaskabon.cz** (in the app *Settings → About → Write e-mail*).
 - Attach the files `.aktualizace/aplikace.log` and `.aktualizace/spoustec.log` from the Popisky folder (show hidden files in Finder with ⌘⇧.).
 - *Settings → App → Restart the app* often helps.

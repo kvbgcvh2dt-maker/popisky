@@ -30,7 +30,7 @@ A program a Maceden megkeresi a fotókon (JPEG) az embereket, felismeri őket **
 | **Keret jegyzőkönyvből** – a jegyzőkönyv fotójából vagy PDF-jéből kódokat és kereteket készít | Keret jegyzőkönyvből | 9 |
 | Az **adatbázis megosztása** a kollégákkal privát GitHubon, mentések | Adatbázis → Megosztás | 10 |
 | Kezelők: javítások mindenkinek, statisztika, kezelés iPhone-ról | Kezelés | 11 |
-| Diagnosztika a támogatáshoz, **automatikus frissítések** | Beállítások | 11, 12 |
+| **Hiba bejelentése** a kezelőnek egy kattintással, **automatikus frissítések** | Beállítások | 11, 12 |
 | Négy programnyelv (CZ / SK / EN / HU) és külön a feliratok nyelve | bal lent, Beállítások | 2, 4 |
 
 **Leggyorsabb kezdés:** menj végig a bemutatón (magától megnyílik, egyébként **?** bal lent) → a *Képaláírás szerkesztése* oldalon válassz mintát és mentsd → a *Fotók feliratozása* oldalon válaszd ki a mappát és kattints a *Betöltés és felismerés* gombra → az *Ellenőrzésben* add meg, akit a program nem ismert fel → *Feliratok beírása*.
@@ -56,7 +56,7 @@ Első indításkor megjelenik a **bemutató**: mit tud a program, a saját adata
 - A **dobozok** minden oldalon **összecsukhatók** (▾ a doboz jobb felső sarkában) vagy **áthúzhatók** (fogantyú ⋮⋮). Az elrendezést a program megjegyzi.
 - **Nyelv** bal lent: **CZ / SK / EN / HU**.
 - **Megjelenés** – világos ☀, rendszer ◐ vagy sötét ☾ – bal lent a nyelv alatt.
-- Bal lent látod a program állapotát és a megosztás állapotát (ha be van kapcsolva): szinkronizálás közben forog a **⟳ Szinkronizálás…**, utána zöld **✓ Épp most szinkronizálva** jelenik meg, majd **☁️ Szinkronizálva … ezelőtt**. Kattintással azonnal szinkronizálhatsz.
+- Bal lent látod a program állapotát és a megosztás állapotát (ha be van kapcsolva): szinkronizálás közben forog a **⟳ Szinkronizálás…**, utána zöld **✓ Épp most szinkronizálva** jelenik meg, majd **Szinkronizálva … ezelőtt**. Kattintással azonnal szinkronizálhatsz.
 - **Pöttyök az oldalsávban:** az *Ellenőrzésnél* = ellenőrizendő fotók, az *Adatbázisnál* = kiegészítendő új személyek, a *Beállításoknál* = kész frissítés.
 - *Beállítások → Program*: **Alkalmazás újraindítása** és **Alapbeállítások** (visszaállítja a felismerési küszöböket, a megjelenítést, az ablakméretet és a dobozok elrendezését; az adataid, az adatbázis, a képaláírások és a megosztás megmaradnak).
 
@@ -105,7 +105,7 @@ Ne töröld a rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktual
 Az **Adatbázis** résznek fülei vannak:
 
 - **Személyek:** *+ Személy hozzáadása* (név, csoport, klub és mezszám, párt, tisztség és 3–10 arcfotó). Egy sorra kattintva szerkesztheted – átnevezés, más csoport vagy **átigazolás másik klubba**. Több embert kijelölve egyszerre szerkeszthetsz vagy törölhetsz. Ha új személyt adsz hozzá, és már van hasonló (ékezet nélkül, fordított sorrendben, elírással), a program rákérdez: **„Hasonló személy már van az adatbázisban“**. A táblázat fölött a **személyek száma** (saját / kollégáktól) és **Saját / Kollégáktól** szűrő. Nagy adatbázisnál 200 soronként jelenik meg (*Továbbiak*), a keresés és a *Mind kijelölése* azonban a teljes adatbázison működik. Oszlopnévre kattintva rendezhetsz; a **Méret** oszlop a lemezhelyet mutatja. A *Kijelöltek szerkesztése* egy személynél megnyitja az adatait, többnél előre kitölti a közös értékeket; tömeges szerkesztés után a **Kész ✓** gombbal szünteted meg a kijelölést. A **✕ Szűrők törlése** egy kattintással visszaállítja a szűrőket. Kereshetsz név és Photo Mechanic kód (`V12`) szerint is.
-- **Kiegészítendő új személyek:** akit az Ellenőrzésben adsz hozzá, az a lista **tetején narancssárgán, ÚJ · pótold jelöléssel** áll (rámutatva látod, mikor, melyik képaláírásnál és melyik fotón jött létre). A táblázat fölött egy sor mutatja az új személyek számát, *Csak az újak* és *Mind rendben* gombbal; a szűrőben *🆕 Új – kiegészítendő*. Kattints a sorra, add meg a klubot, számot vagy tisztséget és mentsd – a jelölés eltűnik. Ha nincs mit kiegészíteni, elég a név melletti **✓**. A jelölés csak nálad látszik, nem megosztott.
+- **Kiegészítendő új személyek:** akit az Ellenőrzésben adsz hozzá, az a lista **tetején narancssárgán, ÚJ · pótold jelöléssel** áll (rámutatva látod, mikor, melyik képaláírásnál és melyik fotón jött létre). A táblázat fölött egy sor mutatja az új személyek számát, *Csak az újak* és *Mind rendben* gombbal; a szűrőben *Új – kiegészítendő*. Kattints a sorra, add meg a klubot, számot vagy tisztséget és mentsd – a jelölés eltűnik. Ha nincs mit kiegészíteni, elég a név melletti **✓**. A jelölés csak nálad látszik, nem megosztott.
 - **Átigazolás:** nyisd meg a játékost, válaszd ki az új klubot és mentsd (a mezszám megmarad, ha nem adsz meg újat). A játékos kikerül a régi klub keretéből, a Photo Mechanic kódja az új klubé lesz, a fotók és tanult arcok megmaradnak. Megosztással az átigazolás **azonnal mindenkinél érvényes** – bárki elvégezheti, a legutolsó számít.
 - **Több ember a képen:** ha a hozzáadott fotón több arc van, a program egymás mellett mutatja őket, és rákattintasz a helyesre. A többi arcot az adatbázisbeli másolatból kivágja és letakarja (az eredeti fotód nem változik). A már mentett, több arcot tartalmazó fotókon sárga **2× arc** címke van – kattintással választhatsz. A választás után a program **a kép többi arcát** is felajánlja – írd be a nevet, és új személy jön létre (vagy a fotó a már meglévő személyhez kerül). Név nélkül az arc nem kerül felhasználásra.
 - **Klubok és csapatok:** *+ Új klub / csapat* (név és sportág), átnevezés, törlés, játékoskeret, Photo Mechanic code replacements import és export (9. fejezet). A **Sportág** oszlopban választod ki, melyik sportághoz tartozik a klub; a lista sportág szerint szűrhető. Ha hiányzik, a program a játékosok alapján becsli (kérdőjellel).
@@ -151,7 +151,7 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 - **Kiket vár a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban **mindenkivel** összeveti az adatbázisban: a felirat csoportjaiba tartozókat normál egyezésnél beírja, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben ajánlja fel.
 - **A meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>` jelölőt tartalmazó Photo Mechanic felirat csak kiegészül.
 
-**Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **💧 pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
+**Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
 
 **Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 
@@ -178,7 +178,7 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 3. Szükség esetén javíts az **Ellenőrzésben** (7. fejezet).
 4. **2. lépés · Feliratok beírása:** beírja a feliratot, a neveket és az adatokat – a javításaiddal együtt. Az 1. lépés kihagyható.
 
-Az eredmények alatt a **mi a következő** panel: *Ellenőrzés*, *Feliratok beírása*, *🔎 Újrafelismerés* (ha közben új embereket adtál hozzá), *↻ Frissítés*.
+Az eredmények alatt a **mi a következő** panel: *Ellenőrzés*, *Feliratok beírása*, *Újrafelismerés* (ha közben új embereket adtál hozzá), *↻ Frissítés*.
 
 **Mappa figyelése:** ha be van kapcsolva és az alkalmazás fut, minden új fotó, amelyet a mappába mentesz (pl. folyamatos Lightroom-export egy hosszabb eseményen), néhány másodpercen belül **magától felismerésre és feliratozásra kerül**. A bizonytalan fotók KONTROLA címkét kapnak.
 
@@ -202,11 +202,11 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 1. **Kattints egy arcra** → „Ki ez?“ ablak: *Igen, ő …*, keresés az adatbázisban (ékezet nélkül és `V12` kód szerint is működik), *Új személy*, *Kihagyás*, *Név eltávolítása*.
 2. A **javasolt személy** gombja alatt az adatbázisbeli fotóinak előnézete látszik – azonnal látod, hogy stimmel-e. Játékosoknál a név után a Photo Mechanic kód áll, pl. *Dominik Hrachovina (V49)* (kód nélkül a mezszám).
 3. A fotó **azonnal javul** (betöltött fotóknál az előnézet; a fájlba a 2. lépésben íródik), és a program megjegyzi az arcot.
-4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Közben jobbra lent egy lebegő címke látszik: *Többi fotó ellenőrzése…* (az ablak nem ugrál). Kézzel: *🔎 Ellenőrizendő fotók újrafelismerése*.
+4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Közben jobbra lent egy lebegő címke látszik: *Többi fotó ellenőrzése…* (az ablak nem ugrál). Kézzel: *Ellenőrizendő fotók újrafelismerése*.
 
 **Új személy közvetlenül a fotóról**
 
-- A „Ki ez?“ ablakban írd be a teljes nevet. Ha az adatbázis nem ismeri, az első sor **➕ Új személy: „…”** – az Enter (vagy kattintás) az arcfotóval együtt elmenti.
+- A „Ki ez?“ ablakban írd be a teljes nevet. Ha az adatbázis nem ismeri, az első sor **Új személy: „…”** – az Enter (vagy kattintás) az arcfotóval együtt elmenti.
 - Rögtön megkapja a **képaláírás szerinti csoportot** (jégkorongmeccsnél *Jégkorong*, politikai feliratnál *Politikusok*).
 - Az Adatbázisban ezután a **tetején narancssárgán, ÚJ · pótold jelöléssel** áll, amíg meg nem adod a klubot, számot vagy tisztséget (4. fejezet).
 - Az *Új személy* a részletes űrlapot nyitja meg (csoport, klub, szám rögtön).
@@ -217,7 +217,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 - **Közönség, szurkolók:** *Mindenki figyelmen kívül hagyása* egy kattintással.
 - **A fotó rendben van** mindig a jobb oszlop tetején, ugyanott van, akár egy, akár ötven ember van a képen.
 - **Felesleges fotók:** ✕ a kártyán → *Áthelyezés a „Ke smazání“ mappába* (te törlöd) vagy *Csak eltávolítás a listáról*. A program sosem töröl fotót.
-- A **🩺 Diagnosztikához** (jobbra fent) csatolja ezt a fotót a fejlesztőnek szánt diagnosztikához.
+- A **Diagnosztikához** (jobbra fent) csatolja ezt a fotót a fejlesztőnek szánt diagnosztikához.
 
 **Gyorsan billentyűzetről**
 
@@ -334,9 +334,9 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 <!-- /jen-spravci -->
 ---
 
-### Ha valami nem működik – diagnosztika
+### Ha valami nem működik – hiba bejelentése
 
-*Beállítások → Diagnosztika a támogatáshoz → Diagnosztika létrehozása* egy `Popisky-diagnostika-….zip` fájlt készít (a Finderben megjelenik) – küldd el a fejlesztőnek. Tartalmazza a program és a macOS verzióját, a beállításokat, feliratokat, kereteket, a hibanaplót és az utolsó futást; hozzáférési kulcsokat és tokeneket nem tartalmaz. Bejelölve a hibával vagy arc nélkül végződött fotókat is csatolja (legfeljebb 10, kicsinyítve) az elemzéssel együtt. Egy konkrét problémás fotót az Ellenőrzésben a **🩺 Diagnosztikához** gombbal adhatsz hozzá – ez elsőként kerül csatolásra.
+*Beállítások → Hiba bejelentése* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
 
 ---
 
@@ -381,6 +381,7 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 ## 15. Ha valami nem működik
 
-- Írj az **info@lukaskabon.cz** címre (az alkalmazásban *Beállítások → Névjegy → E-mail írása*).
+- A leggyorsabb a *Beállítások → Hiba bejelentése*.
+- Vagy írj az **info@lukaskabon.cz** címre (az alkalmazásban *Beállítások → Névjegy → E-mail írása*).
 - Csatold a Popisky mappából a `.aktualizace/aplikace.log` és `.aktualizace/spoustec.log` fájlokat (a rejtett fájlokat a Finderben ⌘⇧. mutatja).
 - Gyakran segít a *Beállítások → Program → Alkalmazás újraindítása*.
