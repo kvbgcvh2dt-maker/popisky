@@ -357,8 +357,9 @@ The report goes through the private shared database – in the app only administ
 - Every update is **digitally signed** and verified by checksum, downloaded over https only.
 - **Skipped versions are fine** – every update contains the whole program. After start you see **what's new** in all skipped versions (history: *Settings → Guide → What's new*).
 - If a new version doesn't start, the launcher returns the previous one. Your data are never changed by an update.
-- *Recognition models:* changing the face model – the app recalculates everything and you can go back to the old model.
-- **New models:** when a better recognition model comes out, it ships with an update (signed like the program). The app downloads it for everyone, recalculates learned faces from stored crops and tells you in the *What's new* window. You don't need to do anything.
+- *Recognition models:* the top line shows whether models are up to date and when this was last checked. New models are offered with a *Download and use* button (with accuracy, licence and size); only models marked as recommended by the publisher download by themselves. After switching, learned faces are recalculated and you can go back any time with *Use*. Every downloaded model is first verified by a check computation – if it would compute incorrectly on the computer (e.g. older OpenCV), it is not used.
+  - **EdgeFace Base** (available since 2.0.9): more accurate face recognition, especially in profile and from other angles – 95% vs 88% for SFace in the CPLFW test, about 1.5× slower. Needs OpenCV 5.
+- **New models:** when a better recognition model comes out, it ships with an update (signed like the program). A new model is first only **offered** (Settings → Recognition models) so the administrator can try it on their own photos. Once it proves itself it is published as **recommended** – then the app downloads it for everyone, recalculates learned faces and tells you in *What's new*.
 
 ---
 

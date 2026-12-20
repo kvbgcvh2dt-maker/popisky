@@ -103,8 +103,8 @@ def _doplnit_ramecky(z):
     tvare = TvarovyModel().najdi(img)
     for s in z["subjekty"]:
         e = emb_dekod(s.get("e", s.get("emb")))
-        if e is None or not tvare:
-            continue
+        if e is None or not tvare or len(e) != len(tvare[0]["emb"]):
+            continue                      # záznam z jiného modelu – otisky se nedají porovnat
         t = max(tvare, key=lambda t: float(t["emb"] @ e))
         x, y, w, h = t["box"]
         s.setdefault("b", [x / W, y / H, w / W, h / H])

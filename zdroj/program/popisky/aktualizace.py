@@ -15,6 +15,8 @@ Nová verze programu se rozbalí do Popisky/program_nova a vymění se při př�
 nastaveni.txt) leží mimo složku programu a aktualizace se jich nedotkne.
 """
 import base64
+
+import cv2
 import hashlib
 import json
 import shutil
@@ -207,6 +209,32 @@ def co_je_nove(m):
     return out
 
 
+_POLE_NABIDKY = ("id", "typ", "verze", "nazev", "popis", "presnost", "licence", "zdroj", "velikost", "engine",
+                 "min_opencv", "doporuceny", "url", "sha256")
+
+
+def nabidka(m):
+    """Všechny modely v manifestu (i ty, které tu nejsou) – v Nastavení se nabídnou ke stažení."""
+    out = []
+    for pol in m.get("modely", []) or []:
+        if isinstance(pol, dict) and pol.get("typ") in M.TYPY and pol.get("id"):
+            out.append({k: pol[k] for k in _POLE_NABIDKY if k in pol})
+    return out
+
+
+def stahni_model(mid, hlaseni=None):
+    """Stáhne (podepsaný) model z manifestu a rovnou ho začne používat."""
+    m = nacti_manifest()
+    pol = next((x for x in m.get("modely", []) or [] if isinstance(x, dict) and x.get("id") == mid), None)
+    if not pol:
+        raise ChybaAktualizace(_("Model {m} v nabídce není.", m=mid))
+    if hlaseni:
+        hlaseni(_("Stahuji model {m}…", m=pol.get("nazev") or mid))
+    instaluj_model(pol, adresa(), aktivovat=True, hlaseni=hlaseni)
+    zkontroluj(vynutit=True)
+    return mid
+
+
 def zkontroluj(vynutit=False):
     s = nacti_stav()
     if not vynutit and time.time() - s.get("posledni_kontrola", 0) < INTERVAL:
@@ -214,7 +242,7 @@ def zkontroluj(vynutit=False):
     try:
         m = nacti_manifest()
         nove = co_je_nove(m)
-        s.update(posledni_kontrola=time.time(), chyba=None, nove=nove, vydano=m.get("vydano"))
+        s.update(posledni_kontrola=time.time(), chyba=None, nove=nove, vydano=m.get("vydano"), nabidka=nabidka(m))
     except ChybaAktualizace as e:
         s.update(posledni_kontrola=time.time(), chyba=str(e))
     uloz_stav(s)
@@ -236,8 +264,11 @@ def instaluj_model(pol, zaklad_url, aktivovat=None, hlaseni=None):
         info = json.loads(mj.read_text(encoding="utf-8"))
         if info.get("id") != pol["id"] or info.get("typ") != pol["typ"]:
             raise ChybaAktualizace(_("Balíček modelu je neplatný."))
-        if not M.podporovany(info):
-            raise ChybaAktualizace(_("Model {m} potřebuje novější verzi programu.", m=pol["id"]))
+        if not M.podporovany(dict(info, slozka=str(mj.parent))):
+            if info.get("test_otisk") and M.podporovany({k: v for k, v in info.items() if k != "test_otisk"}):
+                raise ChybaAktualizace(_("Model {m} na tomto počítači nepočítá správně (OpenCV {v}) – zůstává původní model.",
+                                         m=info.get("nazev") or pol["id"], v=cv2.__version__))
+            raise ChybaAktualizace(_("Model {m} potřebuje novější verzi programu nebo OpenCV.", m=info.get("nazev") or pol["id"]))
         if info.get("soubor") and not (mj.parent / info["soubor"]).exists():
             raise ChybaAktualizace(_("Balíček modelu je neplatný."))
         cil = M.STAZENE / pol["id"]
@@ -291,7 +322,12 @@ def nainstaluj_vse(hlaseni=None, jen_kontrola=False):
         return s
     m_url = adresa()
     souhrn = {"modely": [], "aplikace": None, "chyby": []}
+    nainstalovane = M.seznam()
     for pol in (s.get("nove") or {}).get("modely", []):
+        # samo se stáhne jen doporučený model nebo novější verze modelu, který už tu je;
+        # ostatní se jen nabídnou v Nastavení (nikdo nemusí stahovat desítky MB, které nechce)
+        if not (pol.get("doporuceny") or pol.get("id") in nainstalovane):
+            continue
         try:
             souhrn["modely"].append(instaluj_model(pol, m_url, hlaseni=hlaseni))
         except ChybaAktualizace as e:

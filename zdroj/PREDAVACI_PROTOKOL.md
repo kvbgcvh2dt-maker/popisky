@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.8)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.9)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.8 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.9 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -112,6 +112,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.6 (audit logiky): `zpracuj` – „Popsat znovu“ na místě bere šablonu z minulého záznamu (jen když popisek ve fotce = popisek ze záznamu) a odebere minulá `slova`; záznam má `jmena_text`. `kontrola._prepis_fotku` – upravený popisek: jen výměna `jmena_text`, jinak popisek nechá; přidává `z_popisku`. Publikum jen bez dominantní tváře (`PUBLIKUM_DOMINANTNI` 2×medián); hlavní osoba u samotné tváře podle výšky tváře ×6 (ne oříznutý rámeček). `opravy.znovu_zalozene()` v sync před nahráním – zruší smazání osoby, která je znovu v DB; `popis` zrušení ukazuje co se vrací.
 - 2.0.7 (audit UI): `.lang a` justify-content:center (dědil `nav a` flex); `:has(> select, > input) > .btn` min-height 37px; „Export pro PM“ ghost; `#soSkupina` bez dat má „Všechny skupiny“; `.lista-ulozit` (sticky Uložit/Zpět v Upravit popisek); Nastavení: Moje údaje, Aktualizace+Modely, Průvodce, Role+Místo, Nahlásit problém, Program, O aplikaci; `.statbox` auto-fit. test_22 kliká i na Soupisku a Editaci a hlásí tlačítka bez reakce. Pomůcka `testy/snimky_stranek.py` + `testy/audit_rozlozeni.js` (měření přetečení/výšek) – spuštění: VYSKA=2200 pytest -s snimky_stranek.py.
 - 2.0.8: historie soupisek – `popisky/historie_soupisek.py` (`databaze/historie_soupisek/<id>.json` + `.jpg` náhled, jen lokálně, zálohuje se; max 500; náhled bez záznamu se po dni maže). `zapis.nahled_zapisu` (sips na macOS – i HEIC/PDF; jinak cv2/pdftoppm). Rozbor vrací `hid`+`nahled`, uložení zapíše/přepíše záznam. API GET `/api/zapis/historie`, `/historie/detail`, `/historie/nahled`, POST `/api/zapis/historie_smaz`. UI: přetažení souboru (`#zpDrop`), 3 kroky, `.zp-prace` (tabulky + sticky náhled), `zpHistorie/zpOtevri`, `ZP_ZMENA` (dotaz před zahozením).
+- 2.0.9 (modely): nabídka modelů z manifestu (`A.nabidka`, `stav.nabidka`, `/api/aktualizace.nabidka`, POST `/api/model/stahnout` → `A.stahni_model`); samo se stahuje jen `doporuceny` nebo novější verze nainstalovaného. `M.over_model` – kontrolní výpočet `test_otisk` (512 čísel z ONNX Runtime na `M.testovaci_vyrez()`), součást `podporovany`. Prahy modelu mají i `SHLUK` (Učení). Model EdgeFace Base: `/home/claude/modely_vydani/edgeface-base` (ONNX z yakhyo/uniface-weights, zjednodušený onnxsim na pevný vstup 1×3×112×112; OpenCV 4.x ho načte, ale počítá špatně → min_opencv 5.0 + test_otisk). Prahy z CPLFW (4000 párů, stejné FAR jako SFace 0.50/0.38): jistá 0.40, možná 0.24, odstup 0.08, shluk 0.40. Vydán jako NEdoporučený (jen nabídka) – po ověření v praxi vydat znovu s `--doporuceny`. requirements: opencv <6.
 
 ## Správa z mobilu – jak to funguje
 

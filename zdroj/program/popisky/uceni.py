@@ -89,12 +89,14 @@ def nezname_shluky(limit=24):
         if len(tvare) >= MAX_TVARI:
             break
     # hladové shlukování: každá tvář k nejpodobnějšímu shluku, jinak nový shluk
+    from . import modely as M
+    prah_shluku = M.prahy(M.aktivni("tvare")).get("SHLUK", PRAH_SHLUKU)
     stredy, shluky = [], []
     for t in tvare:
         if stredy:
             podob = np.stack(stredy) @ t[2]
             j = int(np.argmax(podob))
-            if podob[j] >= PRAH_SHLUKU:
+            if podob[j] >= prah_shluku:
                 shluky[j].append(t)
                 s = np.sum([x[2] for x in shluky[j]], axis=0)
                 stredy[j] = s / (np.linalg.norm(s) or 1)

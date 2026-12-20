@@ -359,6 +359,7 @@ input[type=number]{-moz-appearance:textfield}
   background:var(--glass-strong);border:1px solid var(--edge);cursor:default;flex:none}
 nav a .badge{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
 nav a .badge.on{display:block}
+.model-stav{margin:-2px 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .model{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge2)}
 .model:first-of-type{border-top:0}
 </style>
@@ -856,7 +857,9 @@ nav a .badge.on{display:block}
         <div class="card" id="kartaModely">
           <h3 data-t="h_modely"></h3>
           <p class="hint" style="margin-top:0" data-t="modely_hint"></p>
+          <div class="model-stav" id="modelyStav"></div>
           <div id="modelySeznam"></div>
+          <div class="log" id="logModely" style="margin-top:10px"></div>
         </div>
       </div>
       <div class="card">
@@ -1559,7 +1562,7 @@ akt_nova_app:["K dispozici je verze {v}.","Version {v} is available.","K dispoz�
 akt_pripravena:["Verze {v} je připravená – nasadí se při příštím spuštění.","Version {v} is ready – it will be applied on next start.","Verzia {v} je pripravená – nasadí sa pri ďalšom spustení.","A(z) {v} verzió készen áll – a következő indításkor lép életbe."],
 akt_nove_modely:["Nové modely: {m}","New models: {m}","Nové modely: {m}","Új modellek: {m}"],
 h_modely:["Modely rozpoznávání","Recognition models","Modely rozpoznávania","Felismerési modellek"],
-modely_hint:["Když přibude lepší model, stačí ho zvolit. Naučené tváře se pro něj samy přepočítají – nic se neztratí.","When a better model arrives, just select it. Learned faces are recalculated for it automatically – nothing is lost.","Keď pribudne lepší model, stačí ho zvoliť. Naučené tváre sa preň samy prepočítajú – nič sa nestratí.","Ha jobb modell érkezik, csak válaszd ki. A tanult arcok automatikusan újraszámolódnak – semmi sem vész el."],
+modely_hint:["Program sám hlídá, jestli vyšel novější nebo lepší model. Nový si stáhneš jedním tlačítkem a kdykoli se můžeš vrátit k předchozímu – naučené tváře se pro každý model samy přepočítají, nic se neztratí.", "The program checks for newer or better models. Download a new one with one click and switch back any time – learned faces are recalculated for each model, nothing is lost.", "Program sám stráži, či vyšiel novší alebo lepší model. Nový stiahneš jedným tlačidlom a kedykoľvek sa môžeš vrátiť – naučené tváre sa samy prepočítajú.", "A program figyeli, van-e újabb vagy jobb modell. Egy gombbal letöltheted, és bármikor visszaválthatsz – a tanult arcok maguktól újraszámolódnak."],
 typ_detektor:["Hledání tváří","Face detection","Hľadanie tvárí","Arckeresés"],
 typ_tvare:["Rozpoznávání tváří","Face recognition","Rozpoznávanie tvárí","Arcfelismerés"],
 typ_cisla:["Čtení čísel dresů","Jersey numbers","Čítanie čísel dresov","Mezszámok"],
@@ -1725,6 +1728,17 @@ zp_hist_upraveno:["upraveno {d}", "edited {d}", "upravené {d}", "szerkesztve {d
 zp_rozpracovano:["Máš otevřenou jinou soupisku. Zahodit neuložené změny?", "Another roster is open. Discard unsaved changes?", "Máš otvorenú inú súpisku. Zahodiť neuložené zmeny?", "Másik keret van nyitva. Elveted a mentetlen változásokat?"],
 zp_kolo_n:["{n}. kolo", "round {n}", "{n}. kolo", "{n}. forduló"],
 zp_zavreno:["Zavřeno – soupiska zůstává v historii.", "Closed – the roster stays in history.", "Zatvorené – súpiska zostáva v histórii.", "Bezárva – a keret megmarad az előzményekben."],
+mod_aktualni:["Aktuální", "Up to date", "Aktuálne", "Naprakész"],
+mod_nova_verze:["Je k dispozici novější verze", "A newer version is available", "Je k dispozícii novšia verzia", "Újabb verzió érhető el"],
+mod_zkontrolovano:["zkontrolováno {d}", "checked {d}", "skontrolované {d}", "ellenőrizve: {d}"],
+mod_nove_k_dispozici:["další modely ke stažení: {n}", "more models to download: {n}", "ďalšie modely na stiahnutie: {n}", "letölthető további modellek: {n}"],
+mod_nezkontrolovano:["Dostupnost nových modelů se zatím nekontrolovala – klikni na Zkontrolovat v kartě Aktualizace.", "New models haven't been checked yet – click Check in the Updates card.", "Dostupnosť nových modelov sa zatiaľ nekontrolovala.", "Az új modelleket még nem ellenőrizte."],
+mod_nelze_overit:["Nelze ověřit", "Cannot check", "Nedá sa overiť", "Nem ellenőrizhető"],
+mod_bez_url:["Bez adresy aktualizací se nové modely nehledají.", "Without an update address no new models are looked for.", "Bez adresy aktualizácií sa nové modely nehľadajú.", "Frissítési cím nélkül nem keres új modelleket."],
+mod_doporuceny:["doporučený", "recommended", "odporúčaný", "ajánlott"],
+mod_stahnout:["Stáhnout a použít", "Download and use", "Stiahnuť a použiť", "Letöltés és használat"],
+mod_aktualizovat:["Aktualizovat", "Update", "Aktualizovať", "Frissítés"],
+mod_stahnout_q:["Stáhnout {n} ({mb} MB) a začít ho používat? Naučené tváře se pro něj přepočítají (chvilku to potrvá). K předchozímu modelu se můžeš kdykoli vrátit tlačítkem Použít.", "Download {n} ({mb} MB) and start using it? Learned faces are recalculated (takes a moment). You can switch back any time with Use.", "Stiahnuť {n} ({mb} MB) a začať ho používať? Naučené tváre sa prepočítajú. K predchádzajúcemu modelu sa môžeš kedykoľvek vrátiť.", "Letöltöd a(z) {n} modellt ({mb} MB) és használod? A tanult arcok újraszámolódnak. Bármikor visszaválthatsz."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -1916,12 +1930,12 @@ function bezi(b){BEZI=b;document.querySelector(".kroky").style.display=b?"none":
 async function zastavit(){await api("/api/zastavit",{});toast(t("stopping"))}
 function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=await api(`/api/prubeh?od_log=${odLog}&od_vys=${odVys}`)}catch(e){return}
   odLog=s.pocet_log;odVys=s.pocet_vys;
-  s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else {$("#log").textContent+=x;$("#log").scrollTop=1e9}});
+  s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x; else {$("#log").textContent+=x;$("#log").scrollTop=1e9}});
   s.vysledky.forEach(pridejVysledek);
   $("#sHot").textContent=s.hotovo; $("#sOk").textContent=ok; $("#sKon").textContent=kon;
   $("#bar").style.width=(s.celkem?Math.round(100*s.hotovo/s.celkem):(s.bezi?3:0))+"%";
   if(s.typ==="popis"&&s.hotovo)$("#sCas").textContent=s.hlida&&s.bezi?t("hlidam"):((Date.now()-t0)/1000).toFixed(0)+" s";
-  if(!s.bezi){clearInterval(timer);bezi(false); if(s.typ==="popis"){toast(t(NANECISTO?"toast_nacteno":"toast_hotovo",{n:s.hotovo}));dalsiKroky()} if(s.typ==="uceni"){nactiDb();nactiUceni(true)} if(s.typ==="aktualizace")nactiNastaveni()}},700)}
+  if(!s.bezi){clearInterval(timer);bezi(false); if(s.typ==="popis"){toast(t(NANECISTO?"toast_nacteno":"toast_hotovo",{n:s.hotovo}));dalsiKroky()} if(s.typ==="uceni"){nactiDb();nactiUceni(true)} if(s.typ==="aktualizace"||s.typ==="model")nactiNastaveni()}},700)}
 function souhrnProblemu(arr){const n=new Map(); arr.forEach(x=>n.set(x,(n.get(x)||0)+1));
   return [...n].map(([x,c])=>esc(x)+(c>1?` <b>×${c}</b>`:"")).join("<br>")}
 async function ulozPublikum(){const v=Math.max(0,Math.round(+$("#publikumOd").value||0)); $("#publikumOd").value=v;
@@ -2686,12 +2700,26 @@ async function nactiNastaveni(){STAV=await api("/api/stav"); mojeDoFormulare(); 
   $("#aktStav").innerHTML=h.join("<br>");
   $("#btnAkt").disabled=!a.url||BEZI; $("#btnRestart").style.display=a.pripravena&&a.lze_restart?"":"none";
   $("#badgeAkt").classList.toggle("on",!!(a.pripravena||nove.aplikace||(nove.modely||[]).length));
+  kresliModely(a);}
+function kresliModely(a){const st=a.stav||{}, nab=a.nabidka||[], d=x=>new Date(x*1000).toLocaleString(LANG,{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const novejsi=nab.filter(x=>x.aktualizace).length, nove=nab.filter(x=>!x.aktualizace).length;
+  $("#modelyStav").innerHTML=!a.url?`<span class="hint">${t("mod_bez_url")}</span>`
+    :st.chyba?`<span class="tag w">${t("mod_nelze_overit")}</span> <span class="hint">${esc(st.chyba)}</span>`
+    :!st.posledni_kontrola?`<span class="hint">${t("mod_nezkontrolovano")}</span>`
+    :novejsi?`<span class="tag w">${t("mod_nova_verze")}</span> <span class="hint">${t("mod_zkontrolovano",{d:d(st.posledni_kontrola)})}</span>`
+    :`<span class="tag g">${t("mod_aktualni")}</span> <span class="hint">${t("mod_zkontrolovano",{d:d(st.posledni_kontrola)})}${nove?" · "+t("mod_nove_k_dispozici",{n:nove}):""}</span>`;
+  const radek=(m,prava)=>`<div class="model"><div><b>${esc(m.nazev)}</b> <span class="hint">${esc(m.verze)}${m.vestaveny?" · "+t("vestaveny"):""}${m.licence?" · "+esc(m.licence):""}${m.velikost?" · "+Math.round(m.velikost/1048576)+" MB":""}</span>
+      ${m.doporuceny?` <span class="tag g">${t("mod_doporuceny")}</span>`:""}<br><span class="hint">${esc(m.popis)}</span>${m.presnost?`<br><span class="hint" style="opacity:.85">${esc(m.presnost)}</span>`:""}</div><div>${prava}</div></div>`;
   $("#modelySeznam").innerHTML=["detektor","tvare","cisla"].map(typ=>`<label class="f">${t("typ_"+typ)}</label>`+
-    a.modely.filter(m=>m.typ===typ).map(m=>`<div class="model"><div><b>${esc(m.nazev)}</b> <span class="hint">${esc(m.verze)}${m.vestaveny?" · "+t("vestaveny"):""}</span><br><span class="hint">${esc(m.popis)}</span></div>
-      <div>${m.aktivni?`<span class="tag g">${t("pouzivany")}</span>`:!m.podporovany?`<span class="tag w">${t("nepodporovany")}</span>`:`<button class="btn sm" onclick="pouzijModel('${esc(m.id)}')">${t("pouzit")}</button>`}</div></div>`).join("")).join("");}
+    a.modely.filter(m=>m.typ===typ).map(m=>radek(m,m.aktivni?`<span class="tag g">${t("pouzivany")}</span>`:!m.podporovany?`<span class="tag w">${t("nepodporovany")}</span>`:`<button class="btn sm" onclick="pouzijModel('${esc(m.id)}')">${t("pouzit")}</button>`)).join("")+
+    nab.filter(m=>m.typ===typ).map(m=>radek(m,!m.podporovany?`<span class="tag w">${t("nepodporovany")}</span>`:`<button class="btn sm ${m.doporuceny?"pri":""}" data-stahnout="${esc(m.id)}">${t(m.aktualizace?"mod_aktualizovat":"mod_stahnout")}</button>`)).join("")).join("");
+  $("#modelySeznam").querySelectorAll("[data-stahnout]").forEach(b=>b.onclick=()=>stahnoutModel(nab.find(x=>x.id===b.dataset.stahnout)));}
+async function stahnoutModel(m){if(!m)return;
+  if(!(await potvrd(t_raw("mod_stahnout_q").replace("{n}",m.nazev).replace("{mb}",Math.max(1,Math.round((m.velikost||0)/1048576))),"",t("mod_stahnout"),"pri")))return;
+  try{await api("/api/model/stahnout",{id:m.id})}catch(e){toast(e.message);return} $("#logModely").textContent="";odLog=0;odVys=0;bezi(true);sleduj()}
 async function ulozAkt(){try{await api("/api/aktualizace/nastaveni",{url:$("#aktUrl").value,auto:$("#aktAuto").checked});toast(t("ulozeno"));nactiNastaveni()}catch(e){toast(e.message)}}
 async function aktualizovat(){try{await api("/api/aktualizace/instalovat",{})}catch(e){toast(e.message);return} $("#logAkt").textContent="";odLog=0;odVys=0;bezi(true);sleduj()}
-async function pouzijModel(id){try{await api("/api/model/aktivovat",{id})}catch(e){toast(e.message);return} $("#logAkt").textContent="";odLog=0;odVys=0;bezi(true);sleduj()}
+async function pouzijModel(id){try{await api("/api/model/aktivovat",{id})}catch(e){toast(e.message);return} $("#logModely").textContent="";odLog=0;odVys=0;bezi(true);sleduj()}
 async function restart(){try{await api("/api/restart",{})}catch(e){toast(e.message)}}
 
 let MUJ=null;

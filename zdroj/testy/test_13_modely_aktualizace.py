@@ -298,3 +298,44 @@ def test_balicek_programu_bez_velkych_modelu(vydavatel, tmp_path):
     for f in ("face_detection_yunet_2023mar.onnx", "face_recognition_sface_2021dec.onnx"):
         assert (A.NOVA / "modely" / f).stat().st_size == (KOPIE / "program" / "modely" / f).stat().st_size
     shutil.rmtree(A.NOVA)
+
+
+# ------------------------------------------------------------ nabídka modelů a kontrolní výpočet (2.0.9)
+def test_nedoporuceny_model_se_jen_nabidne_a_stahne_na_vyzadani(vydavatel):
+    manifest = vydavatel(modely=[model_slozka(vydavatel.tmp / "zdroj")], doporuceny=False)
+    N.nastav_hodnotu("AKTUALIZACE_URL", str(manifest))
+    s = A.nainstaluj_vse()
+    assert s["posledni_instalace"]["modely"] == [] and not (M.STAZENE / "arcface-test").exists()
+    assert [x["id"] for x in s["nabidka"]] == ["arcface-test"] and s["nabidka"][0]["nazev"] == "Test ArcFace"
+    from popisky import server
+    info = server._aktualizace_info()
+    assert [x["id"] for x in info["nabidka"]] == ["arcface-test"] and info["nabidka"][0]["podporovany"]
+    A.stahni_model("arcface-test", hlaseni=lambda *_: None)                # tlačítko „Stáhnout a použít“
+    assert M.aktivni_id("tvare") == "arcface-test"
+    assert server._aktualizace_info()["nabidka"] == []                     # nainstalovaný už se nenabízí
+    with pytest.raises(A.ChybaAktualizace):
+        A.stahni_model("neexistuje")
+
+
+def test_kontrolni_vypocet_modelu(vydavatel):
+    """Model, který na tomto počítači počítá jinak než u autora (jiné OpenCV), se nepoužije."""
+    d = model_slozka(vydavatel.tmp / "zdroj")
+    m = dict(json.loads((d / "model.json").read_text()), slozka=str(d))
+    spravny = M.Rozpoznavac(m).otisk(M.testovaci_vyrez())
+    (d / "model.json").write_text(json.dumps(dict(json.loads((d / "model.json").read_text()), test_otisk=[float(x) for x in spravny])))
+    assert M.podporovany(dict(json.loads((d / "model.json").read_text()), slozka=str(d)))
+    spatny = model_slozka(vydavatel.tmp / "zdroj2", mid="spatny")
+    (spatny / "model.json").write_text(json.dumps(dict(json.loads((spatny / "model.json").read_text()), test_otisk=[float(x) for x in -spravny])))
+    manifest = vydavatel(modely=[spatny])
+    N.nastav_hodnotu("AKTUALIZACE_URL", str(manifest))
+    s = A.nainstaluj_vse()
+    assert any("nepočítá správně" in c for c in s["posledni_instalace"]["chyby"])
+    assert M.aktivni_id("tvare") == "sface-2021dec" and not (M.STAZENE / "spatny").exists()
+    # i kdyby se takový model do složky dostal jinak, program ho nepoužije
+    shutil.copytree(spatny, M.STAZENE / "spatny"); N.nastav_hodnotu("MODEL_TVARI", "spatny")
+    assert M.aktivni_id("tvare") == "sface-2021dec"
+
+
+def test_prah_shluku_patri_k_modelu():
+    assert M.prahy(None)["SHLUK"] == 0.5
+    assert M.prahy({"prahy": {"shluk": 0.4}})["SHLUK"] == 0.4

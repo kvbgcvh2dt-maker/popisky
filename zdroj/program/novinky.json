@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.9",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Modely rozpoznávání: je vidět, jestli jsou aktuální a kdy se to kontrolovalo; nové modely se nabízejí s přesností, licencí a velikostí a tlačítkem Stáhnout a použít.\n• Nový volitelný model EdgeFace Base: tvář z jiného úhlu pozná správně v 95 % (SFace 88 %). Potřebuje OpenCV 5.\n• Každý stažený model se ověří kontrolním výpočtem – když by na počítači počítal špatně, nepoužije se.",
+   "en": "• Recognition models: shows whether they are up to date and when this was checked; new models are offered with accuracy, licence, size and a Download and use button.\n• New optional model EdgeFace Base: recognises a face from another angle correctly in 95% (SFace 88%). Needs OpenCV 5.\n• Every downloaded model is verified by a check computation – if it would compute incorrectly on the computer, it is not used.",
+   "sk": "• Modely rozpoznávania: vidno, či sú aktuálne; nové modely sa ponúkajú s tlačidlom Stiahnuť a použiť.\n• Nový voliteľný model EdgeFace Base: 95 % namiesto 88 % pri tvárach z iného uhla. Potrebuje OpenCV 5.\n• Každý stiahnutý model sa overí kontrolným výpočtom.",
+   "hu": "• Felismerő modellek: látszik, hogy naprakészek-e; az új modelleket Letöltés és használat gombbal kínálja.\n• Új választható modell, EdgeFace Base: más szögből 95% (SFace 88%). OpenCV 5 kell.\n• Minden letöltött modellt ellenőrző számítás vizsgál."
+  }
+ },
+ {
   "verze": "2.0.8",
   "datum": "2026-12-20",
   "poznamky": {

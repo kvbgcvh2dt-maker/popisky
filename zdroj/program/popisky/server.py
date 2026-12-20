@@ -337,6 +337,19 @@ def _aktualizovat():
         u.bezi = False
 
 
+def _stahni_model(mid):
+    from . import aktualizace as A
+    u = ULOHA
+    try:
+        A.stahni_model(mid, hlaseni=u.hlas)
+        u.hlas(_("Hotovo – model se používá."))
+    except Exception as e:  # noqa: BLE001
+        u.hlas(_("Chyba: {e}", e=e))
+        traceback.print_exc()
+    finally:
+        u.bezi = False
+
+
 def _prepni_model(typ, mid):
     from . import modely as M
     u = ULOHA
@@ -574,6 +587,12 @@ def _novinky():
     return {"verze": ted, "novinky": sorted(vse_nove, key=lambda h: A._v(h["verze"]), reverse=True), "historie": vse}
 
 
+def _loc(v, jazyk):
+    if isinstance(v, dict):
+        return v.get(jazyk) or v.get("cs") or ""
+    return str(v or "")
+
+
 def _aktualizace_info():
     from . import aktualizace as A
     from . import modely as M
@@ -585,12 +604,23 @@ def _aktualizace_info():
         popis = m.get("popis", {})
         modely.append({"id": mid, "typ": m["typ"], "nazev": m.get("nazev", mid), "verze": m.get("verze", ""),
                        "vestaveny": m.get("vestaveny", False), "podporovany": M.podporovany(m),
-                       "popis": popis.get(jazyk) or popis.get("cs", "") if isinstance(popis, dict) else str(popis),
-                       "aktivni": M.aktivni_id(m["typ"]) == mid})
+                       "popis": _loc(popis, jazyk), "presnost": _loc(m.get("presnost", ""), jazyk),
+                       "licence": m.get("licence", ""), "aktivni": M.aktivni_id(m["typ"]) == mid})
     s = A.nacti_stav()
+    nabidka = []
+    for pol in s.get("nabidka") or []:
+        ted = vse.get(pol.get("id"))
+        if ted and not A.novejsi(pol.get("verze", "0"), ted.get("verze", "0")):
+            continue                              # už nainstalovaný ve stejné verzi
+        nabidka.append({"id": pol["id"], "typ": pol["typ"], "nazev": pol.get("nazev", pol["id"]), "verze": pol.get("verze", ""),
+                        "popis": _loc(pol.get("popis", ""), jazyk), "presnost": _loc(pol.get("presnost", ""), jazyk),
+                        "licence": pol.get("licence", ""), "velikost": pol.get("velikost", 0),
+                        "doporuceny": bool(pol.get("doporuceny")), "aktualizace": bool(ted),
+                        "podporovany": M.podporovany({"typ": pol["typ"], "engine": pol.get("engine"), "min_opencv": pol.get("min_opencv")})
+                        if pol.get("engine") else True})
     return {"verze": A.verze_programu(), "url": A.adresa(),
             "auto": str(n.get("AKTUALIZACE_AUTO", "ano")).lower() in ("ano", "a", "yes", "1", "true"),
-            "stav": s, "modely": modely, "pripravena": (A.NOVA / "verze.txt").read_text().strip() if (A.NOVA / "verze.txt").exists() else None,
+            "stav": s, "modely": modely, "nabidka": nabidka, "pripravena": (A.NOVA / "verze.txt").read_text().strip() if (A.NOVA / "verze.txt").exists() else None,
             "lze_restart": sys.platform == "darwin" and (N.KOREN / "Popisky.app").exists()}
 
 
@@ -1655,6 +1685,14 @@ class Handler(BaseHTTPRequestHandler):
                 ULOHA.bezi, ULOHA.typ = True, "aktualizace"
                 threading.Thread(target=_aktualizovat, daemon=True).start()
                 self._json({"ok": True})
+            elif u.path == "/api/model/stahnout":
+                mid = str(d.get("id") or "")
+                if ULOHA.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                ULOHA.reset()
+                ULOHA.bezi, ULOHA.typ = True, "model"
+                threading.Thread(target=_stahni_model, args=(mid,), daemon=True).start()
+                self._json({"ok": True})
             elif u.path == "/api/model/aktivovat":
                 from . import modely as M
                 m = M.seznam().get(d.get("id"))
@@ -1663,7 +1701,7 @@ class Handler(BaseHTTPRequestHandler):
                 if ULOHA.bezi:
                     return self._json({"chyba": _("Už něco běží.")}, 409)
                 ULOHA.reset()
-                ULOHA.bezi, ULOHA.typ = True, "aktualizace"
+                ULOHA.bezi, ULOHA.typ = True, "model"
                 threading.Thread(target=_prepni_model, args=(m["typ"], m["id"]), daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/restart":

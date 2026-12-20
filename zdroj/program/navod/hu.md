@@ -355,7 +355,9 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 - **A kihagyott verziók nem gond** – minden frissítés a teljes programot tartalmazza. Indítás után látod az összes kihagyott verzió **újdonságait** (előzmények: *Beállítások → Kalauz → Újdonságok*).
 - Ha az új verzió nem indul el, az indító visszaállítja az előzőt. Az adataidat a frissítés soha nem módosítja.
 - *Felismerő modellek:* az arcmodell cseréje – a program mindent újraszámol, és vissza lehet váltani.
-- **Új modellek:** ha jobb felismerő modell jelenik meg, a frissítéssel együtt érkezik (aláírva). Az alkalmazás mindenkinél letölti, és az *Újdonságok* ablakban értesülsz róla.
+- **Új modellek:** ha jobb felismerő modell jelenik meg, a frissítéssel együtt érkezik (aláírva). Az új modellt először csak **felkínálja** (Beállítások → Felismerő modellek), hogy a kezelő kipróbálhassa. Ha beválik, **ajánlottként** jelenik meg – akkor mindenkinél magától letöltődik.
+- *Felismerő modellek:* felül látszik, hogy a modellek naprakészek-e és mikor volt az utolsó ellenőrzés. Minden letöltött modellt a program ellenőrző számítással vizsgál meg; ha hibásan számolna (pl. régebbi OpenCV), nem használja.
+  - **EdgeFace Base** (2.0.9-től): pontosabb arcfelismerés profilból és más szögből – 95% a CPLFW teszten (SFace 88%). OpenCV 5 kell.
 
 ---
 

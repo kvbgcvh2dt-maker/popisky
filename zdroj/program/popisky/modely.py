@@ -69,7 +69,7 @@ def aktivni(typ):
 
 
 def podporovany(m):
-    """Umí tahle verze programu daný engine spustit?"""
+    """Umí tahle verze programu daný engine spustit – a dává tu model správné výsledky?"""
     if m.get("engine") not in ENGINY.get(m.get("typ"), set()):
         return False
     minimum = m.get("min_opencv")
@@ -77,7 +77,32 @@ def podporovany(m):
         ver = tuple(int(x) for x in cv2.__version__.split(".")[:2])
         if ver < tuple(int(x) for x in str(minimum).split(".")[:2]):
             return False
+    if m.get("test_otisk") and m.get("slozka") and m.get("soubor"):
+        return over_model(m)
     return True
+
+
+_OVERENO = {}
+
+
+def testovaci_vyrez():
+    """Pevný „výřez“ 112×112 (stejný na každém počítači) pro kontrolní výpočet modelu."""
+    return np.random.default_rng(7).integers(0, 256, (112, 112, 3), dtype=np.uint8)
+
+
+def over_model(m):
+    """Kontrolní výpočet: otisk testovacího výřezu musí sedět s referencí z model.json.
+    Jiná verze OpenCV může model načíst, a přesto počítat špatně – takový model se nepoužije."""
+    klic = (m.get("id"), soubor(m), cv2.__version__)
+    if klic not in _OVERENO:
+        try:
+            e = Rozpoznavac(m).otisk(testovaci_vyrez())
+            ref = np.asarray(m["test_otisk"], np.float32)
+            ref = ref / (np.linalg.norm(ref) + 1e-9)
+            _OVERENO[klic] = e.shape == ref.shape and float(e @ ref) >= 0.995
+        except Exception:
+            _OVERENO[klic] = False
+    return _OVERENO[klic]
 
 
 def soubor(m):
@@ -85,7 +110,8 @@ def soubor(m):
 
 
 def prahy(m):
-    p = {"JISTA_SHODA": 0.50, "MOZNA_SHODA": 0.38, "ODSTUP": 0.06}
+    # SHLUK = podobnost pro seskupení neznámých tváří v Učení (každý model má jiné měřítko podobnosti)
+    p = {"JISTA_SHODA": 0.50, "MOZNA_SHODA": 0.38, "ODSTUP": 0.06, "SHLUK": 0.50}
     for k, v in (m or {}).get("prahy", {}).items():
         if k.upper() in p:
             p[k.upper()] = float(v)

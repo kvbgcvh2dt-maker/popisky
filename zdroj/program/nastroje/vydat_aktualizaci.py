@@ -109,7 +109,7 @@ def prikaz_vydat(a):
         m["modely"] = [x for x in m.get("modely", []) if x.get("id") != info["id"]]
         m["modely"].append({"id": info["id"], "typ": info["typ"], "verze": str(info.get("verze", "1")), "url": z.name,
                             "sha256": sha(z), "velikost": z.stat().st_size, "doporuceny": bool(a.doporuceny),
-                            "poznamky": pozn})
+                            **{k: info[k] for k in ("nazev", "popis", "presnost", "licence", "zdroj", "engine", "min_opencv") if k in info}})
     if repo:   # soubory leží v repozitáři ve složce soubory/, manifest v kořeni
         zaklad = f"https://raw.githubusercontent.com/{repo}/main/soubory/"
         if a.program and m.get("aplikace"):
