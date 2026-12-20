@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.6",
+  "datum": "2026-12-19",
+  "poznamky": {
+   "cs": "• Složka s fotkami: po spuštění je předvybraná naposledy použitá složka, jinak Plocha. Výběr složky se otevírá tam. „Otevřít ve Finderu“ otevře vybranou složku.",
+   "en": "• Photo folder: the last used folder is preselected, otherwise the Desktop.",
+   "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
+   "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
+  }
+ },
+ {
   "verze": "1.8.5",
   "datum": "2026-12-19",
   "poznamky": {

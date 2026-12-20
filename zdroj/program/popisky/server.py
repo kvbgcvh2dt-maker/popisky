@@ -574,6 +574,25 @@ def _ukaz_soubor(cesta: Path):
         _otevri(cesta.parent)
 
 
+def _vychozi_vstup():
+    """Složka s fotkami po spuštění: naposledy použitá, jinak Plocha, jinak složka vstup programu."""
+    posledni = str(N.nacti_nastaveni().get("POSLEDNI_VSTUP") or "").strip()
+    if posledni and Path(posledni).is_dir():
+        return Path(posledni)
+    for plocha in (Path.home() / "Desktop", Path.home() / "Plocha"):
+        if plocha.is_dir():
+            return plocha
+    return N.VSTUP
+
+
+def _zapamatuj_vstup(cesta):
+    try:
+        if cesta and Path(cesta).is_dir():
+            N.nastav_hodnotu("POSLEDNI_VSTUP", str(cesta))
+    except Exception:
+        pass
+
+
 def _vyber_slozku():
     w = OKNO["window"]
     if w is None:
@@ -581,7 +600,9 @@ def _vyber_slozku():
     try:
         import webview
         typ = getattr(getattr(webview, "FileDialog", None), "FOLDER", None) or webview.FOLDER_DIALOG
-        r = w.create_file_dialog(typ, directory=str(N.VSTUP))
+        r = w.create_file_dialog(typ, directory=str(_vychozi_vstup()))
+        if r:
+            _zapamatuj_vstup(r[0])
         return r[0] if r else None
     except Exception:
         traceback.print_exc()
@@ -806,7 +827,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/stav":
                 db = Databaze()
                 self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
-                            "kluby": list(db.soupisky), "vstup": str(N.VSTUP),
+                            "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
                             "mac": sys.platform == "darwin",
                             "jazyk": N.nacti_nastaveni()["JAZYK"],
                             "jazyk_popisku": N.jazyk_popisku(),
@@ -1013,6 +1034,7 @@ class Handler(BaseHTTPRequestHandler):
                 vstup = Path(str(d.get("vstup") or N.VSTUP))
                 if not vstup.is_dir():
                     return self._json({"chyba": _("Složka {s} neexistuje.", s=vstup)}, 400)
+                _zapamatuj_vstup(vstup)
                 akce_nazev = str(d.get("akce") or "")
                 if not bezpecna_akce(akce_nazev).exists():         # ověřit dřív, než se úloha označí jako běžící
                     return self._json({"chyba": _("Nenalezeno.")}, 404)

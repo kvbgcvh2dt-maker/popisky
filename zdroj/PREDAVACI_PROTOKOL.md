@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.5)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.6)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.5 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.6 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -76,6 +76,8 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - UI: Enter/Esc/→ v Kontrole, Esc zavírá dialogy (capture listener, `DLG_RES`), auto-další po vyřešení, klik do fotky = nový člověk.
 - `sprava._sjednot_osoby_z_kodu()` při startu: „brankář X z Y“ → `slouc_osoby` do čistého jména ze soupisky.
 - Diagnostika: `zaznamy.json` i pro fotky označené v Kontrole, `zname_osoby.json` (počty fotek / naučených / omylů).
+
+- 1.8.6: výchozí složka s fotkami `server._vychozi_vstup()` = POSLEDNI_VSTUP (uloží se při výběru složky a spuštění) → ~/Desktop → vstup/.
 
 ## Správa z mobilu – jak to funguje
 

@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.5.zip",
-  "sha256": "4e7b8d4e889f0eb6bf9cc8e7cd0465b1b703ca1ff00e67310f7e5cd9801b749f",
-  "velikost": 476028,
+  "verze": "1.8.6",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.6.zip",
+  "sha256": "dc36c458621567a2d2d09d20bdb7e535dcfdcc9aaa39f014c7061174d25bf765",
+  "velikost": 476484,
   "poznamky": {
-   "cs": "• Kontrola: Enter = fotka v pořádku a hned další, Esc = zpět na seznam; po určení posledního člověka se další fotka otevře sama; Další ke kontrole i pod fotkou.\n• Člověka zády nebo v zákrytu přidáš kliknutím kamkoli do fotky – jméno se zapíše do popisku.\n• Ignorovat všechny lidi na fotce (publikum, fanoušci).\n• Ucho, ruka nebo logo na dresu se už neoznačí jako tvář; politik se na hokeji nenabízí jako „možná“.\n• V davu je rozpoznávání přísnější a jeden člověk nikdy nedostane dvě tváře na jedné fotce.\n• Příjmení na zádech se pozná i s chybně přečteným písmenem (STRÁNSY = Stránský).\n• Lidé pojmenovaní ve starší verzi celým textem kódu („brankář … z …“) se spojí s hráčem ze soupisky.",
-   "en": "• Review: Enter = OK and next photo, Esc = back; next photo opens after the last person is assigned.\n• Add someone without a visible face by clicking into the photo.\n• Ignore everyone in the photo (crowds).\n• Ears, hands and jersey logos are no longer faces.\n• Stricter recognition in crowds; one person never gets two faces in one photo.\n• Surnames on jerseys are read even with one wrong letter.",
-   "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
-   "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
+   "cs": "• Složka s fotkami: po spuštění je předvybraná naposledy použitá složka, jinak Plocha. Výběr složky se otevírá tam. „Otevřít ve Finderu“ otevře vybranou složku.",
+   "en": "• Photo folder: the last used folder is preselected, otherwise the Desktop.",
+   "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
+   "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
   }
  },
- "vydano": "2026-12-19",
+ "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.6",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Složka s fotkami: po spuštění je předvybraná naposledy použitá složka, jinak Plocha. Výběr složky se otevírá tam. „Otevřít ve Finderu“ otevře vybranou složku.",
+    "en": "• Photo folder: the last used folder is preselected, otherwise the Desktop.",
+    "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
+    "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
+   }
+  },
   {
    "verze": "1.8.5",
    "datum": "2026-12-19",
@@ -267,5 +277,5 @@
    }
   }
  ],
- "podpis": "NsctuyWzgphTSf+E2T+1xqN0xhBzVMKzfHhZWqtUvL0TqoqmilOS3q9XNFIqc/KFjtxVYkG9eTcVdQu1/0LkDg=="
+ "podpis": "uk6suA+2aMHBouH9ENzFFW2Vq3YIatLYdyzJdcBLhKx52ev7ii9127ki/RBx6AD4S1KuQPP8DaxKl7TbMTglDg=="
 }
