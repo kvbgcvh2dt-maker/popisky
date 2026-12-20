@@ -26,3 +26,31 @@ def test_soupiska_dva_sloupce_hned_po_nacteni(monkeypatch):
         assert not ch, ch
         b.close()
     srv.shutdown()
+
+
+def test_vsechny_stranky_bez_chyb_rozlozeni():
+    """Každá stránka ve WebKitu: žádná chyba JS, nic nepřetéká, tlačítka v řádku stejně vysoká, nic nevyčnívá z karty."""
+    from conftest import osoba, akce
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano"); N.nastav_hodnotu("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg"); akce("Zápas", popisek="Utkání. [[Na snímku %JMENA%.]]")
+    audit = open(os.path.join(os.path.dirname(__file__), "audit_rozlozeni.js"), encoding="utf-8").read()
+    srv, port = server.spust_server(0)
+    with sync_playwright() as pw:
+        try:
+            b = pw.webkit.launch()
+        except Exception:
+            pytest.skip("WebKit pro Playwright není nainstalovaný")
+        nalezy, ch = {}, []
+        for sirka in (1280, 1600):
+            pg = b.new_page(viewport={"width": sirka, "height": 900}); pg.on("pageerror", lambda e: ch.append(str(e)))
+            pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(800)
+            for s in ["popsat", "kontrola", "akce", "db", "zapis", "uceni", "statistiky", "nastaveni"]:
+                pg.evaluate(f"ukaz('{s}')"); pg.wait_for_timeout(350)
+                r = pg.evaluate(audit)
+                if r:
+                    nalezy[f"{sirka}/{s}"] = r
+            pg.close()
+        b.close()
+    srv.shutdown()
+    assert not ch, ch
+    assert not nalezy, nalezy

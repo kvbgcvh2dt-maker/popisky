@@ -87,7 +87,7 @@ def test_interval_stahovani_15_minut(gh):
     assert Y.je_cas()
     r = Y.automaticky()
     assert not Y.je_cas() and not Y.v_pauze(), (r, Y.nacti_stav().get("chyba"))
-    s = Y.nacti_stav(); s["posledni_pokus"] -= 16 * 60; Y._uloz_stav(s)
+    s = Y.nacti_stav(); s["posledni_pokus"] -= 15 * 60 + 91; Y._uloz_stav(s)   # 15 min + nejvyšší náhodný posun (_POSUN až 90 s)
     import time, threading
     st = Y.nacti_stav()
     assert Y.je_cas(), (time.time() - st.get("posledni_pokus", 0), Y._POSUN, Y.v_pauze(), st.get("pauza_do"),

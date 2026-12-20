@@ -155,13 +155,15 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 **Čísla dresů (sport):** přepínač v kartě Týmy a čísla dresů. U týmových sportů (hokej, fotbal, volejbal, para hokej) ho zapni a přidej oba týmy; u individuálních sportů, politiky, reportáže a ostatních akcí ho nech vypnutý. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), naber ji **kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě.
 
+**Rozložení editoru:** vpravo je stále vidět **Ukázka popisku** (jak bude vypadat ve fotce, koho program hledá, týmy, klíčová slova) a tlačítko *Uložit popisek*. Nahoře je **Načíst popisek z PM** – nejrychlejší začátek, šablona vyplní popisek, klíčová slova i údaje najednou. Pole, která se mění jen výjimečně (pozice autora, autor popisku, Title, Job ID, kategorie, naléhavost, pokyny, další pole, styl značek a jazyk popisku), jsou ve sbalené části **Další pole a pokročilé**; vedle nadpisu je vidět, kolik jich je vyplněných.
+
 **Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
 
 **Agenturní pole** (AP, EPA, Reuters…) jsou v Údajích do fotky stálá a seřazená jako v Photo Mechanicu: Pozice autora (Creator's Job Title), Credit, Autor popisku (Caption Writer), Title / Object Name, Job ID (Transmission Reference), Kategorie, Doplňkové kategorie (oddělené čárkou) a Kód země. Při načtení šablony agentury se vyplní sama; jedinečná ID konkrétní fotky (AP Item Id apod.) se nikdy nepřebírají. Styl data **English AP** píše „Thursday, Dec. 10, 2026“, **English** „10 December 2026“ (EPA).
 
 **Další pole:** používáš-li v Photo Mechanicu další kolonky (Headline, Sublocation, Job ID, Credit…), přidáš je tlačítkem *+ Přidat pole*. Když načteš šablonu .XMP kolegy (*Načíst popisek z PM*), jeho další pole se doplní sama. Zapisovat jde jen textová pole IPTC/XMP.
 
-**Jazyk data:** vpravo nahoře v editoru – „8. prosince 2026“, „8 December 2026“, „2026. december 8.“… Výchozí je jazyk aplikace.
+**Jazyk data:** v části *Další pole a pokročilé* (*Jazyk popisku*) – „8. prosince 2026“, „8 December 2026“, „2026. december 8.“… Výchozí je jazyk aplikace.
 
 **Vzory:** Politika, **Reportáž** (vše ostatní), Hokej, Fotbal, Volejbal, Para hokej (s čísly dresů), Tenis, Atletika a Plavání (jméno a v závorce klub, když ho člověk má). Vzor si otevři, uprav a ulož pod novým názvem. Vzory jsou v jazyce aplikace – po přepnutí jazyka se nezměněné vzory vymění za vzory v novém jazyce.
 
@@ -182,9 +184,13 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 Pod výsledky je panel **co dál**: *Zkontrolovat*, *Zapsat popisky*, *Znovu rozpoznat* (když jsi mezitím přidal lidi), *↻ Obnovit*.
 
+**Další možnosti** (ve sbalené části karty Fotky): *Hlídat složku*, *Popsat i fotky, které už program jednou popsal* a *Publikum*. Když je některá z nich zapnutá, je to vidět i u sbaleného nadpisu („zapnuto: …“). Hotové kroky *Popisek* a *Fotky* mají zelenou fajfku; po načtení je v panelu *co dál* jen jedno hlavní tlačítko podle situace.
+
 **Hlídat složku:** když je zapnuté a aplikace běží, každá nová fotka, kterou do složky uložíš (např. průběžný export z Lightroomu během delší akce), se do pár sekund **sama rozpozná a popíše** – bez tvého zásahu. Nejisté fotky dostanou štítek KONTROLA.
 
 **Popsat i fotky, které už program jednou popsal:** normálně je přeskočí; zapni, když chceš popisky vytvořit znovu (např. po přidání lidí do databáze). Přeskakuje je i **Načíst a rozpoznat** – opravy, které jsi udělal v Kontrole, se tak nikdy neztratí. Když program při běhu narazí na nové fotky lidí v databázi (třeba z Kontroly), naučí se je a v řádku postupu ukáže, **kolik lidí se nově naučil poznávat** (po najetí myší i jejich jména).
+
+**Opakované načtení je rychlé:** už popsané fotky, které se od té doby nezměnily, program pozná podle názvu, velikosti a času změny a vůbec je neotevírá. Další fotku si přitom vždy načítá z disku na pozadí, zatímco rozpoznává tu předchozí.
 
 Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na soupisce s jasným týmem → zapíše se; nejistá tvář → nezapíše se a fotka dostane **KONTROLA**; tvář a číslo si odporují → vyhraje tvář a fotka dostane KONTROLA. Jména se řadí zleva doprava, lidé v pozadí se ignorují. Důvody jsou i v `hotovo/<popisek>/_prehled.csv`.
 

@@ -129,6 +129,29 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .zp-kroky li{counter-increment:k;display:grid;grid-template-columns:30px 1fr;column-gap:10px;font-size:13px;color:var(--text2);line-height:1.45}
 .zp-kroky li::before{content:counter(k);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;background:var(--accent)}
 .zp-kroky li b{color:var(--text);font-size:13.5px}
+.ak-pm{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;padding:14px 18px;border-radius:16px;border:1px dashed var(--edge);background:var(--glass2)}
+.ak-pm-t{display:flex;flex-direction:column;gap:3px;flex:1 1 360px;min-width:0}.ak-pm-t small{line-height:1.4}
+.ak-pm .row{flex-wrap:wrap;gap:8px}
+.ak-prace{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:0 16px;align-items:start}
+.ak-bok{position:sticky;top:12px}
+.ak-ukazka{border-radius:20px;padding:18px 20px;margin-bottom:14px;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.ak-h{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin:0 0 10px;font-weight:600}
+.ak-ukazka #nahled{margin-top:0;line-height:1.5;max-height:calc(100vh - 230px);overflow:auto}
+.ak-tl{margin-top:14px;gap:8px}
+.ak-souhrn{margin-top:12px;display:grid;gap:6px;font-size:12.5px}.ak-souhrn div{display:grid;grid-template-columns:auto 1fr;gap:10px}.ak-souhrn span{color:var(--text2)}.ak-souhrn b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.ak-vice>summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);font-weight:600}
+.ak-vice[open]>summary{margin-bottom:6px}
+.ak-vice-n{margin-left:8px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--accent)}
+.ak-lista{display:none}
+@media (max-width:1180px){.ak-prace{grid-template-columns:minmax(0,1fr)}.ak-bok{position:static;order:-1}.ak-tl{display:none}.ak-lista{display:flex}}
+.ps-krok>h3{display:flex;align-items:center;gap:10px}
+.ps-krok>h3::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;letter-spacing:0;color:#fff;border:2px solid var(--text3);box-sizing:border-box}
+.ps-krok.ok>h3::before{content:"\2713";background:#30d158;border-color:#30d158}
+.ps-vice{margin-top:12px;border-top:1px solid var(--edge);padding-top:10px}
+.ps-vice>summary{cursor:pointer;font-size:13px;color:var(--text2);font-weight:600}
+.ps-vice[open]>summary{margin-bottom:4px}
+.ps-vice-n{margin-left:8px;font-weight:500;color:#ff9f0a}
+.dk-vedlejsi{flex-basis:100%;justify-content:flex-end;gap:6px;margin-top:-4px}
 .zp-prace{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}
 .zp-prace.dva{grid-template-columns:minmax(0,1fr) minmax(320px,34%)}
 .zp-bok{position:sticky;top:12px}
@@ -420,7 +443,7 @@ nav a .badge.on{display:block}
       <h1 data-t="nav_popsat"></h1>
       <p class="sub" data-t="p_sub"></p>
       <div class="grid2">
-        <div class="card">
+        <div class="card ps-krok" id="psK1">
           <h3 data-t="h_akce"></h3>
           <div class="row" style="flex-wrap:nowrap;gap:8px"><select id="selAkce" style="flex:1"></select>
             <button class="btn sm ghost hvezda" id="akceHvezda" onclick="prepniHvezdu()">☆</button></div>
@@ -430,22 +453,24 @@ nav a .badge.on{display:block}
           </div>
           <div class="preview" id="akceInfo" style="margin-top:12px"></div>
         </div>
-        <div class="card">
+        <div class="card ps-krok" id="psK2">
           <h3 data-t="h_fotky"></h3>
           <div class="row"><div class="path klik" id="vstup" onclick="vyberSlozku()" data-tt="vstup_tt"></div></div>
           <div class="row" style="margin-top:10px">
             <button class="btn sm" onclick="vyberSlozku()" data-t="vybrat_slozku"></button>
             <button class="btn sm ghost" onclick="otevri('vstup',{cesta:VSTUP})" data-t="otevrit_finder"></button>
           </div>
-          <label class="sw" style="margin-top:14px"><input type="checkbox" id="hlidat"><span></span><div><span data-t="hlidat"></span><small data-t="hlidat_s"></small></div></label>
-          <label class="sw"><input type="checkbox" id="naMiste" onchange="ulozNaMiste()"><span></span><div><span data-t="na_miste"></span><small data-t="na_miste_s"></small></div></label>
+          <label class="sw" style="margin-top:14px"><input type="checkbox" id="naMiste" onchange="ulozNaMiste()"><span></span><div><span data-t="na_miste"></span><small data-t="na_miste_s"></small></div></label>
+          <details class="ps-vice" id="psVice"><summary><span data-t="ps_vice"></span><span class="ps-vice-n" id="psViceN"></span></summary>
+          <label class="sw"><input type="checkbox" id="hlidat"><span></span><div><span data-t="hlidat"></span><small data-t="hlidat_s"></small></div></label>
           <label class="sw"><input type="checkbox" id="znovu"><span></span><div><span data-t="znovu"></span><small data-t="znovu_s"></small></div></label>
           <div class="row" style="gap:10px;align-items:center;margin-top:8px"><span data-t="publikum_od"></span>
             <input type="number" id="publikumOd" min="0" max="500" step="1" style="width:80px;text-align:center;padding:6px 8px" onchange="ulozPublikum()"><span data-t="publikum_lidi"></span></div>
           <small class="hint" style="display:block;margin-top:4px" data-t="publikum_s"></small>
+          </details>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="psK3">
         <h3 data-t="h_kroky"></h3>
         <div class="kroky">
           <button class="krok" id="btnNacist" onclick="spustit(true)">
@@ -471,10 +496,12 @@ nav a .badge.on{display:block}
           <div class="row">
             <button class="btn pri" onclick="ukaz('kontrola')" id="dkKontrola"></button>
             <button class="btn pri" onclick="spustit()" id="dkPopsat" data-t="dk_popsat"></button>
-            <button class="btn" onclick="dkPrepocitat()" data-t="dk_znovu"></button>
-            <button class="btn ghost" onclick="obnovVysledky(true)" data-t="btn_obnovit"></button>
-            <button class="btn ghost dng" id="dkZrusit" style="display:none" onclick="zrusitNacteni()" data-t="dk_zrusit"></button>
-            <button class="btn ghost" id="dkDiag" style="display:none" onclick="nahlasitProblem()" data-t="diag_odkaz"></button>
+          </div>
+          <div class="row dk-vedlejsi">
+            <button class="btn sm ghost" onclick="dkPrepocitat()" data-t="dk_znovu"></button>
+            <button class="btn sm ghost" onclick="obnovVysledky(true)" data-t="btn_obnovit"></button>
+            <button class="btn sm ghost dng" id="dkZrusit" style="display:none" onclick="zrusitNacteni()" data-t="dk_zrusit"></button>
+            <button class="btn sm ghost" id="dkDiag" style="display:none" onclick="nahlasitProblem()" data-t="diag_odkaz"></button>
           </div>
         </div>
       </div>
@@ -528,12 +555,19 @@ nav a .badge.on{display:block}
       <h1 id="akceTitul"></h1>
       <p class="sub" data-t="a_sub"></p>
       <div class="card hint" id="konceptBar" style="display:none">↺ <span data-t="koncept_obnoven"></span> <a href="#" onclick="konceptZahodit();return false" style="color:var(--accent)" data-t="koncept_zahodit"></a></div>
-      <div class="card">
-        <div class="row" style="justify-content:flex-end;margin-bottom:-6px"><label class="hint" style="margin:0" data-t="znacky_lbl"></label>
-          <select id="aZnacky" style="width:auto;min-width:150px" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option><option value="*" data-t="znacky_vlastni"></option></select>
-          <label class="hint" style="margin:0 0 0 12px" data-t="jazyk_data_lbl"></label>
-          <select id="aJazyk" style="width:auto;min-width:150px" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English – 10 December 2026</option><option value="ap">English AP – Thursday, Dec. 10, 2026</option><option value="hu">Magyar</option></select></div>
-        <label class="f" data-t="a_nazev"></label>
+      <div class="ak-pm">
+        <div class="ak-pm-t"><b data-t="ak_pm_t"></b><small class="hint" data-t="pm_hint"></small></div>
+        <div class="row">
+          <button class="btn sm" onclick="$('#fileXmp').click()" data-t="nacist_pm"></button>
+          <button class="btn sm ghost" onclick="exportPopisek()" data-t="ulozit_pm"></button>
+          <input type="file" id="fileXmp" accept=".xmp,.XMP,.jpg,.jpeg,.JPG,.JPEG" style="display:none" onchange="importPopisek(this)">
+        </div>
+      </div>
+      <div class="ak-prace">
+        <div class="ak-form">
+          <div class="card">
+            <h3 data-t="ak_h_text"></h3>
+            <label class="f" data-t="a_nazev"></label>
         <input type="text" id="aNazev" data-tp="a_nazev_ph">
         <label class="f" data-t="f_headline"></label>
         <input type="text" id="aHeadline" oninput="nahled()" data-tp="ph_headline">
@@ -546,9 +580,7 @@ nav a .badge.on{display:block}
           <button class="btn sm" onclick="vloz(zn('MESTO'))" data-t="vloz_mesto"></button>
           <span class="hint" data-t="hint_zavorky"></span>
         </div>
-        <div class="preview" id="nahled"></div>
-      </div>
-      <div class="grid2">
+          </div>
         <div class="card">
           <h3 data-t="h_jmena"></h3>
           <label class="f" data-t="format"></label>
@@ -572,47 +604,57 @@ nav a .badge.on{display:block}
           <p class="hint" id="bezSoupisek" style="display:none" data-t="bez_soupisek"></p>
           </div>
         </div>
-      </div>
-      <div class="card">
-        <h3 data-t="h_pole"></h3>
-        <p class="hint" style="margin-top:0" data-t="pole_hint"></p>
-        <label class="f" data-t="slova" style="margin-top:0"></label>
+          <div class="card">
+            <h3 data-t="h_pole"></h3>
+            <p class="hint" style="margin-top:0" data-t="pole_hint"></p>
+            <label class="f" data-t="slova" style="margin-top:0"></label>
         <input type="text" id="aSlova" data-tp="ph_slova">
-        <div class="grid2" style="gap:0 14px">
-          <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
-          <div><label class="f" data-t="f_pozice"></label><input type="text" id="pPozice" data-tp="ph_pozice"></div>
-          <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
-          <div><label class="f" data-t="f_credit"></label><input type="text" id="pCredit" data-tp="ph_credit"></div>
-          <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
-          <div><label class="f" data-t="f_pisatel"></label><input type="text" id="pPisatel" data-tp="ph_pisatel"></div>
-          <div><label class="f" data-t="f_title"></label><input type="text" id="pTitle" data-tp="ph_title"></div>
-          <div><label class="f" data-t="f_jobid"></label><input type="text" id="pJobId" data-tp="ph_jobid"></div>
-          <div><label class="f" data-t="f_kategorie"></label><input type="text" id="pKategorie" data-tp="ph_kategorie"></div>
-          <div><label class="f" data-t="f_doplnkat"></label><input type="text" id="pDoplnKat" data-tp="ph_doplnkat"></div>
-          <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
-          <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
-          <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
-          <div><label class="f" data-t="f_kodzeme"></label><input type="text" id="pKodZeme" data-tp="ph_kodzeme"></div>
-          <div><label class="f" data-t="f_nalehavost"></label><select id="pNal"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-        </div>
-        <label class="f" data-t="f_instrukce"></label>
+            <div class="grid2" style="gap:0 14px">
+              <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
+              <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
+              <div><label class="f" data-t="f_credit"></label><input type="text" id="pCredit" data-tp="ph_credit"></div>
+              <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
+              <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
+              <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
+              <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
+              <div><label class="f" data-t="f_kodzeme"></label><input type="text" id="pKodZeme" data-tp="ph_kodzeme"></div>
+            </div>
+          </div>
+          <details class="card ak-vice" id="akVice"><summary><span data-t="ak_vice"></span><span class="ak-vice-n" id="akViceN"></span></summary>
+            <p class="hint" data-t="ak_vice_s"></p>
+            <div class="grid2" style="gap:0 14px">
+              <div><label class="f" data-t="znacky_lbl"></label>
+          <select id="aZnacky" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option><option value="*" data-t="znacky_vlastni"></option></select></div>
+              <div><label class="f" data-t="jazyk_data_lbl"></label>
+          <select id="aJazyk" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English – 10 December 2026</option><option value="ap">English AP – Thursday, Dec. 10, 2026</option><option value="hu">Magyar</option></select></div>
+              <div><label class="f" data-t="f_pozice"></label><input type="text" id="pPozice" data-tp="ph_pozice"></div>
+              <div><label class="f" data-t="f_pisatel"></label><input type="text" id="pPisatel" data-tp="ph_pisatel"></div>
+              <div><label class="f" data-t="f_title"></label><input type="text" id="pTitle" data-tp="ph_title"></div>
+              <div><label class="f" data-t="f_jobid"></label><input type="text" id="pJobId" data-tp="ph_jobid"></div>
+              <div><label class="f" data-t="f_kategorie"></label><input type="text" id="pKategorie" data-tp="ph_kategorie"></div>
+              <div><label class="f" data-t="f_doplnkat"></label><input type="text" id="pDoplnKat" data-tp="ph_doplnkat"></div>
+              <div><label class="f" data-t="f_nalehavost"></label><select id="pNal"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+            </div>
+            <label class="f" data-t="f_instrukce"></label>
         <textarea id="pInstr" rows="2" style="min-height:56px" data-tp="ph_instrukce"></textarea>
-        <label class="f" data-t="f_dalsi"></label>
+            <label class="f" data-t="f_dalsi"></label>
         <div id="aDalsi"></div>
         <div class="row" style="margin-top:8px"><select id="aDalsiVyber" style="width:auto;min-width:240px"></select>
           <button class="btn sm" onclick="pridejDalsiPole()" data-t="pridat_pole"></button></div>
         <p class="hint" style="margin-bottom:0" data-t="dalsi_hint"></p>
-      </div>
-      <div class="card">
-        <h3>Photo Mechanic</h3>
-        <div class="row">
-          <button class="btn sm" onclick="$('#fileXmp').click()" data-t="nacist_pm"></button>
-          <button class="btn sm" onclick="exportPopisek()" data-t="ulozit_pm"></button>
-          <input type="file" id="fileXmp" accept=".xmp,.XMP,.jpg,.jpeg,.JPG,.JPEG" style="display:none" onchange="importPopisek(this)">
+          </details>
         </div>
-        <p class="hint" style="margin-bottom:0" data-t="pm_hint"></p>
+        <aside class="ak-bok">
+          <div class="ak-ukazka">
+            <div class="ak-h" data-t="ak_h_ukazka"></div>
+            <div class="preview" id="nahled"></div>
+            <div class="ak-souhrn" id="akSouhrn"></div>
+            <div class="row ak-tl"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
+              <button class="btn" onclick="ukaz('popsat')" data-t="zpet"></button></div>
+          </div>
+        </aside>
       </div>
-      <div class="row lista-ulozit"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
+      <div class="row lista-ulozit ak-lista"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
         <button class="btn" onclick="ukaz('popsat')" data-t="zpet"></button></div>
     </section>
 
@@ -1797,6 +1839,15 @@ k_presun_ano:["Přesunout {n} fotek", "Move {n} photos", "Presunúť {n} fotiek"
 k_odebrat_q1:["Odebrat fotku z Kontroly?", "Remove the photo from Review?", "Odobrať fotku z Kontroly?", "Eltávolítod a fotót az Ellenőrzésből?"],
 k_presun_q1:["Opravdu přesunout originální fotku pryč z její složky?", "Really move the original photo out of its folder?", "Naozaj presunúť originálnu fotku preč z jej priečinka?", "Biztosan áthelyezed az eredeti fotót a mappájából?"],
 k_presun_ano1:["Přesunout fotku", "Move the photo", "Presunúť fotku", "Fotó áthelyezése"],
+ak_pm_t:["Máš šablonu z Photo Mechanicu? Načti ji – vyplní popisek, klíčová slova i údaje do fotky najednou.","Have a Photo Mechanic template? Load it – it fills in the caption, keywords and photo details at once.","Máš šablónu z Photo Mechanicu? Načítaj ju – vyplní popis, kľúčové slová aj údaje do fotky naraz.","Van Photo Mechanic-sablonod? Töltsd be – egyszerre kitölti a képaláírást, a kulcsszavakat és az adatokat."],
+ak_h_text:["Text popisku","Caption text","Text popisu","Képaláírás szövege"],
+ak_h_ukazka:["Ukázka popisku","Caption preview","Ukážka popisu","Előnézet"],
+ak_vice:["Další pole a pokročilé","More fields and advanced","Ďalšie polia a pokročilé","További mezők, haladó"],
+ak_vice_n:["vyplněno: {n}","filled in: {n}","vyplnené: {n}","kitöltve: {n}"],
+ak_vice_s:["Pole, která se mění jen výjimečně. Většinou je doplní šablona z Photo Mechanicu.","Fields that rarely change. Usually filled in by a Photo Mechanic template.","Polia, ktoré sa menia len výnimočne. Väčšinou ich doplní šablóna z Photo Mechanicu.","Ritkán változó mezők. Általában a Photo Mechanic-sablon tölti ki őket."],
+ps_vice:["Další možnosti","More options","Ďalšie možnosti","További beállítások"],
+ps_vice_zap:["zapnuto: {x}","on: {x}","zapnuté: {x}","bekapcsolva: {x}"],
+ps_znovu_kr:["popsat znovu","caption again","popísať znova","újrafeliratozás"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -1812,7 +1863,7 @@ s6_p:["Databázi lidí sdílíte automaticky přes soukromý GitHub (přístupov
 c1:["Tady popisuješ fotky – to je hlavní obrazovka.","This is where you caption photos – the main screen.","Tu popisuješ fotky – to je hlavná obrazovka.","Itt feliratozod a fotókat – ez a fő képernyő."],
 c2:["Vyber popisek – připravený text pro dnešní focení.", "Pick a caption – the text prepared for today's shoot.", "Vyber popis – pripravený text pre dnešné fotenie.", "Válassz képaláírást – a mai fotózás előkészített szövegét."],
 c3:["Složka s fotkami – klikni na cestu a vyber třeba složku, kam exportuješ z Lightroomu.", "The photo folder – click the path and choose e.g. the folder you export to from Lightroom.", "Priečinok s fotkami – klikni na cestu a vyber napr. priečinok, kam exportuješ z Lightroomu.", "A fotómappa – kattints az útvonalra, és válaszd pl. a Lightroom-export mappáját."],
-c4:["Hlídání složky: nové fotky, které do ní uložíš (třeba export z Lightroomu), se samy popíšou.", "Watch folder: new photos you save into it (e.g. a Lightroom export) are captioned automatically.", "Sledovanie priečinka: nové fotky, ktoré doň uložíš (napr. export z Lightroomu), sa samy popíšu.", "Mappafigyelés: a mappába mentett új fotók (pl. Lightroom-export) maguktól feliratot kapnak."],
+c4:["V „Dalších možnostech“ je hlídání složky: nové fotky, které do ní uložíš (třeba export z Lightroomu), se samy popíšou.", "Under “More options” you can watch the folder: new photos you save into it (e.g. a Lightroom export) are captioned automatically.", "V „Ďalších možnostiach“ je sledovanie priečinka: nové fotky, ktoré doň uložíš (napr. export z Lightroomu), sa samy popíšu.", "A „További beállítások” alatt: mappafigyelés – a mappába mentett új fotók (pl. Lightroom-export) maguktól feliratot kapnak."],
 c5:["Krok 1 fotky načte a rozpozná (nic nezapíše), krok 2 zapíše popisky do fotek. Krok 1 můžeš vynechat.", "Step 1 loads and recognises the photos (writes nothing), step 2 writes the captions. You can skip step 1.", "Krok 1 fotky načíta a rozpozná (nič nezapíše), krok 2 zapíše popisy. Krok 1 môžeš vynechať.", "Az 1. lépés betölti és felismeri a fotókat (nem ír), a 2. beírja a feliratokat. Az 1. kihagyható."],
 c6:["Text popisku se značkami – tlačítky vložíš jména, datum a město. Rozpracovaný popisek si program pamatuje i po zavření.", "Caption text with placeholders – buttons insert names, date and city. An unfinished caption is remembered even after closing.", "Text popisu so značkami – tlačidlami vložíš mená, dátum a mesto. Rozpracovaný popis si program pamätá.", "Képaláírás jelölőkkel – a gombok beszúrják a neveket, a dátumot és a várost. A félkész szöveget a program megjegyzi."],
 c7:["U sportu zapni Čísla dresů a přidej oba týmy s barvou dresů. U politiky, reportáže a ostatních akcí nech vypnuté.", "For sport turn on Jersey numbers and add both teams with jersey colours. For politics, reportage and other events leave it off.", "Pri športe zapni Čísla dresov a pridaj oba tímy. Pri politike a reportáži nechaj vypnuté.", "Sportnál kapcsold be a Mezszámokat és add hozzá a csapatokat. Politikánál és riportnál hagyd kikapcsolva."],
@@ -1950,7 +2001,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriDlg(); if(e.key
 
 // =================================================================== POPSAT
 function krokText(){const el=$("#krok1Text"); if(!el)return; const sl=(VSTUP||"").split("/").filter(Boolean).pop()||"vstup";
-  el.innerHTML=t("krok1_s",{s:esc(sl)})}
+  el.innerHTML=t("krok1_s",{s:esc(sl)}); psStav()}
+// Popsat fotky: hotové kroky s fajfkou, souhrn zapnutých „Dalších možností“ (aby na ně fotograf nezapomněl)
+function psStav(){const k1=$("#psK1"); if(!k1)return; k1.classList.toggle("ok",!!$("#selAkce").value); $("#psK2").classList.toggle("ok",!!VSTUP);
+  const zap=[["hlidat","hlidat"],["znovu","ps_znovu_kr"]].filter(([id])=>$("#"+id).checked).map(([,k])=>t_raw(k));
+  $("#psViceN").textContent=zap.length?t_raw("ps_vice_zap").replace("{x}",zap.join(", ")):"";
+  $("#psVice").classList.toggle("zap",!!zap.length)}
 async function nactiStav(vyber){STAV=await api("/api/stav"); if(STAV.vzhled)pouzijVzhled(STAV.vzhled); if(!VSTUP)VSTUP=STAV.vstup; $("#vstup").textContent=VSTUP; krokText(); spravceMenu(); $("#naMiste").checked=!!STAV.na_miste; if($("#publikumOd")&&document.activeElement!==$("#publikumOd"))$("#publikumOd").value=STAV.publikum_od??20;
   kresliAkceVyber(vyber||$("#selAkce").value); infoAkce(); $("#badgeDb").classList.toggle("on",(STAV.nove_lide||0)>0);}
 function kresliAkceVyber(vyber){const s=$("#selAkce"), obl=(STAV.oblibene_akce||[]).filter(a=>STAV.akce.includes(a)), ost=STAV.akce.filter(a=>!obl.includes(a));
@@ -1968,7 +2024,8 @@ async function infoAkce(){const n=$("#selAkce").value; const box=$("#akceInfo");
   box.innerHTML=`${esc(zobrazZnacky(a.popisek)||tTxt("no_popisek")).replace(/(&lt;|%|#)(JMENA|DATUM|MESTO)(&gt;|%|#)/g,"<em>$1$2$3</em>")}
    <div style="margin-top:8px">${a.tymy.length?a.tymy.map(x=>`<span class="tag">${esc(x.klub)}${x.barva?" · "+esc(barvaNazev(x.barva)):""}</span>`).join("")+`<span class="tag g">${t("tag_tvare_cisla")}</span>`:`<span class="tag g">${t("tag_tvare")}</span>`}
    ${a.skupiny.map(s=>`<span class="tag">${["vše","vse","*"].includes(s.toLowerCase())?t("vsichni"):esc(skupinaNazev(s))}</span>`).join("")}</div>`;}
-$("#selAkce").onchange=()=>{infoAkce();hvezdaAkce()};
+$("#selAkce").onchange=()=>{infoAkce();hvezdaAkce();psStav()};
+["hlidat","znovu"].forEach(id=>$("#"+id).addEventListener("change",psStav));
 async function vyberSlozku(){const r=await api("/api/vybrat_slozku",{vychozi:VSTUP}); if(r.cesta){VSTUP=r.cesta;$("#vstup").textContent=VSTUP}
   else if(!window.pywebview){const p=await zeptej(t("folder_prompt"),VSTUP); if(p){VSTUP=p;$("#vstup").textContent=p}} krokText()}
 function otevri(co,extra={}){api("/api/otevrit",{co,...extra})}
@@ -2115,7 +2172,17 @@ function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$(
   p=esc(p).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`)
     .replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
   const h=esc(naVnitrni(hl)).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
-  $("#nahled").innerHTML=`<span class='hint'>${t("ukazka")}</span> `+(h?`<b>${h}</b><br>`:"")+p;}
+  $("#nahled").innerHTML=(h?`<b>${h}</b><br>`:"")+p; akViceSouhrn(); akSouhrn();}
+// sbalená „Další pole“: kolik jich je vyplněných (ať o nich fotograf ví, i když je nevidí)
+function akSouhrn(){const el=$("#akSouhrn"); if(!el)return; const r=[];
+  const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.textContent.trim());
+  r.push([t_raw("koho"),sk.length?sk.join(", "):"—"]);
+  if($("#aDresy").checked){const ty=[...$("#aTymy").querySelectorAll(".team .tk")].map(x=>x.value).filter(Boolean); r.push([t_raw("h_tymy"),ty.length?ty.join(", "):"—"])}
+  const sl=$("#aSlova").value.trim(); if(sl)r.push([t_raw("slova"),sl]);
+  el.innerHTML=r.map(([k,v])=>`<div><span>${esc(k.replace(/:$/,"").replace(/\s*\(.*\)$/,""))}</span><b>${esc(v)}</b></div>`).join("")}
+function akViceSouhrn(){const d=$("#akVice"); if(!d)return;
+  const n=[...d.querySelectorAll("input[type=text],textarea,select")].filter(e=>!["aZnacky","aJazyk","aDalsiVyber"].includes(e.id)&&(e.value||"").trim()).length;
+  $("#akViceN").textContent=n?t_raw("ak_vice_n").replace("{n}",n):""}
 function editorData(){const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.dataset.s);
   return {nazev:$("#aNazev").value,popisek:naVnitrni($("#aPopisek").value),format_jmena:aktualniFormat(),zleva:$("#aZleva").value,spojka:$("#aSpojka").value,
     skupiny:sk.length?sk:["vše"],klicova_slova:$("#aSlova").value.split(",").map(s=>s.trim()).filter(Boolean),prepsat_popisek:$("#aPrepsat").checked,
@@ -2591,7 +2658,8 @@ async function obnovVysledky(rucne){let r; try{r=await api("/api/vysledky")}catc
 function dalsiKroky(){const n=[...document.querySelectorAll("#res .it .b.w")].length, nac=document.querySelectorAll("#res .it .b.nac").length;
   $("#dalsiKroky").style.display=(n||nac)&&!BEZI?"":"none";
   $("#dkTitul").textContent=nac?t("dk_nacteno",{c:nac,n}):t("dk_titul",{n}); $("#dkKontrola").textContent=t("dk_kontrola",{n});
-  $("#dkKontrola").style.display=n?"":"none"; $("#dkPopsat").style.display=nac?"":"none"; $("#dkZrusit").style.display=nac?"":"none";
+  $("#dkKontrola").style.display=n?"":"none"; $("#dkPopsat").style.display=nac?"":"none";
+  $("#dkPopsat").classList.toggle("pri",!n); $("#dkPopsat").classList.toggle("ghost",!!n); $("#dkZrusit").style.display=nac?"":"none";   // hlavní je vždy jen jedno tlačítko
   const chyb=[...document.querySelectorAll("#res .it .b.w")].filter(b=>b.textContent===t_raw("b_err")).length; $("#dkDiag").style.display=chyb?"":"none";
   $("#dalsiKroky .hint").innerHTML=t(nac?"dk_hint_nacteno":"dk_hint");}
 async function dkPrepocitat(){const a=$("#selAkce").value; try{await api("/api/kontrola/prepocitat",{akce:a}); toast(t("dk_hledam")); sledujPrepocet()}catch(e){toast(e.message)}}
@@ -2979,6 +3047,7 @@ let KONCEPT_T=null, KONCEPT_ZAKLAD=null, KONCEPT_STOP=0;
 function konceptUloz(){const smi=()=>KONCEPT_ZAKLAD!==null&&$("#p-akce").classList.contains("on")&&Date.now()-KONCEPT_STOP>1500;
   if(!smi())return; clearTimeout(KONCEPT_T);
   KONCEPT_T=setTimeout(()=>{if(smi())api("/api/koncept",{zaklad:KONCEPT_ZAKLAD,data:editorData()}).catch(()=>{})},700)}
+$("#akVice").addEventListener("input",akViceSouhrn); ["click","change","input"].forEach(ev=>$("#p-akce").addEventListener(ev,()=>setTimeout(akSouhrn,0)));
 ["input","change","click"].forEach(ev=>$("#p-akce").addEventListener(ev,e=>{if(ev==="click"&&!e.target.closest(".x,.btn,.chip,.kap"))return; konceptUloz()}));
 async function konceptObnov(zaklad){let k=null; try{k=(await api("/api/koncept")).koncept}catch(e){}
   const ano=!!(k&&k.zaklad===zaklad&&k.data); if(ano){const z=KONCEPT_ZAKLAD; KONCEPT_ZAKLAD=null; vyplnEditor(k.data); KONCEPT_ZAKLAD=z}
@@ -3285,8 +3354,8 @@ async function zeptejSeNaMoje(){if(!STAV||STAV.moje_dotaz)return; const m=STAV.m
   const ok=await dialog(`<h2>${t("moje_dotaz_h")}</h2><p>${t("s7_p")}</p>${pruvodceMoje()}`,["|",{t:t("pozdeji"),v:false},{t:t("ulozit"),cls:"pri",v:true}]);
   if(ok){pruvodceMojeUloz(); toast(t("moje_ulozeno"))}}
 function pruvodceHotovo(){api("/api/pruvodce",{hotovo:true}).catch(()=>{})}
-const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#akceHvezda","c18"],["popsat","#vstup","c3"],["popsat",'label:has(#hlidat)',"c4"],
-  ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce","#aZnacky","c14"],["akce",'label:has(#aDresy)',"c7"],
+const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#akceHvezda","c18"],["popsat","#vstup","c3"],["popsat","#psVice>summary","c4"],
+  ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce",'label:has(#aDresy)',"c7"],
   ["akce","#pMesto","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["zapis",'nav a[data-p="zapis"]',"c17"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
   ["nastaveni","#kartaAkt","c11"],["nastaveni","#syncMini","c19"],["nastaveni",".nav-bottom","c12"]];
 async function prohlidka(){let i=0, smer=1; const spot=$("#spot"), tip=$("#tip");

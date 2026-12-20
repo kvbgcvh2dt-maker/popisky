@@ -155,13 +155,15 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 
 **Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
+**Editor layout:** the **Caption preview** on the right is always visible (how the caption will look, whom the app looks for, teams, keywords), together with *Save caption*. At the top is **Load caption from PM** – the quickest start, a template fills in the caption, keywords and fields at once. Fields that rarely change (creator's job title, caption writer, Title, Job ID, categories, urgency, instructions, more fields, placeholder style and caption language) are in the collapsed **More fields and advanced** section; its heading shows how many are filled in.
+
 **Photo fields** (like in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions** (notes for the newsroom). Empty fields stay unchanged in the photo. Empty author, copyright and source are taken from *My details*.
 
 **Agency fields** (AP, EPA, Reuters…) are fixed in the photo fields and ordered like in Photo Mechanic: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Category, Supplemental Categories (comma-separated) and Country Code. Loading an agency template fills them in; unique IDs of a particular photo (AP Item Id etc.) are never taken over. Date style **English AP** writes “Thursday, Dec. 10, 2026”, **English** “10 December 2026” (EPA).
 
 **More fields:** if you use more fields in Photo Mechanic (Headline, Sublocation, Job ID, Credit…), add them with *+ Add field*. When you load a colleague's .XMP template (*Load caption from PM*), their extra fields are added automatically. Only text IPTC/XMP fields can be written.
 
-**Date language:** at the top right of the editor – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.
+**Date language:** in *More fields and advanced* (*Caption language*) – “8. prosince 2026”, “8 December 2026”, “2026. december 8.”… The default is the app language.
 
 **Templates:** Politics, **Reportage** (everything else), Ice hockey, Football, Volleyball, Para ice hockey (with jersey numbers), Tennis, Athletics and Swimming (name and the club in brackets if the person has one). Open a template, edit it and save it under a new name. Templates are in the app language – after switching the language, unchanged templates are replaced by templates in the new language.
 
@@ -182,9 +184,13 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 
 Below the results there is a **what next** panel: *Review*, *Write captions*, *Recognise again* (when you have added people meanwhile), *↻ Refresh*.
 
+**More options** (collapsed part of the Photos card): *Watch folder*, *Caption photos the app has already captioned* and *Crowd*. When any of them is on, it shows next to the collapsed heading (“on: …”). Finished steps *Caption* and *Photos* get a green tick; after loading, the *what next* panel has a single main button that fits the situation.
+
 **Watch folder:** when it is on and the app is running, every new photo you save into the folder (e.g. a continuous Lightroom export during a long event) is **recognised and captioned by itself** within a few seconds – no action needed. Uncertain photos get the CHECK label.
 
 **Caption photos the app has already captioned:** normally they are skipped; turn this on to create the captions again (e.g. after adding people to the database). **Load and recognise** skips them too – corrections you made in Review are never lost. When a run finds new photos of people in the database (e.g. from Review), it learns them and the progress row shows **how many people it newly learned** (hover for names).
+
+**Loading again is fast:** photos already captioned and unchanged since are recognised by name, size and modification time and are not opened at all. The next photo is always read from disk in the background while the previous one is being recognised.
 
 How the app decides: sure face → the name is written; jersey number on a roster with a clear team → written; unsure face → not written and the photo gets **CHECK**; face and number disagree → the face wins and the photo gets CHECK. Names are ordered left to right, people in the background are ignored. Reasons are also in `hotovo/<caption>/_prehled.csv`.
 

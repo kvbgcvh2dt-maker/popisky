@@ -1,4 +1,5 @@
-"""Proklikání VŠECH tlačítek a ovládacích prvků na všech stránkách (4 jazyky): žádná chyba JS, žádná chyba serveru 5xx,
+"""Proklikání VŠECH tlačítek a ovládacích prvků na všech stránkách (česky v Chromiu i ve WebKitu – jádro okna na Macu;
+ostatní jazyky hlídá test_9, tlačítka se v nich chovají stejně): žádná chyba JS, žádná chyba serveru 5xx,
 každé tlačítko na kliknutí zareaguje (požadavek, dialog, změna stránky, toast nebo změna obsahu)."""
 import json, shutil
 import pytest
@@ -63,8 +64,9 @@ def _zavri_dialogy(pg):
         pg.wait_for_timeout(150)
 
 
-@pytest.mark.parametrize("jazyk", ["cs", "en", "sk", "hu"])
-def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
+@pytest.mark.parametrize("prohlizec", ["chromium", "webkit"])
+def test_kazde_tlacitko_reaguje(adresa, monkeypatch, prohlizec):
+    jazyk = "cs"
     monkeypatch.setattr(server, "_otevri", lambda *a: None)
     monkeypatch.setattr(server, "_ukaz_soubor", lambda *a: None)
     monkeypatch.setattr(server, "_vyber_slozku", lambda *a, **k: None)
@@ -73,7 +75,10 @@ def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
     _data()
     chyby, serverove, pozadavky = [], [], []
     with sync_playwright() as p:
-        b = getattr(p, __import__("os").environ.get("PROHLIZEC", "chromium")).launch()
+        try:
+            b = getattr(p, __import__("os").environ.get("PROHLIZEC", prohlizec)).launch()
+        except Exception:
+            pytest.skip(f"{prohlizec} pro Playwright není nainstalovaný")
         pg = b.new_page(viewport={"width": 1400, "height": 950})
         pg.on("pageerror", lambda e: chyby.append(str(e)))
         pg.on("console", lambda m: chyby.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)

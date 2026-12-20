@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.1.1)
+# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.2.0)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.1.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.2.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -121,6 +121,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.15: `kOdebrat` – hlavní (pri) volba „Odebrat z Kontroly“ (originály zůstávají); „Přesunout fotky pryč ze složky…“ jako ghost dng vlevo + druhé potvrzení s výchozím Zrušit. Nikdy nedávat destruktivní akci jako hlavní tlačítko.
 - 2.1.0: `_jmena_do_vety` už nemění velikost písmen (přání uživatele: přesně jak napíše). Štítek KONTROLA v klíčových slovech zůstává (uživatel si to rozmyslel – je užitečný pro filtr v PM).
 - 2.1.1: `.nauc>.hint` přes celou mřížku (prázdný stav naučených tváří).
+- 2.2.0: `Popisovac.lze_preskocit` + mezipaměť `.mezipamet/otisky_souboru.json` (cesta → velikost, mtime_ns, otisk; popsaná nezměněná fotka se neotevírá), `s_predcitanim` (další fotka se dekóduje na pozadí, `zpracuj(img=…)`). UI: Upravit popisek `.ak-prace` (formulář + lepkavý `.ak-bok` s `#nahled`, `#akSouhrn`), `#akVice` sbalená vzácná pole + počet; Popsat fotky `#psVice` (hlídat, znovu, publikum) s `#psViceN`, `.ps-krok.ok` fajfka, `dalsiKroky` jen jedno `.pri`. Testy: test_22 česky v Chromiu i WebKitu (místo 4 jazyků), test_55 audit všech stránek ve WebKitu, test_58, test_59.
 
 ## Správa z mobilu – jak to funguje
 

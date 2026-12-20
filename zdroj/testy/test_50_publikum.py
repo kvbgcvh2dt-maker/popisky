@@ -80,6 +80,7 @@ def test_kontrola_filtr_vsech_fotek(port):
         pg.click("#kFotky .it"); pg.wait_for_timeout(800)                 # i OK / publikum fotku jde otevřít a upravit
         assert pg.is_visible("#kDetail")
         pg.click("nav a[data-p='popsat']"); pg.wait_for_timeout(300)
+        pg.click("#psVice>summary")                            # 2.2.0: v Dalších možnostech
         assert pg.input_value("#publikumOd") == "20"
         pg.fill("#publikumOd", "30"); pg.dispatch_event("#publikumOd", "change"); pg.wait_for_timeout(400)
         assert str(N.nacti_nastaveni()["PUBLIKUM_OD"]) == "30"

@@ -163,6 +163,7 @@ def test_okno_oblibene_koncept_export(port):
         # vlastní značky v editoru
         pg.click("nav a[data-p=akce]"); pg.wait_for_timeout(600)
         pg.fill("#aPopisek", "Akce <DATUM>, <JMENA>")
+        pg.evaluate("document.querySelector('#akVice').open=true")   # 2.2.0: v Dalších polích
         pg.select_option("#aZnacky", "*"); pg.wait_for_timeout(200)
         pg.fill("#dlgZ1", "$"); pg.fill("#dlgZ2", "$"); pg.click("#dlg .btn.pri"); pg.wait_for_timeout(500)
         assert pg.input_value("#aPopisek") == "Akce $DATUM$, $JMENA$" and N.nacti_nastaveni()["ZNACKY"] == "$$"

@@ -66,7 +66,7 @@ def test_pruvodce_a_prohlidka(prohlizec):
         if tl == "Hotovo":
             break
         pg.wait_for_function("p=>{const e=document.querySelector('#tip .t');return e&&e.textContent!==p}", arg=pred, timeout=3000)
-    assert 18 <= kroky <= 19                                # #syncMini se ukáže jen se zapnutým sdílením
+    assert 17 <= kroky <= 18                                # #syncMini se ukáže jen se zapnutým sdílením
     assert N.nacti_nastaveni()["MOJE_AUTOR"] == "Eva Fotografka"
     pg.wait_for_timeout(300)
     assert not pg.is_visible("#spot") and N.nacti_nastaveni()["PRUVODCE_HOTOVO"] == "ano"

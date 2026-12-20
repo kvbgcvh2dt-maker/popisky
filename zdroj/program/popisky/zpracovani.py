@@ -281,6 +281,75 @@ class Popisovac:
 
     def zavri(self):
         self.et.zavri()
+        self._uloz_otisky()
+
+    # ------------------------------------------------------------ mezipaměť: soubor → otisk obrazu
+    # Už popsanou fotku pozná program podle názvu, velikosti a času změny bez otevření (rychlé opakované načtení
+    # složky). Jakákoli změna souboru (třeba úprava popisku v Photo Mechanicu) znamená nové přečtení – jako dřív.
+    _OTISKY = MEZIPAMET / "otisky_souboru.json"
+    MAX_OTISKU = 50000
+
+    def _otisky(self):
+        if getattr(self, "_otisky_mapa", None) is None:
+            try:
+                self._otisky_mapa = json.loads(self._OTISKY.read_text(encoding="utf-8"))
+                if not isinstance(self._otisky_mapa, dict):
+                    self._otisky_mapa = {}
+            except Exception:
+                self._otisky_mapa = {}
+            self._otisky_zmena = False
+        return self._otisky_mapa
+
+    @staticmethod
+    def _stopa(soubor):
+        st = soubor.stat()
+        return [st.st_size, st.st_mtime_ns]
+
+    def _zapamatuj_otisk(self, soubor, otisk):
+        try:
+            self._otisky()[str(soubor)] = self._stopa(soubor) + [otisk]
+            self._otisky_zmena = True
+        except OSError:
+            pass
+
+    def _uloz_otisky(self):
+        if not getattr(self, "_otisky_zmena", False):
+            return
+        m = self._otisky_mapa
+        if len(m) > self.MAX_OTISKU:                       # nejstarší pryč (pořadí vložení)
+            m = dict(list(m.items())[-self.MAX_OTISKU:])
+        try:
+            MEZIPAMET.mkdir(parents=True, exist_ok=True)
+            tmp = self._OTISKY.with_suffix(".tmp")
+            tmp.write_text(json.dumps(m, separators=(",", ":")), encoding="utf-8")
+            tmp.replace(self._OTISKY)
+            self._otisky_zmena = False
+        except OSError:
+            pass
+
+    def _cil(self, soubor):
+        return soubor if self.na_miste else self.vystup / soubor.name
+
+    def _uz_zapsana(self, zaznam, cil):
+        return bool(zaznam) and not zaznam.get("nanecisto") and zaznam.get("cesta") == str(cil) \
+            and (self.na_miste or cil.exists())
+
+    def lze_preskocit(self, soubor, znovu=False):
+        """Fotka je už popsaná a od té doby se nezměnila → přeskočí se, aniž by se otevírala."""
+        if znovu:
+            return False
+        z = self._otisky().get(str(soubor))
+        try:
+            if not z or self._stopa(soubor) != z[:2]:
+                return False
+            zaznam = json.loads((ZAZNAMY / f"{z[2]}.json").read_text(encoding="utf-8"))
+        except Exception:
+            return False
+        return self._uz_zapsana(zaznam, self._cil(soubor))
+
+    @staticmethod
+    def nacti_obraz(soubor):
+        return cv2.imread(str(soubor), cv2.IMREAD_REDUCED_COLOR_2)
 
     # ------------------------------------------------------------ rozpoznání
     def rozpoznej_tvar(self, emb, prisneji=0.0):
@@ -592,15 +661,18 @@ class Popisovac:
         return o.jmeno if o else str(klic)
 
     # ------------------------------------------------------------ jeden soubor
-    def zpracuj(self, soubor: Path, znovu=False, nanecisto=False):
+    def zpracuj(self, soubor: Path, znovu=False, nanecisto=False, img=None):
         """Rozpozná a popíše jednu fotku.
         nanecisto=True: jen „Načíst fotky“ – rozpozná, uloží záznam (náhled popisku), do fotky nic nezapíše.
         Když pro fotku existuje záznam z načtení (případně opravený v Kontrole), „Popsat fotky“ zapíše přesně ten."""
-        cil = soubor if self.na_miste else self.vystup / soubor.name
+        cil = self._cil(soubor)
         if not nanecisto and not self.na_miste and cil.exists() and not znovu:
             return None
+        if self.lze_preskocit(soubor, znovu):
+            return None
         t0 = time.time()
-        img = cv2.imread(str(soubor), cv2.IMREAD_REDUCED_COLOR_2)
+        if img is None:                                     # img = fotka načtená předem na pozadí
+            img = self.nacti_obraz(soubor)
         if img is None:
             raise ValueError(_("nelze načíst obrázek"))
         otisk = otisk_obrazu(img)
@@ -613,8 +685,8 @@ class Popisovac:
                 drivejsi = None
         nacteny = drivejsi if (drivejsi and drivejsi.get("nanecisto") and drivejsi.get("cesta") == str(soubor)
                                and drivejsi.get("akce") == self.akce.nazev) else None
-        if not znovu and drivejsi and not drivejsi.get("nanecisto") and drivejsi.get("cesta") == str(cil) \
-                and (self.na_miste or cil.exists()):
+        if not znovu and self._uz_zapsana(drivejsi, cil):
+            self._zapamatuj_otisk(soubor, otisk)
             # tahle fotka už popsaná je – přeskočí ji i „Načíst“: jinak by se rozpoznávala znovu od nuly,
             # záznam by se přepsal na nezapsaný a opravy z Kontroly by zmizely
             return None
@@ -707,6 +779,7 @@ class Popisovac:
         if publikum:
             zaznam["publikum"] = True
         zp.write_text(json.dumps(zaznam, separators=(",", ":")), encoding="utf-8")
+        self._zapamatuj_otisk(soubor, otisk)               # až po zápisu do fotky – čas změny je ten nový
 
         vysledek = {
             "soubor": soubor.name, "jmena": [self.jmeno(k) for k in klice],
@@ -737,6 +810,29 @@ class Popisovac:
 
 
 MAX_FOTKA = 400 * 1024 * 1024
+
+
+def s_predcitanim(soubory, p, znovu=False):
+    """Prochází fotky a další fotku přitom čte z disku a dekóduje na pozadí, zatímco se rozpoznává ta předchozí
+    (OpenCV při čtení uvolní zámek Pythonu, takže to běží opravdu souběžně). Vrací (soubor, obraz nebo None)."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(1) as ex:
+        cekajici = {}
+
+        def zadej(i):
+            if i < len(soubory) and not p.lze_preskocit(soubory[i], znovu):
+                cekajici[i] = ex.submit(p.nacti_obraz, soubory[i])
+
+        zadej(0)
+        for i, f in enumerate(soubory):
+            zadej(i + 1)
+            img = None
+            if i in cekajici:
+                try:
+                    img = cekajici.pop(i).result()
+                except Exception:
+                    img = None
+            yield f, img
 
 
 def je_jpeg(p: Path):

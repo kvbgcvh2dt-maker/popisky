@@ -120,7 +120,7 @@ POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlí�
 
 
 def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False):
-    from .zpracovani import Popisovac, soubory_ve_slozce
+    from .zpracovani import Popisovac, soubory_ve_slozce, s_predcitanim
     u = ULOHA
     u.vstup = vstup
     from . import dresy, diagnostika as DG
@@ -155,11 +155,11 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                     soubory = stabilni
                 with u.zamek:
                     u.celkem += len(soubory)
-                for f in soubory:
+                for f, img in s_predcitanim(soubory, p, znovu):
                     if u.stop:
                         break
                     try:
-                        v = p.zpracuj(f, znovu=znovu, nanecisto=nanecisto)
+                        v = p.zpracuj(f, znovu=znovu, nanecisto=nanecisto, img=img)
                         if v is None:
                             v = {"soubor": f.name, "preskoceno": True}
                         v["akce"] = akce.nazev
@@ -172,6 +172,7 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                     with u.zamek:
                         u.hotovo += 1
                         u.vysledky.append(v)
+                p._uloz_otisky()                          # hlídání složky běží dlouho – průběžně
                 if not hlidat or u.stop:
                     break
                 time.sleep(2)

@@ -155,13 +155,15 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 **Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
 
+**A szerkesztő elrendezése:** jobbra mindig látszik az **Előnézet** (hogyan néz ki a felirat, kit keres a program, csapatok, kulcsszavak) és a *Mentés* gomb. Felül van a **Képaláírás betöltése PM-ből** – a leggyorsabb kezdés, a sablon egyszerre kitölti a feliratot, a kulcsszavakat és az adatokat. A ritkán változó mezők (szerző beosztása, feliratíró, Title, Job ID, kategóriák, sürgősség, utasítások, további mezők, jelölőstílus és a felirat nyelve) az összecsukott **További mezők, haladó** részben vannak; a címe mellett látszik, hány van kitöltve.
+
 **Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 
 **Ügynökségi mezők** (AP, EPA, Reuters…) a fotóadatokban állandóak, és a Photo Mechanic sorrendjében vannak: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Kategória, Kiegészítő kategóriák és Országkód. Ügynökségi sablon betöltésekor maguktól kitöltődnek; egy adott fotó egyedi azonosítói sosem kerülnek át. Az **English AP** dátumstílus „Thursday, Dec. 10, 2026“, az **English** „10 December 2026“ (EPA).
 
 **További mezők:** ha a Photo Mechanicben további mezőket használsz (Headline, Sublocation, Job ID, Credit…), a *+ Mező hozzáadása* gombbal adhatod hozzá őket. Csak szöveges IPTC/XMP mezők írhatók.
 
-**Dátum nyelve:** a szerkesztő jobb felső sarkában. Alapértelmezés az alkalmazás nyelve.
+**Dátum nyelve:** a *További mezők, haladó* részben (*Képaláírás nyelve*). Alapértelmezés az alkalmazás nyelve.
 
 **Minták:** Politika, **Riport** (minden más), Jégkorong, Labdarúgás, Röplabda, Parajégkorong (mezszámokkal), Tenisz, Atlétika és Úszás (név és zárójelben a klub, ha van). Nyisd meg a mintát, módosítsd, és mentsd új néven. A minták az alkalmazás nyelvén vannak – nyelvváltáskor a nem módosított minták az új nyelvűre cserélődnek.
 
@@ -182,9 +184,13 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 Az eredmények alatt a **mi a következő** panel: *Ellenőrzés*, *Feliratok beírása*, *Újrafelismerés* (ha közben új embereket adtál hozzá), *↻ Frissítés*.
 
+**További beállítások** (a Fotók kártya összecsukott része): *Mappa figyelése*, *A már feliratozott fotókat is* és *Közönség*. Ha valamelyik be van kapcsolva, az összecsukott címnél is látszik („bekapcsolva: …”). A kész lépések (*Képaláírás*, *Fotók*) zöld pipát kapnak; betöltés után a *mi a következő* panelen egyetlen fő gomb van.
+
 **Mappa figyelése:** ha be van kapcsolva és az alkalmazás fut, minden új fotó, amelyet a mappába mentesz (pl. folyamatos Lightroom-export egy hosszabb eseményen), néhány másodpercen belül **magától felismerésre és feliratozásra kerül**. A bizonytalan fotók KONTROLA címkét kapnak.
 
 **A már feliratozott fotókat is:** alapból kihagyja őket; kapcsold be, ha újra akarod készíteni a feliratokat (pl. új személyek hozzáadása után). A **Betöltés és felismerés** is kihagyja őket – az Ellenőrzés javításai így sosem vesznek el. Ha a program új fotókat talál az adatbázis személyeiről, megtanulja őket, és a folyamatsorban megmutatja, **hány személyt tanult meg**.
+
+**Az újbóli betöltés gyors:** a már feliratozott és azóta nem változott fotókat a program név, méret és módosítási idő alapján felismeri, és meg sem nyitja őket. A következő fotót mindig a háttérben olvassa be.
 
 Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben egyértelmű csapattal → beíródik; bizonytalan arc → nem íródik be, a fotó **KONTROLA** címkét kap; az arc és a szám ellentmond → az arc nyer, a fotó KONTROLA címkét kap. A nevek balról jobbra rendeződnek, a háttérben lévők figyelmen kívül maradnak. Az okok a `hotovo/<képaláírás>/_prehled.csv` fájlban is ott vannak.
 

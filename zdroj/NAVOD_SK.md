@@ -155,13 +155,15 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 **Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri tímových športoch (hokej, futbal, volejbal, para hokej) ho zapni a pridaj oba tímy; pri individuálnych športoch, politike, reportáži a ostatných akciách ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **koliesko** (ľubovoľný odtieň), naber ju **kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám.
 
+**Rozloženie editora:** vpravo je stále vidieť **Ukážku popisu** (ako bude vyzerať vo fotke, koho program hľadá, tímy, kľúčové slová) a tlačidlo *Uložiť popis*. Hore je **Načítať popis z PM** – najrýchlejší začiatok, šablóna vyplní popis, kľúčové slová aj údaje naraz. Polia, ktoré sa menia len výnimočne (pozícia autora, autor popisu, Title, Job ID, kategórie, naliehavosť, pokyny, ďalšie polia, štýl značiek a jazyk popisu), sú v zbalenej časti **Ďalšie polia a pokročilé**; vedľa nadpisu je vidieť, koľko je vyplnených.
+
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions**. Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 
 **Agentúrne polia** (AP, EPA, Reuters…) sú v Údajoch do fotky stále a zoradené ako v Photo Mechanicu: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Kategória, Doplnkové kategórie a Kód krajiny. Pri načítaní šablóny agentúry sa vyplnia samy; jedinečné ID konkrétnej fotky sa nikdy nepreberajú. Štýl dátumu **English AP** píše „Thursday, Dec. 10, 2026“, **English** „10 December 2026“ (EPA).
 
 **Ďalšie polia:** ak v Photo Mechanicu používaš ďalšie kolónky (Headline, Sublocation, Job ID, Credit…), pridáš ich tlačidlom *+ Pridať pole*. Keď načítaš šablónu .XMP kolegu (*Načítať popis z PM*), jeho ďalšie polia sa doplnia samy. Zapisovať sa dajú len textové polia IPTC/XMP.
 
-**Jazyk dátumu:** vpravo hore v editore. Predvolený je jazyk aplikácie.
+**Jazyk dátumu:** v časti *Ďalšie polia a pokročilé* (*Jazyk popisu*). Predvolený je jazyk aplikácie.
 
 **Vzory:** Politika, **Reportáž** (všetko ostatné), Hokej, Futbal, Volejbal, Para hokej (s číslami dresov), Tenis, Atletika a Plávanie (meno a v zátvorke klub, ak ho človek má). Vzor si otvor, uprav a ulož pod novým názvom. Vzory sú v jazyku aplikácie – po prepnutí jazyka sa nezmenené vzory vymenia za vzory v novom jazyku.
 
@@ -182,9 +184,13 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 Pod výsledkami je panel **čo ďalej**: *Skontrolovať*, *Zapísať popisy*, *Znova rozpoznať* (keď si medzitým pridal ľudí), *↻ Obnoviť*.
 
+**Ďalšie možnosti** (v zbalenej časti karty Fotky): *Sledovať priečinok*, *Popísať aj fotky, ktoré už program raz popísal* a *Publikum*. Keď je niektorá zapnutá, je to vidieť aj pri zbalenom nadpise („zapnuté: …“). Hotové kroky *Popis* a *Fotky* majú zelenú fajku; po načítaní je v paneli *čo ďalej* len jedno hlavné tlačidlo.
+
 **Sledovať priečinok:** keď je zapnuté a aplikácia beží, každá nová fotka, ktorú do priečinka uložíš (napr. priebežný export z Lightroomu počas dlhšej akcie), sa do pár sekúnd **sama rozpozná a popíše**. Neisté fotky dostanú štítok KONTROLA.
 
 **Popísať aj fotky, ktoré už program raz popísal:** normálne ich preskočí; zapni, keď chceš popisy vytvoriť znova (napr. po pridaní ľudí do databázy). Preskakuje ich aj **Načítať a rozpoznať** – opravy z Kontroly sa tak nikdy nestratia. Keď program narazí na nové fotky ľudí v databáze, naučí sa ich a v riadku postupu ukáže, **koľko ľudí sa nově naučil spoznávať**.
+
+**Opakované načítanie je rýchle:** už popísané fotky, ktoré sa odvtedy nezmenili, program spozná podľa názvu, veľkosti a času zmeny a vôbec ich neotvára. Ďalšiu fotku si pritom vždy načíta z disku na pozadí.
 
 Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpiske s jasným tímom → zapíše sa; neistá tvár → nezapíše sa a fotka dostane **KONTROLA**; tvár a číslo si odporujú → vyhrá tvár a fotka dostane KONTROLA. Mená sa radia zľava doprava, ľudia v pozadí sa ignorujú. Dôvody sú aj v `hotovo/<popis>/_prehled.csv`.
 
