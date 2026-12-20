@@ -23,6 +23,11 @@ SOUBOR_KLUBY = SOUPISKY / ".sporty.json"
 SOUBOR_TYPY = SOUPISKY / ".typy.json"
 
 
+def _bezpecny(n):
+    from .sprava import _cisty
+    return _cisty(n)
+
+
 def _cti(p):
     try:
         d = json.loads(p.read_text(encoding="utf-8"))
@@ -87,7 +92,8 @@ def sport_klubu(klub, db=None, mapa=None):
     n = normalizuj(klub)
     for k, v in mapa.items():
         if normalizuj(k) == n:
-            return v, False
+            v = _bezpecny(v)
+            return (v, False) if v else ("", False)
     if db is not None:
         typy = nacti_typy()
         c = Counter(o.skupina for o in db.osoby.values() if o.klub == klub and o.skupina and je_sport(o.skupina, typy))
@@ -143,16 +149,18 @@ def dopln(kluby=None, typy=None):
     if isinstance(kluby, dict):
         d = nacti_kluby()
         for k, v in kluby.items():
-            if isinstance(k, str) and isinstance(v, str) and k and v and not any(normalizuj(x) == normalizuj(k) for x in d):
-                d[k[:120]] = v[:120]
+            k, v = (_bezpecny(k), _bezpecny(v)) if isinstance(k, str) and isinstance(v, str) else ("", "")
+            if k and v and not any(normalizuj(x) == normalizuj(k) for x in d):
+                d[k] = v
                 n += 1
         if n:
             uloz_kluby(d)
     if isinstance(typy, dict):
         t, m = nacti_typy(), 0
         for k, v in typy.items():
-            if isinstance(k, str) and v in TYPY and not any(normalizuj(x) == normalizuj(k) for x in t):
-                t[k[:120]] = v
+            k = _bezpecny(k) if isinstance(k, str) else ""
+            if k and v in TYPY and not any(normalizuj(x) == normalizuj(k) for x in t):
+                t[k] = v
                 m += 1
         if m:
             uloz_typy(t)

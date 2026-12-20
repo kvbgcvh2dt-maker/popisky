@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.1.zip",
-  "sha256": "ba6b73333daafdbb4a91518801f80410d28f5f194dcb6db00ca419619b720c20",
-  "velikost": 555361,
+  "verze": "2.0.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.2.zip",
+  "sha256": "0d2168131649bc44a2a5f40769b2acc1ce9b47914f156367b16e191d86533be7",
+  "velikost": 556068,
   "poznamky": {
-   "cs": "• Sdílení pro 10–20 kolegů najednou: souběžný zápis dvou lidí už nic neztratí (program zápis ověří a zopakuje, chybějící data, přestupy a opravy sám pošle znovu). Změny z práce se nahrávají nejvýš jednou za 5 minut a bez stahování dat kolegů, ta se stahují podle plánu a jen když se změnila. Méně požadavků na GitHub; při jeho omezení program chvíli počká.",
-   "en": "• Sharing for 10–20 colleagues at once: two people writing at the same time no longer lose anything (the write is verified and repeated, missing data, transfers and fixes are re-sent). Changes are uploaded at most every 5 minutes; colleagues' data are downloaded on schedule and only when changed. Fewer GitHub requests; the app waits when GitHub limits them.",
-   "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
-   "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
+   "cs": "• Zabezpečení: data od kolegů ze sdílené databáze (sporty klubů, přestupy, hlášení problémů) se přísněji ověřují – nesmyslný nebo podvržený záznam nemůže nic zapsat mimo složku Popisky. Přístupový klíč, který by se omylem objevil v popisu problému nebo v záznamu běhu, se do diagnostiky nepošle.",
+   "en": "• Security: data from colleagues (club sports, transfers, problem reports) are validated more strictly – a malformed or forged entry can't write outside the Popisky folder. An access token accidentally present in a problem description or run log is never sent in diagnostics.",
+   "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
+   "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.2",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Zabezpečení: data od kolegů ze sdílené databáze (sporty klubů, přestupy, hlášení problémů) se přísněji ověřují – nesmyslný nebo podvržený záznam nemůže nic zapsat mimo složku Popisky. Přístupový klíč, který by se omylem objevil v popisu problému nebo v záznamu běhu, se do diagnostiky nepošle.",
+    "en": "• Security: data from colleagues (club sports, transfers, problem reports) are validated more strictly – a malformed or forged entry can't write outside the Popisky folder. An access token accidentally present in a problem description or run log is never sent in diagnostics.",
+    "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
+    "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
+   }
+  },
   {
    "verze": "2.0.1",
    "datum": "2026-12-20",
@@ -407,5 +417,5 @@
    }
   }
  ],
- "podpis": "D8WfTfgT1JRm2ggbmcMnWR9VsbNIZjBdTMQ8G8IYTxkzUKsxfK9cW3BrNhtwV22Un89P93GYXn/VFI6W30joBw=="
+ "podpis": "Khlu5NSiM7/AhPe0J890jQo3x9n81QUSwT5MxYzOCcXobfZ2RKHgDYvH5sP8+k6I1k/ZU6qFEUBjoYtPhPh9BQ=="
 }

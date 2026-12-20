@@ -282,7 +282,7 @@ def uloz_osobu(puvodni, d, cast=None):
     novy_klub = _najdi_klub((d.get("klub") or "").strip()) if "klub" in pole and (d.get("klub") or "").strip() else None
     sport_klubu = SP.sport_klubu(novy_klub)[0] if novy_klub else ""
     if not skupina and sport_klubu and "skupina" in pole:
-        skupina = sport_klubu                                 # hráč klubu patří k jeho sportu (Hokej, Tenis…)
+        skupina = _cisty(sport_klubu)                         # hráč klubu patří k jeho sportu (Hokej, Tenis…)
     if skupina:
         skupina = _najdi_skupinu(skupina) or skupina          # „politici“ -> existující „Politici“
     jazyk = str(d.get("jazyk") or "").lower()

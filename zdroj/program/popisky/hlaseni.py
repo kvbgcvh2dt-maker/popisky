@@ -23,9 +23,19 @@ def _txt(v, n):
     return " ".join(str(v or "").split())[:n]
 
 
+KDY = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+
+
 def platne_meta(d):
-    return (isinstance(d, dict) and isinstance(d.get("id"), str) and re.fullmatch(r"[0-9a-f]{8,32}", d["id"])
-            and isinstance(d.get("kdy"), str) and len(d["kdy"]) <= 25)
+    return bool(isinstance(d, dict) and isinstance(d.get("id"), str) and re.fullmatch(r"[0-9a-f]{8,32}", d["id"])
+                and isinstance(d.get("kdy"), str) and KDY.fullmatch(d["kdy"]))
+
+
+def _cislo(v):
+    try:
+        return max(0, int(v))
+    except (TypeError, ValueError):
+        return 0
 
 
 def cesta(meta, pripona):
@@ -36,7 +46,7 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
     """Vrací {"odeslano": True, ...} nebo {"odeslano": False, "soubor": cesta} (bez sdílení – pošle se e-mailem)."""
     from . import diagnostika as DG
     from . import synchronizace as Y
-    popis = str(popis or "").strip()[:4000]
+    popis = DG.TOKENY.sub("***", str(popis or "").strip()[:4000])      # omylem vložený klíč se nepošle
     zip_cesta = DG.export(vysledky, log, slozka, s_fotkami=s_fotkami)
     if s_fotkami and zip_cesta.stat().st_size > MAX_ZIP:          # moc velké s fotkami → bez fotek
         zip_cesta.unlink(missing_ok=True)
@@ -82,7 +92,7 @@ def prijmi(soubory, maly_json):
             except Exception:
                 continue
             if platne_meta(d) and d["id"] == hid:
-                v_repu[hid] = {k: (_txt(d.get(k), 4000 if k == "popis" else 120) if k != "velikost" else int(d.get("velikost") or 0))
+                v_repu[hid] = {k: (_txt(d.get(k), 4000 if k == "popis" else 120) if k != "velikost" else _cislo(d.get("velikost")))
                                for k in ("id", "kdo", "kdy", "verze", "popis", "velikost", "soubor")}
     with Y.STAV_ZAMEK:
         s = Y.nacti_stav()
@@ -112,13 +122,19 @@ def stahnout(hid):
     p = Y.over_pristup(Y.nastaveni()["repo"])
     _c, strom = Y._hlava(p["repo"], p["vetev"])
     soubory = Y._strom(p["repo"], strom)
+    if not platne_meta(meta):
+        raise ValueError(_("Hlášení nenalezeno."))
     e = soubory.get(cesta(meta, "zip"))
-    if not e:
+    if not e or _cislo(e.get("size")) > 2 * MAX_ZIP:
         raise ValueError(_("Hlášení nenalezeno."))
     data = Y._blob(p["repo"], e["sha"])
+    if len(data) > 2 * MAX_ZIP:
+        raise ValueError(_("Hlášení nenalezeno."))
     CIL.mkdir(parents=True, exist_ok=True)
-    kdo = re.sub(r"[^\w .-]", "", meta.get("kdo", "kolega"))[:40] or "kolega"
+    kdo = re.sub(r"[^\w -]", "", str(meta.get("kdo", "kolega"))).strip()[:40] or "kolega"
     cil = CIL / f"{meta['kdy'][:10]} {kdo} {meta['id'][:6]}.zip"
+    if cil.resolve().parent != CIL.resolve():
+        raise ValueError(_("Hlášení nenalezeno."))
     cil.write_bytes(data)
     return cil
 

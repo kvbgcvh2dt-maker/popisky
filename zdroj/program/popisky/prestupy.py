@@ -35,11 +35,16 @@ def _txt(v, n=120):
     return " ".join(str(v or "").split())[:n]
 
 
+KDY = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+
+
 def platny(d):
-    return (isinstance(d, dict) and isinstance(d.get("id"), str) and re.fullmatch(r"[0-9a-f]{8,32}", d["id"])
-            and _txt(d.get("jmeno")) and isinstance(d.get("z", ""), str) and isinstance(d.get("do", ""), str)
-            and (d.get("z") or d.get("do")) and isinstance(d.get("kdy"), str) and len(d["kdy"]) <= 25
-            and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None)
+    return bool(isinstance(d, dict) and isinstance(d.get("id"), str) and re.fullmatch(r"[0-9a-f]{8,32}", d["id"])
+                and isinstance(d.get("jmeno"), str) and 0 < len(d["jmeno"]) <= 200 and _txt(d["jmeno"])
+                and isinstance(d.get("z", ""), str) and isinstance(d.get("do", ""), str)
+                and len(d.get("z", "")) <= 200 and len(d.get("do", "")) <= 200 and (d.get("z") or d.get("do"))
+                and isinstance(d.get("kdy"), str) and KDY.fullmatch(d["kdy"])
+                and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None)
 
 
 def cesta(d):
@@ -77,7 +82,9 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
         znam = s.setdefault("prestupy", {})
         for d in zaznamy:
             if platny(d) and d["id"] not in znam:
-                znam[d["id"]] = {k: (_txt(d.get(k)) if k != "cislo" else str(d.get("cislo") or ""))
+                from .sprava import _cisty
+                znam[d["id"]] = {k: (_cisty(d.get(k)) if k in ("z", "do", "sport") else
+                                     str(d.get("cislo") or "") if k == "cislo" else _txt(d.get(k)))
                                  for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
                 n += 1
                 hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],

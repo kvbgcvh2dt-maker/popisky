@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.2",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Zabezpečení: data od kolegů ze sdílené databáze (sporty klubů, přestupy, hlášení problémů) se přísněji ověřují – nesmyslný nebo podvržený záznam nemůže nic zapsat mimo složku Popisky. Přístupový klíč, který by se omylem objevil v popisu problému nebo v záznamu běhu, se do diagnostiky nepošle.",
+   "en": "• Security: data from colleagues (club sports, transfers, problem reports) are validated more strictly – a malformed or forged entry can't write outside the Popisky folder. An access token accidentally present in a problem description or run log is never sent in diagnostics.",
+   "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
+   "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
+  }
+ },
+ {
   "verze": "2.0.1",
   "datum": "2026-12-20",
   "poznamky": {

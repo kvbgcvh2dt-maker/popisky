@@ -212,8 +212,8 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
             if d.exists():
                 z.writestr(f"denik{'_starsi' if d.name.endswith('.1') else ''}.log",
                            TOKENY.sub("***", d.read_text(encoding="utf-8", errors="replace")))
-        z.writestr("posledni_beh.json", js({"slozka": str(slozka) if slozka else None, "log": log or [],
-                                             "vysledky": [{k: v for k, v in r.items() if k != "nahled"} for r in (vysledky or [])]}))
+        z.writestr("posledni_beh.json", TOKENY.sub("***", js({"slozka": str(slozka) if slozka else None, "log": log or [],
+                                             "vysledky": [{k: v for k, v in r.items() if k != "nahled"} for r in (vysledky or [])]})))
         try:
             from . import synchronizace as SY
             nas = SY.nastaveni()
