@@ -219,7 +219,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 - **Közönség, szurkolók:** *Mindenki figyelmen kívül hagyása* egy kattintással.
 - **Mennyi van hátra:** a *Vissza a listához* mellett „12 / 40 fotó van hátra” és egy folyamatjelző látszik.
 - **A fotó rendben van** mindig a jobb oszlop tetején, ugyanott van, akár egy, akár ötven ember van a képen.
-- **Felesleges fotók:** ✕ a kártyán → *Áthelyezés a „Ke smazání“ mappába* (te törlöd) vagy *Csak eltávolítás a listáról*. A program sosem töröl fotót.
+- **Eltávolítás az Ellenőrzésből:** ✕ a kártyán → a fő gomb, az **Eltávolítás az Ellenőrzésből** csak a listáról veszi le a fotókat – a mappájukban maradnak. Csak a valóban felesleges fotókhoz van bal oldalt a *Fotók áthelyezése a mappából…* – az eredetiket a *Popisky/Ke smazání* mappába teszi, és mindig még egyszer rákérdez. A program sosem töröl fotót.
 - A **Diagnosztikához** (jobbra fent) csatolja ezt a fotót a fejlesztőnek szánt diagnosztikához.
 
 **Gyorsan billentyűzetről**

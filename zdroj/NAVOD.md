@@ -219,7 +219,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
 - **Publikum, fanoušci:** *Ignorovat všechny lidi na fotce* jedním klikem.
 - **Kolik zbývá:** nahoře vedle *Zpět na seznam* je „Ke kontrole zbývá 12 z 40 fotek“ s ukazatelem průběhu (v režimu V pořádku / Všechny pořadí fotky). Po každé opravě se číslo hned sníží.
 - **Fotka je v pořádku** je vždy nahoře v pravém sloupci, na stejném místě, ať je na fotce jeden člověk nebo padesát.
-- **Nepotřebné fotky:** ✕ na kartě → *Přesunout do „Ke smazání“* (smažeš je sám) nebo *Jen odebrat ze seznamu*. Program sám žádnou fotku nemaže.
+- **Odebrat z Kontroly:** ✕ na kartě (nebo *Odebrat zobrazené z kontroly*) → hlavní tlačítko **Odebrat z Kontroly** fotky jen vyřadí ze seznamu – zůstanou ve své složce a nic se s nimi nestane. Jen pro fotky, které opravdu nechceš (rozmazané, prázdné), je vlevo nenápadná volba *Přesunout fotky pryč ze složky…* – přesune originály do *Popisky/Ke smazání* a vždy se ještě jednou zeptá. Program sám žádnou fotku nemaže.
 - **Do diagnostiky** (vpravo nahoře) přiloží tuto fotku k diagnostice pro vývojáře.
 
 **Rychle z klávesnice**

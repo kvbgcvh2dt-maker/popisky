@@ -146,3 +146,36 @@ def test_prehled_kolik_zbyva(port):
         assert re.fullmatch(r"Fotka [1-4] z 4 · Vše zkontrolováno", pg.inner_text("#kZbyvaText"))
         assert not chyby, chyby
         b.close()
+
+
+def test_odebrani_z_kontroly_nesaha_na_originaly(port):
+    """Hlavní volba fotky jen odebere z Kontroly; přesun originálů pryč ze složky je stranou a s druhým potvrzením."""
+    from playwright.sync_api import sync_playwright
+    import cv2
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg")
+    a = akce("Senát", popisek="[[Na snímku %JMENA%.]]", format_jmena="{jmeno}", skupiny=["vše"])
+    img = cv2.imread(str(DATA / "two_people.jpg")); p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    for k in range(3):
+        cv2.imwrite(str(N.VSTUP / f"f{k}.jpg"), cv2.convertScaleAbs(img, alpha=1.0, beta=10 * k)); p.zpracuj(N.VSTUP / f"f{k}.jpg")
+    p.zavri()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 950})
+        pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(900)
+        pg.click("nav a[data-p='kontrola']"); pg.wait_for_timeout(800)
+        # 1) ✕ u jedné fotky → hlavní tlačítko = Odebrat z Kontroly, fotka zůstane ve složce
+        pg.locator("#kFotky .odeb").first.click(); pg.wait_for_timeout(300)
+        assert pg.inner_text("#dlg .btn.pri") == "Odebrat z Kontroly"
+        pg.locator("#dlg").screenshot(path="/tmp/odebrat.png")
+        pg.click("#dlg .btn.pri"); pg.wait_for_timeout(800)
+        assert len(list(N.VSTUP.glob("*.jpg"))) == 3 and pg.locator("#kFotky .it").count() == 2
+        # 2) přesun pryč ze složky: druhé potvrzení, výchozí (zvýrazněné) je Zrušit
+        pg.locator("#kFotky .odeb").first.click(); pg.wait_for_timeout(300)
+        pg.click("#dlg .btn.dng"); pg.wait_for_timeout(300)
+        assert "pryč z její složky" in pg.inner_text("#dlg h2") and pg.inner_text("#dlg .btn.pri") == "Zrušit"
+        pg.click("#dlg .btn.pri"); pg.wait_for_timeout(500)
+        assert len(list(N.VSTUP.glob("*.jpg"))) == 3
+        pg.locator("#kFotky .odeb").first.click(); pg.wait_for_timeout(300)
+        pg.click("#dlg .btn.dng"); pg.wait_for_timeout(300); pg.click("#dlg .btn.red"); pg.wait_for_timeout(800)
+        assert len(list(N.VSTUP.glob("*.jpg"))) == 2 and len(list((N.KOREN / "Ke smazání").rglob("*.jpg"))) == 1
+        b.close()

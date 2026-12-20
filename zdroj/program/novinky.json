@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.15",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Kontrola – odebrání fotek: hlavní tlačítko je teď Odebrat z Kontroly (fotky zůstanou ve své složce, nic se s nimi nestane). Přesun originálů pryč ze složky je jen nenápadná volba vlevo a vždy se ještě jednou zeptá.",
+   "en": "• Review – removing photos: the main button is now Remove from Review (photos stay in their folder, nothing happens to them). Moving originals out of the folder is only a discreet option on the left and always asks once more.",
+   "sk": "• Kontrola – odobratie fotiek: hlavné tlačidlo je Odobrať z Kontroly (fotky zostanú v priečinku). Presun originálov je len nenápadná voľba a vždy sa ešte raz opýta.",
+   "hu": "• Ellenőrzés – fotók eltávolítása: a fő gomb az Eltávolítás az Ellenőrzésből (a fotók a mappában maradnak). Az eredetik áthelyezése csak egy diszkrét opció, és mindig rákérdez."
+  }
+ },
+ {
   "verze": "2.0.14",
   "datum": "2026-12-20",
   "poznamky": {

@@ -219,7 +219,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 - **Audience, fans:** *Ignore everyone in the photo* in one click.
 - **How many are left:** next to *Back to list* you see “12 of 40 photos left to review” with a progress bar (in OK / All mode the photo's position). It drops right after every fix.
 - **Photo is fine** is always at the top of the right column, in the same place whether there is one person in the photo or fifty.
-- **Unneeded photos:** ✕ on the card → *Move to “Ke smazání”* (you delete them yourself) or *Just remove from the list*. The app never deletes a photo itself.
+- **Remove from Review:** ✕ on the card (or *Remove shown from review*) → the main button **Remove from Review** only takes the photos off the list – they stay in their folder and nothing happens to them. Only for photos you really don't want there is a discreet option on the left, *Move the photos out of the folder…* – it moves the originals to *Popisky/Ke smazání* and always asks once more. The app never deletes a photo itself.
 - **Add to diagnostics** (top right) attaches this photo to the diagnostics for the developer.
 
 **Quickly from the keyboard**

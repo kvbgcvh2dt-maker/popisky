@@ -491,7 +491,7 @@ nav a .badge.on{display:block}
           <div class="seg" id="kFiltr"><a data-f="kon" class="on"></a><a data-f="ok"></a><a data-f="pub"></a><a data-f="vse"></a></div>
           <div style="flex:1"></div>
           <button class="btn sm" id="btnKPrepocitat" onclick="kPrepocitat()" data-t="k_prepocitat"></button>
-          <button class="btn sm ghost dng" id="btnKOdebratVse" onclick="kOdebrat(KSEZ.map(f=>f.id))" data-t="k_odebrat_vse"></button>
+          <button class="btn sm ghost" id="btnKOdebratVse" onclick="kOdebrat(KSEZ.map(f=>f.id))" data-t="k_odebrat_vse"></button>
           <button class="btn sm ghost" onclick="api('/api/otevrit',{co:'ke_smazani'})" data-t="k_otevrit_smazani"></button>
         </div>
         <div class="res" id="kFotky"></div>
@@ -1608,10 +1608,10 @@ dk_hledam:["Znovu rozpoznávám fotky ke kontrole…","Re-recognising photos to 
 k_odebrat:["Odebrat z kontroly","Remove from review","Odobrať z kontroly","Eltávolítás az ellenőrzésből"],
 k_odebrat_tt:["Odebrat z kontroly (fotka zůstane na disku)","Remove from review (the photo stays on disk)","Odobrať z kontroly (fotka zostane na disku)","Eltávolítás (a fotó a lemezen marad)"],
 k_odebrat_vse:["Odebrat zobrazené z kontroly","Remove shown from review","Odobrať zobrazené z kontroly","A látható fotók eltávolítása"],
-k_odebrat_q:["Odebrat {n} fotek ze seznamu ke kontrole?","Remove {n} photos from the review list?","Odobrať {n} fotiek zo zoznamu na kontrolu?","Eltávolítasz {n} fotót az ellenőrzési listából?"],
-k_odebrat_hint:["„Přesunout do Ke smazání“ přesune fotky do složky Popisky/Ke smazání – smažeš je, až budeš chtít. „Jen odebrat“ je nechá na místě a smaže z nich jen štítek KONTROLA. Program sám nikdy nic nemaže.","“Move to Ke smazání” moves the photos to the Popisky/Ke smazání folder – delete them whenever you like. “Only remove” leaves them in place and just removes the KONTROLA keyword. The app never deletes anything itself.","„Presunúť do Ke smazání“ presunie fotky do priečinka Popisky/Ke smazání – zmažeš ich, keď budeš chcieť. „Len odobrať“ ich nechá na mieste a zmaže z nich len štítok KONTROLA.","„Áthelyezés” a fotókat a Popisky/Ke smazání mappába teszi – akkor törlöd, amikor akarod. A „Csak eltávolítás” a helyükön hagyja őket, csak a KONTROLA kulcsszót törli."],
-k_jen_odebrat:["Jen odebrat ze seznamu","Only remove from list","Len odobrať zo zoznamu","Csak eltávolítás a listából"],
-k_presunout:["Přesunout do „Ke smazání“","Move to “Ke smazání”","Presunúť do „Ke smazání“","Áthelyezés: „Ke smazání”"],
+k_odebrat_q:["Odebrat {n} fotek z Kontroly?", "Remove {n} photos from Review?", "Odobrať {n} fotiek z Kontroly?", "Eltávolítasz {n} fotót az Ellenőrzésből?"],
+k_odebrat_hint:["Fotky zůstanou tam, kde je máš uložené – nic se s nimi nestane. Jen zmizí ze seznamu ke kontrole a z popisků se odebere štítek KONTROLA.", "The photos stay where you saved them – nothing happens to them. They only disappear from the review list and the KONTROLA tag is removed.", "Fotky zostanú tam, kde ich máš uložené – nič sa s nimi nestane. Len zmiznú zo zoznamu na kontrolu a odoberie sa štítok KONTROLA.", "A fotók ott maradnak, ahová mentetted őket – semmi nem történik velük. Csak eltűnnek az ellenőrzési listából, és lekerül róluk a KONTROLA címke."],
+k_jen_odebrat:["Odebrat z Kontroly", "Remove from Review", "Odobrať z Kontroly", "Eltávolítás az Ellenőrzésből"],
+k_presunout:["Přesunout fotky pryč ze složky…", "Move the photos out of the folder…", "Presunúť fotky preč z priečinka…", "Fotók áthelyezése a mappából…"],
 k_presunuto:["Přesunuto do složky Ke smazání: {n}","Moved to the Ke smazání folder: {n}","Presunuté do priečinka Ke smazání: {n}","Áthelyezve a Ke smazání mappába: {n}"],
 k_otevrit_smazani:["Složka Ke smazání","Ke smazání folder","Priečinok Ke smazání","Ke smazání mappa"],
 k_odebrano:["Odebráno z kontroly: {n}","Removed from review: {n}","Odobrané z kontroly: {n}","Eltávolítva: {n}"],
@@ -1790,6 +1790,12 @@ nauc_zadne:["Zatím nic – naučí se z oprav v Kontrole a z hotových fotek.",
 nacitam:["Načítám…", "Loading…", "Načítavam…", "Betöltés…"],
 st_nauceno:["lidí se naučil poznávat ({t} tváří)", "people learned ({t} faces)", "ľudí sa naučil spoznávať ({t} tvárí)", "személyt tanult meg ({t} arc)"],
 st_nauceno_tt:["Nově naučení:", "Newly learned:", "Novo naučení:", "Újonnan tanult:"],
+k_presun_q:["Opravdu přesunout {n} originálních fotek pryč z jejich složky?", "Really move {n} original photos out of their folder?", "Naozaj presunúť {n} originálnych fotiek preč z ich priečinka?", "Biztosan áthelyezel {n} eredeti fotót a mappájából?"],
+k_presun_hint:["Soubory zmizí ze složky, kam sis je uložil, a přesunou se do složky <b>Popisky/Ke smazání</b>. Program je nesmaže – smažeš je tam sám, nebo je odtud vrátíš zpět. Použij jen pro fotky, které opravdu nechceš (rozmazané, prázdné).", "The files leave the folder where you saved them and move to <b>Popisky/Ke smazání</b>. The program doesn't delete them – delete them there yourself, or move them back. Use only for photos you really don't want.", "Súbory zmiznú z priečinka, kam si ich uložil, a presunú sa do <b>Popisky/Ke smazání</b>. Program ich nezmaže – zmažeš ich tam sám alebo ich vrátiš späť.", "A fájlok kikerülnek a mappádból a <b>Popisky/Ke smazání</b> mappába. A program nem törli őket – ott törölheted vagy visszahelyezheted őket."],
+k_presun_ano:["Přesunout {n} fotek", "Move {n} photos", "Presunúť {n} fotiek", "{n} fotó áthelyezése"],
+k_odebrat_q1:["Odebrat fotku z Kontroly?", "Remove the photo from Review?", "Odobrať fotku z Kontroly?", "Eltávolítod a fotót az Ellenőrzésből?"],
+k_presun_q1:["Opravdu přesunout originální fotku pryč z její složky?", "Really move the original photo out of its folder?", "Naozaj presunúť originálnu fotku preč z jej priečinka?", "Biztosan áthelyezed az eredeti fotót a mappájából?"],
+k_presun_ano1:["Přesunout fotku", "Move the photo", "Presunúť fotku", "Fotó áthelyezése"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2519,8 +2525,11 @@ async function nactiKontrolu(){const a=$("#kAkce").value||"";
     d.onclick=()=>kOtevri(f.id); $("#kFotky").appendChild(d);});
   $("#btnKOdebratVse").style.display=r.fotky.length?"":"none";}
 async function kOdebrat(ids){if(!ids.length)return;
-  const co=await dialog(`<h2>${esc(t("k_odebrat_q",{n:ids.length}))}</h2><p class="hint">${t("k_odebrat_hint")}</p>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("k_jen_odebrat"),v:"odebrat"},{t:t("k_presunout"),cls:"red",v:"presunout"}]);
+  // hlavní (a jediná zvýrazněná) volba fotky nechá, kde jsou; přesun originálů pryč ze složky je stranou a s dalším potvrzením
+  let co=await dialog(`<h2>${esc(ids.length===1?t_raw("k_odebrat_q1"):t("k_odebrat_q",{n:ids.length}))}</h2><p class="hint">${t("k_odebrat_hint")}</p>`,
+    [{t:t("k_presunout"),cls:"ghost dng sm",v:"presunout"},"|",{t:t("zrusit"),v:false},{t:t("k_jen_odebrat"),cls:"pri",v:"odebrat"}]);
+  if(co==="presunout"&&!(await dialog(`<h2>${esc(ids.length===1?t_raw("k_presun_q1"):t("k_presun_q",{n:ids.length}))}</h2><p class="hint">${t("k_presun_hint")}</p>`,
+      ["|",{t:t("zrusit"),cls:"pri",v:false},{t:ids.length===1?t_raw("k_presun_ano1"):t("k_presun_ano",{n:ids.length}),cls:"red",v:true}])))co=false;
   if(!co)return; try{const r=await api("/api/kontrola/odebrat",{ids,presunout:co==="presunout"});
     toast(t(co==="presunout"?"k_presunuto":"k_odebrano",{n:r.odebrano})); nactiKontrolu()}catch(e){toast(e.message)}}
 function kZpet(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
