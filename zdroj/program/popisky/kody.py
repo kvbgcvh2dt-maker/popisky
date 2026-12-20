@@ -130,7 +130,6 @@ def import_kodu(text, nazev_souboru="kódy"):
         nej = max((p for p in predpony if p and kod.upper().startswith(p.upper())), key=len, default=None)
         return nej, ""                       # kód bez čísla patří jen k předponě, která má i kódy s čísly
     skupiny = defaultdict(list)
-    kluby = defaultdict(Counter)
     for kod, text_pm, klub in radky:
         pred, cislo = predpona_kodu(kod)
         if pred is None:
@@ -138,22 +137,21 @@ def import_kodu(text, nazev_souboru="kódy"):
         jmeno, post, pripona = rozeber_text(text_pm)
         if not jmeno:
             continue
-        skupiny[pred].append({"kod": kod if (cislo or kod != pred) else "", "cislo": cislo, "jmeno": jmeno,
-                              "post": post, "pm": text_pm, "pripona": pripona})
-        if klub:
-            kluby[pred][klub] += 1
+        # skupina = předpona + klub ze 3. sloupce: dva kluby se stejným písmenem (Domácí D, Dobrovice D) se nesmíchají
+        skupiny[(pred, klub)].append({"kod": kod if (cislo or kod != pred) else "", "cislo": cislo, "jmeno": jmeno,
+                                      "post": post, "pm": text_pm, "pripona": pripona})
     zaklad = re.sub(r"\.(txt|tsv|csv)$", "", nazev_souboru or "kódy", flags=re.I)
     zkratky, vsechny = nacti_zkratky(), nacti()
     vytvoreno, hotove_kluby = [], set()
-    for pred, osoby in skupiny.items():
+    for (pred, klub3), osoby in skupiny.items():
         podle_cisla = {}                     # stejné číslo dvakrát -> platí poslední řádek
         for o in osoby:
             podle_cisla[o["cislo"] or f"-{len(podle_cisla)}"] = o
         osoby = list(podle_cisla.values())
-        if kluby[pred]:
-            nazev = kluby[pred].most_common(1)[0][0]
+        if klub3:
+            nazev = klub3
         else:
-            nazev = f"{zaklad} {pred}".strip() if len(skupiny) > 1 else zaklad
+            nazev = f"{zaklad} {pred}".strip() if len({k[0] for k in skupiny}) > 1 else zaklad
         nazev = _bezpecny_nazev(nazev)
         existujici = _existujici_klub(nazev) or _klub_se_stejnymi_hraci(osoby)
         klub = existujici or nazev
@@ -323,6 +321,22 @@ def najdi_v_textu(text, db, kluby=None):
             continue
         for c, j, _p in db.soupisky.get(klub, []):
             kody.setdefault(f"{pred}{c}".casefold(), normalizuj(j))
+    # stejný kód u dvou různých lidí (dva kluby se stejným písmenem) je nejednoznačný – nepoužije se
+    sporne = set()
+    for klub, zaz in nacti().items():
+        if kluby and klub not in kluby:
+            continue
+        for o in zaz.get("osoby", []):
+            if o.get("kod") and kody.get(o["kod"].casefold()) not in (None, normalizuj(o["jmeno"])):
+                sporne.add(o["kod"].casefold())
+    for klub, pred in nacti_zkratky().items():
+        if (kluby and klub not in kluby) or not pred:
+            continue
+        for c, j, _p in db.soupisky.get(klub, []):
+            if kody.get(f"{pred}{c}".casefold()) not in (None, normalizuj(j)):
+                sporne.add(f"{pred}{c}".casefold())
+    for k in sporne:
+        kody.pop(k, None)
     if kody:
         for m in re.finditer(r"(?<![0-9A-Za-zÀ-ž])[=\\#/]?([A-Za-z]{1,4}\d{0,3})[=\\#/]?(?![0-9A-Za-zÀ-ž])", text):
             kod = m.group(1)

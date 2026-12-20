@@ -1177,6 +1177,8 @@ class Handler(BaseHTTPRequestHandler):
                     tmp.unlink(missing_ok=True)
                 r["zpusob"] = zpusob
                 r["kluby"] = sorted(Databaze().soupisky)
+                from .pm import nacti_zkratky
+                r["zkratky"] = nacti_zkratky()
                 self._json(r)
             elif u.path == "/api/zapis/uloz":
                 from . import zapis as ZA

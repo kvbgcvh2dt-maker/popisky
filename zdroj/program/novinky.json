@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.10",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu: tlačítko Zrušit; když klub už má v databázi písmeno kódu, použije se; upozornění, když mají oba týmy stejné písmeno.\n• Dva kluby se stejným písmenem (Vítkovice V, Zlín V) se při nahrání do databáze nikdy nesmíchají; kód, který mají v jednom zápase dva lidé, program z popisku nepřiřadí.",
+   "en": "• Roster from match sheet: Cancel button; existing club code letters are reused; warning when both teams share a letter.\n• Two clubs with the same letter never get mixed in the database.",
+   "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
+   "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
+  }
+ },
+ {
   "verze": "1.8.9",
   "datum": "2026-12-20",
   "poznamky": {

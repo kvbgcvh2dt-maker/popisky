@@ -132,3 +132,38 @@ def test_oblibene_popisky_a_vychozi_dialog(port):
     st = json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/stav", headers=hlavicky_aplikace(False))).read())
     assert st["oblibene_akce"] == ["Fotbal B"]
     assert rq("/api/oblibeny_popisek", {"nazev": "Fotbal B", "zap": False})["oblibene"] == []
+
+
+def test_dva_kluby_stejne_pismeno():
+    """Vítkovice V i Zlín V: v databázi se nesmíchají; kód V12 v popisku je u zápasu obou týmů nejednoznačný."""
+    from popisky.pm import import_kodu, nacti_zkratky
+    from popisky.databaze import Databaze
+    from popisky import kody as K
+    import_kodu("V12\tSamuel Kňažko z Vítkovic\tHC Vítkovice Ridera\nV27\tMarek Hrivík z Vítkovic\tHC Vítkovice Ridera\n"
+                "V12\tMikuláš Zbořil ze Zlína\tBerani Zlín\nV57\tbrankář Daniel Huf ze Zlína\tBerani Zlín\n", "zapas.txt")
+    db = Databaze()
+    assert {j for _c, j, _p in db.soupisky["HC Vítkovice Ridera"]} == {"Samuel Kňažko", "Marek Hrivík"}
+    assert {j for _c, j, _p in db.soupisky["Berani Zlín"]} == {"Mikuláš Zbořil", "Daniel Huf"}
+    assert nacti_zkratky()["Berani Zlín"] == "V" and nacti_zkratky()["HC Vítkovice Ridera"] == "V"
+    assert db.osoba("Mikuláš Zbořil").kod == "V12" and db.osoba("Samuel Kňažko").kod == "V12"
+    # v zápase obou týmů je V12 sporné -> nepřiřadí se nikomu; jen v zápase jednoho týmu jasné
+    assert K.najdi_v_textu("Radost =V12=", db, {"HC Vítkovice Ridera", "Berani Zlín"}) == []
+    assert K.najdi_v_textu("Radost =V12=", db, {"Berani Zlín"}) == ["mikuláš zbořil"]
+    assert K.najdi_v_textu("Radost =V57=", db, {"HC Vítkovice Ridera", "Berani Zlín"}) == ["daniel huf"]
+
+
+def test_zrusit_a_varovani(port):
+    from playwright.sync_api import sync_playwright
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 950})
+        pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(900)
+        pg.click("nav a[data-p='zapis']"); pg.wait_for_timeout(300)
+        pg.set_input_files("#zpSoubor", str(DATA / "zapis_fotbal.pdf")); pg.wait_for_timeout(2500)
+        assert not pg.is_visible("#zpVarovani")
+        pg.fill("input[data-ti='1'][data-k='predpona']", "T"); pg.wait_for_timeout(200)
+        assert pg.is_visible("#zpVarovani") and "„T“" in pg.inner_text("#zpVarovani")
+        pg.click("#zpDalsi button[data-t=zp_zrusit]"); pg.wait_for_timeout(400)
+        assert not pg.is_visible("#zpDalsi") and pg.inner_text("#zpTymy") == ""
+        b.close()
+    assert not list(N.SOUPISKY.glob("*.csv"))

@@ -736,7 +736,9 @@ nav a .badge.on{display:block}
             <label class="f" data-t="zp_akce_text"></label><textarea id="zpAkceText" rows="2"></textarea>
             <label class="f" data-t="zp_akce_mesto"></label><input type="text" id="zpAkceMesto">
             <p class="hint" data-t="zp_akce_hint"></p></div></div>
+        <div class="card" id="zpVarovani" style="display:none;border-color:#ff9f0a;color:#c46f00"></div>
         <div class="row" style="justify-content:flex-end;margin-bottom:20px">
+          <button class="btn ghost" onclick="zpZrusit()" data-t="zp_zrusit" style="margin-right:auto"></button>
           <button class="btn" onclick="zpUloz(false)" data-t="zp_ulozit"></button>
           <button class="btn pri" onclick="zpUloz(true)" data-t="zp_ulozit_db"></button></div>
       </div>
@@ -867,6 +869,10 @@ zp_akce_hint:["Jména se do popisku zapíšou jako v kódech (brankář Jan Nov�
 zp_ulozit:["Uložit soubor pro Photo Mechanic","Save file for Photo Mechanic","Uložiť súbor pre Photo Mechanic","Fájl mentése a Photo Mechanichoz"],
 zp_ulozit_db:["Uložit a nahrát do databáze","Save and add to database","Uložiť a nahrať do databázy","Mentés és hozzáadás az adatbázishoz"],
 zp_ulozeno:["Uloženo: {f} ({n} řádků)","Saved: {f} ({n} lines)","Uložené: {f} ({n} riadkov)","Mentve: {f} ({n} sor)"],
+zp_zrusit:["Zrušit","Cancel","Zrušiť","Mégse"],
+zp_zruseno:["Zrušeno – nic se neuložilo.","Cancelled – nothing was saved.","Zrušené – nič sa neuložilo.","Megszakítva – semmi sem lett mentve."],
+zp_stejne:["⚠️ Oba týmy mají stejné písmeno kódu „{p}“ – v Photo Mechanicu by se stejné kódy (např. {p}12) navzájem přepisovaly. Dej jednomu týmu jiné písmeno.","⚠️ Both teams use the code letter “{p}” – codes like {p}12 would clash in Photo Mechanic. Give one team a different letter.","⚠️ Oba tímy majú rovnaké písmeno kódu „{p}“ – kódy by sa v Photo Mechanicu prepisovali.","⚠️ Mindkét csapat „{p}” kódbetűt használ – a kódok ütköznének a Photo Mechanicban."],
+zp_stejne_presto:["Uložit přesto?","Save anyway?","Uložiť aj tak?","Mentés mégis?"],
 zp_cislo:["Č.","No.","Č.","Sz."],
 zp_jmeno:["Jméno Příjmení","First Last","Meno Priezvisko","Név"],
 zp_post:["Funkce","Role","Funkcia","Tisztség"],
@@ -2286,6 +2292,7 @@ let ZP=null;
 async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; $("#zpStav").textContent=t("zp_cteni");
   try{const f=await ctiSoubor(f0,false); const r=await api("/api/zapis/rozbor",{nazev_souboru:f.nazev,data:f.data});
     r.tymy.forEach(tm=>{tm.klub=(r.kluby.find(k=>bezDiakr(k)===bezDiakr(tm.nazev))||tm.nazev);
+      const zk=(r.zkratky||{})[tm.klub]; if(zk){tm.lide.forEach(o=>{if(o.kod.startsWith(tm.predpona))o.kod=zk+o.kod.slice(tm.predpona.length)}); tm.predpona=zk}
       tm.lide.forEach(o=>{o.suf=o.kod.startsWith(tm.predpona)?o.kod.slice(tm.predpona.length):o.kod})});
     ZP=r; $("#zpStav").textContent=t("zp_precteno",{z:r.zpusob,n:r.tymy.reduce((a,tm)=>a+tm.lide.length,0)});
     const i=r.info||{}, A=(r.tymy[0]||{}).klub||"", B=(r.tymy[1]||{}).klub||"";
@@ -2309,7 +2316,9 @@ function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display="";
     <button class="btn sm ghost" style="margin-top:8px" data-pridat="${ti}">${t("zp_pridat")}</button></div>`).join("")+`<datalist id="zpKluby">${(ZP.kluby||[]).map(k=>`<option value="${esc(k)}">`).join("")}</datalist>`;
   const box=$("#zpTymy");
   box.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const tm=ZP.tymy[+inp.dataset.ti], k=inp.dataset.k;
-    if(inp.dataset.oi===undefined){tm[k]=inp.value.trim(); if(k==="predpona"){box.querySelectorAll(`input[data-ti="${inp.dataset.ti}"][data-k="kod"]`).forEach(x=>{x.value=tm.predpona+tm.lide[+x.dataset.oi].suf})}}
+    if(inp.dataset.oi===undefined){tm[k]=inp.value.trim();
+      if(k==="klub"&&inp.type==="text"&&(ZP.zkratky||{})[tm.klub]&&ZP.zkratky[tm.klub]!==tm.predpona){const pp=box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-k="predpona"]`); pp.value=ZP.zkratky[tm.klub]; pp.dispatchEvent(new Event("input"))}
+      if(k==="predpona"){box.querySelectorAll(`input[data-ti="${inp.dataset.ti}"][data-k="kod"]`).forEach(x=>{x.value=tm.predpona+tm.lide[+x.dataset.oi].suf})}}
     else{const o=tm.lide[+inp.dataset.oi];
       if(k==="zahrnout")o.zahrnout=inp.checked;
       else if(k==="kod"){const v=inp.value.trim(); o.suf=v.startsWith(tm.predpona)?v.slice(tm.predpona.length):v}
@@ -2323,9 +2332,12 @@ function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display="";
   zpNahled()}
 function zpData(){return ZP.tymy.map(tm=>({klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
   lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout}))}))}
-function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked;
+function zpStejne(){const p=ZP.tymy.map(tm=>(tm.predpona||"").toUpperCase()).filter(Boolean); return p.find((x,i)=>p.indexOf(x)!==i)}
+function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne();
+  $("#zpVarovani").style.display=st?"":"none"; if(st)$("#zpVarovani").textContent=t("zp_stejne",{p:st});
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-async function zpUloz(nahrat){if(!ZP)return;
+function zpZrusit(){ZP=null; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t("zp_zruseno"))}
+async function zpUloz(nahrat){if(!ZP)return; const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"))))return;
   try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
     toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); if(nahrat){await nactiStav(r.akce||$("#selAkce").value); nactiDb()}}catch(e){toast(e.message)}}

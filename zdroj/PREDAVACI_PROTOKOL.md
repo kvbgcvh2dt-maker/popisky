@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.9)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.10)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.9 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.10 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -89,6 +89,8 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 1.8.8: `.k-akce` (Fotka je v pořádku) nahoře v pravém sloupci Kontroly, `kZnacka(kod,cislo)` za jménem (detail `kod`, výsledky `kody`), `zrusFiltry()` v Databázi.
 
 - 1.8.9: `#kPrepocet` = plovoucí štítek `.k-prepocet` (position:fixed vpravo dole), mimo tok stránky.
+
+- 1.8.10: `kody.import_kodu` seskupuje podle (předpona, klub ze 3. sloupce); `najdi_v_textu` vyřadí kódy, které v klubech akce patří dvěma lidem; UI soupisky: Zrušit, `zpStejne()` varování, převzetí zkratky klubu (`/api/zapis/rozbor` vrací `zkratky`).
 
 ## Správa z mobilu – jak to funguje
 

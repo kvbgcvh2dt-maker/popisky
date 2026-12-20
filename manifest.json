@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.9",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.9.zip",
-  "sha256": "d25d9d08269ec2402471da2f4b48bfbc66d21c88938379260f3441562399f445",
-  "velikost": 496069,
+  "verze": "1.8.10",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.10.zip",
+  "sha256": "c9df7be0f04605f1399becbcc3e564bb7f5e4ab26be14bdc2769a0cd0f67fce9",
+  "velikost": 497379,
   "poznamky": {
-   "cs": "• Kontrola: „Hledám na dalších fotkách…“ je malý štítek vpravo dole – okno a fotka se už neposouvají nahoru a dolů.",
-   "en": "• Review: “Checking other photos…” is a small badge at the bottom right – the window no longer jumps.",
-   "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
-   "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
+   "cs": "• Soupiska ze zápisu: tlačítko Zrušit; když klub už má v databázi písmeno kódu, použije se; upozornění, když mají oba týmy stejné písmeno.\n• Dva kluby se stejným písmenem (Vítkovice V, Zlín V) se při nahrání do databáze nikdy nesmíchají; kód, který mají v jednom zápase dva lidé, program z popisku nepřiřadí.",
+   "en": "• Roster from match sheet: Cancel button; existing club code letters are reused; warning when both teams share a letter.\n• Two clubs with the same letter never get mixed in the database.",
+   "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
+   "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.10",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu: tlačítko Zrušit; když klub už má v databázi písmeno kódu, použije se; upozornění, když mají oba týmy stejné písmeno.\n• Dva kluby se stejným písmenem (Vítkovice V, Zlín V) se při nahrání do databáze nikdy nesmíchají; kód, který mají v jednom zápase dva lidé, program z popisku nepřiřadí.",
+    "en": "• Roster from match sheet: Cancel button; existing club code letters are reused; warning when both teams share a letter.\n• Two clubs with the same letter never get mixed in the database.",
+    "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
+    "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
+   }
+  },
   {
    "verze": "1.8.9",
    "datum": "2026-12-20",
@@ -307,5 +317,5 @@
    }
   }
  ],
- "podpis": "vQFQlqBPiPYiDUOeJTkU8ZevVcP2adphI1R3BaPtxgUVtNsOAyCLvTT/ydCDjXuRvK/NRiOixp8FkUltEEXxDA=="
+ "podpis": "WVm279DFiclufXzUmJb7i+cDfURZ3k/8Ak577SeKbfp7X1r9KtN6Osx0KJJRWYp9I00yxesy42y1GXW32M0ACA=="
 }
