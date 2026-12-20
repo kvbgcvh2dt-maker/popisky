@@ -60,7 +60,7 @@ def _zavri_dialogy(pg):
 def test_kazde_tlacitko_reaguje(adresa, monkeypatch, jazyk):
     monkeypatch.setattr(server, "_otevri", lambda *a: None)
     monkeypatch.setattr(server, "_ukaz_soubor", lambda *a: None)
-    monkeypatch.setattr(server, "_vyber_slozku", lambda: None)
+    monkeypatch.setattr(server, "_vyber_slozku", lambda *a, **k: None)
     N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano"); N.nastav_hodnotu("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())
     N.nastav_hodnotu("JAZYK", jazyk)
     _data()

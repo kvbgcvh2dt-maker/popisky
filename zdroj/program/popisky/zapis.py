@@ -1,0 +1,642 @@
+"""Soupiska z dokumentu: zápis o utkání (fotka z telefonu nebo PDF) -> Code Replacements pro Photo Mechanic.
+
+1. extrahuj_slova(cesta)  – slova s polohou na stránce (macOS: Apple Vision / PDFKit, jinak pdftotext / tesseract)
+2. rozeber(slova)          – týmy, hráči (číslo, jméno, brankář), trenéři, soutěž, datum, místo
+3. radky_cr(tym)           – řádky „V12<TAB>Jan Novák z Domácích“
+
+Rozbor je záměrně tolerantní: výsledek se zobrazí v tabulce, kde ho fotograf zkontroluje a opraví.
+"""
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from .nastaveni import jmeno_prijmeni
+
+PRIPONY_FOTO = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".tif", ".tiff", ".webp"}
+
+
+# ------------------------------------------------------------------ 1) slova z dokumentu
+def _slovo(t, x0, y0, x1, y1, p):
+    return {"t": t, "x0": float(x0), "y0": float(y0), "x1": float(x1), "y1": float(y1), "p": int(p)}
+
+
+def _pdf_pdfkit(cesta):
+    """macOS: text PDF i s polohou každého znaku (bez OCR – přesné)."""
+    import Quartz  # noqa: F401  (PDFKit je v pyobjc-framework-Quartz)
+    from Foundation import NSURL
+    from Quartz import PDFDocument
+    doc = PDFDocument.alloc().initWithURL_(NSURL.fileURLWithPath_(str(cesta)))
+    if doc is None:
+        raise ValueError("PDF nejde otevřít")
+    slova = []
+    for p in range(doc.pageCount()):
+        page = doc.pageAtIndex_(p)
+        box = page.boundsForBox_(0)                 # kPDFDisplayBoxMediaBox
+        W, H = box.size.width, box.size.height
+        text = page.string() or ""
+        akt, b = "", None
+        for i, ch in enumerate(text):
+            if ch.isspace():
+                if akt:
+                    slova.append(_slovo(akt, b[0] / W, 1 - b[3] / H, b[2] / W, 1 - b[1] / H, p))
+                akt, b = "", None
+                continue
+            r = page.characterBoundsAtIndex_(i)
+            x0, y0, x1, y1 = r.origin.x, r.origin.y, r.origin.x + r.size.width, r.origin.y + r.size.height
+            if b is not None and (x0 < b[0] - 2 or abs(y0 - b[1]) > max(4, (y1 - y0))):    # nový řádek uvnitř „slova“
+                slova.append(_slovo(akt, b[0] / W, 1 - b[3] / H, b[2] / W, 1 - b[1] / H, p))
+                akt, b = "", None
+            akt += ch
+            b = [x0, y0, x1, y1] if b is None else [min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1)]
+        if akt:
+            slova.append(_slovo(akt, b[0] / W, 1 - b[3] / H, b[2] / W, 1 - b[1] / H, p))
+    return slova
+
+
+def _pdf_na_obrazky(cesta, dpi=200):
+    """Naskenované PDF (bez textu): stránky jako obrázky (macOS: PDFKit)."""
+    from Foundation import NSURL
+    from Quartz import PDFDocument
+    doc = PDFDocument.alloc().initWithURL_(NSURL.fileURLWithPath_(str(cesta)))
+    out = []
+    for p in range(doc.pageCount()):
+        page = doc.pageAtIndex_(p)
+        box = page.boundsForBox_(0)
+        k = dpi / 72
+        img = page.thumbnailOfSize_forBox_((box.size.width * k, box.size.height * k), 0)
+        tiff = img.TIFFRepresentation()
+        out.append(bytes(tiff))
+    return out
+
+
+def _vision(data, p=0):
+    """Apple Vision OCR (macOS): slova s polohou. data = bajty obrázku (JPEG, HEIC, PNG, TIFF…)."""
+    import Vision
+    from Foundation import NSData
+    req = Vision.VNRecognizeTextRequest.alloc().init()
+    for nastav in (lambda: req.setRecognitionLevel_(0), lambda: req.setUsesLanguageCorrection_(True),
+                   lambda: req.setRecognitionLanguages_(["cs-CZ", "sk-SK", "en-US"])):
+        try:
+            nastav()
+        except Exception:
+            pass
+    h = Vision.VNImageRequestHandler.alloc().initWithData_options_(NSData.dataWithBytes_length_(data, len(data)), None)
+    ok = h.performRequests_error_([req], None)
+    if isinstance(ok, tuple) and ok and ok[0] is False:
+        raise RuntimeError(str(ok[1]))
+    slova = []
+    for obs in req.results() or []:
+        kand = (obs.topCandidates_(1) or [None])[0]
+        if kand is None:
+            continue
+        text = str(kand.string())
+        bb = obs.boundingBox()
+        for m in re.finditer(r"\S+", text):
+            box = None
+            try:
+                r = kand.boundingBoxForRange_error_((m.start(), m.end() - m.start()), None)
+                r = r[0] if isinstance(r, tuple) else r
+                if r is not None:
+                    box = r.boundingBox()
+            except Exception:
+                box = None
+            if box is not None:
+                x0, y0, w, hh = box.origin.x, box.origin.y, box.size.width, box.size.height
+            else:                                         # odhad podle pořadí znaků
+                n = max(1, len(text))
+                x0 = bb.origin.x + bb.size.width * m.start() / n
+                w = bb.size.width * (m.end() - m.start()) / n
+                y0, hh = bb.origin.y, bb.size.height
+            slova.append(_slovo(m.group(0), x0, 1 - (y0 + hh), x0 + w, 1 - y0, p))
+    return slova
+
+
+def _pdftotext(cesta):
+    html = subprocess.run(["pdftotext", "-bbox", str(cesta), "-"], capture_output=True, text=True, timeout=60).stdout
+    slova, p, W, H = [], -1, 1.0, 1.0
+    for radek in html.splitlines():
+        m = re.search(r'<page width="([\d.]+)" height="([\d.]+)"', radek)
+        if m:
+            p += 1
+            W, H = float(m.group(1)), float(m.group(2))
+            continue
+        m = re.search(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', radek)
+        if m:
+            import html as _h
+            slova.append(_slovo(_h.unescape(m.group(5)), float(m.group(1)) / W, float(m.group(2)) / H,
+                                float(m.group(3)) / W, float(m.group(4)) / H, p))
+    return slova
+
+
+def _tesseract(cesta, p=0):
+    import cv2
+    img = cv2.imread(str(cesta))
+    H, W = img.shape[:2]
+    jazyk = "ces+eng" if "ces" in subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout else "eng"
+    tsv = subprocess.run(["tesseract", str(cesta), "-", "-l", jazyk, "--psm", "11", "tsv"],
+                         capture_output=True, text=True, timeout=180).stdout
+    slova = []
+    for radek in tsv.splitlines()[1:]:
+        c = radek.split("\t")
+        if len(c) < 12 or not c[11].strip():
+            continue
+        try:
+            if float(c[10]) < 30:
+                continue
+            x, y, w, h = (int(v) for v in c[6:10])
+        except ValueError:
+            continue
+        slova.append(_slovo(c[11].strip(), x / W, y / H, (x + w) / W, (y + h) / H, p))
+    return slova
+
+
+def extrahuj_slova(cesta):
+    """Slova z fotky nebo PDF. Vrátí (slova, způsob)."""
+    cesta = Path(cesta)
+    pdf = cesta.suffix.lower() == ".pdf"
+    if sys.platform == "darwin":
+        if pdf:
+            slova = _pdf_pdfkit(cesta)
+            if len(slova) >= 30:
+                return slova, "PDF (text)"
+            slova = []
+            for p, data in enumerate(_pdf_na_obrazky(cesta)):
+                slova += _vision(data, p)
+            return slova, "PDF (rozpoznaný sken)"
+        return _vision(cesta.read_bytes()), "fotka (Apple Vision)"
+    if pdf and shutil.which("pdftotext"):
+        return _pdftotext(cesta), "PDF (pdftotext)"
+    if not pdf and shutil.which("tesseract"):
+        return _tesseract(cesta), "fotka (tesseract)"
+    raise RuntimeError("Rozpoznání textu funguje jen na macOS.")
+
+
+# ------------------------------------------------------------------ 2) řádky
+def _radky(slova):
+    """Slova do řádků i na mírně šikmé fotce: slovo navazuje na řádek, jehož poslední slovo je vlevo a ve stejné výšce."""
+    vysledek = []
+    cista = []
+    for s in slova:                       # čáry tabulky, které OCR přečte jako „|“, „[“, „_“
+        t = s["t"].strip("|[]\\_—–=‘’'\"“”„{}")
+        if t and re.search(r"\w", t):
+            cista.append(dict(s, t=t))
+    slova = cista
+    for p in sorted({s["p"] for s in slova}):
+        na_strane = sorted((s for s in slova if s["p"] == p), key=lambda s: s["x0"])
+        if not na_strane:
+            continue
+        vysky = sorted(s["y1"] - s["y0"] for s in na_strane)
+        vh = vysky[len(vysky) // 2] or 0.01
+        radky = []
+        for s in na_strane:
+            cy = (s["y0"] + s["y1"]) / 2
+            nej, nej_d = None, None
+            for r in radky:
+                posl = r[-1]
+                if posl["x0"] > s["x0"]:
+                    continue
+                d = abs((posl["y0"] + posl["y1"]) / 2 - cy)
+                mezera = s["x0"] - posl["x1"]
+                if d < 0.55 * vh and mezera < 0.5 and (nej is None or d < nej_d):
+                    nej, nej_d = r, d
+            if nej is not None:
+                nej.append(s)
+            else:
+                radky.append([s])
+        radky.sort(key=lambda r: min((x["y0"] + x["y1"]) / 2 for x in r))
+        vysledek += radky
+    return vysledek
+
+
+def _cy(s):
+    return (s["y0"] + s["y1"]) / 2
+
+
+_STOP = re.compile(r"^(střelci|strelci|tresty|osobní|osobni|funkcionáři|funkcionari|souhrn|evidence|rozhodčí|rozhodci|"
+                   r"góly|goly|branky|pořadatelé|poradatele|náhradníci)$", re.I)
+_DOMA = re.compile(r"^(domácí|domaci|domácích|domáci|home)$", re.I)
+_HOSTE = re.compile(r"^(hosté|hoste|hostující|hostujici|hostů|away|hostia)$", re.I)
+_ROLE = [("asistent trenéra brankářů", "asistent trenéra brankářů"), ("trenér brankářů", "trenér brankářů"),
+         ("kondiční trenér", "kondiční trenér"), ("asistent trenéra", "asistent trenéra"), ("hlavní trenér", "trenér"),
+         ("trenér", "trenér"), ("asistent", "asistent trenéra"), ("vedoucí týmu", "vedoucí týmu"), ("vedoucí", "vedoucí týmu"),
+         ("lékař", "lékař"), ("masér", "masér"), ("fyzioterapeut", "fyzioterapeut"), ("kustod", "kustod"),
+         ("tiskový mluvčí", "tiskový mluvčí")]
+_ROLE_KODY = {"trenér": "T", "trenér brankářů": "TB", "kondiční trenér": "TK", "vedoucí týmu": "VT", "lékař": "L",
+              "masér": "M", "fyzioterapeut": "F", "kustod": "K", "tiskový mluvčí": "TM", "asistent trenéra brankářů": "ATB"}
+_SLOVO_JMENA = re.compile(r"^[^\W\d_][^\W\d_'’\-.]*(?:[-'’][^\W\d_]+)*$")
+
+
+def _bez(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c)).casefold()
+
+
+def _kotvy(radky):
+    """Nadpisy týmů (Hráči domácí / Hostující tým) a konce sekcí (Střelci, Funkcionáři…)."""
+    kotvy = []
+    for r in radky:
+        slova = [s["t"].strip(":,.()") for s in r]
+        for i, s in enumerate(r):
+            w = slova[i]
+            if _STOP.match(w):
+                typ = "stop"
+                # „Funkcionáři a pořadatelé domácí“ – sekce funkcionářů daného týmu
+                zbytek = slova[i + 1:i + 5]
+                tym = "A" if any(_DOMA.match(x) for x in zbytek) else ("B" if any(_HOSTE.match(x) for x in zbytek) else None)
+                if _bez(w).startswith("funkcionar") and tym:
+                    typ = "staff"
+                kotvy.append({"typ": typ, "tym": tym, "x": s["x0"], "y": _cy(s), "p": s["p"]})
+            elif _bez(w) in ("tym", "team") and i + 1 < len(slova) and slova[i + 1] in ("A", "B") \
+                    and r[i + 1]["t"].startswith("("):
+                kotvy.append({"typ": "tym", "tym": slova[i + 1], "x": r[max(0, i - 1)]["x0"], "y": _cy(s), "p": s["p"]})
+            elif _DOMA.match(w) or _HOSTE.match(w):
+                if i + 1 < len(slova) and _bez(slova[i + 1]) in ("tym", "team"):
+                    continue                          # „Domácí tým (A)“ – kotvu přidá „tým (A)“
+                pred = _bez(slova[i - 1]) if i else ""
+                if pred.startswith("funkcionar") or pred in ("a", "porad", "poradatele") or pred.startswith("strelci") \
+                        or pred.startswith("tresty"):
+                    continue
+                kotvy.append({"typ": "tym", "tym": "A" if _DOMA.match(w) else "B", "x": r[max(0, i - 1)]["x0"] if
+                              pred in ("hraci", "hráči") else s["x0"], "y": _cy(s), "p": s["p"]})
+    return kotvy
+
+
+def _tym_pro(s, kotvy, sirka_sloupce=0.22):
+    """Ke kterému týmu slovo patří: nejbližší kotva nad ním ve stejném sloupci (i z předchozí stránky)."""
+    nad = [k for k in kotvy if (k["p"] < s["p"] or (k["p"] == s["p"] and k["y"] < _cy(s) + 0.002))
+           and abs(k["x"] - s["x0"]) < sirka_sloupce]
+    if not nad:
+        return None
+    k = max(nad, key=lambda k: (k["p"], k["y"]))
+    return k
+
+
+_NE_NAZEV = re.compile(r"^(góly|goly|gól|tresty|pozitivní|pozitivni|negativní|negativni|post|č\.|registrace|příjmení|"
+                       r"prijmeni|jméno|jmeno|souhrn|hráči|hraci|stadion|výsledek|vysledek|rozhodčí)$", re.I)
+
+
+def _nazvy_tymu(radky):
+    """Názvy týmů: slova vpravo od „Domácí“ / „Hosté“ / „tým (A)“ (ve stejném řádku nebo o řádek výš/níž)."""
+    slova = [w for r in radky for w in r]
+    vysky = sorted(w["y1"] - w["y0"] for w in slova) or [0.01]
+    vh = vysky[len(vysky) // 2]
+    nazvy = {}
+    for r in radky:
+        texty = [w["t"].strip(":") for w in r]
+        for i, w in enumerate(texty):
+            if _DOMA.match(w) or _HOSTE.match(w):
+                tym = "A" if _DOMA.match(w) else "B"
+                pred = _bez(texty[i - 1]) if i else ""
+                if pred in ("hraci", "funkcionari", "poradatele", "strelci", "a") or pred.startswith("tresty"):
+                    continue
+                konec = i
+                if i + 2 < len(texty) and _bez(texty[i + 1]) in ("tym", "team") and texty[i + 2].strip("()") in ("A", "B"):
+                    konec = i + 2
+            elif _bez(w) in ("tym", "team") and i + 1 < len(texty) and texty[i + 1].strip("()") in ("A", "B") \
+                    and r[i + 1]["t"].startswith("(") and not (i and (_DOMA.match(texty[i - 1]) or _HOSTE.match(texty[i - 1]))):
+                tym, konec = texty[i + 1].strip("()"), i + 1
+            else:
+                continue
+            if tym in nazvy:
+                continue
+            a = r[konec]
+            dalsi = [x for x in r[konec + 1:] if _DOMA.match(x["t"].strip(":")) or _HOSTE.match(x["t"].strip(":"))]
+            x_max = min([a["x1"] + 0.36] + [x["x0"] for x in dalsi])
+            stitek = {id(x) for x in r[i:konec + 1]}
+            kand = [x for x in slova if x["p"] == a["p"] and a["x1"] - 0.06 < x["x0"] < x_max and id(x) not in stitek
+                    and abs(_cy(x) - _cy(a)) < 1.7 * vh]
+            ids = {id(x) for x in kand}
+            kand = [x for r2 in radky for x in r2 if id(x) in ids]      # po řádcích (i šikmých), zleva
+            cast = []
+            for x in kand:
+                t = x["t"]
+                if _NE_NAZEV.match(t.strip(":()")) or (t.startswith("(") and t not in ("(A)", "(B)")):
+                    break
+                cast.append(t)
+            text = " ".join(cast)
+            text = re.sub(r"\(\s*[AB]\s*\)", "", text)
+            text = re.sub(r"(^|\s)[\dA-Z]*\d[\dA-Z]*(?=\s|$)", " ", text)        # registrační čísla klubu
+            text = re.sub(r"[,\s]*\b(a\.\s?s\.|z\.\s?s\.|s\.\s?r\.\s?o\.|o\.\s?s\.|spol\.)\s*,?", " ", text, flags=re.I)
+            text = " ".join(w for w in text.replace(" - ", " ").split() if w != "-").strip(" ,-")
+            if sum(1 for w in text.split() if len([c for c in w if c.isalpha()]) >= 3) >= 1 and len(text) >= 4:
+                nazvy[tym] = _hezky_nazev(text)
+    return nazvy
+
+
+def _hezky_nazev(t):
+    """„FK TEPLICE“ -> „FK Teplice“ (zkratky klubu zůstanou velkými)."""
+    out = []
+    for w in t.split():
+        if w.isupper() and len(w) > 3 and w.isalpha():
+            w = w.capitalize()
+        out.append(w)
+    return " ".join(out)
+
+
+def _je_jmeno(w):
+    return bool(_SLOVO_JMENA.match(w)) and not (len(w) == 1)
+
+
+def _hraci(radky, kotvy, slova_vse):
+    """Řádky „číslo  Příjmení Jméno  (tagy)  ID  [post]“."""
+    hraci = []
+    for ir, r in enumerate(radky):
+        for i, s in enumerate(r):
+            if not re.fullmatch(r"\d{1,2}", s["t"]):
+                continue
+            # číslo musí začínat buňku: vlevo od něj na řádku nic blízko (jinak je to ID, minuta…)
+            if i and s["x0"] - r[i - 1]["x1"] < 0.012:
+                continue
+            jm, j = [], i + 1
+            while j < len(r) and len(jm) < 4 and _je_jmeno(r[j]["t"].strip(",")) and r[j]["x0"] - (r[j - 1]["x1"]) < 0.05:
+                jm.append(r[j]["t"].strip(","))
+                j += 1
+            if not jm:
+                continue
+            k = _tym_pro(s, kotvy)
+            if not k or k["typ"] != "tym":
+                continue
+            # zalomené jméno v buňce („Lichtenberg“ / „Kryštof (LS)“): pokračování na dalším řádku pod jménem
+            if len(jm) == 1:
+                x_jm = r[i + 1]["x0"]
+                for r2 in radky[ir + 1:ir + 3]:
+                    if any(re.fullmatch(r"\d{1,2}", w["t"]) and w["x0"] < x_jm for w in r2):
+                        break                                    # další řádek je už další hráč
+                    pod = [w for w in r2 if abs(w["x0"] - x_jm) < 0.03 and w["p"] == s["p"]
+                           and 0 < _cy(w) - _cy(s) < 4 * (s["y1"] - s["y0"]) and _je_jmeno(w["t"].strip(","))]
+                    if pod:
+                        jm.append(pod[0]["t"].strip(","))
+                        break
+            if len(jm) < 2:
+                continue
+            zbytek = [w["t"] for w in r[j:j + 6]]
+            post = ""
+            if any(w.upper() in ("GK", "G", "B", "BR", "BR.") for w in zbytek if not re.search(r"\d", w)) and \
+                    any(w.upper() == "GK" for w in zbytek):
+                post = "brankář"
+            hraci.append({"tym": k["tym"], "cislo": str(int(s["t"])), "slova": jm, "post": post,
+                          "x": s["x0"], "y": _cy(s), "p": s["p"]})
+    return hraci
+
+
+def _trenri(radky, kotvy):
+    """Funkce + jméno („Trenér Frťala Zdenko“, nebo „Trenér“ a pod ním „Jiří Weintritt“)."""
+    out = []
+    for ir, r in enumerate(radky):
+        texty = [w["t"].strip(":,") for w in r]
+        low = [_bez(t) for t in texty]
+        for i in range(len(r)):
+            for nazev, funkce in _ROLE:
+                n = _bez(nazev).split()
+                if low[i:i + len(n)] != n:
+                    continue
+                jm, j = [], i + len(n)
+                while j < len(r) and re.fullmatch(r"\d|/|zdravotn[ií]k|\(?[a-z]\)?", low[j]):
+                    j += 1                                   # „Asistent 1“, „Lékař / Zdravotník“
+                while j < len(r) and len(jm) < 3 and _je_jmeno(texty[j]) and not any(
+                        low[j:j + len(_bez(x).split())] == _bez(x).split() for x, _f in _ROLE):
+                    jm.append(texty[j])
+                    j += 1
+                pod = None
+                if len(jm) < 2:                              # jméno zalomené, nebo až na dalším řádku
+                    x_od = r[j]["x0"] if j < len(r) else r[i]["x0"]
+                    for r2 in radky[ir + 1:ir + 3]:
+                        kand = [w for w in r2 if w["p"] == r[i]["p"] and abs(w["x0"] - x_od) < 0.08 and _je_jmeno(w["t"].strip(",:"))]
+                        kand = [w for w in kand if 0 < _cy(w) - _cy(r[i]) < 0.04]
+                        if kand:
+                            pod = [w["t"].strip(",:") for w in sorted(kand, key=lambda w: w["x0"])][:3 - len(jm)]
+                            break
+                    if pod:
+                        jm += pod
+                if len(jm) < 2:
+                    break
+                k = _tym_pro(r[i], kotvy)
+                if k and k.get("tym"):
+                    out.append({"tym": k["tym"], "post": funkce, "slova": jm, "x": r[i]["x0"], "y": _cy(r[i]),
+                                "p": r[i]["p"], "pod": bool(pod) and len(pod) == len(jm)})
+                break
+    # stejný člověk vícekrát (víc rolí) -> jednou
+    vid, uniq = set(), []
+    for t in out:
+        klic = (t["tym"], " ".join(t["slova"]).casefold())
+        if klic not in vid:
+            vid.add(klic)
+            uniq.append(t)
+    return uniq
+
+
+def _jmeno_z_poradi(slova, prijmeni_prvni):
+    """[„ZHUKOV“, „Maksim“] -> „Maksim Zhukov“; [„Trmal“, „Matouš“] + příjmení první -> „Matouš Trmal“."""
+    velka = [w.isupper() and len(w) > 1 for w in slova]
+    if any(velka) and not all(velka):
+        return jmeno_prijmeni(" ".join(slova))
+    if prijmeni_prvni and len(slova) >= 2:
+        slova = slova[1:] + slova[:1]
+    return jmeno_prijmeni(" ".join(slova))
+
+
+def _metadata(radky):
+    text = "\n".join(" ".join(w["t"] for w in r) for r in radky)
+    out = {}
+    m = re.search(r"(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})", text)
+    if m:
+        out["datum"] = f"{int(m.group(1))}.{int(m.group(2))}.{m.group(3)}"
+    m = re.search(r"Soutěž:?\s*(.+?)(?:\s+(?:Místo|Kolo|Číslo|Datum)\b|$)", text, re.M)
+    if m:
+        out["soutez"] = " ".join(m.group(1).split())[:80]
+    m = re.search(r"Kolo:?\s*(\d+)", text)
+    if m:
+        out["kolo"] = m.group(1)
+    m = re.search(r"(?:Místo|Stadion):?\s*(.+?)(?:\s+(?:Datum|Výsledek|Den)\b|$)", text, re.M)
+    if m:
+        out["misto"] = " ".join(m.group(1).split()).strip(" ,")[:80]
+    return out
+
+
+def rozeber(slova):
+    """-> {"tymy": [{"tym": "A", "nazev", "lide": [{"cislo","jmeno","post"}]}], "info": {...}}"""
+    radky = _radky(slova)
+    kotvy = _kotvy(radky)
+    hraci = _hraci(radky, kotvy, slova)
+    treneri = _trenri(radky, kotvy)
+    nazvy = _nazvy_tymu(radky)
+    # pořadí jmen: VELKÉ příjmení poznáme samo; jinak tabulky „Příjmení a jméno“ = příjmení první
+    texty = " ".join(_bez(w["t"]) for w in slova)
+    prijmeni_prvni = "prijmeni" in texty
+    velka_prijmeni = sum(1 for h in hraci if any(w.isupper() and len(w) > 1 for w in h["slova"])) > len(hraci) / 2
+    tymy = []
+    for t in ("A", "B"):
+        lide, cisla = [], set()
+        for h in hraci:
+            if h["tym"] == t and h["cislo"] not in cisla:
+                cisla.add(h["cislo"])
+                lide.append({"cislo": h["cislo"], "jmeno": _jmeno_z_poradi(h["slova"], prijmeni_prvni), "post": h["post"]})
+        for tr in treneri:
+            if tr["tym"] == t:
+                # u hokejového zápisu jsou hráči VELKÝM příjmením, trenér pod nadpisem přirozeně „Jméno Příjmení“
+                prvni = prijmeni_prvni and not velka_prijmeni and not tr["pod"]
+                lide.append({"cislo": "", "jmeno": _jmeno_z_poradi(tr["slova"], prvni), "post": tr["post"]})
+        if lide or t in nazvy:
+            tymy.append({"tym": t, "nazev": nazvy.get(t, "Domácí" if t == "A" else "Hosté"), "lide": lide})
+    return {"tymy": tymy, "info": _metadata(radky)}
+
+
+# ------------------------------------------------------------------ 3) kódy a přípony
+def _mesto(nazev):
+    """Poslední „městské“ slovo názvu klubu („Berani Zlín“ -> Zlín, „FK Teplice“ -> Teplice)."""
+    for w in reversed(nazev.replace(",", " ").split()):
+        if re.search(r"(ý|y|í|á|é|ého|ské|ská|cké)$", w.lower()) and len(w) > 4:
+            continue                                      # přídavné jméno („Valašský“), ne město
+        if w.isalpha() and w[0].isupper() and not w.isupper() and len(w) > 2:
+            return w
+        if w.isalpha() and w.isupper() and len(w) > 3:
+            return w.capitalize()
+    return ""
+
+
+def pripona(nazev):
+    """Návrh přípony do popisku: Kladno -> „z Kladna“, Zlín -> „ze Zlína“, Teplice -> „z Teplic“, Praha -> „z Prahy“."""
+    if nazev in ("Domácí", "Hosté"):
+        return ""
+    m = _mesto(nazev)
+    if not m:
+        return ""
+    low = m.lower()
+    if low.endswith("ice"):
+        g = m[:-1]
+    elif low.endswith("ín") or low.endswith("ov") or low.endswith("ín"):
+        g = m + "a"
+    elif low.endswith("o"):
+        g = m[:-1] + "a"
+    elif low.endswith("a"):
+        g = m[:-1] + ("i" if low[-2] in "cčjřšžď" else "y")
+    elif low.endswith("eň"):
+        g = m[:-2] + "ně"
+    elif low.endswith("ec"):
+        g = m[:-2] + "ce"
+    elif low.endswith("y"):
+        g = m[:-1]
+    elif low.endswith("c"):
+        g = m + "e"                                       # Olomouc -> Olomouce
+    elif low[-1] in "bcčdďfghjklmnňprřsštťvzž":
+        g = m + "a"
+    else:
+        g = m
+    pred = "ze" if (low[0] in "szšž" and len(low) > 1 and low[1] not in "aeiouyáéíóúůý") or low[:2] in ("vs", "zl", "zn", "sv", "sp", "st", "šp") else "z"
+    if low[0] in "szšž" and low[1:2] in ("l", "n", "m", "r", "v", "k", "t", "p"):
+        pred = "ze"
+    return f"{pred} {g}"
+
+
+def predpona(nazev, obsazene=()):
+    """Písmeno zkratky: první písmeno města (Kladno -> K), když je obsazené, další možnost."""
+    kand = [c for c in (_mesto(nazev) or nazev) if c.isalpha()] + [c for c in nazev if c.isalpha()]
+    for c in kand:
+        c = c.upper()
+        if c not in obsazene:
+            return c
+    return "X"
+
+
+def kody_lidi(lide, pred):
+    """Kódy: hráči pred+číslo, trenér predT, asistent pred+A+první písmeno příjmení, trenér brankářů predTB…"""
+    pouzite, out = set(), []
+    for o in lide:
+        if o.get("cislo"):
+            kod = f"{pred}{o['cislo']}"
+        else:
+            post = o.get("post", "")
+            if post == "asistent trenéra":
+                pr = [c for c in _bez((o["jmeno"].split() or ["X"])[-1]).upper() if c.isalpha()] or ["X"]
+                zakl = f"{pred}A{pr[0]}"
+                for d in range(2, min(4, len(pr)) + 1):        # Hejkal a Hašek -> AH, AHA
+                    if zakl not in pouzite:
+                        break
+                    zakl = f"{pred}A{''.join(pr[:d])}"
+            else:
+                zakl = f"{pred}{_ROLE_KODY.get(post, 'X')}"
+                pr = [c for c in _bez((o["jmeno"].split() or ["X"])[-1]).upper() if c.isalpha()] or ["X"]
+                for d in range(1, min(3, len(pr)) + 1):           # dva maséři -> PM, PMH (bez čísel – ty patří hráčům)
+                    if zakl not in pouzite:
+                        break
+                    zakl = f"{pred}{_ROLE_KODY.get(post, 'X')}{''.join(pr[:d])}"
+            kod = zakl
+            while kod in pouzite:
+                kod += "X"
+        pouzite.add(kod)
+        out.append(kod)
+    return out
+
+
+def text_cr(o, pripona_txt, s_funkci=True):
+    casti = []
+    if s_funkci and o.get("post"):
+        casti.append(o["post"])
+    casti.append(o["jmeno"])
+    if pripona_txt:
+        casti.append(pripona_txt)
+    return " ".join(casti)
+
+
+def navrh(slova):
+    """Kompletní návrh pro obrazovku: týmy s předponou, příponou a kódy."""
+    r = rozeber(slova)
+    obsazene = set()
+    for t in r["tymy"]:
+        t["predpona"] = predpona(t["nazev"], obsazene)
+        obsazene.add(t["predpona"])
+        t["pripona"] = pripona(t["nazev"])
+        for o, kod in zip(t["lide"], kody_lidi(t["lide"], t["predpona"])):
+            o["kod"] = kod
+            # hráči a trenéři ano; masér, kustod, lékař… jsou v tabulce, ale vypnutí (zapneš jedním kliknutím)
+            o["zahrnout"] = bool(o.get("cislo")) or o.get("post") in ("trenér", "asistent trenéra", "trenér brankářů")
+    return r
+
+
+# ------------------------------------------------------------------ 4) uložení
+def uloz(tymy, s_funkci=True, nahrat=False, akce=None):
+    """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
+    Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu."""
+    from . import nastaveni as N
+    from .pm import EXPORT, _bezpecny_nazev
+    radky_pm, radky_db, kluby = [], [], []
+    for t in tymy:
+        klub = " ".join(str(t.get("klub") or "").split())[:120]
+        prip = " ".join(str(t.get("pripona") or "").split())[:80]
+        if not klub:
+            raise ValueError("Doplň název klubu.")
+        kluby.append(klub)
+        for o in t.get("lide") or []:
+            if not o.get("zahrnout", True):
+                continue
+            kod = re.sub(r"\s+", "", str(o.get("kod") or ""))[:12]
+            jmeno = " ".join(str(o.get("jmeno") or "").split())[:120]
+            if not kod or not jmeno:
+                continue
+            txt = text_cr({"jmeno": jmeno, "post": " ".join(str(o.get("post") or "").split())[:60]}, prip, s_funkci)
+            radky_pm.append(f"{kod}\t{txt}")
+            radky_db.append(f"{kod}\t{txt}\t{klub}")
+    if not radky_pm:
+        raise ValueError("Není co uložit – zaškrtni aspoň jednoho člověka.")
+    EXPORT.mkdir(parents=True, exist_ok=True)
+    cil = EXPORT / f"{_bezpecny_nazev(' - '.join(kluby))} – code replacements.txt"
+    cil.write_text("\n".join(radky_pm) + "\n", encoding="utf-8")
+    vysledek = {"soubor": str(cil), "nazev": cil.name, "radku": len(radky_pm)}
+    if nahrat:
+        from .kody import import_kodu
+        vysledek["import"] = import_kodu("\n".join(radky_db), cil.name)
+    if akce and akce.get("vytvorit"):
+        nazev = _bezpecny_nazev(" ".join(str(akce.get("nazev") or " - ".join(kluby)).split()))[:100]
+        tymy_db = []
+        from .databaze import Databaze
+        db = Databaze()
+        for k in kluby:
+            tymy_db.append((db.najdi_klub(k) or k, ""))
+        a = N.Akce(nazev=nazev, popisek=str(akce.get("popisek") or "%JMENA%"), format_jmena=str(akce.get("format") or "{pm}"),
+                   tymy=tymy_db, mesto=" ".join(str(akce.get("mesto") or "").split())[:80],
+                   klicova_slova=[x for x in kluby])
+        N.uloz_akci(a, N.AKCE / f"{nazev}.txt")
+        vysledek["akce"] = nazev
+    return vysledek

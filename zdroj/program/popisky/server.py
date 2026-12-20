@@ -574,6 +574,14 @@ def _ukaz_soubor(cesta: Path):
         _otevri(cesta.parent)
 
 
+def _oblibene_akce():
+    try:
+        v = json.loads(str(N.nacti_nastaveni().get("OBLIBENE_POPISKY") or "[]"))
+        return [str(x) for x in v if isinstance(x, str)][:50]
+    except ValueError:
+        return []
+
+
 def _vychozi_vstup():
     """Složka s fotkami po spuštění: naposledy použitá, jinak Plocha, jinak složka vstup programu."""
     posledni = str(N.nacti_nastaveni().get("POSLEDNI_VSTUP") or "").strip()
@@ -593,14 +601,17 @@ def _zapamatuj_vstup(cesta):
         pass
 
 
-def _vyber_slozku():
+def _vyber_slozku(vychozi=None):
     w = OKNO["window"]
     if w is None:
         return None
     try:
         import webview
         typ = getattr(getattr(webview, "FileDialog", None), "FOLDER", None) or webview.FOLDER_DIALOG
-        r = w.create_file_dialog(typ, directory=str(_vychozi_vstup()))
+        start = Path(str(vychozi)).expanduser() if vychozi else None
+        if not (start and start.is_dir()):
+            start = _vychozi_vstup()
+        r = w.create_file_dialog(typ, directory=str(start))
         if r:
             _zapamatuj_vstup(r[0])
         return r[0] if r else None
@@ -828,6 +839,7 @@ class Handler(BaseHTTPRequestHandler):
                 db = Databaze()
                 self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
+                            "oblibene_akce": _oblibene_akce(),
                             "mac": sys.platform == "darwin",
                             "jazyk": N.nacti_nastaveni()["JAZYK"],
                             "jazyk_popisku": N.jazyk_popisku(),
@@ -1131,6 +1143,54 @@ class Handler(BaseHTTPRequestHandler):
                 cil = export_kodu(pary)
                 _ukaz_soubor(cil)
                 self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
+            elif u.path == "/api/oblibeny_popisek":
+                nazev = str(d.get("nazev") or "")[:200]
+                obl = [x for x in _oblibene_akce() if x != nazev]
+                if d.get("zap") and nazev:
+                    obl.insert(0, nazev)
+                N.nastav_hodnotu("OBLIBENE_POPISKY", json.dumps(obl, ensure_ascii=False))
+                self._json({"oblibene": obl})
+            elif u.path == "/api/zapis/rozbor":
+                import base64 as _b64
+                from . import zapis as ZA
+                nazev = Path(str(d.get("nazev_souboru") or "zapis.jpg")).name
+                pripona = Path(nazev).suffix.lower()
+                if pripona not in ZA.PRIPONY_FOTO | {".pdf"}:
+                    return self._json({"chyba": _("Nahraj fotku (JPG, HEIC, PNG) nebo PDF zápisu.")}, 400)
+                try:
+                    data = _b64.b64decode(str(d.get("data") or ""), validate=False)
+                except Exception:
+                    return self._json({"chyba": _("Soubor se nepodařilo přečíst.")}, 400)
+                if not data:
+                    return self._json({"chyba": _("Soubor se nepodařilo přečíst.")}, 400)
+                tmp = N.MEZIPAMET / f"zapis{pripona}"
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                tmp.write_bytes(data)
+                try:
+                    slova, zpusob = ZA.extrahuj_slova(tmp)
+                    r = ZA.navrh(slova)
+                except Exception as e:  # noqa: BLE001
+                    from . import diagnostika as DG
+                    DG.zapis_vyjimku("rozbor zápisu", e)
+                    return self._json({"chyba": _("Zápis se nepodařilo přečíst: {e}", e=e)}, 400)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                r["zpusob"] = zpusob
+                r["kluby"] = sorted(Databaze().soupisky)
+                self._json(r)
+            elif u.path == "/api/zapis/uloz":
+                from . import zapis as ZA
+                tymy = d.get("tymy")
+                if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
+                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                try:
+                    r = ZA.uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=bool(d.get("nahrat")),
+                                akce=d.get("akce") if isinstance(d.get("akce"), dict) else None)
+                except ValueError as e:
+                    return self._json({"chyba": _(str(e))}, 400)
+                if d.get("ukazat", True):
+                    _ukaz_soubor(Path(r["soubor"]))
+                self._json(r)
             elif u.path == "/api/import_kody":
                 from .pm import import_kodu
                 vytvoreno = import_kodu(d.get("text", ""), d.get("nazev_souboru", "kódy"))
@@ -1553,7 +1613,7 @@ class Handler(BaseHTTPRequestHandler):
                 zdroj.unlink(missing_ok=True)
                 self._json(r)
             elif u.path == "/api/vybrat_slozku":
-                self._json({"cesta": _vyber_slozku()})
+                self._json({"cesta": _vyber_slozku(d.get("vychozi"))})
             else:
                 self._json({"chyba": "nenalezeno"}, 404)
         except FileNotFoundError:

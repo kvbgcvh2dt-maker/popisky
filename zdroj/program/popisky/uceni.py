@@ -176,7 +176,7 @@ def opravene_v_pm(limit=50, max_cteni=300):
     return out
 
 
-def malo_fotek(limit=30):
+def malo_fotek(limit=2000):
     db = Databaze()
     try:
         gal = nacti_naucene()
@@ -187,7 +187,9 @@ def malo_fotek(limit=30):
         n = len(o.reference)
         nauceno = len((gal.get(k) or {}).get("plus", []))
         if n < MIN_FOTEK_OSOBY and n + nauceno < MIN_FOTEK_OSOBY + 2:
-            out.append({"jmeno": o.jmeno, "skupina": o.skupina, "fotek": n, "nauceno": nauceno})
+            out.append({"jmeno": o.jmeno, "skupina": o.skupina, "fotek": n, "nauceno": nauceno, "klub": o.klub,
+                        "cislo": o.cislo, "strana": o.strana, "funkce": o.vlastni_popis or (o.popis if o.popis != o.klub else ""),
+                        "kod": o.kod})
     out.sort(key=lambda x: (x["fotek"] + x["nauceno"], x["jmeno"].lower()))
     return out[:limit], len(out)
 

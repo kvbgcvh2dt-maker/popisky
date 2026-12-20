@@ -248,11 +248,14 @@ def uloz_osobu(puvodni, d, cast=None):
     stare = puvodni.strip() if puvodni else None
     slozka = _slozka_osoby(stare) if stare else None
     info = cti_info(slozka) if slozka else prazdne_info()
-    stare_kluby = []
+    stare_kluby, v_kodech = [], False
     if stare:
         k = normalizuj(stare)
         stare_kluby = [(kl, c, p) for kl in _kluby() for c, j, p in _cti_soupisku(kl) if normalizuj(j) == k]
-        if not slozka and not stare_kluby:
+        from .kody import nacti as _nacti_kody
+        v_kodech = any(normalizuj(o.get("jmeno", "")) == k for zaz in _nacti_kody().values() if isinstance(zaz, dict)
+                       for o in zaz.get("osoby", []))          # trenér / hráč bez čísla z kódů Photo Mechanicu
+        if not slozka and not stare_kluby and not v_kodech:
             raise Chyba(_("Osobu {o} jsem v databázi nenašel.", o=stare))
 
     jmeno = _cisty(N.jmeno_prijmeni(d.get("jmeno", stare or ""))) if "jmeno" in pole else stare
@@ -329,12 +332,42 @@ def uloz_osobu(puvodni, d, cast=None):
                     raise Chyba(_("Číslo {c} v klubu {k} už má {o}.", c=int(cislo), k=klub, o=j))
         if stare:
             _odeber_ze_soupisek(stare)
-        if klub:
+        if klub and str(cislo).strip():
             _pridej_na_soupisku(klub, cislo, jmeno, post)
+        elif klub:
+            if not (v_kodech or any(popisy.values())):
+                raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
+            _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", ""))   # trenér, hráč bez čísla
 
     if stare and jmeno != stare:
         _prejmenuj_v_naucenych(stare, jmeno)
+        from .kody import nacti as _nk, uloz as _uk
+        kd, zmena = _nk(), False
+        for zaz in kd.values():
+            for o in zaz.get("osoby", []) if isinstance(zaz, dict) else []:
+                if normalizuj(o.get("jmeno", "")) == normalizuj(stare):
+                    o["jmeno"], zmena = jmeno, True
+        if zmena:
+            _uk(kd)
     return jmeno
+
+
+def _do_klubu_bez_cisla(klub, jmeno, stare=None, post=""):
+    """Člověk v klubu bez čísla dresu (trenér, asistent…) – vede se v kódech klubu."""
+    from .kody import nacti as _nk, uloz as _uk
+    kd = _nk()
+    for k, zaz in kd.items():                                  # z jiných klubů pryč
+        if k != klub and isinstance(zaz, dict):
+            zaz["osoby"] = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in
+                            (normalizuj(jmeno), normalizuj(stare or ""))]
+    zaz = kd.setdefault(klub, {"pripona": "", "osoby": []})
+    for o in zaz["osoby"]:
+        if normalizuj(o.get("jmeno", "")) in (normalizuj(jmeno), normalizuj(stare or "")):
+            o["jmeno"], o["cislo"] = jmeno, ""
+            break
+    else:
+        zaz["osoby"].append({"kod": "", "cislo": "", "jmeno": jmeno, "post": post, "pm": ""})
+    _uk(kd)
 
 
 def smaz_osoby(jmena):

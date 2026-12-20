@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.6",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.6.zip",
-  "sha256": "dc36c458621567a2d2d09d20bdb7e535dcfdcc9aaa39f014c7061174d25bf765",
-  "velikost": 476484,
+  "verze": "1.8.7",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.7.zip",
+  "sha256": "e19cea1a0d42ec4e8e0048fef47a1791e2cbf0a58a493eb54be9e8e593ae2458",
+  "velikost": 495138,
   "poznamky": {
-   "cs": "• Složka s fotkami: po spuštění je předvybraná naposledy použitá složka, jinak Plocha. Výběr složky se otevírá tam. „Otevřít ve Finderu“ otevře vybranou složku.",
-   "en": "• Photo folder: the last used folder is preselected, otherwise the Desktop.",
-   "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
-   "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
+   "cs": "• Nové: Soupiska ze zápisu o utkání – z fotky nebo PDF zápisu připraví kódy pro Photo Mechanic (K12 ⇥ Jan Novák z Kladna), doplní soupisky a vytvoří popisek zápasu.\n• Kontrola: u navrženého člověka náhledy jeho fotek z databáze, číslo dresu za jménem, seznam tváří se roluje.\n• Schválená fotka uloží i tváře poznané podle čísla dresu – příště je program pozná podle obličeje.\n• Popisek začíná na začátku věty vždy velkým písmenem („Ostrava. (Zleva) …“).\n• Oblíbené popisky s hvězdičkou ☆.\n• Výběr složky začíná ve zobrazené složce.\n• Učení: u lidí klub, funkce, strana, hledání a celý seznam.\n• Trenérům a hráčům bez čísla jde přiřadit skupina (i hromadně); v Databázi tlačítko Hotovo.",
+   "en": "• New: Roster from match sheet – Photo Mechanic codes from a photo or PDF of the match sheet.\n• Review: photos of the suggested person, jersey numbers after names, scrolling face list.\n• Approved photos also save faces recognised by jersey number.\n• Captions always start a sentence with a capital letter.\n• Favourite captions ☆.",
+   "sk": "• Nové: Súpiska zo zápisu – kódy pre Photo Mechanic z fotky alebo PDF.\n• Kontrola: fotky navrhnutej osoby, čísla za menami.\n• Obľúbené popisy ☆.",
+   "hu": "• Új: Keret jegyzőkönyvből – Photo Mechanic kódok fotóból vagy PDF-ből.\n• Ellenőrzés: a javasolt személy fotói, mezszámok.\n• Kedvenc feliratok ☆."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.7",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Nové: Soupiska ze zápisu o utkání – z fotky nebo PDF zápisu připraví kódy pro Photo Mechanic (K12 ⇥ Jan Novák z Kladna), doplní soupisky a vytvoří popisek zápasu.\n• Kontrola: u navrženého člověka náhledy jeho fotek z databáze, číslo dresu za jménem, seznam tváří se roluje.\n• Schválená fotka uloží i tváře poznané podle čísla dresu – příště je program pozná podle obličeje.\n• Popisek začíná na začátku věty vždy velkým písmenem („Ostrava. (Zleva) …“).\n• Oblíbené popisky s hvězdičkou ☆.\n• Výběr složky začíná ve zobrazené složce.\n• Učení: u lidí klub, funkce, strana, hledání a celý seznam.\n• Trenérům a hráčům bez čísla jde přiřadit skupina (i hromadně); v Databázi tlačítko Hotovo.",
+    "en": "• New: Roster from match sheet – Photo Mechanic codes from a photo or PDF of the match sheet.\n• Review: photos of the suggested person, jersey numbers after names, scrolling face list.\n• Approved photos also save faces recognised by jersey number.\n• Captions always start a sentence with a capital letter.\n• Favourite captions ☆.",
+    "sk": "• Nové: Súpiska zo zápisu – kódy pre Photo Mechanic z fotky alebo PDF.\n• Kontrola: fotky navrhnutej osoby, čísla za menami.\n• Obľúbené popisy ☆.",
+    "hu": "• Új: Keret jegyzőkönyvből – Photo Mechanic kódok fotóból vagy PDF-ből.\n• Ellenőrzés: a javasolt személy fotói, mezszámok.\n• Kedvenc feliratok ☆."
+   }
+  },
   {
    "verze": "1.8.6",
    "datum": "2026-12-20",
@@ -277,5 +287,5 @@
    }
   }
  ],
- "podpis": "uk6suA+2aMHBouH9ENzFFW2Vq3YIatLYdyzJdcBLhKx52ev7ii9127ki/RBx6AD4S1KuQPP8DaxKl7TbMTglDg=="
+ "podpis": "zDHjc4ctnU0LKigdgnVsTZSh+RE8S2C1Bgh9k3ngkAJR+In6doZ4SwtoS17GKMBUHsbI5Zdn3P2eAPUCXpYjCw=="
 }

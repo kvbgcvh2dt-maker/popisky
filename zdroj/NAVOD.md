@@ -147,6 +147,9 @@ Pod výsledky je panel **co dál**: *Zkontrolovat*, *Zapsat popisky*, *🔎 Znov
 
 Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na soupisce s jasným týmem → zapíše se; nejistá tvář → nezapíše se a fotka dostane **KONTROLA**; tvář a číslo si odporují → vyhraje tvář a fotka dostane KONTROLA. Jména se řadí zleva doprava, lidé v pozadí se ignorují. Důvody jsou i v `hotovo/<popisek>/_prehled.csv`.
 
+- **Oblíbené popisky:** hvězdička ☆ vedle výběru popisku – oblíbené jsou v nabídce nahoře.
+- **Složka s fotkami** je po spuštění ta naposledy použitá, jinak Plocha; výběr složky se otevře tam.
+
 ---
 
 ## 7. Kontrola
@@ -161,6 +164,8 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**):
 6. **Člověk bez tváře** (zády, v zákrytu): klikni do fotky na místo, kde je – přidáš ho stejně jako tvář a jméno se zapíše do popisku na správné místo zleva doprava.
 7. **Rychle z klávesnice:** *Enter* = Fotka je v pořádku a otevře se další fotka, *Esc* = zpět na seznam (nebo zavře okno „Kdo je to?“), *→* = další fotka. Když určíš posledního člověka, další fotka se otevře sama. *Další ke kontrole* je i pod fotkou.
 8. **Publikum, fanoušci:** u fotky s hodně lidmi je tlačítko *Ignorovat všechny lidi na fotce*.
+9. **Navržený člověk** („Ano, je to …“) má pod tlačítkem náhledy svých fotek z databáze – hned vidíš, jestli sedí. U hráčů je za jménem číslo dresu v závorce.
+10. **Barvy jmen ve výsledcích:** zelená = podle tváře, ručně nebo z popisku; modrá = podle čísla dresu. Když fotku schválíš (*Fotka je v pořádku*), tváře poznané podle čísla nebo popisku se uloží k lidem do databáze a příště je program pozná i podle obličeje. Ručně určené tváře se ukládají vždy hned.
 
 ---
 
@@ -185,6 +190,7 @@ Nahoře vidíš souhrn: kolik lidí program zná, kolik tváří se naučil, kol
   - V Databázi i při výběru osoby v Kontrole můžeš hledat podle kódu – napiš `V12`.
 - **Jména, která už jsou v popisku fotky:** když do popisku v Photo Mechanicu napíšeš jméno (třeba kódem), program ho použije – přiřadí ho neznámé tváři (u více lidí zleva doprava) a jméno v popisku nechá. Člověka, kterého zná podle tváře, nepřiřadí tváři, která mu není podobná.
 - **Čísla a jména na dresech:** program čte číslo i u detailu, kde je vidět jen tvář, a pozná i příjmení na zádech dresu. Postavu bez tváře (divák za sklem, odraz) už nehlásí jako neznámou osobu.
+- **Soupiska ze zápisu o utkání** (položka v bočním panelu): nahraj fotku zápisu z telefonu nebo PDF (hokej, fotbal…). Program přečte oba týmy, čísla, jména (i trenéry) a připraví kódy ve tvaru `K12⇥Jan Novák z Kladna`. U každého týmu nastavíš klub v databázi, písmeno kódu a text za jménem (*z Kladna*, *z Baníku*); v tabulce můžeš cokoli přepsat, řádek vypnout nebo ⇄ prohodit jméno a příjmení. *Uložit soubor pro Photo Mechanic* vytvoří .txt pro Code Replacements, *Uložit a nahrát do databáze* zároveň doplní soupisky a může rovnou vytvořit popisek zápasu.
 
 ---
 

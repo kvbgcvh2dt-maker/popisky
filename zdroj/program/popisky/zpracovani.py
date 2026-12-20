@@ -87,6 +87,26 @@ def datum_slovy(exif, jazyk="cs"):
     return f"{den}. {nazev} {r}"
 
 
+def _jmena_do_vety(t, jmena_text):
+    """%JMENA% na začátku věty začíná velkým písmenem („… 2026, Praha. (Zleva) Jan…“, „Brankář Jan…“),
+    uprostřed věty malým („Na snímku (zleva) Jan…“)."""
+    casti = t.split("%JMENA%")
+    out = casti[0]
+    for dalsi in casti[1:]:
+        j = jmena_text
+        pred = out.rstrip()
+        zacatek = not pred or pred[-1] in ".!?\n"
+        m = re.search(r"[^\W\d_]", j)
+        if j and m:
+            i = m.start()
+            if zacatek:
+                j = j[:i] + j[i].upper() + j[i + 1:]
+            elif i > 0 and j[0] == "(" and j[i].isupper() and j[i + 1:i + 2].islower():
+                j = j[:i] + j[i].lower() + j[i + 1:]          # „(Zleva)“ uprostřed věty -> „(zleva)“
+        out += j + dalsi
+    return out
+
+
 def vypln_popisek(sablona, jmena_text, nahrady=None):
     def sekce(m):
         return m.group(1) if jmena_text else ""
@@ -95,7 +115,7 @@ def vypln_popisek(sablona, jmena_text, nahrady=None):
     for k, v in (nahrady or {}).items():
         t = t.replace(k, v or "")
     t = re.sub(r"\[\[(.*?)\]\]", sekce, t, flags=re.S)
-    t = t.replace("%JMENA%", jmena_text)
+    t = _jmena_do_vety(t, jmena_text)
     t = re.sub(r",(\s*,)+", ",", t)                    # prázdné datum/město nezanechá „, ,“
     t = re.sub(r",\s*([.;:])", r"\1", t)               # ani „Akce,.“
     t = re.sub(r"[ \t]{2,}", " ", t)
@@ -632,6 +652,7 @@ class Popisovac:
 
         vysledek = {
             "soubor": soubor.name, "jmena": [self.jmeno(k) for k in klice],
+            "cisla": [self.db.osoby[k].cislo if k in self.db.osoby else "" for k in klice],
             "zdroje": [next((s.get("zdroj", "") for s in hlavni if s.get("osoba") == k), _("popisek ve fotce")) for k in klice],
             "typy": [next((s.get("typ", "") for s in hlavni if s.get("osoba") == k), "popisek") for k in klice],
             "kontrola": problemy, "popisek": popisek if popisek is not None else puvodni["popisek"],

@@ -144,7 +144,7 @@ def import_kodu(text, nazev_souboru="kódy"):
             kluby[pred][klub] += 1
     zaklad = re.sub(r"\.(txt|tsv|csv)$", "", nazev_souboru or "kódy", flags=re.I)
     zkratky, vsechny = nacti_zkratky(), nacti()
-    vytvoreno = []
+    vytvoreno, hotove_kluby = [], set()
     for pred, osoby in skupiny.items():
         podle_cisla = {}                     # stejné číslo dvakrát -> platí poslední řádek
         for o in osoby:
@@ -167,10 +167,15 @@ def import_kodu(text, nazev_souboru="kódy"):
                 stavajici[o["cislo"]] = (o["jmeno"], o["post"])
         _zapis_soupisku(klub, [(c, j, po) for c, (j, po) in stavajici.items()])
         pripony = Counter(o["pripona"] for o in osoby if o["pripona"])
-        vsechny[klub] = {"pripona": pripony.most_common(1)[0][0] if pripony else vsechny.get(klub, {}).get("pripona", ""),
-                         "osoby": [{k: o[k] for k in ("kod", "cislo", "jmeno", "post", "pm")} for o in osoby]}
-        if pred:
-            zkratky[klub] = pred
+        nove = [{k: o[k] for k in ("kod", "cislo", "jmeno", "post", "pm")} for o in osoby]
+        if klub in hotove_kluby:                    # druhá předpona téhož klubu ve stejném souboru -> přidat
+            vsechny[klub]["osoby"] += nove
+        else:
+            vsechny[klub] = {"pripona": pripony.most_common(1)[0][0] if pripony else vsechny.get(klub, {}).get("pripona", ""),
+                             "osoby": nove}
+        if pred and (klub not in hotove_kluby or len(pred) < len(zkratky.get(klub, pred + "xx"))):
+            zkratky[klub] = pred                    # u více předpon téhož klubu platí ta nejkratší (hráči)
+        hotove_kluby.add(klub)
         vytvoreno.append({"klub": klub, "hracu": sum(1 for o in osoby if o["cislo"]), "predpona": pred,
                           "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev)})
     uloz_zkratky(zkratky)

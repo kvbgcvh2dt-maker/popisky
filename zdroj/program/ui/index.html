@@ -278,6 +278,12 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .klist .r:hover{background:var(--hover)}
 .mini-tvar{width:44px;height:44px;border-radius:12px;background:#222 no-repeat;flex:none;border:2px solid #30d158}
 .mini-tvar.p{border-color:#ff9f0a}.mini-tvar.n,.mini-tvar.ig{border-color:rgba(128,128,128,.5)}
+.zp-tbl td{padding:3px 6px}.zp-tbl input[type=text]{padding:5px 9px}
+.hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
+.k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.k-nahledy div{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;border:1px solid var(--edge)}
+.k-nahledy .hint{flex-basis:100%;margin:0}
+#kTvare{max-height:min(52vh,520px);overflow:auto}
 .hledani{max-height:170px;overflow:auto;margin-top:6px;border-radius:12px;border:1px solid var(--edge)}
 .hledani div{padding:7px 11px;cursor:pointer;border-top:1px solid var(--edge2)}
 .hledani div:first-child{border-top:0}
@@ -321,6 +327,7 @@ nav a .badge.on{display:block}
     <a data-p="kontrola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="10" cy="11" r="2.6"/><path d="M5.5 18c.8-2.3 2.5-3.5 4.5-3.5s3.7 1.2 4.5 3.5"/><path d="M15.5 9.5l1.5 1.5 3-3"/></svg><span data-t="nav_kontrola"></span><i class="badge" id="badgeKon"></i></a>
     <a data-p="akce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16"/></svg><span data-t="nav_akce"></span></a>
     <a data-p="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4 0 4 1.5 4.6 4"/></svg><span data-t="nav_db"></span></a>
+    <a data-p="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg><span data-t="nav_zapis"></span></a>
     <a data-p="uceni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span data-t="nav_uceni"></span></a>
     <a data-p="nastaveni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="nav_nastaveni"></span><i class="badge" id="badgeAkt"></i></a>
     <div id="navSprava" style="display:none"><div class="nav-h" data-t="nav_sprava_h"></div>
@@ -344,7 +351,8 @@ nav a .badge.on{display:block}
       <div class="grid2">
         <div class="card">
           <h3 data-t="h_akce"></h3>
-          <select id="selAkce"></select>
+          <div class="row" style="flex-wrap:nowrap;gap:8px"><select id="selAkce" style="flex:1"></select>
+            <button class="btn sm ghost hvezda" id="akceHvezda" onclick="prepniHvezdu()">☆</button></div>
           <div class="row" style="margin-top:10px">
             <button class="btn sm" onclick="upravAkci()" data-t="upravit"></button>
             <button class="btn sm ghost" onclick="novaAkce()" data-t="nova_akce"></button>
@@ -552,6 +560,7 @@ nav a .badge.on{display:block}
           <button class="btn sm dng" onclick="smazVybrane()" data-t="smazat"></button>
           <div style="flex:1"></div>
           <button class="btn sm ghost" onclick="VYBER.clear();kresliOsoby()" data-t="zrusit_vyber"></button>
+          <button class="btn sm pri" onclick="VYBER.clear();kresliOsoby();toast(t('ulozeno'))" data-t="hotovo_btn"></button>
         </div>
         <div class="card" id="dbOsoby"></div>
       </div>
@@ -700,6 +709,31 @@ nav a .badge.on{display:block}
       <div class="card"><h3 data-t="u_malo_h"></h3><p class="hint" style="margin-top:0" data-t="u_malo_hint"></p><div id="uMalo"></div></div>
       <datalist id="dlOsobyU"></datalist>
     </section>
+    <!-- SOUPISKA ZE ZÁPISU -->
+    <section class="page" id="p-zapis">
+      <h1 data-t="zp_h"></h1>
+      <p class="sub" data-t="zp_sub"></p>
+      <div class="card">
+        <div class="row"><label class="btn pri"><span data-t="zp_nahrat"></span><input type="file" id="zpSoubor" accept="image/*,.heic,.heif,.pdf,application/pdf" style="display:none" onchange="zpNahraj(this)"></label>
+          <span class="hint" id="zpStav"></span></div>
+        <p class="hint" style="margin-bottom:0" data-t="zp_hint"></p>
+      </div>
+      <div id="zpTymy"></div>
+      <div id="zpDalsi" style="display:none">
+        <div class="card"><h3 data-t="zp_nahled"></h3>
+          <label class="chk"><input type="checkbox" id="zpFunkce" checked onchange="zpNahled()"><span data-t="zp_funkce"></span></label>
+          <pre class="preview" id="zpText" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:8px"></pre></div>
+        <div class="card"><label class="chk"><input type="checkbox" id="zpAkce" checked onchange="$('#zpAkceBox').style.display=this.checked?'':'none'"><b data-t="zp_akce"></b></label>
+          <div id="zpAkceBox" style="margin-top:8px">
+            <label class="f" data-t="zp_akce_nazev"></label><input type="text" id="zpAkceNazev">
+            <label class="f" data-t="zp_akce_text"></label><textarea id="zpAkceText" rows="2"></textarea>
+            <label class="f" data-t="zp_akce_mesto"></label><input type="text" id="zpAkceMesto">
+            <p class="hint" data-t="zp_akce_hint"></p></div></div>
+        <div class="row" style="justify-content:flex-end;margin-bottom:20px">
+          <button class="btn" onclick="zpUloz(false)" data-t="zp_ulozit"></button>
+          <button class="btn pri" onclick="zpUloz(true)" data-t="zp_ulozit_db"></button></div>
+      </div>
+    </section>
     <!-- NASTAVENÍ -->
     <section class="page" id="p-nastaveni">
       <h1 data-t="nav_nastaveni"></h1>
@@ -802,6 +836,34 @@ nav_popsat:["Popsat fotky","Caption photos","Popísať fotky","Fotók feliratoz�
 nav_akce:["Upravit popisek", "Edit caption", "Upraviť popis", "Képaláírás szerkesztése"],
 nav_db:["Databáze","Database","Databáza","Adatbázis"],
 nav_uceni:["Učení","Learning","Učenie","Tanulás"],
+nav_zapis:["Soupiska ze zápisu","Roster from match sheet","Súpiska zo zápisu","Keret jegyzőkönyvből"],
+zp_h:["Soupiska ze zápisu o utkání","Roster from a match sheet","Súpiska zo zápisu o stretnutí","Keret a mérkőzés jegyzőkönyvéből"],
+zp_sub:["Vyfoť nebo nahraj zápis o utkání (fotka i PDF). Program z něj přečte týmy, čísla a jména a připraví kódy pro Photo Mechanic (Code Replacements) – ve stejném tvaru, jaký používáš: V12 ⇥ Jan Novák z Vítkovic.","Photograph or upload the match sheet (photo or PDF). The program reads teams, numbers and names and prepares Photo Mechanic codes.","Odfoť alebo nahraj zápis (fotka aj PDF). Program prečíta tímy, čísla a mená a pripraví kódy pre Photo Mechanic.","Fényképezd le vagy töltsd fel a jegyzőkönyvet. A program kiolvassa a csapatokat, számokat és neveket, és elkészíti a Photo Mechanic kódokat."],
+zp_nahrat:["📄 Nahrát fotku nebo PDF zápisu","📄 Upload photo or PDF","📄 Nahrať fotku alebo PDF","📄 Fotó vagy PDF feltöltése"],
+zp_hint:["Fotka z telefonu stačí – ať je zápis celý, rovně a ostrý. Výsledek zkontroluj: co program přečetl špatně, přepiš v tabulce; ⇄ prohodí jméno a příjmení.","A phone photo is fine – whole sheet, straight and sharp. Check the result and fix anything in the table; ⇄ swaps first and last name.","Stačí fotka z telefónu. Výsledok skontroluj a oprav v tabuľke; ⇄ prehodí meno a priezvisko.","Elég egy telefonos fotó. Ellenőrizd és javítsd a táblázatban; ⇄ felcseréli a vezeték- és keresztnevet."],
+zp_cteni:["Čtu zápis…","Reading…","Čítam zápis…","Olvasás…"],
+zp_precteno:["Přečteno ({z}): {n} lidí. Zkontroluj tabulky.","Read ({z}): {n} people. Check the tables.","Prečítané ({z}): {n} ľudí. Skontroluj tabuľky.","Beolvasva ({z}): {n} személy. Ellenőrizd a táblázatokat."],
+zp_tym:["Tým","Team","Tím","Csapat"],
+zp_klub:["Klub v databázi","Club in database","Klub v databáze","Klub az adatbázisban"],
+zp_klub_hint:["Vyber existující klub, nebo napiš nový název. Stejný klub se při nahrání spojí.","Choose an existing club or type a new name.","Vyber existujúci klub alebo napíš nový názov.","Válassz meglévő klubot vagy írj új nevet."],
+zp_zkratka:["Písmeno kódu","Code letter","Písmeno kódu","Kódbetű"],
+zp_pripona:["Za jménem","After the name","Za menom","A név után"],
+zp_pridat:["+ Přidat řádek","+ Add row","+ Pridať riadok","+ Sor hozzáadása"],
+zp_vse:["vše","all","všetko","mind"],
+zp_nahled:["Code Replacements – náhled","Code Replacements – preview","Code Replacements – náhľad","Code Replacements – előnézet"],
+zp_funkce:["Funkci psát před jméno (brankář, trenér…)","Put the role before the name (goalkeeper, coach…)","Funkciu písať pred meno","A tisztség a név elé"],
+zp_akce:["Vytvořit i popisek zápasu","Also create a caption for the match","Vytvoriť aj popis zápasu","A mérkőzés feliratának létrehozása is"],
+zp_akce_nazev:["Název popisku","Caption name","Názov popisu","Felirat neve"],
+zp_akce_text:["Text popisku","Caption text","Text popisu","Felirat szövege"],
+zp_akce_mesto:["Město","City","Mesto","Város"],
+zp_akce_hint:["Jména se do popisku zapíšou jako v kódech (brankář Jan Novák z Vítkovic). Popisek najdeš v Popsat fotky.","Names are written like the codes. You will find the caption under Caption photos.","Mená sa zapíšu ako v kódoch.","A nevek a kódok szerint kerülnek be."],
+zp_ulozit:["Uložit soubor pro Photo Mechanic","Save file for Photo Mechanic","Uložiť súbor pre Photo Mechanic","Fájl mentése a Photo Mechanichoz"],
+zp_ulozit_db:["Uložit a nahrát do databáze","Save and add to database","Uložiť a nahrať do databázy","Mentés és hozzáadás az adatbázishoz"],
+zp_ulozeno:["Uloženo: {f} ({n} řádků)","Saved: {f} ({n} lines)","Uložené: {f} ({n} riadkov)","Mentve: {f} ({n} sor)"],
+zp_cislo:["Č.","No.","Č.","Sz."],
+zp_jmeno:["Jméno Příjmení","First Last","Meno Priezvisko","Név"],
+zp_post:["Funkce","Role","Funkcia","Tisztség"],
+zp_kod:["Kód","Code","Kód","Kód"],
 ready:["Připraveno","Ready","Pripravené","Kész"],
 working:["Pracuji…","Working…","Pracujem…","Dolgozom…"],
 p_sub:["Vyber popisek a složku s fotkami (JPEG). Popisek a jména se zapíšou přímo do fotek – nebo, když to vypneš, do kopií ve složce <b>hotovo</b>.", "Choose a caption and a folder with photos (JPEG). Caption and names are written straight into the photos – or, if you switch that off, into copies in the <b>hotovo</b> folder.", "Vyber popis a priečinok s fotkami (JPEG). Popis a mená sa zapíšu priamo do fotiek – alebo do kópií v priečinku <b>hotovo</b>.", "Válassz képaláírást és egy fotómappát (JPEG). A képaláírás és a nevek közvetlenül a fotókba kerülnek – vagy a <b>hotovo</b> mappa másolataiba."],
@@ -901,6 +963,16 @@ tab_kluby:["Kluby","Clubs","Kluby","Klubok"],
 tab_skupiny:["Skupiny","Groups","Skupiny","Csoportok"],
 tab_strany:["Strany","Parties","Strany","Pártok"],
 hledat:["Hledat…","Search…","Hľadať…","Keresés…"],
+k_nahledy:["Takhle vypadá {o} na fotkách v databázi","This is how {o} looks in the database photos","Takto vyzerá {o} na fotkách v databáze","Így néz ki {o} az adatbázis fotóin"],
+k_bez_fotek:["{o} zatím nemá v databázi žádnou fotku – program ho navrhl podle čísla nebo jména na dresu.","{o} has no photo in the database yet.","{o} zatiaľ nemá v databáze fotku.","{o} még nem rendelkezik fotóval."],
+tag_cislo:["Modře: poznáno podle čísla dresu (tvář program zatím nezná)","Blue: recognised by jersey number","Modrou: podľa čísla dresu","Kék: mezszám alapján"],
+tag_tvar:["Zeleně: poznáno podle tváře, ručně nebo z popisku","Green: recognised by face, manually or from the caption","Zelenou: podľa tváre, ručne alebo z popisu","Zöld: arc alapján, kézzel vagy feliratból"],
+oblibene_popisky:["Oblíbené","Favourites","Obľúbené","Kedvencek"],
+ostatni_popisky:["Ostatní","Others","Ostatné","Egyebek"],
+pridat_do_oblibenych:["Přidat do oblíbených (bude v nabídce první)","Add to favourites","Pridať do obľúbených","Kedvencekhez"],
+odebrat_z_oblibenych:["Odebrat z oblíbených","Remove from favourites","Odobrať z obľúbených","Eltávolítás a kedvencekből"],
+u_malo_pocet:["{n} lidí","{n} people","{n} ľudí","{n} személy"],
+u_dalsi_n:["Zobrazit dalších {n} (zbývá {z})","Show {n} more ({z} left)","Zobraziť ďalších {n} (zostáva {z})","Még {n} ({z} maradt)"],
 k_vse_urceno:["Vše určeno – otevírám další fotku…","All done – opening the next photo…","Všetko určené – otváram ďalšiu fotku…","Minden kész – a következő fotó…"],
 k_ignorovat_vse:["Ignorovat všechny lidi na fotce (publikum)","Ignore everyone in the photo (crowd)","Ignorovať všetkých ľudí na fotke (publikum)","Mindenki figyelmen kívül hagyása (közönség)"],
 k_ignorovat_vse_q:["Ignorovat všechny lidi na této fotce, i ty, které program pojmenoval? Fotka pak nebude ke kontrole.","Ignore everyone in this photo, including named ones?","Ignorovať všetkých ľudí na tejto fotke?","Mindenkit figyelmen kívül hagysz ezen a fotón?"],
@@ -930,6 +1002,7 @@ vybrano:["Vybráno: {n}","Selected: {n}","Vybrané: {n}","Kijelölve: {n}"],
 upravit_vybrane:["Upravit vybrané","Edit selected","Upraviť vybrané","Kijelöltek szerkesztése"],
 smazat:["Smazat","Delete","Zmazať","Törlés"],
 zrusit_vyber:["Zrušit výběr","Clear selection","Zrušiť výber","Kijelölés törlése"],
+hotovo_btn:["Hotovo ✓","Done ✓","Hotovo ✓","Kész ✓"],
 col_jmeno:["Jméno","Name","Meno","Név"],
 col_skupina:["Skupina","Group","Skupina","Csoport"],
 col_klub:["Klub","Club","Klub","Klub"],
@@ -1583,16 +1656,24 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriDlg(); if(e.key
 function krokText(){const el=$("#krok1Text"); if(!el)return; const sl=(VSTUP||"").split("/").filter(Boolean).pop()||"vstup";
   el.innerHTML=t("krok1_s",{s:esc(sl)})}
 async function nactiStav(vyber){STAV=await api("/api/stav"); if(STAV.vzhled)pouzijVzhled(STAV.vzhled); if(!VSTUP)VSTUP=STAV.vstup; $("#vstup").textContent=VSTUP; krokText(); spravceMenu(); $("#naMiste").checked=!!STAV.na_miste;
-  const s=$("#selAkce"); s.innerHTML=STAV.akce.length?STAV.akce.map(a=>`<option>${esc(a)}</option>`).join(""):`<option value="">${t("no_akce")}</option>`;
-  if(vyber)s.value=vyber; infoAkce();}
+  kresliAkceVyber(vyber||$("#selAkce").value); infoAkce();}
+function kresliAkceVyber(vyber){const s=$("#selAkce"), obl=(STAV.oblibene_akce||[]).filter(a=>STAV.akce.includes(a)), ost=STAV.akce.filter(a=>!obl.includes(a));
+  s.innerHTML=!STAV.akce.length?`<option value="">${t("no_akce")}</option>`:
+    (obl.length?`<optgroup label="★ ${esc(t("oblibene_popisky"))}">${obl.map(a=>`<option value="${esc(a)}">★ ${esc(a)}</option>`).join("")}</optgroup><optgroup label="${esc(t("ostatni_popisky"))}">`:"")
+    +ost.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("")+(obl.length?"</optgroup>":"");
+  if(vyber&&STAV.akce.includes(vyber))s.value=vyber; hvezdaAkce()}
+function hvezdaAkce(){const b=$("#akceHvezda"); if(!b)return; const zap=(STAV.oblibene_akce||[]).includes($("#selAkce").value);
+  b.textContent=zap?"★":"☆"; b.classList.toggle("on",zap); b.title=t(zap?"odebrat_z_oblibenych":"pridat_do_oblibenych")}
+async function prepniHvezdu(){const n=$("#selAkce").value; if(!n)return; const zap=!(STAV.oblibene_akce||[]).includes(n);
+  try{const r=await api("/api/oblibeny_popisek",{nazev:n,zap}); STAV.oblibene_akce=r.oblibene; kresliAkceVyber(n)}catch(e){toast(e.message)}}
 async function infoAkce(){const n=$("#selAkce").value; const box=$("#akceInfo");
   if(!n){box.innerHTML=t("first_akce");return}
   const a=await api("/api/akce?nazev="+encodeURIComponent(n));
   box.innerHTML=`${esc(zobrazZnacky(a.popisek)||tTxt("no_popisek")).replace(/(&lt;|%|#)(JMENA|DATUM|MESTO)(&gt;|%|#)/g,"<em>$1$2$3</em>")}
    <div style="margin-top:8px">${a.tymy.length?a.tymy.map(x=>`<span class="tag">${esc(x.klub)}${x.barva?" · "+esc(barvaNazev(x.barva)):""}</span>`).join("")+`<span class="tag g">${t("tag_tvare_cisla")}</span>`:`<span class="tag g">${t("tag_tvare")}</span>`}
    ${a.skupiny.map(s=>`<span class="tag">${esc(["vše","vse","*"].includes(s.toLowerCase())?t("vsichni"):s)}</span>`).join("")}</div>`;}
-$("#selAkce").onchange=infoAkce;
-async function vyberSlozku(){const r=await api("/api/vybrat_slozku",{}); if(r.cesta){VSTUP=r.cesta;$("#vstup").textContent=VSTUP}
+$("#selAkce").onchange=()=>{infoAkce();hvezdaAkce()};
+async function vyberSlozku(){const r=await api("/api/vybrat_slozku",{vychozi:VSTUP}); if(r.cesta){VSTUP=r.cesta;$("#vstup").textContent=VSTUP}
   else if(!window.pywebview){const p=await zeptej(t("folder_prompt"),VSTUP); if(p){VSTUP=p;$("#vstup").textContent=p}} krokText()}
 function otevri(co,extra={}){api("/api/otevrit",{co,...extra})}
 function otevriHotovo(){if($("#naMiste").checked)otevri("vstup",{cesta:VSTUP});else otevri("hotovo",{akce:$("#selAkce").value})}
@@ -1625,7 +1706,7 @@ function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrol
   const typy=v.typy||[];
   d.innerHTML=`<div class="img" style="${src?`background-image:url('${src}')`:""}"><span class="b ${k||v.chyba?"w":""}">${v.chyba?t("b_err"):k?t("b_kon"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
    <div class="tx"><div class="fn">${esc(v.soubor)}</div>
-   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}">${esc(j)} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
+   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${(v.cisla||[])[i]?` (${esc(v.cisla[i])})`:""} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
    ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div>`;
   if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}}
@@ -2101,7 +2182,7 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
     r.innerHTML=`<span${s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
   const serazene=[...d.subjekty].sort((a,b)=>a.b[0]-b.b[0]).filter(s=>s.hlavni||s.osoba||s.navrh);
   $("#kTvare").innerHTML=serazene.map(s=>`<div class="r" data-i="${s.i}"><div class="mini-tvar ${kStav(s)}" style="${vyrezStyl(s.b)}"></div>
-    <div style="flex:1"><b>${esc(kStitek(s))}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
+    <div style="flex:1"><b>${esc(kStitek(s))}${s.osoba&&s.cislo?` (${esc(s.cislo)})`:""}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—";}
 async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false);
@@ -2137,7 +2218,8 @@ async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURI
 async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>s.novy?Object.assign(o,{novy:s.novy}):o;
   const navrh=s.osoba&&!s.problem?"":(s.osoba||s.navrh);
   const html=`<div class="velka-tvar" style="${vyrezStyl(s.b,0.4,110)}"></div><h2 style="text-align:center">${t("k_kdo")}</h2>
-    ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>`:""}
+    ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>
+      <div class="k-nahledy" id="kNahledy"></div>`:""}
     <input type="text" id="kHledat" placeholder="${t("k_najit")}" style="margin-top:12px" autocomplete="off"><div class="hledani" id="kVysl"></div>
     <details style="margin-top:12px"><summary>${t("k_nova")}</summary>
       <label class="f">${t("f_jmeno")}</label><input type="text" id="nJm" placeholder="${t("ph_jmeno")}"><div class="podobna" id="nPodobna"></div>
@@ -2153,11 +2235,15 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
   tl.push("|",{t:t("zrusit")});
   dialog(html,tl);
   hlidejPodobna($("#nJm"),$("#nPodobna"),j=>kUloz([P({i:s.i,co:"osoba",jmeno:j})]));
+  if(navrh)api("/api/fotky?jmeno="+encodeURIComponent(navrh)).then(r=>{const box=$("#kNahledy"); if(!box)return;
+    const f=(r.fotky||[]).slice(-5).reverse();
+    box.innerHTML=f.length?f.map(x=>`<div style="background-image:url('/api/foto?jmeno=${encodeURIComponent(navrh)}&soubor=${encodeURIComponent(x)}')"></div>`).join("")
+      +`<span class="hint">${t("k_nahledy",{o:esc(navrh)})}</span>`:`<span class="hint">${t("k_bez_fotek",{o:esc(navrh)})}</span>`}).catch(()=>{});
   const vys=$("#kVysl"), hl=$("#kHledat");
   const kresli=()=>{const q=hl.value.trim().toLowerCase();
     const qq=bezDiakr(q), os=p.osoby.filter(o=>!q||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(qq))
       .sort((a,b)=>((b.kod||"").toLowerCase()===q)-((a.kod||"").toLowerCase()===q)).slice(0,40);
-    vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b> <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
+    vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.cislo?` <b class="muted">(${esc(o.cislo)})</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
       ||`<div class="hint">${t("nic_nenalezeno")}</div>`;
     vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([P({i:s.i,co:"osoba",jmeno:x.dataset.j})]));
     $("#nJm").value=hl.value;};
@@ -2169,6 +2255,69 @@ document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains(
   if(e.key==="ArrowRight"&&!pise)kDalsi();
   else if(e.key==="Escape"){e.preventDefault();kZpet()}
   else if(e.key==="Enter"&&!pise&&!e.metaKey&&!e.ctrlKey){e.preventDefault();kHotovo()}});
+
+let U_MALO_LIMIT=50;
+function kresliMalo(){const box=$("#uMalo"); if(!UC||!box)return;
+  if(!UC.malo_fotek.length){box.innerHTML=`<p class="hint">${t("u_vsichni_ok")}</p>`;return}
+  const q=bezDiakr(($("#uMaloHledat")||{}).value||""), vse=UC.malo_fotek.filter(o=>!q||bezDiakr([o.jmeno,o.klub,o.strana,o.skupina,o.funkce,o.kod].join(" ")).includes(q));
+  const ukaz=vse.slice(0,U_MALO_LIMIT);
+  box.innerHTML=`<input type="text" id="uMaloHledat" placeholder="${t("hledat")}" value="${esc(($("#uMaloHledat")||{}).value||"")}" style="margin-bottom:8px">
+    <p class="hint" style="margin:0 0 6px">${t("u_malo_pocet",{n:vse.length})}</p>
+    <div style="max-height:min(60vh,640px);overflow:auto">`+ukaz.map(o=>`<div class="sp-r"><div class="t"><b>${esc(o.jmeno)}</b>${o.cislo?` <b class="muted">(${esc(o.cislo)})</b>`:""}
+      <span class="hint">${esc([o.funkce,o.klub?o.klub+(o.kod?" · "+o.kod:""):"",o.strana,o.skupina?skupinaNazev(o.skupina):""].filter(Boolean).join(" · "))} · ${t("u_fotek",{n:o.fotek})}${o.nauceno?" · "+t("u_nauceno_n",{n:o.nauceno}):""}</span></div>
+      <button class="btn sm" data-j="${esc(o.jmeno)}" onclick="otevriOsobu(this.dataset.j)">${t("u_pridat_fotky")}</button></div>`).join("")
+    +(vse.length>ukaz.length?`<div class="row" style="justify-content:center;margin:8px 0"><button class="btn sm" id="uMaloDalsi">${t("u_dalsi_n",{n:Math.min(50,vse.length-ukaz.length),z:vse.length-ukaz.length})}</button></div>`:"")+`</div>`;
+  const h=$("#uMaloHledat"); h.oninput=()=>{U_MALO_LIMIT=50;const pos=h.selectionStart;kresliMalo();const h2=$("#uMaloHledat");h2.focus();h2.setSelectionRange(pos,pos)};
+  const d=$("#uMaloDalsi"); if(d)d.onclick=()=>{U_MALO_LIMIT+=50;kresliMalo()};}
+
+// =================================================================== SOUPISKA ZE ZÁPISU
+let ZP=null;
+async function zpNahraj(inp){const f0=inp.files[0];inp.value="";if(!f0)return; $("#zpStav").textContent=t("zp_cteni");
+  try{const f=await ctiSoubor(f0,false); const r=await api("/api/zapis/rozbor",{nazev_souboru:f.nazev,data:f.data});
+    r.tymy.forEach(tm=>{tm.klub=(r.kluby.find(k=>bezDiakr(k)===bezDiakr(tm.nazev))||tm.nazev);
+      tm.lide.forEach(o=>{o.suf=o.kod.startsWith(tm.predpona)?o.kod.slice(tm.predpona.length):o.kod})});
+    ZP=r; $("#zpStav").textContent=t("zp_precteno",{z:r.zpusob,n:r.tymy.reduce((a,tm)=>a+tm.lide.length,0)});
+    const i=r.info||{}, A=(r.tymy[0]||{}).klub||"", B=(r.tymy[1]||{}).klub||"";
+    $("#zpAkceNazev").value=[A,B].filter(Boolean).join(" - ");
+    $("#zpAkceText").value=zobrazZnacky(`${i.kolo?`Zápas ${i.kolo}. kola `:"Zápas "}${i.soutez?i.soutez+": ":""}${[A,B].filter(Boolean).join(" - ")}, %DATUM%, %MESTO%. %JMENA%`);
+    $("#zpAkceMesto").value=((i.misto||"").split(",").map(x=>x.trim()).filter(x=>/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+$/.test(x)).pop())||"";
+    zpKresli()}catch(e){$("#zpStav").textContent=e.message;toast(e.message)}}
+function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display="";
+  $("#zpTymy").innerHTML=ZP.tymy.map((tm,ti)=>`<div class="card"><h3>${t("zp_tym")} ${tm.tym==="A"?"A":"B"}: ${esc(tm.nazev)}</h3>
+    <div style="display:grid;grid-template-columns:2fr 110px 2fr;gap:12px"><div><label class="f">${t("zp_klub")}</label><input type="text" list="zpKluby" data-ti="${ti}" data-k="klub" value="${esc(tm.klub)}"></div>
+      <div><label class="f">${t("zp_zkratka")}</label><input type="text" data-ti="${ti}" data-k="predpona" value="${esc(tm.predpona)}" maxlength="4"></div>
+      <div><label class="f">${t("zp_pripona")}</label><input type="text" data-ti="${ti}" data-k="pripona" value="${esc(tm.pripona)}" placeholder="z Kladna"></div></div>
+    <p class="hint" style="margin:4px 0 8px">${t("zp_klub_hint")}</p>
+    <div style="max-height:460px;overflow:auto"><table class="tbl zp-tbl"><tr><th class="c"><input type="checkbox" data-vse="${ti}" ${tm.lide.every(o=>o.zahrnout)?"checked":""} title="${t("zp_vse")}"></th><th>${t("zp_kod")}</th><th>${t("zp_cislo")}</th><th>${t("zp_jmeno")}</th><th></th><th>${t("zp_post")}</th></tr>
+    ${tm.lide.map((o,oi)=>`<tr><td class="c"><input type="checkbox" data-ti="${ti}" data-oi="${oi}" data-k="zahrnout" ${o.zahrnout?"checked":""}></td>
+      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="kod" value="${esc(tm.predpona+o.suf)}" style="width:80px"></td>
+      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="cislo" value="${esc(o.cislo||"")}" style="width:56px" inputmode="numeric"></td>
+      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="jmeno" value="${esc(o.jmeno)}"></td>
+      <td><button class="btn sm ghost" data-swap="${ti}:${oi}" title="⇄">⇄</button></td>
+      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="post" value="${esc(o.post||"")}" style="width:150px"></td></tr>`).join("")}</table></div>
+    <button class="btn sm ghost" style="margin-top:8px" data-pridat="${ti}">${t("zp_pridat")}</button></div>`).join("")+`<datalist id="zpKluby">${(ZP.kluby||[]).map(k=>`<option value="${esc(k)}">`).join("")}</datalist>`;
+  const box=$("#zpTymy");
+  box.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const tm=ZP.tymy[+inp.dataset.ti], k=inp.dataset.k;
+    if(inp.dataset.oi===undefined){tm[k]=inp.value.trim(); if(k==="predpona"){box.querySelectorAll(`input[data-ti="${inp.dataset.ti}"][data-k="kod"]`).forEach(x=>{x.value=tm.predpona+tm.lide[+x.dataset.oi].suf})}}
+    else{const o=tm.lide[+inp.dataset.oi];
+      if(k==="zahrnout")o.zahrnout=inp.checked;
+      else if(k==="kod"){const v=inp.value.trim(); o.suf=v.startsWith(tm.predpona)?v.slice(tm.predpona.length):v}
+      else if(k==="cislo"){o.cislo=inp.value.trim(); if(/^\d+$/.test(o.cislo)){o.suf=o.cislo; box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-oi="${inp.dataset.oi}"][data-k="kod"]`).value=tm.predpona+o.suf}}
+      else o[k]=inp.value}
+    zpNahled()});
+  box.querySelectorAll("[data-vse]").forEach(c=>c.onchange=()=>{ZP.tymy[+c.dataset.vse].lide.forEach(o=>o.zahrnout=c.checked);zpKresli()});
+  box.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{const [ti,oi]=b.dataset.swap.split(":").map(Number), o=ZP.tymy[ti].lide[oi], w=o.jmeno.trim().split(/\s+/);
+    if(w.length>1)o.jmeno=[w[w.length-1],...w.slice(0,-1)].join(" "); zpKresli()});
+  box.querySelectorAll("[data-pridat]").forEach(b=>b.onclick=()=>{ZP.tymy[+b.dataset.pridat].lide.push({cislo:"",jmeno:"",post:"",suf:"",zahrnout:true});zpKresli()});
+  zpNahled()}
+function zpData(){return ZP.tymy.map(tm=>({klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
+  lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout}))}))}
+function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked;
+  $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
+async function zpUloz(nahrat){if(!ZP)return;
+  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,
+      akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
+    toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); if(nahrat){await nactiStav(r.akce||$("#selAkce").value); nactiDb()}}catch(e){toast(e.message)}}
 
 // =================================================================== NASTAVENÍ: aktualizace a modely
 let AKT=null;
@@ -2434,10 +2583,7 @@ function kresliUceni(){const s=UC.souhrn;
         <button class="btn sm ghost" onclick="uceniSkryj(${ci})">${t("u_nevim")}</button></div></div>`).join("")
     :`<p class="hint">${t("u_zadne_nezname")}</p>`;
   UC.nezname.forEach((c,ci)=>{if(c.navrh)$(`.u-jm[data-c="${ci}"]`).value=c.navrh});
-  $("#uMalo").innerHTML=UC.malo_fotek.length?UC.malo_fotek.map(o=>`<div class="sp-r"><div class="t"><b>${esc(o.jmeno)}</b> <span class="hint">${esc(skupinaNazev(o.skupina||""))} · ${t("u_fotek",{n:o.fotek})}${o.nauceno?" · "+t("u_nauceno_n",{n:o.nauceno}):""}</span></div>
-      <button class="btn sm" data-j="${esc(o.jmeno)}" onclick="otevriOsobu(this.dataset.j)">${t("u_pridat_fotky")}</button></div>`).join("")
-      +(UC.malo_celkem>UC.malo_fotek.length?`<p class="hint">${t("u_a_dalsi",{n:UC.malo_celkem-UC.malo_fotek.length})}</p>`:"")
-    :`<p class="hint">${t("u_vsichni_ok")}</p>`;
+  U_MALO_LIMIT=50; kresliMalo();
   if(UC.opravene){$("#uPm").innerHTML=UC.opravene.length?UC.opravene.map(o=>`<div class="sp-r"><div class="t"><b>${esc(o.soubor)}</b> <span class="hint">${esc(o.akce)}</span><br>
       <span class="hint">${t("u_program")}: ${esc(o.program.join(", ")||"—")} → ${t("u_ty")}: </span><b>${esc(o.ty.join(", ")||"—")}</b></div></div>`).join("")
       :`<p class="hint">${t("u_pm_zadne")}</p>`; $("#btnUcit").style.display=UC.opravene.length?"":"none"}}

@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.7",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Nové: Soupiska ze zápisu o utkání – z fotky nebo PDF zápisu připraví kódy pro Photo Mechanic (K12 ⇥ Jan Novák z Kladna), doplní soupisky a vytvoří popisek zápasu.\n• Kontrola: u navrženého člověka náhledy jeho fotek z databáze, číslo dresu za jménem, seznam tváří se roluje.\n• Schválená fotka uloží i tváře poznané podle čísla dresu – příště je program pozná podle obličeje.\n• Popisek začíná na začátku věty vždy velkým písmenem („Ostrava. (Zleva) …“).\n• Oblíbené popisky s hvězdičkou ☆.\n• Výběr složky začíná ve zobrazené složce.\n• Učení: u lidí klub, funkce, strana, hledání a celý seznam.\n• Trenérům a hráčům bez čísla jde přiřadit skupina (i hromadně); v Databázi tlačítko Hotovo.",
+   "en": "• New: Roster from match sheet – Photo Mechanic codes from a photo or PDF of the match sheet.\n• Review: photos of the suggested person, jersey numbers after names, scrolling face list.\n• Approved photos also save faces recognised by jersey number.\n• Captions always start a sentence with a capital letter.\n• Favourite captions ☆.",
+   "sk": "• Nové: Súpiska zo zápisu – kódy pre Photo Mechanic z fotky alebo PDF.\n• Kontrola: fotky navrhnutej osoby, čísla za menami.\n• Obľúbené popisy ☆.",
+   "hu": "• Új: Keret jegyzőkönyvből – Photo Mechanic kódok fotóból vagy PDF-ből.\n• Ellenőrzés: a javasolt személy fotói, mezszámok.\n• Kedvenc feliratok ☆."
+  }
+ },
+ {
   "verze": "1.8.6",
   "datum": "2026-12-19",
   "poznamky": {

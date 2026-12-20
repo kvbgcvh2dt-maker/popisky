@@ -304,7 +304,7 @@ def test_vsechna_rozhrani_snesou_nesmysly(srv, monkeypatch):
     import re as _re
     monkeypatch.setattr(server, "_otevri", lambda *a: None)
     monkeypatch.setattr(server, "_ukaz_soubor", lambda *a: None)
-    monkeypatch.setattr(server, "_vyber_slozku", lambda: None)
+    monkeypatch.setattr(server, "_vyber_slozku", lambda *a, **k: None)
     src = (N.PROGRAM / "popisky" / "server.py").read_text()
     cesty = sorted(set(_re.findall(r'u\.path == "(/api/[a-z_/]+)"', src)) - {"/api/restart", "/api/kontakt"})
     assert len(cesty) > 40

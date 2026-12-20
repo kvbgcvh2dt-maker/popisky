@@ -45,7 +45,8 @@ VYCHOZI = {
     "KLICOVE_SLOVO_KONTROLA": "KONTROLA",
     "MAX_NAUCENYCH": 300,
     "ZNAK_KODU": "=",
-    "POSLEDNI_VSTUP": "",      # naposledy použitá složka s fotkami (výchozí při spuštění)
+    "POSLEDNI_VSTUP": "",
+    "OBLIBENE_POPISKY": "",    # popisky s hvězdičkou (JSON seznam) – v nabídce první      # naposledy použitá složka s fotkami (výchozí při spuštění)
     "JAZYK": "cs",              # jazyk aplikace (menu, tlačítka): cs, en, sk, hu
     "JAZYK_POPISKU": "",        # jazyk popisků a funkcí osob: cs, sk, en, hu; prázdné = stejný jako jazyk aplikace
     "JAZYK_POPISKU_DOTAZ": "",  # aplikace se už zeptala, v jakém jazyce fotograf popisuje

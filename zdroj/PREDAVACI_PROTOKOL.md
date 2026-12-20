@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.6)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.7)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.6 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.7 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -78,6 +78,13 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - Diagnostika: `zaznamy.json` i pro fotky označené v Kontrole, `zname_osoby.json` (počty fotek / naučených / omylů).
 
 - 1.8.6: výchozí složka s fotkami `server._vychozi_vstup()` = POSLEDNI_VSTUP (uloží se při výběru složky a spuštění) → ~/Desktop → vstup/.
+
+## Soupiska ze zápisu (1.8.7)
+
+- `zapis.py`: `extrahuj_slova` (macOS: PDFKit znaky / Apple Vision OCR se slovy; jinde pdftotext / tesseract – jen testy), `_radky` (šikmé řádky), `_kotvy` (Hráči domácí / tým (A) / Funkcionáři… / Střelci = konec), `_hraci`, `_trenri`, `_nazvy_tymu`, `pripona` (skloňování města), `kody_lidi` (hráči písmeno+číslo, trenéři T/TB/A+příjmení – nikdy číslice), `uloz` (soubor pro PM + import + popisek s formátem {pm}).
+- Test data jen lokálně: `testdata/zapis_fotbal.pdf`, `zapis_hokej.jpg`.
+- API `/api/zapis/rozbor`, `/api/zapis/uloz`; UI stránka `p-zapis`.
+- Dále 1.8.7: `_jmena_do_vety` (velké písmeno na začátku věty), `/api/oblibeny_popisek` + OBLIBENE_POPISKY, náhledy navržené osoby v Kontrole (`/api/fotky`), `hotovo_zbytek_ignorovat` potvrdí i tváře typu cislo/popisek (učení), lidé bez čísla v klubu přes `.kody.json` (`sprava._do_klubu_bez_cisla`, číslo povinné jen bez funkce).
 
 ## Správa z mobilu – jak to funguje
 
