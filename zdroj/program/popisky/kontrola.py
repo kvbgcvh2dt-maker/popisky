@@ -123,6 +123,7 @@ def detail(zid):
         subj.append({"i": i, "b": s["b"], "hlavni": s.get("hlavni", False), "tvar": s.get("tvar", True),
                      "osoba": jmeno(s.get("osoba")) if s.get("osoba") else "",
                      "cislo": db.osoby[s["osoba"]].cislo if s.get("osoba") in db.osoby else "",
+                     "kod": db.osoby[s["osoba"]].kod if s.get("osoba") in db.osoby else "",
                      "navrh": jmeno(s.get("navrh")) if s.get("navrh") else "",
                      "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False)})
     m = _meta(cesta_fotky(z))
@@ -327,6 +328,7 @@ def vysledek_ze_zaznamu(z):
             zdroje.append(s.get("zdroj", ""))
     out = {"jmena": [db.osoby[k].jmeno if k in db.osoby else k for k in klice], "zdroje": zdroje,
            "cisla": [db.osoby[k].cislo if k in db.osoby else "" for k in klice],
+           "kody": [db.osoby[k].kod if k in db.osoby else "" for k in klice],
            "typy": ["cislo" if str(zd).startswith(_("číslo {c}", c="").strip()) else "tvar" for zd in zdroje],
            "kontrola": [s["problem"] for s in z.get("subjekty", []) if s.get("problem") and s.get("hlavni")]}
     if z.get("popisek") is not None:

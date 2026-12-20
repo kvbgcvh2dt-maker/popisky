@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.8",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Kontrola: tlačítko „Fotka je v pořádku“ je vždy nahoře vpravo na stejném místě, ať je na fotce kolik chce lidí.\n• U hráčů je za jménem kód z Photo Mechanicu – na fotce, v seznamu tváří, v nabídce i ve výsledcích (Dominik Hrachovina (V49)).\n• Databáze: tlačítko „✕ Zrušit filtry“ vrátí hledání a všechny filtry na začátek.",
+   "en": "• Review: the “Photo is OK” button always stays at the top right.\n• Players show their Photo Mechanic code after the name (V49).\n• Database: “✕ Clear filters”.",
+   "sk": "• Kontrola: tlačidlo „Fotka je v poriadku“ je vždy hore vpravo.\n• Za menom hráča je kód z Photo Mechanicu.\n• Databáza: „✕ Zrušiť filtre“.",
+   "hu": "• Ellenőrzés: a „Fotó rendben” gomb mindig jobb felül van.\n• A játékos neve után a Photo Mechanic kód.\n• Adatbázis: „✕ Szűrők törlése”."
+  }
+ },
+ {
   "verze": "1.8.7",
   "datum": "2026-12-20",
   "poznamky": {

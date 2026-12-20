@@ -653,6 +653,7 @@ class Popisovac:
         vysledek = {
             "soubor": soubor.name, "jmena": [self.jmeno(k) for k in klice],
             "cisla": [self.db.osoby[k].cislo if k in self.db.osoby else "" for k in klice],
+            "kody": [self.db.osoby[k].kod if k in self.db.osoby else "" for k in klice],
             "zdroje": [next((s.get("zdroj", "") for s in hlavni if s.get("osoba") == k), _("popisek ve fotce")) for k in klice],
             "typy": [next((s.get("typ", "") for s in hlavni if s.get("osoba") == k), "popisek") for k in klice],
             "kontrola": problemy, "popisek": popisek if popisek is not None else puvodni["popisek"],

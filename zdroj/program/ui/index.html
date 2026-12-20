@@ -278,6 +278,7 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .klist .r:hover{background:var(--hover)}
 .mini-tvar{width:44px;height:44px;border-radius:12px;background:#222 no-repeat;flex:none;border:2px solid #30d158}
 .mini-tvar.p{border-color:#ff9f0a}.mini-tvar.n,.mini-tvar.ig{border-color:rgba(128,128,128,.5)}
+.k-akce{margin-bottom:14px;min-height:78px}
 .zp-tbl td{padding:3px 6px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
 .k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -435,11 +436,13 @@ nav a .badge.on{display:block}
             <p class="hint" style="text-align:center" data-t="k_klikni"></p>
             <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="kZpet()" data-t="k_zpet"></button><button class="btn sm" onclick="kDalsi()" data-t="k_dalsi"></button></div></div>
           <div>
-            <div class="card"><h3 data-t="k_tvare"></h3><div class="klist" id="kTvare"></div></div>
+            <div class="k-akce">
+              <button class="btn pri" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
+              <p class="hint" style="text-align:center;margin:6px 0 0" data-t="k_hotovo_s"></p>
+            </div>
+            <div class="card"><h3 data-t="k_tvare"></h3><div class="klist" id="kTvare"></div>
+              <button class="btn sm ghost" id="kIgnVse" style="width:100%;justify-content:center;margin-top:8px;display:none" onclick="kIgnorovatVse()" data-t="k_ignorovat_vse"></button></div>
             <div class="card"><h3 data-t="k_popisek"></h3><div class="preview" id="kPopisek" style="margin-top:0"></div></div>
-            <button class="btn pri" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
-            <p class="hint" style="text-align:center;margin-top:6px" data-t="k_hotovo_s"></p>
-            <button class="btn sm ghost" id="kIgnVse" style="width:100%;justify-content:center;margin-top:8px;display:none" onclick="kIgnorovatVse()" data-t="k_ignorovat_vse"></button>
           </div>
         </div>
       </div>
@@ -551,6 +554,7 @@ nav a .badge.on{display:block}
           <select id="fKlub" onchange="kresliOsoby()"></select>
           <select id="fStrana" onchange="kresliOsoby()"></select>
           <select id="fPuvod" onchange="kresliOsoby()"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option><option value="bez_funkce" id="optBezFunkce"></option></select>
+          <button class="btn sm ghost" id="fZrusit" onclick="zrusFiltry()" data-t="zrusit_filtry"></button>
           <div style="flex:1"></div>
           <button class="btn sm pri" onclick="editOsoba(null)" data-t="pridat_osobu"></button>
         </div>
@@ -1002,6 +1006,7 @@ vybrano:["Vybráno: {n}","Selected: {n}","Vybrané: {n}","Kijelölve: {n}"],
 upravit_vybrane:["Upravit vybrané","Edit selected","Upraviť vybrané","Kijelöltek szerkesztése"],
 smazat:["Smazat","Delete","Zmazať","Törlés"],
 zrusit_vyber:["Zrušit výběr","Clear selection","Zrušiť výber","Kijelölés törlése"],
+zrusit_filtry:["✕ Zrušit filtry","✕ Clear filters","✕ Zrušiť filtre","✕ Szűrők törlése"],
 hotovo_btn:["Hotovo ✓","Done ✓","Hotovo ✓","Kész ✓"],
 col_jmeno:["Jméno","Name","Meno","Név"],
 col_skupina:["Skupina","Group","Skupina","Csoport"],
@@ -1706,7 +1711,7 @@ function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrol
   const typy=v.typy||[];
   d.innerHTML=`<div class="img" style="${src?`background-image:url('${src}')`:""}"><span class="b ${k||v.chyba?"w":""}">${v.chyba?t("b_err"):k?t("b_kon"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
    <div class="tx"><div class="fn">${esc(v.soubor)}</div>
-   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${(v.cisla||[])[i]?` (${esc(v.cisla[i])})`:""} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
+   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${esc(kZnacka((v.kody||[])[i],(v.cisla||[])[i]))} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
    ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div>`;
   if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}}
@@ -2165,7 +2170,8 @@ function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
   const cx=(b[0]+b[2]/2)*W, cy=(b[1]+b[3]/2)*H, strana=Math.max(b[2]*W,b[3]*H)*(1+2*pad), k=S/strana;
   return `background-image:url('/api/kontrola/obrazek?id=${KDET.id}&v=1600');background-size:${W*k}px ${H*k}px;background-position:${S/2-cx*k}px ${S/2-cy*k}px`}
 function kStav(s){return s.ignorovat?"ig":s.problem?"p":s.osoba?"":(s.hlavni?"p":"n")}
-function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba:s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
+function kZnacka(kod,cislo){return kod?` (${kod})`:cislo?` (${cislo})`:""}
+function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(s.kod,s.cislo):s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
 async function kOtevri(id){let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
   KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true);}
 function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.akce?" · "+d.akce:"");
@@ -2182,7 +2188,7 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
     r.innerHTML=`<span${s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
   const serazene=[...d.subjekty].sort((a,b)=>a.b[0]-b.b[0]).filter(s=>s.hlavni||s.osoba||s.navrh);
   $("#kTvare").innerHTML=serazene.map(s=>`<div class="r" data-i="${s.i}"><div class="mini-tvar ${kStav(s)}" style="${vyrezStyl(s.b)}"></div>
-    <div style="flex:1"><b>${esc(kStitek(s))}${s.osoba&&s.cislo?` (${esc(s.cislo)})`:""}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
+    <div style="flex:1"><b>${esc(kStitek(s))}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—";}
 async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false);
@@ -2243,7 +2249,7 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
   const kresli=()=>{const q=hl.value.trim().toLowerCase();
     const qq=bezDiakr(q), os=p.osoby.filter(o=>!q||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(qq))
       .sort((a,b)=>((b.kod||"").toLowerCase()===q)-((a.kod||"").toLowerCase()===q)).slice(0,40);
-    vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.cislo?` <b class="muted">(${esc(o.cislo)})</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
+    vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.kod||o.cislo?` <b class="muted">${esc(kZnacka(o.kod,o.cislo))}</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
       ||`<div class="hint">${t("nic_nenalezeno")}</div>`;
     vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([P({i:s.i,co:"osoba",jmeno:x.dataset.j})]));
     $("#nJm").value=hl.value;};
@@ -2256,6 +2262,8 @@ document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains(
   else if(e.key==="Escape"){e.preventDefault();kZpet()}
   else if(e.key==="Enter"&&!pise&&!e.metaKey&&!e.ctrlKey){e.preventDefault();kHotovo()}});
 
+function zrusFiltry(){$("#fHledat").value=""; ["#fSkupina","#fKlub","#fStrana"].forEach(id=>{const e=$(id); if(e&&e.options.length)e.selectedIndex=0});
+  $("#fPuvod").value="*"; kresliOsoby(); $("#fHledat").focus()}
 let U_MALO_LIMIT=50;
 function kresliMalo(){const box=$("#uMalo"); if(!UC||!box)return;
   if(!UC.malo_fotek.length){box.innerHTML=`<p class="hint">${t("u_vsichni_ok")}</p>`;return}

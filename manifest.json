@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.7",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.7.zip",
-  "sha256": "e19cea1a0d42ec4e8e0048fef47a1791e2cbf0a58a493eb54be9e8e593ae2458",
-  "velikost": 495138,
+  "verze": "1.8.8",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.8.zip",
+  "sha256": "1998cd3abd7fbd538c12177f1cd5c9be4d6632252c47fd6a033db292167b1378",
+  "velikost": 495856,
   "poznamky": {
-   "cs": "• Nové: Soupiska ze zápisu o utkání – z fotky nebo PDF zápisu připraví kódy pro Photo Mechanic (K12 ⇥ Jan Novák z Kladna), doplní soupisky a vytvoří popisek zápasu.\n• Kontrola: u navrženého člověka náhledy jeho fotek z databáze, číslo dresu za jménem, seznam tváří se roluje.\n• Schválená fotka uloží i tváře poznané podle čísla dresu – příště je program pozná podle obličeje.\n• Popisek začíná na začátku věty vždy velkým písmenem („Ostrava. (Zleva) …“).\n• Oblíbené popisky s hvězdičkou ☆.\n• Výběr složky začíná ve zobrazené složce.\n• Učení: u lidí klub, funkce, strana, hledání a celý seznam.\n• Trenérům a hráčům bez čísla jde přiřadit skupina (i hromadně); v Databázi tlačítko Hotovo.",
-   "en": "• New: Roster from match sheet – Photo Mechanic codes from a photo or PDF of the match sheet.\n• Review: photos of the suggested person, jersey numbers after names, scrolling face list.\n• Approved photos also save faces recognised by jersey number.\n• Captions always start a sentence with a capital letter.\n• Favourite captions ☆.",
-   "sk": "• Nové: Súpiska zo zápisu – kódy pre Photo Mechanic z fotky alebo PDF.\n• Kontrola: fotky navrhnutej osoby, čísla za menami.\n• Obľúbené popisy ☆.",
-   "hu": "• Új: Keret jegyzőkönyvből – Photo Mechanic kódok fotóból vagy PDF-ből.\n• Ellenőrzés: a javasolt személy fotói, mezszámok.\n• Kedvenc feliratok ☆."
+   "cs": "• Kontrola: tlačítko „Fotka je v pořádku“ je vždy nahoře vpravo na stejném místě, ať je na fotce kolik chce lidí.\n• U hráčů je za jménem kód z Photo Mechanicu – na fotce, v seznamu tváří, v nabídce i ve výsledcích (Dominik Hrachovina (V49)).\n• Databáze: tlačítko „✕ Zrušit filtry“ vrátí hledání a všechny filtry na začátek.",
+   "en": "• Review: the “Photo is OK” button always stays at the top right.\n• Players show their Photo Mechanic code after the name (V49).\n• Database: “✕ Clear filters”.",
+   "sk": "• Kontrola: tlačidlo „Fotka je v poriadku“ je vždy hore vpravo.\n• Za menom hráča je kód z Photo Mechanicu.\n• Databáza: „✕ Zrušiť filtre“.",
+   "hu": "• Ellenőrzés: a „Fotó rendben” gomb mindig jobb felül van.\n• A játékos neve után a Photo Mechanic kód.\n• Adatbázis: „✕ Szűrők törlése”."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.8",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Kontrola: tlačítko „Fotka je v pořádku“ je vždy nahoře vpravo na stejném místě, ať je na fotce kolik chce lidí.\n• U hráčů je za jménem kód z Photo Mechanicu – na fotce, v seznamu tváří, v nabídce i ve výsledcích (Dominik Hrachovina (V49)).\n• Databáze: tlačítko „✕ Zrušit filtry“ vrátí hledání a všechny filtry na začátek.",
+    "en": "• Review: the “Photo is OK” button always stays at the top right.\n• Players show their Photo Mechanic code after the name (V49).\n• Database: “✕ Clear filters”.",
+    "sk": "• Kontrola: tlačidlo „Fotka je v poriadku“ je vždy hore vpravo.\n• Za menom hráča je kód z Photo Mechanicu.\n• Databáza: „✕ Zrušiť filtre“.",
+    "hu": "• Ellenőrzés: a „Fotó rendben” gomb mindig jobb felül van.\n• A játékos neve után a Photo Mechanic kód.\n• Adatbázis: „✕ Szűrők törlése”."
+   }
+  },
   {
    "verze": "1.8.7",
    "datum": "2026-12-20",
@@ -287,5 +297,5 @@
    }
   }
  ],
- "podpis": "zDHjc4ctnU0LKigdgnVsTZSh+RE8S2C1Bgh9k3ngkAJR+In6doZ4SwtoS17GKMBUHsbI5Zdn3P2eAPUCXpYjCw=="
+ "podpis": "2xYj+mK8iSP+MBA+w9e3X1nVLFmnpu3CQhBp3Wa9CaOBPiqXCy7Hpt3bh/BiQSBx1JLSk+02C4EQVG3gAmg1AQ=="
 }
