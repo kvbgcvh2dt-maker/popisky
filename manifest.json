@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.12",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.12.zip",
-  "sha256": "a7fee7665190b1869f0b5c07c4cd3bf8941e95b0631ddd4070f3477dda90679e",
-  "velikost": 499787,
+  "verze": "1.8.13",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.13.zip",
+  "sha256": "e5687441643d8e3580fcdf50d5b14486bc801c8f93207947b6b7ffd65cc8854a",
+  "velikost": 500545,
   "poznamky": {
-   "cs": "• Popsat fotky: po „Načíst a rozpoznat“ tlačítko „✕ Zrušit – nic nezapisovat“ – zahodí načtené výsledky, do fotek se nic nezapíše.\n• Potvrzovací okna mají správný text tlačítka (ne vždy „Smazat“).",
-   "en": "• Caption photos: after “Load and recognise”, “✕ Cancel – write nothing” discards the results.",
-   "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
-   "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
+   "cs": "• Synchronizace je vidět: v levém panelu se při běhu točí ⟳ „Synchronizuji…“ s modrým pruhem, po dokončení krátce zeleně „✓ Synchronizováno právě teď“.",
+   "en": "• Sync is visible: a spinning ⟳ “Syncing…” in the sidebar, then a green “✓ Synced just now”.",
+   "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
+   "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.13",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Synchronizace je vidět: v levém panelu se při běhu točí ⟳ „Synchronizuji…“ s modrým pruhem, po dokončení krátce zeleně „✓ Synchronizováno právě teď“.",
+    "en": "• Sync is visible: a spinning ⟳ “Syncing…” in the sidebar, then a green “✓ Synced just now”.",
+    "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
+    "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
+   }
+  },
   {
    "verze": "1.8.12",
    "datum": "2026-12-20",
@@ -337,5 +347,5 @@
    }
   }
  ],
- "podpis": "iU4/c5B8zIPgmYWJ9jE0KsIznAzAgncpq2sHtGpZdDAi+iUtEsCy1oZMBAdetGiqBc+Gfa2X1n5ja6Yw61NHDg=="
+ "podpis": "GXtKdWjEPjcbRC7MdlfiHLpWcsCqUbKOlXM+il5dvyq3SA/vhMz0Kxk9fC3ir2S8v1MYoUqR2VMKoZSZUbPnBw=="
 }

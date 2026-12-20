@@ -180,6 +180,12 @@ details summary{cursor:default;color:var(--text2);font-weight:600;font-size:12px
 #soSeznam td,#stUziv td,#dbOsoby td{overflow-wrap:anywhere}
 @keyframes toc{to{transform:rotate(360deg)}}
 .tocka{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite;vertical-align:-1px;margin-right:5px}
+.syncmini{transition:background .3s,color .3s}
+.syncmini.bezi{color:var(--accent);font-weight:600;background:linear-gradient(90deg,transparent,rgba(10,132,255,.18),transparent);background-size:200% 100%;animation:syncpruh 1.4s linear infinite}
+.syncmini.hotovo{color:#30d158;font-weight:600}
+.syncmini .ikona{display:inline-block;margin-right:5px}
+.syncmini.bezi .ikona{animation:toc 1s linear infinite}
+@keyframes syncpruh{from{background-position:200% 0}to{background-position:-200% 0}}
 .dbsync{cursor:default}.dbsync:hover{color:var(--accent)}.dbsync.bezi{color:var(--accent);font-weight:600}.dbsync.chyba{color:#ff9f0a}
 th.raz{cursor:default;user-select:none;white-space:nowrap}th.raz:hover{color:var(--accent)}
 .stat.teď b{font-size:24px}.stat small{color:var(--text3);font-size:11px}
@@ -1402,6 +1408,7 @@ sync_klic_ulozen:["🔒 Klíč je uložený v tomto počítači. Nové vlož jen
 sync_klic_chybi:["Klíč ti pošle správce sdílené databáze.", "The shared database administrator will send you the token.", "Kľúč ti pošle správca zdieľanej databázy.", "A tokent a közös adatbázis kezelője küldi el."],
 sync_auto:["Synchronizovat automaticky – při spuštění, každých 15 minut, do minuty po tvé změně a při zavření","Sync automatically – at start, every 15 minutes, within a minute of your change and on close","Synchronizovať automaticky – pri spustení, každých 15 minút, do minúty po tvojej zmene a pri zatvorení","Automatikus szinkronizálás – indításkor, 15 percenként, a változás után egy percen belül és bezáráskor"],
 sync_mini_tt:["Klikni a synchronizuj sdílenou databázi hned","Click to sync the shared database now","Klikni a synchronizuj hneď","Kattints az azonnali szinkronizáláshoz"],
+sync_prave:["Synchronizováno právě teď","Synced just now","Synchronizované práve teraz","Épp most szinkronizálva"],
 sync_kratce:["Synchronizováno {d}","Synced {d}","Synchronizované {d}","Szinkronizálva {d}"],
 sync_bezi_kratce:["Synchronizuji…","Syncing…","Synchronizujem…","Szinkronizálás…"],
 sync_chyba_kratce:["Synchronizace selhala – klikni","Sync failed – click","Synchronizácia zlyhala – klikni","Sikertelen – kattints"],
@@ -2111,12 +2118,18 @@ function kresliSync(r){ if(!r)return; if(document.activeElement!==$("#syncRepo")
   $("#syncStav").innerHTML=st; $("#syncLog").innerHTML=(r.log||[]).map(esc).join("<br>"); kresliNesdilet(r.nesdilet);
   clearTimeout(SYNC_T); if(r.bezi)SYNC_T=setTimeout(async()=>{const n=await api("/api/sdileni").catch(()=>null);kresliSync(n);if(n&&!n.bezi)nactiDb()},1500);}
 let SYNC=null;
-async function syncMini(){let r; try{r=await api("/api/sdileni")}catch(e){return} SYNC=r; kresliSyncDb();
+async function syncMini(){let r; try{r=await api("/api/sdileni_stav")}catch(e){clearTimeout(syncMini._t); syncMini._t=setTimeout(syncMini,5000);return} SYNC=r; kresliSyncDb();
   const el=$("#syncMini"); el.style.display=r.nastaveno?"":"none"; if(!r.nastaveno)return;
-  el.innerHTML=r.bezi?`<span class="tocka"></span>${t("sync_bezi_kratce")}`:r.chyba?`⚠️ ${t("sync_chyba_kratce")}`:
-    `☁️ ${r.posledni?t("sync_kratce",{d:casTxt(r.posledni)}):t("sync_ted")}`;
-  if(r.bezi){clearTimeout(syncMini._t); syncMini._t=setTimeout(syncMini,1500)}
-  else if(syncMini._bezelo){syncMini._bezelo=false; if(r.vysledek){toast(t("sync_hotovo",{o:r.vysledek.nove_osoby,f:r.vysledek.nove_fotky}));
+  // právě doběhla (i když jsme samotný běh mezi dotazy nestihli) -> krátce zeleně „✓“
+  const cerstve=!r.bezi&&r.posledni&&syncMini._posl&&r.posledni!==syncMini._posl&&!r.chyba;
+  if(r.posledni)syncMini._posl=r.posledni;
+  if(cerstve){syncMini._flash=Date.now()+4000}
+  const flash=!r.bezi&&syncMini._flash&&Date.now()<syncMini._flash;
+  el.className="mini syncmini"+(r.bezi?" bezi":flash?" hotovo":"");
+  el.innerHTML=r.bezi?`<span class="ikona">⟳</span>${t("sync_bezi_kratce")}`:r.chyba?`⚠️ ${t("sync_chyba_kratce")}`:
+    flash?`✓ ${t("sync_prave")}`:`☁️ ${r.posledni?t("sync_kratce",{d:casTxt(r.posledni)}):t("sync_ted")}`;
+  clearTimeout(syncMini._t); syncMini._t=setTimeout(syncMini,r.bezi?1000:(flash?1500:5000));
+  if(!r.bezi&&syncMini._bezelo){syncMini._bezelo=false; if(r.vysledek){toast(t("sync_hotovo",{o:r.vysledek.nove_osoby,f:r.vysledek.nove_fotky}));
     if((r.vysledek.nove_osoby||r.vysledek.nove_fotky)&&DB)nactiDb()}}       // nová data od kolegů → hned v seznamu
   if(r.bezi)syncMini._bezelo=true;}
 function kresliSyncDb(){const el=$("#dbSync"); if(!el)return; const r=SYNC;
@@ -2125,7 +2138,7 @@ function kresliSyncDb(){const el=$("#dbSync"); if(!el)return; const r=SYNC;
   el.innerHTML=" · "+(r.bezi?`<span class="tocka"></span>${t("db_sync_bezi")}`:r.chyba?`⚠️ ${t("db_sync_chyba")}`:
     r.posledni?`☁️ ${t("db_sync_kdy",{d:casTxt(r.posledni)})}`:`☁️ ${t("db_sync_nikdy")}`)}
 async function syncTed(){try{await api("/api/sync_ted",{}); syncMini._bezelo=true; syncMini()}catch(e){toast(e.message)}}
-setInterval(syncMini,30000); setTimeout(syncMini,1500);
+setTimeout(syncMini,1500);          // dál se plánuje samo: 5 s, za běhu každou sekundu
 async function zalohovat(){toast(t("working")); try{const r=await api("/api/zaloha",{}); toast(t("zalohovano",{f:r.soubor,m:(r.velikost/1e6).toFixed(1)}))}catch(e){toast(e.message)}}
 async function obnovitZalohu(inp){const f=inp.files[0]; inp.value=""; if(!f)return;
   const ok=await dialog(`<h2>${esc(t("q_obnovit_zalohu"))}</h2><p class="hint">${t("obnovit_zalohu_hint")}</p><p><b>${esc(f.name)}</b></p>`,["|",{t:t("zrusit"),v:false},{t:t("btn_obnovit_zalohu_ano"),cls:"red",v:true}]);

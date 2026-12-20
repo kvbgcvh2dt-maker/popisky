@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.12)
+# Popisky – předávací protokol (stav 14. 12. 2026, verze 1.8.13)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 1.8.12 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 1.8.13 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -95,6 +95,8 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 1.8.11: odhad postavy pod tváří oříznutý na snímek (velký detail tváře přerůstal ostatní -> hlavni=False); `_velke_tvare_hlavni` (pojmenovaná tvář ≥ 60 % největší = hlavní) při zpracování i v `kontrola.nacti`; rychlé přidání nového člověka v dialogu (Enter, `K_SK`).
 
 - 1.8.12: `/api/zrusit_nacteni` (smaže záznamy `nanecisto` z posledního běhu, vyprázdní ULOHA), UI `zrusitNacteni()`; `potvrd(text, extra, ano, cls)`.
+
+- 1.8.13: `/api/sdileni_stav` (lehký stav pro boční panel), `syncMini()` se plánuje sám (5 s, za běhu 1 s), třídy `.syncmini.bezi/.hotovo`; test syntaxe JS přes `node --check` (test_46).
 
 ## Správa z mobilu – jak to funguje
 

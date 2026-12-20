@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.13",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Synchronizace je vidět: v levém panelu se při běhu točí ⟳ „Synchronizuji…“ s modrým pruhem, po dokončení krátce zeleně „✓ Synchronizováno právě teď“.",
+   "en": "• Sync is visible: a spinning ⟳ “Syncing…” in the sidebar, then a green “✓ Synced just now”.",
+   "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
+   "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
+  }
+ },
+ {
   "verze": "1.8.12",
   "datum": "2026-12-20",
   "poznamky": {

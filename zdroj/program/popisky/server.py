@@ -890,6 +890,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(muj_popisek())
             elif u.path == "/api/sdileni":
                 self._json(_sdileni_info())
+            elif u.path == "/api/sdileni_stav":          # lehký dotaz pro ukazatel v bočním panelu (každých pár sekund)
+                from . import synchronizace as S
+                st = S.nacti_stav()
+                self._json({"nastaveno": S.nastaveno(), "posledni": st.get("posledni"), "bezi": SYNC.bezi,
+                            "chyba": SYNC.chyba or st.get("chyba", ""), "vysledek": SYNC.vysledek})
             elif u.path == "/api/zije":
                 global POSLEDNI_ZNAMKA
                 POSLEDNI_ZNAMKA = time.time()
