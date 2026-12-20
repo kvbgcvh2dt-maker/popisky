@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.0.zip",
-  "sha256": "f8fdff7d8c2c09e3f4153692f5f2d90132b56a11b7eae54028cc5cd914f61754",
-  "velikost": 552840,
+  "verze": "2.0.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.1.zip",
+  "sha256": "ba6b73333daafdbb4a91518801f80410d28f5f194dcb6db00ca419619b720c20",
+  "velikost": 555361,
   "poznamky": {
-   "cs": "Verze 2.0 – připravená pro všechny kolegy.\n• Nahlásit problém: v Nastavení (a odkazem vlevo dole) napíšeš, co se stalo, a jedním klikem pošleš správci popis i diagnostiku přes soukromou sdílenou databázi. Správci je vidí v Editaci databáze → Hlášení problémů (Stáhnout / Vyřízeno).\n• Editace databáze: filtr skupin u osob ve sdílené databázi ukazuje všechny skupiny a sporty (i s počty) v jazyce programu.\n• Vzhled: sjednocená pole (číslo, heslo), dvousloupcová pole ve sdílení, zarovnání a mezery; po přepnutí jazyka se přeloží i texty skládané programem. V programu už nejsou emoji.\n• Kontrola: tlačítko Další ukazuje „Další fotka“, když procházíš všechny nebo OK fotky.\n• Návody a průvodce doplněné o hlášení problémů.",
-   "en": "Version 2.0 – ready for all colleagues.\n• Report a problem: in Settings (and via the link at the bottom left) describe what happened and send the description and diagnostics to the administrator in one click via the private shared database. Administrators see them in Database editing → Problem reports.\n• Database editing: the group filter of shared people shows all groups and sports in the app language.\n• Design: consistent fields, alignment and spacing; texts built by the app are translated after switching language. No more emoji in the app.\n• Manuals and guide updated.",
-   "sk": "Verzia 2.0 – pripravená pre všetkých kolegov.\n• Nahlásiť problém: jedným klikom pošleš správcovi popis aj diagnostiku.\n• Filter skupín v Editácii databázy ukazuje všetky skupiny a športy.\n• Zjednotený vzhľad, bez emoji.",
-   "hu": "2.0-s verzió – minden kollégának.\n• Hiba bejelentése: egy kattintással elküldöd a leírást és a diagnosztikát a kezelőnek.\n• Az Adatbázis szerkesztése minden csoportot és sportágat mutat.\n• Egységes megjelenés, emoji nélkül."
+   "cs": "• Sdílení pro 10–20 kolegů najednou: souběžný zápis dvou lidí už nic neztratí (program zápis ověří a zopakuje, chybějící data, přestupy a opravy sám pošle znovu). Změny z práce se nahrávají nejvýš jednou za 5 minut a bez stahování dat kolegů, ta se stahují podle plánu a jen když se změnila. Méně požadavků na GitHub; při jeho omezení program chvíli počká.",
+   "en": "• Sharing for 10–20 colleagues at once: two people writing at the same time no longer lose anything (the write is verified and repeated, missing data, transfers and fixes are re-sent). Changes are uploaded at most every 5 minutes; colleagues' data are downloaded on schedule and only when changed. Fewer GitHub requests; the app waits when GitHub limits them.",
+   "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
+   "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.1",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Sdílení pro 10–20 kolegů najednou: souběžný zápis dvou lidí už nic neztratí (program zápis ověří a zopakuje, chybějící data, přestupy a opravy sám pošle znovu). Změny z práce se nahrávají nejvýš jednou za 5 minut a bez stahování dat kolegů, ta se stahují podle plánu a jen když se změnila. Méně požadavků na GitHub; při jeho omezení program chvíli počká.",
+    "en": "• Sharing for 10–20 colleagues at once: two people writing at the same time no longer lose anything (the write is verified and repeated, missing data, transfers and fixes are re-sent). Changes are uploaded at most every 5 minutes; colleagues' data are downloaded on schedule and only when changed. Fewer GitHub requests; the app waits when GitHub limits them.",
+    "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
+    "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
+   }
+  },
   {
    "verze": "2.0.0",
    "datum": "2026-12-20",
@@ -397,5 +407,5 @@
    }
   }
  ],
- "podpis": "v53HrB+MgwrKkcXBuumRDCE4XSJvGElU/cVyRP7wGwDv3eiPJMXDgBLNpv1n3wFlEITiiMekaPVBoSLlaVmtAw=="
+ "podpis": "D8WfTfgT1JRm2ggbmcMnWR9VsbNIZjBdTMQ8G8IYTxkzUKsxfK9cW3BrNhtwV22Un89P93GYXn/VFI6W30joBw=="
 }

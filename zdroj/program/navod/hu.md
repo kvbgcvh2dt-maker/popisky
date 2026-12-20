@@ -286,7 +286,9 @@ Egy meccs két csapatának **különböző kódbetűje** kell legyen (különben
 2. **Nevem a megosztásban** – minden kollégának más.
 3. **Hozzáférési token** (`github_pat_…`) – a kezelőtől kapod. Mentés, majd *Kapcsolat ellenőrzése*.
 
-A program ezután magától szinkronizál: **indításkor**, **15 percenként** letölti a kollégák újdonságait, **a változásod után egy percen belül** feltölti, és **bezáráskor** feltölti az utolsó változásokat. Ha az alkalmazás nem fut, nincs szinkronizálás – a következő indításkor pótolja. Szinkronizálás közben bal lent forog a **⟳**; rákattintva azonnal szinkronizálhatsz.
+A program ezután magától szinkronizál: **indításkor**, **15 percenként** letölti a kollégák újdonságait, a változásaidat **röviddel a munka után feltölti** (legfeljebb 5 percenként), és **bezáráskor** feltölti az utolsó változásokat. Ha az alkalmazás nem fut, nincs szinkronizálás – a következő indításkor pótolja. Szinkronizálás közben bal lent forog a **⟳**; rákattintva azonnal szinkronizálhatsz.
+
+**Az egész csapatnak:** a megosztás 10–20 kollégára is készült. Mindenki csak a saját részébe ír; az egyidejű írást a program felismeri és megismétli. Ha a GitHub átmenetileg korlátozza a kéréseket, a program vár egy kicsit.
 
 Semmi sem íródik felül, az adatbázisok kiegészítik egymást. A mindenkire érvényes átnevezést, összevonást és törlést a **kezelők** végzik (11. fejezet); mások javaslatot küldenek.
 

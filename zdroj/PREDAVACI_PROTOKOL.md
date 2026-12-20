@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.0)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.1)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -104,6 +104,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 1.8.16 přestupy: `prestupy.py` – přestup smí kdokoli, záznam `prestupy/<čas>-<id>.json` v repu (nepodepsaný), stav `prestupy` + `prestupy_videne` v sdileni.json. `sprava.uloz_osobu` při změně klubu smaže hráče z kódů jiných klubů (kód PM se přepočte ze zkratky nového klubu) a volá `PR.zaznamenej`. Synchronizace: `_sprava_faze` stáhne nové záznamy (`PR.prijmi`) a `PR.proved_vse()`; znovu po sloučení dat kolegů (platí nejnovější přestup u hráče; idempotentní `presun()`; obsazené číslo → bez čísla; chybějící klub se založí i se sportem). Správa: karta `#kartaPrestupy` v Editaci, akce `prestupy_videno`, `vratit_prestup` (opačný přestup), nové přestupy v `_k_vyrizeni`. Test: test_49_prestupy.py.
 - 1.8.17: Kontrola – segment `#kFiltr` (kon/ok/pub/vse, `KFILTR`, `kVeFiltru`), seznam se načítá celý (jen=0) a filtruje v UI; `kDalsi` jde v pořadí aktuálního filtru. Publikum: nastavení `PUBLIKUM_OD` (výchozí 20, 0 = vypnuto; `/api/nastaveni`, `#publikumOd`, `/api/stav.publikum_od`); `Popisovac.analyzuj` při ≥ PUBLIKUM_OD tvářích volá `_publikum()` (jen `PUBLIKUM_HLAVNICH`=4 největší ověřené tváře ≥4 % šířky, jen „jista“, žádné dresy/postavy/neznámí) a nastaví `posledni_publikum`; záznam i výsledek mají `publikum`; štítek `.b.pub`. Test: test_50_publikum.py.
 - 2.0.0: `hlaseni.py` – hlášení problému: diagnostika (+POPIS_PROBLEMU.txt, max 40 MB, jinak bez fotek) do repa `hlaseni/<čas>-<id>.zip|.json`; `_sprava_faze` načte meta (`HL.prijmi`), stav `hlaseni`; `/api/hlaseni`; správa `hlaseni_stahnout` (→ Popisky/export/Hlášení) a `hlaseni_vyrizeno` (smaže z repa); počet v `_k_vyrizeni`. UI: karta Nahlásit problém v Nastavení (`#hlPopis`, `odeslatHlaseni`), odkaz pod copyrightem (`nahlasitProblem`), karta `#kartaHlaseni` v Editaci. Bez emoji v celém programu (UI, i18n, hlášení, návody, mobilní stránka) – nepoužívat. `.g2` je globální mřížka; styl i pro input number/password; přepnutí jazyka znovu vykreslí sync, stav a aktuální stránku; filtr `#soSkupina` = všechny skupiny (sdílené + místní) s počty; `datalist(id, hodnoty, popis)` s přeloženým label; `kDalsiPopisky`. Test: test_51_hlaseni.py; pomůcka testy/snimky_stranek.py (snímky stránek, není test).
+- 2.0.1 (škálování 10–20 kolegů): `zapis_do_repa` po PATCH ověří strom (moje bloby jsou, smazané nejsou), jinak opakuje; vrací {cesta: sha}. `_nahraj` vrací sha mého info.json → `moje_info_sha` (v `_MOJE_KLICE`); když se v repu liší/chybí, nahraje se znovu. `_sprava_faze` znovu zařadí do fronty přestupy a opravy, které v repu chybí. `_maly_blob` – cache malých souborů podle sha (info.json, návrhy, statistiky) → synchronizace bez změn ≈ 6–10 požadavků bez ohledu na počet kolegů. Po změně `jen_nahrat` (bez stahování kolegů, neposouvá `posledni_pokus`), nejvýš jednou za `SDILENI_NAHRAT_MINUT` (5) – `lze_nahrat_zmenu`. Náhodný posun plánu `_POSUN` 0–90 s. Limit GitHubu → `_pauza(20)`, `v_pauze()`. Test: test_52_mnoho_kolegu.py.
 
 ## Správa z mobilu – jak to funguje
 

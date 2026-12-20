@@ -15,6 +15,7 @@ Do veřejného repozitáře program nic nenahraje.
 import base64
 import hashlib
 import json
+import random
 import unicodedata
 import os
 import re
@@ -153,7 +154,7 @@ def nacti_stav():
 
 
 STAV_ZAMEK = threading.RLock()
-_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba", "info_format")
+_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba", "info_format", "moje_info_sha", "posledni_nahrani")
 
 
 def _uloz_sync_cast(stav):
@@ -281,6 +282,20 @@ def _blob(repo, sha):
     return _pozadavek("GET", f"{_repo_cesta(repo)}/git/blobs/{sha}", raw=True)
 
 
+_MALE_BLOBY = {}          # sha → obsah malých souborů (info.json, návrhy…): stejný sha = stejný obsah, nestahuje se znovu
+
+
+def _maly_blob(repo, sha, limit=1024 * 1024):
+    if sha in _MALE_BLOBY:
+        return _MALE_BLOBY[sha]
+    raw = _blob(repo, sha)
+    if len(raw) <= limit:
+        if len(_MALE_BLOBY) > 3000:
+            _MALE_BLOBY.clear()
+        _MALE_BLOBY[sha] = raw
+    return raw
+
+
 def clenove(repo=None):
     """Seznam kolegů ve sdíleném repozitáři: {jméno: info.json}."""
     p = over_pristup(repo)
@@ -331,12 +346,16 @@ def _otisk_zdroju(cizi):
 
 
 # ------------------------------------------------------------------ hlavní běh
-def synchronizovat(hlaseni=print, vynutit=False):
+def synchronizovat(hlaseni=print, vynutit=False, jen_nahrat=False):
     """Stáhne a sloučí změny kolegů, pak nahraje svoje. Vrací souhrn."""
     if not ZAMEK.acquire(blocking=False):
         raise ChybaSynchronizace(_("Synchronizace už běží."))
     try:
-        return _synchronizovat(hlaseni, vynutit)
+        return _synchronizovat(hlaseni, vynutit, jen_nahrat)
+    except ChybaSynchronizace as e:
+        if "omezil počet" in str(e) or "limit" in str(e).lower():
+            _pauza(20)                                 # GitHub omezil počet požadavků – chvíli počkat
+        raise
     finally:
         ZAMEK.release()
 
@@ -351,7 +370,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     soubory = _strom(repo, strom_sha)
 
     def maly_json(e):
-        raw = _blob(repo, e["sha"])
+        raw = _maly_blob(repo, e["sha"])
         if len(raw) > MAX_MALY:
             raise ValueError
         d = json.loads(raw)
@@ -445,6 +464,23 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         HL.prijmi(soubory, maly_json)
     except Exception:
         pass
+    # samooprava: opravy a přestupy, které v repozitáři chybí (souběžný zápis kolegy je mohl přepsat),
+    # pošle znovu kdokoli, kdo je zná – nic se tak neztratí
+    with STAV_ZAMEK:
+        s = nacti_stav()
+        fr = s.setdefault("k_odeslani", {})
+        doplneno = 0
+        for d in list(s.get("prestupy", {}).values()):
+            c = PR.cesta(d)
+            if PR.platny(d) and c not in soubory and c not in fr:
+                fr[c] = json.dumps(d, ensure_ascii=False); doplneno += 1
+        for o in list(s.get("opravy", {}).values()):
+            if isinstance(o, dict) and o.get("kdy") and o.get("id"):
+                c = O.cesta_opravy(o)
+                if c not in soubory and c not in fr:
+                    fr[c] = json.dumps(o, ensure_ascii=False); doplneno += 1
+        if doplneno:
+            _uloz_stav(s)
     with STAV_ZAMEK:
         s = nacti_stav()
         s["navrhy"] = navrhy
@@ -470,7 +506,21 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         hlaseni(_("Odesláno oprav a návrhů: {n}", n=len(obsah)))
 
 
-def _synchronizovat(hlaseni, vynutit):
+def _pauza(minut):
+    with STAV_ZAMEK:
+        s = nacti_stav()
+        s["pauza_do"] = time.time() + minut * 60
+        _uloz_stav(s)
+
+
+def v_pauze():
+    try:
+        return time.time() < float(nacti_stav().get("pauza_do", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+
+
+def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     from .sdileni import ChybaSdileni, export_databaze, sloucit
     nas = nastaveni()
     if not nas["repo"]:
@@ -482,7 +532,7 @@ def _synchronizovat(hlaseni, vynutit):
     with STAV_ZAMEK:
         stav = nacti_stav()
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni"):
+            for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "moje_info_sha"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
@@ -498,7 +548,8 @@ def _synchronizovat(hlaseni, vynutit):
     otisk_pred = _otisk_zdroju(cizi)
     _c, strom_sha = _hlava(repo, vetev)
     soubory = _strom(repo, strom_sha)
-    for cesta, e in sorted(soubory.items()):
+    # po změně z práce se jen nahrává; data kolegů se stahují podle plánu (každých 15 minut)
+    for cesta, e in ([] if jen_nahrat else sorted(soubory.items())):
         cc = cesta.split("/")
         if len(cc) != 3 or cc[0] != SLOZKA or cc[2] != "info.json" or cc[1] == nas["jmeno"]:
             continue
@@ -506,7 +557,7 @@ def _synchronizovat(hlaseni, vynutit):
         if cisty_clen(clen) != clen:
             continue
         try:
-            raw = _blob(repo, e["sha"])
+            raw = _maly_blob(repo, e["sha"])
             if len(raw) > MAX_INFO:
                 raise ValueError
             info = json.loads(raw)
@@ -573,7 +624,11 @@ def _synchronizovat(hlaseni, vynutit):
     otisk = _otisk_zdroju(cizi)
     moje = f"{SLOZKA}/{nas['jmeno']}/"
     moje_v_repu = {k: v for k, v in soubory.items() if k.startswith(moje)}
-    if not vynutit and stav.get("nahrany_otisk") == otisk and f"{moje}info.json" in moje_v_repu \
+    moje_info = moje_v_repu.get(f"{moje}info.json")
+    prepsano = bool(moje_info and stav.get("moje_info_sha") and moje_info.get("sha") != stav.get("moje_info_sha"))
+    if prepsano:
+        hlaseni(_("Moje data ve sdílené databázi chybí nebo jsou starší – nahraji je znovu."))
+    if not vynutit and not prepsano and stav.get("nahrany_otisk") == otisk and moje_info \
             and stav.get("info_format") == INFO_FORMAT:
         hlaseni(_("Moje databáze se od posledního nahrání nezměnila."))
     else:
@@ -589,7 +644,8 @@ def _synchronizovat(hlaseni, vynutit):
             if len(casti) > MAX_CASTI:
                 raise ChybaSynchronizace(_("Databáze je na sdílení příliš velká."))
             hlaseni(_("Nahrávám svou databázi ({m} MB)…", m=round(len(data) / 1e6, 1)))
-            _nahraj(repo, vetev, nas["jmeno"], casti, otisk, pocty)
+            stav["moje_info_sha"] = _nahraj(repo, vetev, nas["jmeno"], casti, otisk, pocty)
+            stav["posledni_nahrani"] = time.time()
             stav["nahrany_otisk"] = otisk
             stav["info_format"] = INFO_FORMAT
             souhrn["nahrano"] = True
@@ -642,7 +698,7 @@ def prehled_repa(obnovit=False, jen_mezipamet=False):
     def nacti(polozka):
         cesta, e = polozka
         try:
-            raw = _blob(p["repo"], e["sha"])
+            raw = _maly_blob(p["repo"], e["sha"])
             if len(raw) > MAX_INFO:
                 return cesta, None
             d = json.loads(raw)
@@ -752,7 +808,13 @@ def zapis_do_repa(repo, vetev, soubory, zprava, smazat_s_predponou=None):
             time.sleep(2 + pokus * 3)
             continue
         _pozadavek("PATCH", f"{rp}/git/refs/heads/{vetev}", {"sha": commit["sha"], "force": True})
-        return
+        # Kontrola po zápisu: když ve stejné chvíli zapsal i kolega, jeden zápis mohl přepsat druhý.
+        # Ověří se, že moje soubory v repozitáři opravdu jsou (a smazané nejsou) – jinak se zapíše znovu.
+        _h, novy_strom = _hlava(repo, vetev)
+        ted = _strom(repo, novy_strom)
+        if all(k in ted and ted[k].get("sha") == v for k, v in bloby.items()) and not any(k in ted for k in smazat):
+            return bloby
+        time.sleep(1 + pokus * 2 + random.random() * 2)
     raise ChybaSynchronizace(_("Do repozitáře zrovna nahrává někdo jiný. Zkusím to později."))
 
 
@@ -768,7 +830,8 @@ def _nahraj(repo, vetev, jmeno, casti, otisk, pocty):
         soubory[moje + nazev] = kus
         info["casti"].append({"nazev": nazev, "sha256": hashlib.sha256(kus).hexdigest(), "velikost": len(kus)})
     soubory[moje + "info.json"] = json.dumps(info, ensure_ascii=False, indent=1).encode("utf-8")
-    zapis_do_repa(repo, vetev, soubory, f"Popisky: databáze – {jmeno}", smazat_s_predponou=moje)
+    bloby = zapis_do_repa(repo, vetev, soubory, f"Popisky: databáze – {jmeno}", smazat_s_predponou=moje) or {}
+    return bloby.get(moje + "info.json", "")
 
 
 def _verze():
@@ -786,10 +849,26 @@ def nastaveno():
 
 def je_cas():
     """Stáhnout změny kolegů: každých SDILENI_MINUT minut (výchozí 15)."""
-    if not nastaveno():
+    if not nastaveno() or v_pauze():
         return False
     minut = max(5.0, float(N.nacti_nastaveni().get("SDILENI_MINUT", 15) or 15))
-    return time.time() - float(nacti_stav().get("posledni_pokus", 0)) >= minut * 60
+    # malý náhodný posun, aby se 10–20 kolegů, kteří zapnuli aplikaci ve stejnou chvíli, nesynchronizovalo naráz
+    return time.time() - float(nacti_stav().get("posledni_pokus", 0)) >= minut * 60 + _POSUN
+
+
+_POSUN = random.uniform(0, 90)
+
+
+def lze_nahrat_zmenu():
+    """Změny z práce v Kontrole se nahrávají nejvýš jednou za SDILENI_NAHRAT_MINUT (výchozí 5) –
+    při 10–20 kolezích by nahrávání po každé minutě zbytečně zatěžovalo GitHub i ostatní."""
+    if v_pauze():
+        return False
+    try:
+        minut = max(1.0, float(N.nacti_nastaveni().get("SDILENI_NAHRAT_MINUT", 5) or 5))
+    except (TypeError, ValueError):
+        minut = 5.0
+    return time.time() - float(nacti_stav().get("posledni_nahrani", 0) or 0) >= minut * 60
 
 
 def mam_zmeny():
@@ -802,17 +881,18 @@ def mam_zmeny():
     return _otisk_zdroju(set(st.get("cizi", []))) != st.get("nahrany_otisk")
 
 
-def automaticky(hlaseni=lambda *_a: None, vynutit=False):
+def automaticky(hlaseni=lambda *_a: None, vynutit=False, jen_nahrat=False):
     """Volá se na pozadí; chyby jen zapíše do stavu."""
     if not vynutit and not je_cas():
         return None
     if not nastaveno():
         return None
     s = nacti_stav()
-    s["posledni_pokus"] = time.time()
+    # jen nahrání neodkládá plánované stažení od kolegů; další pokus o nahrání nejdřív za pár minut (i po chybě)
+    s["posledni_nahrani" if jen_nahrat else "posledni_pokus"] = time.time()
     _uloz_stav(s)
     try:
-        return synchronizovat(hlaseni)
+        return synchronizovat(hlaseni, jen_nahrat=jen_nahrat)
     except ChybaSynchronizace as e:
         s = nacti_stav()
         s["chyba"] = str(e)

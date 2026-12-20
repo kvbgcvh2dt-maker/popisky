@@ -286,7 +286,9 @@ Dva tímy v jednom zápase musia mať **rôzne písmená** kódu (inak by sa v P
 2. **Moje meno v zdieľaní** – každý kolega iné.
 3. **Prístupový kľúč** (`github_pat_…`) ti pošle správca. Ulož a *Overiť spojenie*.
 
-Program sa potom synchronizuje sám: **pri spustení**, **každých 15 minút** stiahne novinky kolegov, **do minúty po tvojej zmene** ju nahrá a **pri zatvorení** nahrá posledné zmeny. Keď aplikácia nebeží, nesynchronizuje sa – pri ďalšom spustení sa dorovná. Počas synchronizácie sa vľavo dole točí **⟳**; kliknutím ju spustíš hneď.
+Program sa potom synchronizuje sám: **pri spustení**, **každých 15 minút** stiahne novinky kolegov, tvoje zmeny **nahrá chvíľu po dokončení práce** (najviac raz za 5 minút) a **pri zatvorení** nahrá posledné zmeny. Keď aplikácia nebeží, nesynchronizuje sa – pri ďalšom spustení sa dorovná. Počas synchronizácie sa vľavo dole točí **⟳**; kliknutím ju spustíš hneď.
+
+**Pre celý tím:** zdieľanie je stavané aj pre 10–20 kolegov naraz. Každý zapisuje len do svojej časti; súbežný zápis program spozná a zopakuje. Keď GitHub dočasne obmedzí počet požiadaviek, program chvíľu počká.
 
 Nič sa neprepisuje, databázy sa dopĺňajú. Premenovanie, zlúčenie a mazanie pre všetkých robia **správcovia** (kapitola 11); ostatní posielajú návrhy.
 

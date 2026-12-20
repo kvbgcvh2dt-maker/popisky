@@ -235,11 +235,11 @@ class _Sync:
 SYNC = _Sync()
 
 
-def _sdileni_beh(vynutit=False, auto=False):
+def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
     from . import synchronizace as S
     SYNC.bezi, SYNC.chyba = True, ""
     try:
-        r = S.automaticky(SYNC.hlas, vynutit=vynutit) if auto else S.synchronizovat(SYNC.hlas, vynutit)
+        r = S.automaticky(SYNC.hlas, vynutit=vynutit, jen_nahrat=jen_nahrat) if auto else S.synchronizovat(SYNC.hlas, vynutit)
         if r is not None:
             SYNC.vysledek = r
         if auto:
@@ -269,8 +269,9 @@ def _sdileni_smycka():
         try:
             if not ULOHA.bezi and not SYNC.bezi:
                 zmena = S.mam_zmeny()
-                if prvni or S.je_cas() or (zmena and predchozi_zmena):     # změna trvá ≥ 1 min = dokončená práce
-                    _sdileni_beh(auto=True, vynutit=prvni or (zmena and predchozi_zmena))
+                plan = prvni or S.je_cas()
+                if plan or (zmena and predchozi_zmena and S.lze_nahrat_zmenu()):   # změna ≥ 1 min, nahrání nejvýš po 5 min
+                    _sdileni_beh(auto=True, vynutit=True, jen_nahrat=not plan)
                     prvni = False
                     zmena = False
                 predchozi_zmena = zmena

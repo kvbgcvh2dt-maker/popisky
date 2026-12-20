@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.1",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Sdílení pro 10–20 kolegů najednou: souběžný zápis dvou lidí už nic neztratí (program zápis ověří a zopakuje, chybějící data, přestupy a opravy sám pošle znovu). Změny z práce se nahrávají nejvýš jednou za 5 minut a bez stahování dat kolegů, ta se stahují podle plánu a jen když se změnila. Méně požadavků na GitHub; při jeho omezení program chvíli počká.",
+   "en": "• Sharing for 10–20 colleagues at once: two people writing at the same time no longer lose anything (the write is verified and repeated, missing data, transfers and fixes are re-sent). Changes are uploaded at most every 5 minutes; colleagues' data are downloaded on schedule and only when changed. Fewer GitHub requests; the app waits when GitHub limits them.",
+   "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
+   "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
+  }
+ },
+ {
   "verze": "2.0.0",
   "datum": "2026-12-20",
   "poznamky": {

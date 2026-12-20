@@ -286,7 +286,9 @@ The two teams of one match must have **different code letters** (otherwise the c
 2. **My name in sharing** – different for each colleague.
 3. The **access token** (`github_pat_…`) is sent to you by an administrator. Save it and click *Check connection*.
 
-Then the app syncs by itself: **at start**, **every 15 minutes** it downloads colleagues' news, **within a minute of your change** it uploads it and **on close** it uploads the last changes. When the app isn't running nothing syncs – it catches up at the next start. While it syncs, **⟳** spins at the bottom left; click it to sync now.
+Then the app syncs by itself: **at start**, **every 15 minutes** it downloads colleagues' news, it **uploads your changes shortly after you finish** (at most once every 5 minutes, so GitHub isn't overloaded with 10–20 colleagues) and **on close** it uploads the last changes. When the app isn't running nothing syncs – it catches up at the next start. While it syncs, **⟳** spins at the bottom left; click it to sync now.
+
+**For the whole team:** sharing is built for 10–20 colleagues at once. Everyone writes only into their own part of the shared database; when two write at the same moment, the app notices and repeats the write, and anything that would still get lost is sent again at the next sync. Colleagues' data are downloaded only when they changed. If GitHub temporarily limits requests, the app waits a while and continues by itself.
 
 Nothing is overwritten; databases complement each other. Renames, merges and deletions for everyone are done by **administrators** (chapter 11); others send proposals.
 

@@ -32,6 +32,7 @@ _T = {
     'Hlavního správce odebrat nejde.': ('The main administrator cannot be removed.', 'Hlavného správcu nejde odobrať.', 'A fő kezelő nem távolítható el.'),
     'Tohle není hlavní klíč Popisky.': ('This is not the Popisky main key.', 'Toto nie je hlavný kľúč Popisky.', 'Ez nem a Popisky fő kulcsa.'),
     'Přestup od {k}: {j} {a} → {b}': ('Transfer by {k}: {j} {a} → {b}', 'Prestup od {k}: {j} {a} → {b}', 'Átigazolás ({k}): {j} {a} → {b}'),
+    'Moje data ve sdílené databázi chybí nebo jsou starší – nahraji je znovu.': ('My data in the shared database are missing or older – uploading them again.', 'Moje dáta v zdieľanej databáze chýbajú alebo sú staršie – nahrám ich znova.', 'Az adataim hiányoznak vagy régebbiek a közös adatbázisban – újra feltöltöm.'),
     'Hlášení nenalezeno.': ('Report not found.', 'Hlásenie nenájdené.', 'A bejelentés nem található.'),
     'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),
     'Oprava od {k}: {p}': ('Fix from {k}: {p}', 'Oprava od {k}: {p}', 'Javítás tőle: {k}: {p}'),

@@ -286,7 +286,9 @@ Dva týmy v jednom zápase musí mít **různá písmena** kódu (jinak by se v 
 2. **Moje jméno ve sdílení** – každý kolega jiné.
 3. **Přístupový klíč** (`github_pat_…`) ti pošle správce. Ulož a *Ověřit spojení*.
 
-Program se pak synchronizuje sám: **při spuštění**, **každých 15 minut** stáhne novinky kolegů, **do minuty po tvé změně** ji nahraje a **při zavření** nahraje poslední změny. Když aplikace neběží, nesynchronizuje se – při dalším spuštění se dorovná. Hned to spustíš kliknutím na stav synchronizace vlevo dole.
+Program se pak synchronizuje sám: **při spuštění**, **každých 15 minut** stáhne novinky kolegů, tvoje změny **nahraje chvíli po dokončení práce** (nejvýš jednou za 5 minut, aby se GitHub při 10–20 kolezích nepřetěžoval) a **při zavření** nahraje poslední změny. Když aplikace neběží, nesynchronizuje se – při dalším spuštění se dorovná. Hned to spustíš kliknutím na stav synchronizace vlevo dole.
+
+**Pro celý tým:** sdílení je stavěné i pro 10–20 kolegů najednou. Každý zapisuje jen do své části sdílené databáze; když zapisují dva ve stejné chvíli, program to pozná a zápis zopakuje, a co by se přesto ztratilo, při příští synchronizaci sám pošle znovu. Data kolegů se stahují jen tehdy, když se změnila. Kdyby GitHub dočasně omezil počet požadavků, program chvíli počká a pokračuje sám.
 
 Nic se nepřepisuje, databáze se doplňují. Přejmenování, sloučení a mazání pro všechny dělají **správci** (kapitola 11); ostatní posílají návrhy.
 
