@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.3.zip",
-  "sha256": "8657429ec14666a984d100b00af524663ad322229b0b60a32b989e4383fe53b8",
-  "velikost": 558549,
+  "verze": "2.0.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.4.zip",
+  "sha256": "009f4b7dc7bfe68f1e765df13a49e9d7b588553e63c74fa7000828b3d6761f36",
+  "velikost": 559675,
   "poznamky": {
-   "cs": "• Hlášení problémů mají historii: Vyřízeno se ptá na poznámku, jak se to vyřešilo, a hlášení přesune do záložky Historie (kdo nahlásil, kdy, kdo a kdy vyřídil, poznámka). Historii vidí všichni správci, jde v ní hledat a diagnostiku, kterou sis stáhl, otevřeš i později.",
-   "en": "• Problem reports have a history: Done asks for a note on how it was solved and moves the report to the History tab (who reported, when, who resolved, note). All administrators see it, can search it and reopen downloaded diagnostics.",
-   "sk": "• Hlásenia problémov majú históriu s poznámkou, kto a ako ich vybavil; dá sa v nej hľadať.",
-   "hu": "• A hibabejelentéseknek előzményei vannak megjegyzéssel, ki és hogyan intézte el; kereshető."
+   "cs": "• Oprava: sport klubu odhadnutý podle hráčů („Hokej ?“) nešel potvrdit – výběr stejného sportu nic neuložil. Teď je u klubu vidět „Hokej – odhad“, potvrdíš ho tlačítkem ✓ nebo výběrem sportu a nad tabulkou je Potvrdit všechny odhady.",
+   "en": "• Fix: a club sport guessed from players (“Ice hockey ?”) couldn't be confirmed. Now it shows “Ice hockey – guess”; confirm it with ✓, by choosing a sport, or with Confirm all guesses.",
+   "sk": "• Oprava: odhadnutý šport klubu sa nedal potvrdiť. Teraz ho potvrdíš ✓ alebo tlačidlom Potvrdiť všetky odhady.",
+   "hu": "• Javítás: a becsült sportágat nem lehetett megerősíteni. Most ✓-gel vagy az Összes megerősítése gombbal."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.4",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Oprava: sport klubu odhadnutý podle hráčů („Hokej ?“) nešel potvrdit – výběr stejného sportu nic neuložil. Teď je u klubu vidět „Hokej – odhad“, potvrdíš ho tlačítkem ✓ nebo výběrem sportu a nad tabulkou je Potvrdit všechny odhady.",
+    "en": "• Fix: a club sport guessed from players (“Ice hockey ?”) couldn't be confirmed. Now it shows “Ice hockey – guess”; confirm it with ✓, by choosing a sport, or with Confirm all guesses.",
+    "sk": "• Oprava: odhadnutý šport klubu sa nedal potvrdiť. Teraz ho potvrdíš ✓ alebo tlačidlom Potvrdiť všetky odhady.",
+    "hu": "• Javítás: a becsült sportágat nem lehetett megerősíteni. Most ✓-gel vagy az Összes megerősítése gombbal."
+   }
+  },
   {
    "verze": "2.0.3",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Kontrola fotiek: klikneš na tvár a potvrdíš, opravíš alebo pridáš nového človeka.\n• Popisy podľa zvyklostí Photo Mechanicu; polia IPTC.\n• Moje údaje, mená v tvare Meno Priezvisko, O aplikácii a kontakt.",
     "hu": "• Fotók ellenőrzése: kattints egy arcra, és erősítsd meg, javítsd vagy adj hozzá új személyt.\n• Feliratok a Photo Mechanic szokásai szerint; IPTC mezők.\n• Saját adatok, nevek Keresztnév Vezetéknév formában, névjegy és kapcsolat."
    }
-  },
-  {
-   "verze": "1.1.1",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Popisek se zapíše i do fotek, které už nějaký popisek mají.",
-    "en": "• The caption is written even to photos that already have one.",
-    "sk": "• Popis sa zapíše aj do fotiek, ktoré už nejaký popis majú.",
-    "hu": "• A felirat akkor is beíródik, ha a fotónak már van felirata."
-   }
   }
  ],
- "podpis": "4ur9XXnABoyJTMqkMJdbIvR0TohzOvWBorCrLnzMkyr7OV1MQPDl2krh4D/Y3zAJoRFM5ievm7SAAw//0pw+AA=="
+ "podpis": "DcTFvdjmG4UzfFPogxBdytVih3JhK2oQLElyrKe9lJK/KUX2DEDQX48OTsCuWOPYA/9tXTqcffc6NQqLpgohCw=="
 }

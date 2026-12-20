@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.4",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Oprava: sport klubu odhadnutý podle hráčů („Hokej ?“) nešel potvrdit – výběr stejného sportu nic neuložil. Teď je u klubu vidět „Hokej – odhad“, potvrdíš ho tlačítkem ✓ nebo výběrem sportu a nad tabulkou je Potvrdit všechny odhady.",
+   "en": "• Fix: a club sport guessed from players (“Ice hockey ?”) couldn't be confirmed. Now it shows “Ice hockey – guess”; confirm it with ✓, by choosing a sport, or with Confirm all guesses.",
+   "sk": "• Oprava: odhadnutý šport klubu sa nedal potvrdiť. Teraz ho potvrdíš ✓ alebo tlačidlom Potvrdiť všetky odhady.",
+   "hu": "• Javítás: a becsült sportágat nem lehetett megerősíteni. Most ✓-gel vagy az Összes megerősítése gombbal."
+  }
+ },
+ {
   "verze": "2.0.3",
   "datum": "2026-12-20",
   "poznamky": {

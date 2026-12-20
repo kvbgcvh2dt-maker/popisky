@@ -1584,7 +1584,7 @@ tag_tym:["týmový sport", "team sport", "tímový šport", "csapatsport"],
 tag_jednotlivci:["jednotlivci", "individual", "jednotlivci", "egyéni"],
 bez_sportu:["— sport nezadán —", "— no sport set —", "— šport nezadaný —", "— nincs sportág —"],
 vse_sporty:["Všechny sporty", "All sports", "Všetky športy", "Minden sportág"],
-sport_odhad_tt:["Odhad podle skupiny hráčů – vyber sport, ať je to jisté.", "Guessed from the players' group – pick the sport to make it certain.", "Odhad podľa skupiny hráčov – vyber šport.", "A játékosok csoportja alapján becsülve – válaszd ki a sportágat."],
+sport_odhad_tt:["Sport program odhadl podle skupiny hráčů. Potvrď ho ✓ nebo vyber jiný – pak se uloží.", "The app guessed the sport from the players' group. Confirm it with ✓ or pick another – then it is saved.", "Šport program odhadol podľa hráčov. Potvrď ho ✓ alebo vyber iný.", "A sportágat a program a játékosok alapján becsülte. Erősítsd meg ✓-gel vagy válassz mást."],
 kluby_hint:["Klub nebo tým patří k jednomu sportu. U týmových sportů (hokej, fotbal, volejbal, para hokej) má soupisku s čísly dresů a kódy pro Photo Mechanic. U individuálních sportů (tenis, atletika, plavání) je klub (oddíl) nepovinný a číslo není potřeba.", "Each club or team belongs to one sport. Team sports (hockey, football, volleyball, para hockey) have a roster with jersey numbers and Photo Mechanic codes. For individual sports (tennis, athletics, swimming) a club is optional and no number is needed.", "Klub alebo tím patrí k jednému športu. Tímové športy majú súpisku s číslami dresov a kódy pre Photo Mechanic. Pri individuálnych športoch (tenis, atletika, plávanie) je klub nepovinný a číslo netreba.", "Minden klub vagy csapat egy sportághoz tartozik. A csapatsportoknak mezszámos kerete és Photo Mechanic kódjai vannak. Egyéni sportágaknál (tenisz, atlétika, úszás) a klub nem kötelező, szám nem kell."],
 skupiny_hint:["Skupina rozhoduje, s kým program počítá v popisku (Politici, Hokej…). Sport je skupina sportovců: týmový sport má kluby se soupiskami, u jednotlivců stačí jméno.", "A group decides whom the app expects in a caption (Politicians, Ice hockey…). A sport is a group of athletes: team sports have clubs with rosters, for individuals the name is enough.", "Skupina rozhoduje, s kým program v popise počíta. Šport je skupina športovcov: tímový šport má kluby so súpiskami, pri jednotlivcoch stačí meno.", "A csoport határozza meg, kikkel számol a program a feliratban. A sportág sportolók csoportja: a csapatsportnak keretes klubjai vannak, egyénieknél elég a név."],
 novy_klub_h:["Nový klub nebo tým", "New club or team", "Nový klub alebo tím", "Új klub vagy csapat"],
@@ -1639,6 +1639,10 @@ hl_poznamka_ph:["Např. opraveno ve verzi 2.0.3, nebo: chyběla soupiska klubu."
 hl_vyridil:["Vyřídil {k} · {d}", "Done by {k} · {d}", "Vybavil {k} · {d}", "Elintézte: {k} · {d}"],
 hl_ukazat:["Ukázat diagnostiku", "Show diagnostics", "Ukázať diagnostiku", "Diagnosztika megnyitása"],
 hl_historie_prazdna:["Zatím žádná vyřízená hlášení.", "No resolved reports yet.", "Zatiaľ žiadne vybavené hlásenia.", "Még nincs elintézett bejelentés."],
+sport_odhad:["{s} – odhad", "{s} – guess", "{s} – odhad", "{s} – becslés"],
+sport_potvrdit_tt:["Potvrdit: {s}", "Confirm: {s}", "Potvrdiť: {s}", "Megerősítés: {s}"],
+sport_odhady:["U {n} klubů je sport jen odhadnutý podle hráčů. Zkontroluj ho a potvrď.", "{n} clubs have a sport guessed from their players. Check and confirm it.", "Pri {n} kluboch je šport len odhadnutý. Skontroluj a potvrď ho.", "{n} klubnál a sportág csak becsült. Ellenőrizd és erősítsd meg."],
+sport_potvrdit_vse:["Potvrdit všechny odhady", "Confirm all guesses", "Potvrdiť všetky odhady", "Összes megerősítése"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2169,19 +2173,29 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
   fs.value=[...fs.options].some(o=>o.value===cur)?cur:"*";
   const kluby=DB.kluby.filter(k=>fs.value==="*"||(k.sport||"")===fs.value)
     .sort((a,b)=>(a.sport?0:1)-(b.sport?0:1)||skupinaNazev(a.sport||"").localeCompare(skupinaNazev(b.sport||""))||a.nazev.localeCompare(b.nazev));
-  const selSport=k=>`<select class="sp" style="width:auto;min-width:150px;padding:4px 28px 4px 8px" ${k.sport_odhad?`title="${esc(t_raw("sport_odhad_tt"))}"`:""}><option value="">${t("bez_sportu")}</option>${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===k.sport?"selected":""}>${esc(skupinaNazev(x.nazev))}${x.nazev===k.sport&&k.sport_odhad?" ?":""}</option>`).join("")}</select>`;
-  $("#dbKluby").innerHTML=!kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_sport")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
+  // odhadnutý sport (podle hráčů) ještě není uložený: ukáže se jako „Hokej – odhad“ a výběr kteréhokoli sportu ho uloží
+  const selSport=k=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><select class="sp" style="width:auto;min-width:150px;padding:4px 28px 4px 8px" ${k.sport_odhad?`title="${esc(t_raw("sport_odhad_tt"))}"`:""}>
+    ${k.sport_odhad?`<option value="__odhad__" selected disabled>${esc(t_raw("sport_odhad",{s:skupinaNazev(k.sport)}))}</option>`:""}<option value="" ${!k.sport?"selected":""}>${t("bez_sportu")}</option>
+    ${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${!k.sport_odhad&&x.nazev===k.sport?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("")}</select>
+    ${k.sport_odhad?`<button class="btn sm ghost sp-ok" title="${esc(t_raw("sport_potvrdit_tt",{s:skupinaNazev(k.sport)}))}">✓</button>`:""}</div>`;
+  const odhady=DB.kluby.filter(k=>k.sport_odhad&&k.sport);
+  const banner=odhady.length?`<div class="row" style="gap:10px;margin-bottom:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge)"><span style="flex:1">${t("sport_odhady",{n:odhady.length})}</span><button class="btn sm pri" id="spPotvrditVse">${t("sport_potvrdit_vse")}</button></div>`:"";
+  $("#dbKluby").innerHTML=banner+(!kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_klub")}</th><th>${t("col_sport")}</th><th>${t("col_hracu")}</th><th>${t("col_s_tvari")}</th><th>${t("col_zkratka")}</th><th></th></tr>
    ${kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev);return `<tr data-k="${esc(k.nazev)}"><td><b>${esc(k.nazev)}</b></td><td>${selSport(k)}</td><td>${k.pocet}</td><td>${k.s_tvari} / ${k.pocet}</td>
      <td><input type="text" class="zk" value="${esc(zk)}" style="width:60px;padding:5px 9px"> <span class="hint kd">${esc(z+zk+"17"+z)}</span></td>
      <td class="akc"><button class="btn sm ghost" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm" data-a="exp">${t("export_pm")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`}).join("")}</table>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
-   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sm pri" onclick="exportKody()">${t("export_vse")}</button></div>`;
+   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sm pri" onclick="exportKody()">${t("export_vse")}</button></div>`);
+  const pv=$("#spPotvrditVse"); if(pv)pv.onclick=async()=>{try{for(const k of odhady)await api("/api/sprava",{op:"sport_klubu",klub:k.nazev,sport:k.sport});
+    toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
   $("#dbKluby").querySelectorAll("[data-pa]").forEach(b=>b.onclick=()=>slucDialog("klub",b.dataset.pa,DB.kluby.map(x=>x.nazev),b.dataset.pb));
   $("#dbKluby").querySelectorAll("tr[data-k]").forEach(tr=>{const k=tr.dataset.k, inp=tr.querySelector(".zk");
     tr.querySelector("select.sp").onchange=async e=>{try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:e.target.value});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
+    const ok=tr.querySelector(".sp-ok"); if(ok)ok.onclick=async()=>{const kl=DB.kluby.find(x=>x.nazev===k);
+      try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:kl.sport});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
     inp.oninput=()=>tr.querySelector(".kd").textContent=z+inp.value.trim()+"17"+z;
     inp.onchange=()=>api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:inp.value});
-    tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+    tr.querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
       if(a==="hraci"){prepniTab("osoby");$("#fKlub").value=k;kresliOsoby()}
       if(a==="exp")exportKody([tr]);
       if(a==="sluc")slucDialog("klub",k,DB.kluby.map(x=>x.nazev),(DB.podobne_kluby||[]).filter(p=>p.includes(k)).map(p=>p[0]===k?p[1]:p[0])[0]);

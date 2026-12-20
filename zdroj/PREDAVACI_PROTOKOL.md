@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.3)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.4)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -107,6 +107,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.1 (škálování 10–20 kolegů): `zapis_do_repa` po PATCH ověří strom (moje bloby jsou, smazané nejsou), jinak opakuje; vrací {cesta: sha}. `_nahraj` vrací sha mého info.json → `moje_info_sha` (v `_MOJE_KLICE`); když se v repu liší/chybí, nahraje se znovu. `_sprava_faze` znovu zařadí do fronty přestupy a opravy, které v repu chybí. `_maly_blob` – cache malých souborů podle sha (info.json, návrhy, statistiky) → synchronizace bez změn ≈ 6–10 požadavků bez ohledu na počet kolegů. Po změně `jen_nahrat` (bez stahování kolegů, neposouvá `posledni_pokus`), nejvýš jednou za `SDILENI_NAHRAT_MINUT` (5) – `lze_nahrat_zmenu`. Náhodný posun plánu `_POSUN` 0–90 s. Limit GitHubu → `_pauza(20)`, `v_pauze()`. Test: test_52_mnoho_kolegu.py.
 - 2.0.2 (bezpečnost): `sporty` – názvy klubů/sportů z balíčků i ze souboru vždy přes `sprava._cisty` (`_bezpecny`), `uloz_osobu` čistí sport klubu; `prestupy.platny` – čas `KDY` (YYYY-MM-DDTHH:MM:SS), délky; `prijmi` čistí z/do/sport; `hlaseni.platne_meta` – čas `KDY`, `_cislo`, limit velikosti zipu, bezpečný název a kontrola, že soubor je ve `export/Hlášení`; popis problému a `posledni_beh.json` v diagnostice přes `TOKENY.sub`. Test: test_53_zabezpeceni_2.py.
 - 2.0.3: historie hlášení – `hlaseni.vyrizeno(id, poznamka)` smaže zip+json a zapíše `hlaseni/historie/<čas>-<id>.json` (meta + vyrizeno, vyridil, poznamka); `prijmi` čte otevřená i historii (stav `hlaseni`, `hlaseni_historie`), `historie()`, stažené soubory v `hlaseni_stazene` (`stazeny_soubor`, akce `hlaseni_ukaz`). UI: záložky `#hlTaby` (Otevřená / Historie), hledání `#hlHledat`, dialog `hlaseniVyrizeno` s poznámkou.
+- 2.0.4: odhadnutý sport klubu – v `selSport` zvláštní volba `__odhad__` (selected, disabled) „Hokej – odhad“, tlačítko `.sp-ok` ✓ a banner `#spPotvrditVse`; obecná tlačítka řádku klubu jen `button[data-a]`.
 
 ## Správa z mobilu – jak to funguje
 
