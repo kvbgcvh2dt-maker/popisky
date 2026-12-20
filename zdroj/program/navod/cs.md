@@ -165,6 +165,8 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**):
 7. **Rychle z klávesnice:** *Enter* = Fotka je v pořádku a otevře se další fotka, *Esc* = zpět na seznam (nebo zavře okno „Kdo je to?“), *→* = další fotka. Když určíš posledního člověka, další fotka se otevře sama. *Další ke kontrole* je i pod fotkou.
 8. **Publikum, fanoušci:** u fotky s hodně lidmi je tlačítko *Ignorovat všechny lidi na fotce*.
 0. **Fotka je v pořádku** je vždy nahoře v pravém sloupci – na stejném místě, ať je na fotce jeden člověk nebo padesát.
+8b. **Nový člověk rychle:** v okně „Kdo je to?“ napiš celé jméno – když ho databáze nezná, první řádek je *➕ Přidat nového člověka „…“*. Enter (nebo klik) ho uloží i s fotkou tváře, bez rozbalování formuláře. Skupinu, klub a číslo doplníš kdykoli v Databázi.
+8c. **Co se ukládá samo:** jakmile u tváře vybereš člověka (i hráče ze soupisky, který zatím nemá fotku), uloží se jeho tvář do databáze a program ho příště pozná. Nic dalšího klikat netřeba.
 9. **Navržený člověk** („Ano, je to …“) má pod tlačítkem náhledy svých fotek z databáze – hned vidíš, jestli sedí. U hráčů je za jménem kód z Photo Mechanicu v závorce, např. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 10. **Barvy jmen ve výsledcích:** zelená = podle tváře, ručně nebo z popisku; modrá = podle čísla dresu. Když fotku schválíš (*Fotka je v pořádku*), tváře poznané podle čísla nebo popisku se uloží k lidem do databáze a příště je program pozná i podle obličeje. Ručně určené tváře se ukládají vždy hned.
 

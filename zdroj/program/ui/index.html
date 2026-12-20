@@ -986,6 +986,9 @@ pridat_do_oblibenych:["Přidat do oblíbených (bude v nabídce první)","Add to
 odebrat_z_oblibenych:["Odebrat z oblíbených","Remove from favourites","Odobrať z obľúbených","Eltávolítás a kedvencekből"],
 u_malo_pocet:["{n} lidí","{n} people","{n} ľudí","{n} személy"],
 u_dalsi_n:["Zobrazit dalších {n} (zbývá {z})","Show {n} more ({z} left)","Zobraziť ďalších {n} (zostáva {z})","Még {n} ({z} maradt)"],
+k_rychle_novy:["Přidat nového člověka „{j}“","Add new person “{j}”","Pridať nového človeka „{j}“","Új személy: „{j}”"],
+k_rychle_novy_h:["uloží se jméno i fotka tváře (skupinu a klub doplníš později v Databázi)","name and face photo are saved","uloží sa meno aj fotka tváre","a név és az arcfotó mentésre kerül"],
+k_rychle_novy_sk:["uloží se jméno i fotka tváře, skupina {s}","name and face photo are saved, group {s}","uloží sa meno aj fotka tváre, skupina {s}","név és arcfotó, csoport: {s}"],
 k_vse_urceno:["Vše určeno – otevírám další fotku…","All done – opening the next photo…","Všetko určené – otváram ďalšiu fotku…","Minden kész – a következő fotó…"],
 k_ignorovat_vse:["Ignorovat všechny lidi na fotce (publikum)","Ignore everyone in the photo (crowd)","Ignorovať všetkých ľudí na fotke (publikum)","Mindenki figyelmen kívül hagyása (közönség)"],
 k_ignorovat_vse_q:["Ignorovat všechny lidi na této fotce, i ty, které program pojmenoval? Fotka pak nebude ke kontrole.","Ignore everyone in this photo, including named ones?","Ignorovať všetkých ľudí na tejto fotke?","Mindenkit figyelmen kívül hagysz ezen a fotón?"],
@@ -2259,12 +2262,20 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
     const qq=bezDiakr(q), os=p.osoby.filter(o=>!q||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(qq))
       .sort((a,b)=>((b.kod||"").toLowerCase()===q)-((a.kod||"").toLowerCase()===q)).slice(0,40);
     vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.kod||o.cislo?` <b class="muted">${esc(kZnacka(o.kod,o.cislo))}</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
-      ||`<div class="hint">${t("nic_nenalezeno")}</div>`;
+      ||(q.split(/\s+/).length<2?`<div class="hint">${t("nic_nenalezeno")}</div>`:"");
+    // napsané celé jméno, které v databázi není -> jedním klikem (nebo Enterem) nový člověk i s fotkou tváře
+    const cele=hl.value.trim().replace(/\s+/g," ");
+    if(cele.split(" ").length>=2&&!p.osoby.some(o=>bezDiakr(o.jmeno)===bezDiakr(cele)))
+      vys.insertAdjacentHTML("beforeend",`<div data-nova="1"><b>➕ ${esc(t("k_rychle_novy",{j:cele}))}</b> <span class="hint">${esc(K_SK?t("k_rychle_novy_sk",{s:K_SK}):t("k_rychle_novy_h"))}</span></div>`);
     vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([P({i:s.i,co:"osoba",jmeno:x.dataset.j})]));
+    const nv=vys.querySelector("[data-nova]"); if(nv)nv.onclick=()=>kUloz([P({i:s.i,co:"nova",jmeno:cele,data:{skupina:K_SK}})]);
     $("#nJm").value=hl.value;};
   hl.oninput=kresli; kresli(); setTimeout(()=>hl.focus(),60);
+  hl.onkeydown=e=>{if(e.key==="Enter"&&hl.value.trim()){e.preventDefault(); const prvni=vys.querySelector("[data-j],[data-nova]"); if(prvni)prvni.click()}};
   if($("#kAno"))$("#kAno").onclick=()=>kUloz([P({i:s.i,co:"potvrdit"})]);
-  $("#kNovaUloz").onclick=()=>kUloz([P({i:s.i,co:"nova",jmeno:$("#nJm").value,data:{skupina:$("#nSk").value,strana:$("#nSt").value,popis:$("#nPo").value,klub:$("#nKl").value,cislo:$("#nCi").value}})]);}
+  $("#nSk").value=K_SK;
+  $("#kNovaUloz").onclick=()=>{K_SK=$("#nSk").value.trim();kUloz([P({i:s.i,co:"nova",jmeno:$("#nJm").value,data:{skupina:$("#nSk").value,strana:$("#nSt").value,popis:$("#nPo").value,klub:$("#nKl").value,cislo:$("#nCi").value}})])};}
+let K_SK="";   // skupina naposledy přidaného nového člověka (rychlé přidání ji použije znovu)
 document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains("on")||$("#kDetail").style.display==="none"||$("#ovl").classList.contains("on"))return;
   const pise=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
   if(e.key==="ArrowRight"&&!pise)kDalsi();

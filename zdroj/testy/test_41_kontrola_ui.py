@@ -75,3 +75,38 @@ def test_tlacitko_na_stejnem_miste_a_kod(port):
         pg.evaluate(f"()=>{{kOtevri('{ids[0]}')}}"); pg.wait_for_timeout(900)
         assert "Barack Obama (V44)" in pg.inner_text("#kTvare")
         b.close()
+
+
+def test_velka_pojmenovana_tvar_je_v_popisku():
+    """Záznam ze 1.8.9: trenér poznaný podle tváře měl hlavni=False -> v Kontrole zeleně, ale do fotky se nezapsal."""
+    import json
+    from popisky.zpracovani import _velke_tvare_hlavni
+    subj = [{"x": 1788, "hlavni": False, "osoba": "radim rulík", "typ": "tvar", "b": [0.45, 0.18, 0.19, 0.40], "tvar": True},
+            {"x": 2416, "hlavni": False, "osoba": None, "b": [0.65, 0.44, 0.18, 0.39], "tvar": True, "ignorovat": True},
+            {"x": 100, "hlavni": False, "osoba": "divák", "typ": "tvar", "b": [0.01, 0.1, 0.03, 0.05], "tvar": True}]
+    _velke_tvare_hlavni(subj)
+    assert subj[0]["hlavni"] and not subj[1]["hlavni"] and not subj[2]["hlavni"]     # malá tvář v pozadí zůstane mimo
+
+
+def test_rychle_novy_clovek_enterem(port):
+    from playwright.sync_api import sync_playwright
+    N.nastav_hodnotu("PRUVODCE_HOTOVO", "ano")
+    a = akce("Senát", popisek="[[Na snímku %JMENA%.]]", format_jmena="{jmeno}", skupiny=["vše"])
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    shutil.copy(DATA / "obama.jpg", N.VSTUP / "a.jpg")
+    zid = p.zpracuj(N.VSTUP / "a.jpg", znovu=True)["id"]
+    p.zavri()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 900})
+        pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(900)
+        pg.click("nav a[data-p='kontrola']"); pg.wait_for_timeout(400)
+        pg.evaluate(f"()=>{{kOtevri('{zid}')}}"); pg.wait_for_timeout(900)
+        pg.locator("#kFoto .ram").first.click(); pg.wait_for_timeout(600)
+        pg.fill("#kHledat", "Jindřich Abdul"); pg.wait_for_timeout(200)
+        assert "Přidat nového člověka „Jindřich Abdul“" in pg.inner_text("#kVysl")
+        pg.press("#kHledat", "Enter"); pg.wait_for_timeout(1500)
+        b.close()
+    from popisky.databaze import Databaze
+    o = Databaze().osoba("Jindřich Abdul")
+    assert o and o.reference                                 # jméno i fotka tváře jsou v databázi
+    assert "Jindřich Abdul" in K.detail(zid)["popisek"]

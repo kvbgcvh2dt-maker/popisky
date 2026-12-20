@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.10",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.10.zip",
-  "sha256": "c9df7be0f04605f1399becbcc3e564bb7f5e4ab26be14bdc2769a0cd0f67fce9",
-  "velikost": 497379,
+  "verze": "1.8.11",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.11.zip",
+  "sha256": "ff93ab0b08533bd3d0080e82c7af490f482d5632905fd744ecec17c64aea4696",
+  "velikost": 498810,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu: tlačítko Zrušit; když klub už má v databázi písmeno kódu, použije se; upozornění, když mají oba týmy stejné písmeno.\n• Dva kluby se stejným písmenem (Vítkovice V, Zlín V) se při nahrání do databáze nikdy nesmíchají; kód, který mají v jednom zápase dva lidé, program z popisku nepřiřadí.",
-   "en": "• Roster from match sheet: Cancel button; existing club code letters are reused; warning when both teams share a letter.\n• Two clubs with the same letter never get mixed in the database.",
-   "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
-   "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
+   "cs": "• Opraveno: velký obličej poznaný podle tváře (třeba trenér na tiskovce) byl v Kontrole zeleně, ale do fotky se nezapsal („nikdo nerozpoznán“). Teď se zapíše – i u fotek popsaných dřív, stačí je otevřít a dát Fotka je v pořádku, nebo znovu Popsat.\n• Kontrola: napíšeš celé jméno, které databáze nezná, a Enterem ho přidáš jako nového člověka i s fotkou tváře – bez formuláře.",
+   "en": "• Fixed: a large recognised face was green in Review but not written into the photo.\n• Review: type a full new name and press Enter to add the person with the face photo.",
+   "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
+   "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.11",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Opraveno: velký obličej poznaný podle tváře (třeba trenér na tiskovce) byl v Kontrole zeleně, ale do fotky se nezapsal („nikdo nerozpoznán“). Teď se zapíše – i u fotek popsaných dřív, stačí je otevřít a dát Fotka je v pořádku, nebo znovu Popsat.\n• Kontrola: napíšeš celé jméno, které databáze nezná, a Enterem ho přidáš jako nového člověka i s fotkou tváře – bez formuláře.",
+    "en": "• Fixed: a large recognised face was green in Review but not written into the photo.\n• Review: type a full new name and press Enter to add the person with the face photo.",
+    "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
+    "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
+   }
+  },
   {
    "verze": "1.8.10",
    "datum": "2026-12-20",
@@ -317,5 +327,5 @@
    }
   }
  ],
- "podpis": "WVm279DFiclufXzUmJb7i+cDfURZ3k/8Ak577SeKbfp7X1r9KtN6Osx0KJJRWYp9I00yxesy42y1GXW32M0ACA=="
+ "podpis": "MriEyda3pjcb2t4LF0teBQW8s6Xabp2MWGwNXK6vB/l8gOhYG/aJH8pYT65BJsLQm7Gs6D4Jyy2CdX4fwvLjAg=="
 }

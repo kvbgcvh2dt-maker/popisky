@@ -34,6 +34,8 @@ def nacti(zid):
         raise ChybaKontroly(_("Záznam fotky nebyl nalezen."))
     z = json.loads(p.read_text(encoding="utf-8"))
     z["id"] = p.stem
+    from .zpracovani import _velke_tvare_hlavni
+    _velke_tvare_hlavni(z.get("subjekty", []))      # záznamy ze starších verzí: velký pojmenovaný obličej = v popisku
     return z
 
 

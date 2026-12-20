@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.11",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Opraveno: velký obličej poznaný podle tváře (třeba trenér na tiskovce) byl v Kontrole zeleně, ale do fotky se nezapsal („nikdo nerozpoznán“). Teď se zapíše – i u fotek popsaných dřív, stačí je otevřít a dát Fotka je v pořádku, nebo znovu Popsat.\n• Kontrola: napíšeš celé jméno, které databáze nezná, a Enterem ho přidáš jako nového člověka i s fotkou tváře – bez formuláře.",
+   "en": "• Fixed: a large recognised face was green in Review but not written into the photo.\n• Review: type a full new name and press Enter to add the person with the face photo.",
+   "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
+   "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
+  }
+ },
+ {
   "verze": "1.8.10",
   "datum": "2026-12-20",
   "poznamky": {

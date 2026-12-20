@@ -178,6 +178,19 @@ def _omez_vlakna():
         pass
 
 
+def _velke_tvare_hlavni(subj):
+    """Pojmenovaná tvář, která je velká (aspoň 60 % největší tváře na fotce), je vždy hlavní osoba – jinak
+    by byla v Kontrole zeleně, ale do popisku by se nezapsala."""
+    tvare = [s["b"][2] for s in subj if s.get("tvar") and s.get("b") and not s.get("ignorovat")]
+    if not tvare:
+        return
+    nej = max(tvare)
+    for s in subj:
+        if s.get("osoba") and s.get("tvar") and s.get("b") and not s.get("ignorovat") and not s.get("hlavni") \
+                and s["b"][2] >= 0.6 * nej:
+            s["hlavni"] = True
+
+
 def _vzdalenost(a, b, strop=3):
     """Levenshteinova vzdálenost (přečtené písmeno navíc / chybějící / jiné)."""
     if abs(len(a) - len(b)) > strop:
@@ -446,7 +459,10 @@ class Popisovac:
             if nej:
                 nej["tvar"] = t
             else:
-                subjekty.append({"box": (tx - tw * 1.5, ty, tw * 4, th * 6), "postava": False, "tvar": t})
+                # odhad postavy pod tváří, oříznutý na snímek (velký detail tváře nesmí „přerůst“ ostatní)
+                bx0, by0 = max(0.0, tx - tw * 1.5), max(0.0, ty)
+                subjekty.append({"box": (bx0, by0, min(W, tx + tw * 2.5) - bx0, min(H, ty + th * 6) - by0),
+                                 "postava": False, "tvar": t})
         if not subjekty:
             return []
         # hlavní osoby podle velikosti
@@ -581,6 +597,7 @@ class Popisovac:
         if nacteny is not None and (not nanecisto or any(x.get("rucne") for x in nacteny.get("subjekty", []))):
             # zápis podle načtení (včetně oprav z Kontroly) – žádné nové rozpoznávání
             subj = nacteny.get("subjekty", [])
+            _velke_tvare_hlavni(subj)
             navic = [k for k in nacteny.get("z_popisku", []) if k in self.db.osoby]
             pocet_osob = len(subj)
         else:
@@ -600,6 +617,7 @@ class Popisovac:
                 **({"t": s["ocr"]} if s.get("ocr") else {}),
             } for s in subjekty if s["hlavni"] or s["osoba"] or s["tvar"] is not None and s["tvar"]["box"][2] >= 0.01 * W]
 
+        _velke_tvare_hlavni(subj)
         hlavni = sorted((s for s in subj if s.get("hlavni") or s.get("osoba")), key=lambda s: s["x"])
         klice, problemy = [], []
         for s in hlavni:
