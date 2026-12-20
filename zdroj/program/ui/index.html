@@ -155,6 +155,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .k-prubeh{display:inline-block;width:120px;height:6px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}
 .k-prubeh i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
 .k-zbyva.hotovo .k-prubeh i{background:var(--ok,#30d158)}
+.nauc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}
+.nauc>div{position:relative;aspect-ratio:1;border-radius:10px;background:#111 center/cover;box-shadow:inset 0 0 0 2px rgba(48,209,88,.55)}
+.nauc>div.minus{box-shadow:inset 0 0 0 2px rgba(255,69,58,.6);opacity:.85}
+.nauc>div .x{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:10px;display:none;place-items:center;cursor:pointer}
+.nauc>div:hover .x{display:grid}
+.nauc .nauc-sep{grid-column:1/-1;aspect-ratio:auto;background:none;box-shadow:none;font-size:12px;color:var(--text2);margin-top:6px}
 .lista-ulozit{position:sticky;bottom:14px;z-index:5;width:max-content;margin-top:16px;padding:7px;gap:8px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--shadow)}
 .stats b{color:var(--text);font-size:15px;margin-right:3px}
 /* výsledky */
@@ -457,7 +463,7 @@ nav a .badge.on{display:block}
           <button class="btn sm" onclick="otevriHotovo()" data-t="otevrit_hotove"></button>
         </div>
         <div class="prog"><b id="bar"></b></div>
-        <div class="stats"><span><b id="sHot">0</b><span data-t="st_popsano"></span></span><span><b id="sOk">0</b><span data-t="st_ok"></span></span><span><b id="sKon">0</b><span data-t="st_kon"></span></span><span id="sCas"></span></div>
+        <div class="stats"><span><b id="sHot">0</b><span data-t="st_popsano"></span></span><span><b id="sOk">0</b><span data-t="st_ok"></span></span><span><b id="sKon">0</b><span data-t="st_kon"></span></span><span id="sNauc" style="display:none"><b id="sNaucN">0</b><span id="sNaucT"></span></span><span id="sCas"></span></div>
         <details><summary data-t="log"></summary><div class="log" id="log"></div></details>
         <div class="dalsi" id="dalsiKroky" style="display:none">
           <div><b id="dkTitul"></b><div class="hint" data-t="dk_hint"></div></div>
@@ -1772,6 +1778,18 @@ k_zbyva_kratce:["ke kontrole zbývá {z}", "{z} left to review", "na kontrolu zo
 k_zbyva_nic:["Vše zkontrolováno", "All reviewed", "Všetko skontrolované", "Minden ellenőrizve"],
 k_poradi:["Fotka {i} z {n}", "Photo {i} of {n}", "Fotka {i} z {n}", "{i}. fotó / {n}"],
 k_zbyva_tt:["Hotovo {h} z {c} fotek v tomto popisku", "{h} of {c} photos done in this caption", "Hotovo {h} z {c} fotiek", "{h} / {c} fotó kész"],
+nauc_h:["Naučeno z popsaných fotek", "Learned from captioned photos", "Naučené z popísaných fotiek", "Tanult a feliratozott fotókból"],
+nauc_hint:["Tváře, které si program uložil sám – z oprav v Kontrole a z hotových fotek. Porovnává s nimi spolu s fotkami výše. Kdyby se naučil někoho jiného, najeď na tvář a ✕ ji zapomene.", "Faces the program saved itself – from Review corrections and finished photos. It compares against them together with the photos above. If it learned someone else by mistake, hover and ✕ forgets it.", "Tváre, ktoré si program uložil sám – z opráv v Kontrole a hotových fotiek. Ak sa naučil niekoho iného, ✕ ho zabudne.", "Az arcok, amelyeket a program maga mentett – az Ellenőrzés javításaiból és a kész fotókból. Ha tévesen mást tanult meg, az ✕ elfelejti."],
+nauc_pocet:["naučené tváře: {p} · „tohle není on“: {m}", "learned faces: {p} · “not this person”: {m}", "naučené tváre: {p} · „toto nie je on“: {m}", "tanult arcok: {p} · „nem ő”: {m}"],
+nauc_minus_h:["Tohle není on – program si pamatuje, že se tu spletl", "Not this person – the program remembers it was wrong here", "Toto nie je on – program si pamätá omyl", "Nem ő – a program megjegyezte a tévedést"],
+nauc_plus_tt:["Naučená tvář", "Learned face", "Naučená tvár", "Tanult arc"],
+nauc_minus_tt:["Tohle není on", "Not this person", "Toto nie je on", "Nem ő"],
+nauc_zapomen:["Zapomenout", "Forget", "Zabudnúť", "Elfelejteni"],
+nauc_zapomenuto:["Zapomenuto", "Forgotten", "Zabudnuté", "Elfelejtve"],
+nauc_zadne:["Zatím nic – naučí se z oprav v Kontrole a z hotových fotek.", "Nothing yet – it learns from Review corrections and finished photos.", "Zatiaľ nič.", "Még semmi."],
+nacitam:["Načítám…", "Loading…", "Načítavam…", "Betöltés…"],
+st_nauceno:["lidí se naučil poznávat ({t} tváří)", "people learned ({t} faces)", "ľudí sa naučil spoznávať ({t} tvárí)", "személyt tanult meg ({t} arc)"],
+st_nauceno_tt:["Nově naučení:", "Newly learned:", "Novo naučení:", "Újonnan tanult:"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -1958,7 +1976,7 @@ let NANECISTO=false;
 async function spustit(nanecisto){const a=$("#selAkce").value; if(!a){toast(t("need_akce"));return}
   NANECISTO=!!nanecisto; const lbl=document.querySelector('#sHot + [data-t]'); if(lbl){lbl.dataset.t=NANECISTO?"st_nacteno":"st_popsano"; lbl.innerHTML=t(lbl.dataset.t)}
   try{await api("/api/spustit",{akce:a,vstup:VSTUP,hlidat:!NANECISTO&&$("#hlidat").checked,znovu:$("#znovu").checked,na_miste:$("#naMiste").checked,nanecisto:NANECISTO})}catch(e){toast(e.message);return}
-  $("#res").innerHTML="";$("#log").textContent="";odLog=0;odVys=0;t0=Date.now();ok=0;kon=0;bezi(true);sleduj();}
+  $("#res").innerHTML="";RES_KARTY.clear();$("#log").textContent="";odLog=0;odVys=0;t0=Date.now();ok=0;kon=0;bezi(true);sleduj();}
 function bezi(b){BEZI=b;document.querySelector(".kroky").style.display=b?"none":"";$("#btnStop").style.display=b?"":"none";$("#btnUcit").disabled=b;$("#btnAkt").disabled=b;stavMini(b)}
 async function zastavit(){await api("/api/zastavit",{});toast(t("stopping"))}
 function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=await api(`/api/prubeh?od_log=${odLog}&od_vys=${odVys}`)}catch(e){return}
@@ -1966,6 +1984,9 @@ function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=a
   s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x; else {$("#log").textContent+=x;$("#log").scrollTop=1e9}});
   s.vysledky.forEach(pridejVysledek);
   $("#sHot").textContent=s.hotovo; $("#sOk").textContent=ok; $("#sKon").textContent=kon;
+  {const n=s.nauceno||{tvari:0,osoby:[]}; $("#sNauc").style.display=n.tvari?"":"none";
+   if(n.tvari){$("#sNaucN").textContent=n.osoby.length; $("#sNaucT").textContent=t_raw("st_nauceno").replace("{t}",n.tvari);
+     $("#sNauc").title=t_raw("st_nauceno_tt")+" "+n.osoby.slice(0,30).join(", ")+(n.osoby.length>30?"…":"")}}
   $("#bar").style.width=(s.celkem?Math.round(100*s.hotovo/s.celkem):(s.bezi?3:0))+"%";
   if(s.typ==="popis"&&s.hotovo)$("#sCas").textContent=s.hlida&&s.bezi?t("hlidam"):((Date.now()-t0)/1000).toFixed(0)+" s";
   if(!s.bezi){clearInterval(timer);bezi(false); if(s.typ==="popis"){toast(t(NANECISTO?"toast_nacteno":"toast_hotovo",{n:s.hotovo}));dalsiKroky()} if(s.typ==="uceni"){nactiDb();nactiUceni(true)} if(s.typ==="aktualizace"||s.typ==="model")nactiNastaveni()}},700)}
@@ -1973,7 +1994,10 @@ function souhrnProblemu(arr){const n=new Map(); arr.forEach(x=>n.set(x,(n.get(x)
   return [...n].map(([x,c])=>esc(x)+(c>1?` <b>×${c}</b>`:"")).join("<br>")}
 async function ulozPublikum(){const v=Math.max(0,Math.round(+$("#publikumOd").value||0)); $("#publikumOd").value=v;
   try{await api("/api/nastaveni",{klic:"PUBLIKUM_OD",hodnota:v}); if(STAV)STAV.publikum_od=v; toast(t("ulozeno"))}catch(e){toast(e.message)}}
-function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrola.length; if(v.chyba||k)kon++;else ok++;
+let RES_KARTY=new Map();      // jedna karta na fotku – stejný výsledek přijde i dvakrát (obnovení seznamu během zpracování)
+function pridejVysledek(v){if(v.preskoceno)return; const klic=v.cesta||v.id||v.soubor;
+  if(klic&&RES_KARTY.has(klic)){const st=RES_KARTY.get(klic); if(st.kon)kon--; else ok--; st.el.remove(); RES_KARTY.delete(klic)}
+  const k=v.kontrola&&v.kontrola.length; if(v.chyba||k)kon++;else ok++;
   const d=document.createElement("div");d.className="it";
   const src=v.chyba?"":v.cesta?`/api/nahled?cesta=${encodeURIComponent(v.cesta)}`:`/api/nahled?akce=${encodeURIComponent(v.akce)}&soubor=${encodeURIComponent(v.soubor)}`;
   const typy=v.typy||[];
@@ -1983,6 +2007,7 @@ function pridejVysledek(v){if(v.preskoceno)return; const k=v.kontrola&&v.kontrol
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
    ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div>`;
   if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}}
+  if(klic)RES_KARTY.set(klic,{el:d,kon:!!(v.chyba||k)});
   $("#res").prepend(d);}
 
 // =================================================================== AKCE
@@ -2189,6 +2214,8 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
    <label class="f" style="margin-top:16px">${t("h_fotky_osoby")} <span class="hint">· ${t("fotky_hint")}</span></label>
    <div class="fotky" id="eFotky"></div><div id="eVyberTvar"></div>
    <div class="row" style="margin-top:8px"><button class="btn sm" id="ePridat">${t("pridat_fotky")}</button><input type="file" id="eFile" accept=".jpg,.jpeg,.png,.JPG,.JPEG,.PNG" multiple style="display:none"></div>
+   ${jmeno?`<label class="f" style="margin-top:18px">${t("nauc_h")} <span class="hint" id="eNaucPocet"></span></label>
+     <p class="hint" style="margin:2px 0 8px">${t("nauc_hint")}</p><div class="nauc" id="eNauc"><span class="hint">${t("nacitam")}</span></div>`:""}
    ${datalist("dlSk",DB.skupiny.map(s=>s.nazev),skupinaNazev)}${datalist("dlSt",DB.strany.map(s=>s.nazev))}`;
   // Víc obličejů na fotce: štítek u fotky → výběr správného obličeje (nové fotky před uložením, uložené hned).
   const viceUlozenych=()=>fotky.filter(f=>!smazane.includes(f)&&(tvari[f]||0)>1).length;
@@ -2248,6 +2275,13 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
       if(puvodni&&VYBER.has(puvodni)&&r.jmeno!==puvodni){VYBER.delete(puvodni);VYBER.add(r.jmeno)}
       toastSdileni(r,"ulozeno"); nactiDb(); nactiStav($("#selAkce").value);}catch(e){toast(e.message);return false}}});
   const p=dialog(html,tl); kresliFotky();
+  const kresliNauc=r=>{const box=$("#eNauc"); if(!box)return;
+    $("#eNaucPocet").textContent="· "+t_raw("nauc_pocet").replace("{p}",r.plus.length).replace("{m}",r.minus.length);
+    const dlazdice=(typ,ids)=>ids.map(id=>`<div class="${typ}" style="background-image:url('/api/vyrez?jmeno=${encodeURIComponent(jmeno)}&typ=${typ}&id=${id}')" title="${esc(t_raw(typ==="plus"?"nauc_plus_tt":"nauc_minus_tt"))}"><span class="x" data-typ="${typ}" data-id="${id}" title="${esc(t_raw("nauc_zapomen"))}">✕</span></div>`).join("");
+    box.innerHTML=r.plus.length||r.minus.length?`${dlazdice("plus",r.plus)}${r.minus.length?`<div class="nauc-sep">${t("nauc_minus_h")}</div>${dlazdice("minus",r.minus)}`:""}`:`<span class="hint">${t("nauc_zadne")}</span>`;
+    box.querySelectorAll(".x").forEach(x=>x.onclick=async ev=>{ev.stopPropagation();
+      try{kresliNauc(await api("/api/sprava",{op:"zapomen_vyrez",jmeno,typ:x.dataset.typ,id:x.dataset.id})); toast(t("nauc_zapomenuto"))}catch(e){toast(e.message)}});};
+  if(jmeno)api("/api/nauceno?jmeno="+encodeURIComponent(jmeno)).then(kresliNauc).catch(()=>{const b=$("#eNauc"); if(b)b.innerHTML="";});
   hlidejPodobna($("#eJm"),$("#ePodobna"),j=>{zavriDlg();editOsoba(j)});
   $("#ePridat").onclick=()=>$("#eFile").click();
   $("#eKl").onchange=()=>{const k=DB.kluby.find(x=>x.nazev===$("#eKl").value), sk=$("#eSk");    // hráč klubu → sport klubu
@@ -2538,11 +2572,11 @@ function sledujPrepocet(){clearTimeout(PREP_T); const krok=async()=>{let s; try{
   if($("#kDetail").style.display==="none")nactiKontrolu(); else api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
   if(!BEZI)obnovVysledky();}; PREP_T=setTimeout(krok,600);}
 async function zrusitNacteni(){if(!(await potvrd(t("dk_zrusit_q"),"",t("dk_zahodit"))))return;
-  try{await api("/api/zrusit_nacteni",{}); $("#res").innerHTML=""; ok=0; kon=0; ["#sHot","#sOk","#sKon"].forEach(x=>$(x).textContent="0");
+  try{await api("/api/zrusit_nacteni",{}); $("#res").innerHTML="";RES_KARTY.clear(); ok=0; kon=0; ["#sHot","#sOk","#sKon"].forEach(x=>$(x).textContent="0");
     $("#sCas").textContent=""; if($("#bar"))$("#bar").style.width="0"; dalsiKroky(); toast(t("dk_zruseno"));
     api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{})}catch(e){toast(e.message)}}
 async function obnovVysledky(rucne){let r; try{r=await api("/api/vysledky")}catch(e){return}
-  $("#res").innerHTML=""; ok=0; kon=0; r.vysledky.forEach(pridejVysledek); $("#sOk").textContent=ok; $("#sKon").textContent=kon;
+  $("#res").innerHTML="";RES_KARTY.clear(); ok=0; kon=0; r.vysledky.forEach(pridejVysledek); $("#sOk").textContent=ok; $("#sKon").textContent=kon;
   dalsiKroky(); if(rucne)toast(t("obnoveno"));}
 function dalsiKroky(){const n=[...document.querySelectorAll("#res .it .b.w")].length, nac=document.querySelectorAll("#res .it .b.nac").length;
   $("#dalsiKroky").style.display=(n||nac)&&!BEZI?"":"none";

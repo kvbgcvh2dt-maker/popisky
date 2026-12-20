@@ -33,6 +33,7 @@ class Uloha:
         self.typ = ""
         self.hotovo = 0
         self.celkem = 0
+        self.nauceno = {"tvari": 0, "osoby": []}
         self.log = []
         self.vysledky = []
         self.hlida = False
@@ -46,6 +47,7 @@ class Uloha:
         with self.zamek:
             return {"bezi": self.bezi, "typ": self.typ, "hotovo": self.hotovo, "celkem": self.celkem,
                     "hlida": self.hlida, "log": self.log[od_log:], "vysledky": self.vysledky[od_vys:],
+                    "nauceno": getattr(self, "nauceno", {"tvari": 0, "osoby": []}),
                     "pocet_log": len(self.log), "pocet_vys": len(self.vysledky)}
 
 
@@ -128,6 +130,9 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         u.hlas(_("Akce: {a}", a=akce.nazev))
         DG.zapis(f"Zpracování: popisek „{akce.nazev}“, složka {vstup}, dresy={akce.cisla_dresu}, na místě={na_miste}, načíst={nanecisto}")
         p = Popisovac(akce, hlaseni=u.hlas, na_miste=na_miste)
+        u.nauceno = dict(getattr(p.db, "nove_naucene", None) or {"tvari": 0, "osoby": []})
+        if u.nauceno["tvari"]:
+            u.hlas(_("Naučeno {t} nových tváří u {o} lidí – od teď je program pozná.", t=u.nauceno["tvari"], o=len(u.nauceno["osoby"])))
         hotove = set()
         try:
             while True:
@@ -173,6 +178,9 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         finally:
             p.zavri()
         n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
+        n_p = sum(1 for v in u.vysledky if v.get("preskoceno"))
+        if n_p:
+            u.hlas(_("Přeskočeno {n} fotek, které už program popsal (opravy z Kontroly zůstávají). Chceš-li je rozpoznat znovu, zapni „Popsat i fotky, které už program jednou popsal“.", n=n_p))
         if dresy.STAV["selhani"]:
             u.hlas(_("Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).",
                      e=dresy.STAV["chyba"]))
@@ -1039,6 +1047,15 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/fotky":
                 from .sprava import fotky_s_pocty
                 self._json(fotky_s_pocty(q["jmeno"]))
+            elif u.path == "/api/nauceno":
+                from .sprava import naucene_osoby
+                self._json(naucene_osoby(str(q.get("jmeno", ""))))
+            elif u.path == "/api/vyrez":
+                from .sprava import cesta_vyrezu
+                p = cesta_vyrezu(str(q.get("jmeno", "")), str(q.get("typ", "")), str(q.get("id", "")))
+                if not p:
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, 112)
             elif u.path == "/api/foto":
                 from .sprava import cesta_fotky
                 p = cesta_fotky(q["jmeno"], q["soubor"])
@@ -1364,6 +1381,8 @@ class Handler(BaseHTTPRequestHandler):
                             r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
                             from .synchronizace import prejmenuj_v_nesdilenych
                             prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
+                    elif op == "zapomen_vyrez":
+                        r = S.zapomen_vyrez(str(d.get("jmeno", "")), str(d.get("typ", "")), str(d.get("id", "")))
                     elif op == "smaz_osoby":
                         jmena = [str(j) for j in d["jmena"]]
                         r = {"smazano": S.smaz_osoby(jmena)}
@@ -1921,6 +1940,10 @@ def spust_server(port=0):
         zm2 = sjednot_nazvy()
         if zm2:
             DG.zapis(f"Sloučené názvy: {zm2}")
+        from .sprava import sjednot_slozky_osob
+        zm3 = sjednot_slozky_osob()
+        if zm3:
+            DG.zapis(f"Sloučené složky osob: {zm3}")
     except Exception as e:  # noqa: BLE001
         DG.zapis_vyjimku("Oprava soupisek", e)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)

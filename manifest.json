@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.0.13",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.13.zip",
-  "sha256": "59351b886c14489492b2298e3d07f5094afad828638f791c356497f02e4b0d3e",
-  "velikost": 585457,
+  "verze": "2.0.14",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.14.zip",
+  "sha256": "957e2caa75daebed51953ee33d3105f1b4720e63fa77a81416e2aee3bd890465",
+  "velikost": 591347,
   "poznamky": {
-   "cs": "• Kontrola: v okně fotky je nahoře vidět, kolik fotek ještě zbývá zkontrolovat (s ukazatelem průběhu); v režimu V pořádku / Všechny pořadí fotky.",
-   "en": "• Review: the photo window shows how many photos are left to review (with a progress bar); in OK / All mode the photo's position.",
-   "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
-   "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
+   "cs": "• Oprava: Načíst a rozpoznat už nerozpoznává znovu fotky, které program popsal – opravy z Kontroly se neztratí a zapsané fotky se neoznačí jako NEZAPSÁNO.\n• Oprava: v přehledu se fotka neukáže dvakrát (dřív třeba „Načteno 105“ u 86 fotek).\n• V okně osoby (Databáze) jsou i tváře, které se program naučil sám – a omylem naučenou jde ✕ zapomenout.\n• Stejný člověk ve dvou skupinách se sloučí do jedné složky (sedí počet fotek).\n• Popsat fotky: ukáže, kolik lidí se program při běhu nově naučil poznávat.",
+   "en": "• Fix: Load and recognise no longer re-recognises photos the program already captioned – Review corrections are kept and written photos aren't marked NOT WRITTEN.\n• Fix: a photo no longer appears twice in the results (e.g. “Loaded 105” for 86 photos).\n• The person window (Database) shows faces the program learned itself – a wrongly learned one can be forgotten with ✕.\n• The same person in two groups is merged into one folder (photo count matches).\n• Caption photos: shows how many people the program newly learned during the run.",
+   "sk": "• Oprava: Načítať a rozpoznať už znova nerozpoznáva popísané fotky – opravy z Kontroly sa nestratia.\n• Oprava: fotka sa v prehľade nezobrazí dvakrát.\n• V okne osoby sú aj tváre, ktoré sa program naučil sám (✕ zabudne).\n• Ten istý človek v dvoch skupinách sa zlúči.\n• Popísať fotky: koľko ľudí sa program novo naučil.",
+   "hu": "• Javítás: a Betöltés és felismerés nem ismeri fel újra a már feliratozott fotókat – az Ellenőrzés javításai megmaradnak.\n• Javítás: egy fotó nem jelenik meg kétszer.\n• A személy ablakában a program által tanult arcok is látszanak (✕ elfelejti).\n• Ugyanaz a személy két csoportban egyesül.\n• Fotók feliratozása: hány személyt tanult meg újonnan."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.14",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Oprava: Načíst a rozpoznat už nerozpoznává znovu fotky, které program popsal – opravy z Kontroly se neztratí a zapsané fotky se neoznačí jako NEZAPSÁNO.\n• Oprava: v přehledu se fotka neukáže dvakrát (dřív třeba „Načteno 105“ u 86 fotek).\n• V okně osoby (Databáze) jsou i tváře, které se program naučil sám – a omylem naučenou jde ✕ zapomenout.\n• Stejný člověk ve dvou skupinách se sloučí do jedné složky (sedí počet fotek).\n• Popsat fotky: ukáže, kolik lidí se program při běhu nově naučil poznávat.",
+    "en": "• Fix: Load and recognise no longer re-recognises photos the program already captioned – Review corrections are kept and written photos aren't marked NOT WRITTEN.\n• Fix: a photo no longer appears twice in the results (e.g. “Loaded 105” for 86 photos).\n• The person window (Database) shows faces the program learned itself – a wrongly learned one can be forgotten with ✕.\n• The same person in two groups is merged into one folder (photo count matches).\n• Caption photos: shows how many people the program newly learned during the run.",
+    "sk": "• Oprava: Načítať a rozpoznať už znova nerozpoznáva popísané fotky – opravy z Kontroly sa nestratia.\n• Oprava: fotka sa v prehľade nezobrazí dvakrát.\n• V okne osoby sú aj tváre, ktoré sa program naučil sám (✕ zabudne).\n• Ten istý človek v dvoch skupinách sa zlúči.\n• Popísať fotky: koľko ľudí sa program novo naučil.",
+    "hu": "• Javítás: a Betöltés és felismerés nem ismeri fel újra a már feliratozott fotókat – az Ellenőrzés javításai megmaradnak.\n• Javítás: egy fotó nem jelenik meg kétszer.\n• A személy ablakában a program által tanult arcok is látszanak (✕ elfelejti).\n• Ugyanaz a személy két csoportban egyesül.\n• Fotók feliratozása: hány személyt tanult meg újonnan."
+   }
+  },
   {
    "verze": "2.0.13",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• Upraviť popis: nové pole Headline nad textom popisu; polia zoradené ako v Photo Mechanicu.\n• Načítanie popisu z Photo Mechanicu: dátum v texte sa nahradí značkou len vtedy, keď zodpovedá dňu fotenia.\n• Databáza: ukazuje, kedy bola naposledy synchronizovaná, a počas synchronizácie sa točí ukazovateľ.\n• Aktualizácie: aplikácia hľadá novú verziu každých pár hodín.\n• Štatistiky: po aktualizácii sa hneď ukáže správna verzia.",
     "hu": "• Képaláírás szerkesztése: új Headline mező a szöveg fölött; a mezők a Photo Mechanic sorrendjében.\n• Képaláírás betöltése a Photo Mechanicből: a szövegben lévő dátum csak akkor lesz jelölő, ha megegyezik a fotózás napjával.\n• Adatbázis: mutatja az utolsó szinkronizálás idejét, szinkronizálás közben forgó jelző.\n• Frissítések: az alkalmazás néhány óránként keres új verziót.\n• Statisztika: frissítés után azonnal a helyes verzió látszik."
    }
-  },
-  {
-   "verze": "1.6.2",
-   "datum": "2026-12-14",
-   "poznamky": {
-    "cs": "• Po aktualizaci se aplikace jednou zeptá na tvoje údaje (autor, copyright, zdroj) – doplní se do každé fotky.\n• Databáze: počet osob, filtr Moje / Od kolegů, velikost každé osoby, řazení kliknutím na sloupec. Upravit vybrané u jedné osoby otevře její údaje, u více osob předvyplní shodné hodnoty.\n• Editace databáze (správci): přehled všech osob ve sdílené databázi na GitHubu – kdo je sdílí a kolik fotek přidal.\n• Statistiky přepracované: hned ukazují poslední známý stav (už nebliká jiná stránka), osoby ve sdílené databázi i u tebe, skupiny, poslední synchronizace a kolegy se starší verzí.\n• Rychlejší a úspornější: náhledy fotek se pamatují, hlídání složky nečte znovu hotové fotky a nečeká na každou zvlášť, Učení načítá tváře v menším rozlišení, jedno jádro procesoru zůstává při popisování volné.\n• Opraveno: role správce se občas na chvíli „ztratila“ (pomalá Klíčenka), souběžné ukládání nastavení.",
-    "en": "• After the update the app asks once for your details (author, copyright, source).\n• Database: people count, Mine / From colleagues filter, size per person, sorting by column. Edit selected with one person opens their details; with several, common values are prefilled.\n• Database editing (admins): all people in the shared database on GitHub – who shares them and how many photos.\n• Statistics reworked: shows the last known state immediately, people in the shared and your database, groups, last sync and colleagues on older versions.\n• Faster and lighter: thumbnails cached, folder watching doesn't re-read finished photos, Learning decodes faces at lower resolution, one CPU core stays free.\n• Fixed: administrator role occasionally lost for a moment (slow Keychain).",
-    "sk": "• Po aktualizácii sa aplikácia raz spýta na tvoje údaje.\n• Databáza: počet osôb, filter Moje / Od kolegov, veľkosť osoby, radenie podľa stĺpca, predvyplnená úprava.\n• Editácia databázy: všetky osoby v zdieľanej databáze na GitHube.\n• Prepracované štatistiky.\n• Rýchlejšie a úspornejšie.\n• Opravené: rola správcu sa občas na chvíľu stratila.",
-    "hu": "• Frissítés után az alkalmazás egyszer megkérdezi az adataidat.\n• Adatbázis: létszám, Saját / Kollégáktól szűrő, méret, rendezés oszlop szerint, előre kitöltött szerkesztés.\n• Adatbázis szerkesztése: a közös adatbázis minden személye a GitHubon.\n• Átdolgozott statisztika.\n• Gyorsabb és takarékosabb.\n• Javítva: a kezelői szerep néha egy pillanatra elveszett."
-   }
   }
  ],
- "podpis": "Xb5TMY7cYVxPZe44mbkI1d/9QKW7b4zqCUil+JfjhFPMZYMDdOjuVqjn4EyTxDZGQA9fhqNpn6oQP4xzwaXMBQ=="
+ "podpis": "ytuO+PHziNcb7YMpdtLhXM5T2FSFiTb1V/m3O7EM7g8vKmzFk/lqoU4crxlQxCRgkGvqjKW1UaBlV/f4YQfbCQ=="
 }

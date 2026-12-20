@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.14",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Oprava: Načíst a rozpoznat už nerozpoznává znovu fotky, které program popsal – opravy z Kontroly se neztratí a zapsané fotky se neoznačí jako NEZAPSÁNO.\n• Oprava: v přehledu se fotka neukáže dvakrát (dřív třeba „Načteno 105“ u 86 fotek).\n• V okně osoby (Databáze) jsou i tváře, které se program naučil sám – a omylem naučenou jde ✕ zapomenout.\n• Stejný člověk ve dvou skupinách se sloučí do jedné složky (sedí počet fotek).\n• Popsat fotky: ukáže, kolik lidí se program při běhu nově naučil poznávat.",
+   "en": "• Fix: Load and recognise no longer re-recognises photos the program already captioned – Review corrections are kept and written photos aren't marked NOT WRITTEN.\n• Fix: a photo no longer appears twice in the results (e.g. “Loaded 105” for 86 photos).\n• The person window (Database) shows faces the program learned itself – a wrongly learned one can be forgotten with ✕.\n• The same person in two groups is merged into one folder (photo count matches).\n• Caption photos: shows how many people the program newly learned during the run.",
+   "sk": "• Oprava: Načítať a rozpoznať už znova nerozpoznáva popísané fotky – opravy z Kontroly sa nestratia.\n• Oprava: fotka sa v prehľade nezobrazí dvakrát.\n• V okne osoby sú aj tváre, ktoré sa program naučil sám (✕ zabudne).\n• Ten istý človek v dvoch skupinách sa zlúči.\n• Popísať fotky: koľko ľudí sa program novo naučil.",
+   "hu": "• Javítás: a Betöltés és felismerés nem ismeri fel újra a már feliratozott fotókat – az Ellenőrzés javításai megmaradnak.\n• Javítás: egy fotó nem jelenik meg kétszer.\n• A személy ablakában a program által tanult arcok is látszanak (✕ elfelejti).\n• Ugyanaz a személy két csoportban egyesül.\n• Fotók feliratozása: hány személyt tanult meg újonnan."
+  }
+ },
+ {
   "verze": "2.0.13",
   "datum": "2026-12-20",
   "poznamky": {

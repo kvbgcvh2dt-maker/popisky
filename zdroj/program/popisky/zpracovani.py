@@ -627,9 +627,11 @@ class Popisovac:
                 drivejsi = None
         nacteny = drivejsi if (drivejsi and drivejsi.get("nanecisto") and drivejsi.get("cesta") == str(soubor)
                                and drivejsi.get("akce") == self.akce.nazev) else None
-        if self.na_miste and not znovu and not nanecisto and drivejsi and not drivejsi.get("nanecisto") \
-                and drivejsi.get("cesta") == str(cil):
-            return None            # tahle fotka už popsaná je
+        if not znovu and drivejsi and not drivejsi.get("nanecisto") and drivejsi.get("cesta") == str(cil) \
+                and (self.na_miste or cil.exists()):
+            # tahle fotka už popsaná je – přeskočí ji i „Načíst“: jinak by se rozpoznávala znovu od nuly,
+            # záznam by se přepsal na nezapsaný a opravy z Kontroly by zmizely
+            return None
         H, W = img.shape[:2]
         puvodni = self.et.precti(soubor)
 

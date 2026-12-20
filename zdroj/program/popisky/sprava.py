@@ -964,6 +964,128 @@ def _sjednot_osoby_z_kodu():
     return zmeny
 
 
+_ID_VYREZU = __import__("re").compile(r"^[0-9a-f]{16}$")
+
+
+def naucene_osoby(jmeno):
+    """Tváře, které se program u člověka naučil sám (z Kontroly a z hotových fotek) – výřezy 112×112.
+    plus = „tohle je on“, minus = „tohle NENÍ on“ (omyly, které už neudělá)."""
+    from .databaze import vyrezy_osoby
+    k = normalizuj(jmeno)
+    g = nacti_naucene().get(k, {})
+    return {"plus": [f.stem for f in vyrezy_osoby(k, "plus")], "minus": [f.stem for f in vyrezy_osoby(k, "minus")],
+            "otisku": len(g.get("plus", [])), "otisku_minus": len(g.get("minus", []))}
+
+
+def cesta_vyrezu(jmeno, typ, vid):
+    from .databaze import slozka_vyrezu
+    if typ not in ("plus", "minus") or not _ID_VYREZU.match(str(vid)):
+        return None
+    p = slozka_vyrezu(normalizuj(jmeno)) / typ / f"{vid}.jpg"
+    return p if p.is_file() else None
+
+
+def zapomen_vyrez(jmeno, typ, vid):
+    """Smaže naučenou tvář (výřez i její otisk v galerii) – když se program naučil omylem někoho jiného."""
+    import cv2
+    import numpy as np
+    from .tvare import TvarovyModel
+    p = cesta_vyrezu(jmeno, typ, vid)
+    if not p:
+        raise Chyba(_("Naučená tvář nenalezena."))
+    img = cv2.imread(str(p))
+    k = normalizuj(jmeno)
+    g = nacti_naucene()
+    z = g.get(k)
+    if img is not None and z and z.get(typ):
+        e = TvarovyModel().otisk_vyrezu(img)
+        sez = [np.asarray(x, np.float32).ravel() for x in z[typ]]
+        podob = [float(x @ e / (np.linalg.norm(x) or 1)) for x in sez]
+        i = int(np.argmax(podob))
+        if podob[i] > 0.9:
+            del z[typ][i]
+            uloz_naucene(g)
+    p.unlink(missing_ok=True)
+    return naucene_osoby(jmeno)
+
+
+def slozky_osoby(jmeno):
+    """Všechny složky se stejným jménem (stejný člověk ve dvou skupinách – měl by být jen v jedné)."""
+    k = normalizuj(jmeno)
+    out = []
+    if TVARE.exists():
+        for skup in sorted(TVARE.iterdir()):
+            if skup.is_dir() and not skup.name.startswith("."):
+                out += [o for o in sorted(skup.iterdir()) if o.is_dir() and normalizuj(o.name) == k]
+    return out
+
+
+def sjednot_slozky_osob():
+    """Při startu: jeden člověk = jedna složka. Když je stejné jméno ve dvou skupinách (starší verze,
+    změna skupiny, sdílení), fotky se přesunou do jedné složky – jinak Databáze ukazuje jiný počet
+    fotek, než je vidět v okně osoby, a změny (přestup, skupina) se týkají jen části fotek."""
+    if not TVARE.exists():
+        return []
+    podle = {}
+    for skup in sorted(TVARE.iterdir()):
+        if skup.is_dir() and not skup.name.startswith("."):
+            for o in sorted(skup.iterdir()):
+                if o.is_dir() and not o.name.startswith(".") and not o.name.endswith(".presun"):
+                    podle.setdefault(normalizuj(o.name), []).append(o)
+    dvojice = {k: v for k, v in podle.items() if len(v) > 1}
+    if not dvojice:
+        return []
+    from .databaze import Databaze
+    from . import sporty as SP
+    db = Databaze()
+    zmeny = []
+    for k, slozky in dvojice.items():
+        o = db.osoby.get(k)
+        sport = SP.sport_klubu(o.klub, db)[0] if o and o.klub else ""
+        fotek = lambda d: sum(1 for f in d.iterdir() if f.suffix.lower() in FOTO_PRIPONY)
+        cil = next((d for d in slozky if sport and normalizuj(d.parent.name) == normalizuj(sport)), None) \
+            or max(slozky, key=lambda d: (fotek(d), (d / "osoba.txt").exists()))
+        info = cti_info(cil)
+        for d in slozky:
+            if d == cil:
+                continue
+            jine = cti_info(d)
+            for pole in ("popisy", "jmena"):
+                for jaz, v in (jine.get(pole) or {}).items():
+                    if v and not info[pole].get(jaz):
+                        info[pole][jaz] = v
+            if jine.get("strana") and not info.get("strana"):
+                info["strana"] = jine["strana"]
+            presunuto = 0
+            import hashlib
+            otisky = {hashlib.sha1(x.read_bytes(), usedforsecurity=False).hexdigest()
+                      for x in cil.iterdir() if x.is_file() and x.suffix.lower() in FOTO_PRIPONY}
+            for f in sorted(d.iterdir()):
+                if not f.is_file() or f.suffix.lower() not in FOTO_PRIPONY:
+                    continue
+                h = hashlib.sha1(f.read_bytes(), usedforsecurity=False).hexdigest()
+                if h in otisky:                      # stejná fotka už v cílové složce je (i pod jiným názvem)
+                    f.unlink()
+                    continue
+                otisky.add(h)
+                c = cil / f.name
+                if c.exists():
+                    i = 2
+                    while c.exists():
+                        c = cil / f"{f.stem}-{i}{f.suffix}"
+                        i += 1
+                shutil.move(str(f), str(c))
+                presunuto += 1
+            zbytek = [f for f in d.iterdir() if f.name not in ("osoba.txt", "popis.txt", ".DS_Store")]
+            if not zbytek:
+                shutil.rmtree(d, ignore_errors=True)
+                if d.parent.exists() and not any(d.parent.iterdir()):
+                    d.parent.rmdir()
+            zmeny.append(f"{cil.name}: {d.parent.name} -> {cil.parent.name} ({presunuto} fotek)")
+        zapis_info(cil, info)
+    return zmeny
+
+
 def sjednot_nazvy():
     """Při startu: kluby, skupiny a strany, které se liší jen velikostí písmen / diakritikou / mezerami,
     spojí do jednoho (vybere zápis s diakritikou a velkými písmeny, u stran ten nejčastější)."""

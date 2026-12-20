@@ -363,6 +363,7 @@ class Databaze:
         from . import kompakt
         zmensovat = str(nacti_nastaveni()["ZMENSOVAT_FOTKY"]).lower() in ("ano", "a", "yes", "1", "true")
         nova, vysledek, problemy = {}, {}, []
+        self.nove_naucene = {"tvari": 0, "osoby": []}          # nově naučené referenční tváře v tomhle běhu
         for k, o in self.osoby.items():
             embs = []
             for i, f in enumerate(list(o.reference)):
@@ -375,6 +376,9 @@ class Databaze:
                 else:
                     if hlaseni:
                         hlaseni(_("Učím se tvář: {o} – {f}", o=o.jmeno, f=f.name))
+                    self.nove_naucene["tvari"] += 1
+                    if o.jmeno not in self.nove_naucene["osoby"]:
+                        self.nove_naucene["osoby"].append(o.jmeno)
                     img = cv2.imread(str(f), cv2.IMREAD_COLOR)
                     zaznam = {"emb": None, "pocet": 0}
                     tv = []
