@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.2.zip",
-  "sha256": "0d2168131649bc44a2a5f40769b2acc1ce9b47914f156367b16e191d86533be7",
-  "velikost": 556068,
+  "verze": "2.0.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.3.zip",
+  "sha256": "8657429ec14666a984d100b00af524663ad322229b0b60a32b989e4383fe53b8",
+  "velikost": 558549,
   "poznamky": {
-   "cs": "• Zabezpečení: data od kolegů ze sdílené databáze (sporty klubů, přestupy, hlášení problémů) se přísněji ověřují – nesmyslný nebo podvržený záznam nemůže nic zapsat mimo složku Popisky. Přístupový klíč, který by se omylem objevil v popisu problému nebo v záznamu běhu, se do diagnostiky nepošle.",
-   "en": "• Security: data from colleagues (club sports, transfers, problem reports) are validated more strictly – a malformed or forged entry can't write outside the Popisky folder. An access token accidentally present in a problem description or run log is never sent in diagnostics.",
-   "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
-   "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
+   "cs": "• Hlášení problémů mají historii: Vyřízeno se ptá na poznámku, jak se to vyřešilo, a hlášení přesune do záložky Historie (kdo nahlásil, kdy, kdo a kdy vyřídil, poznámka). Historii vidí všichni správci, jde v ní hledat a diagnostiku, kterou sis stáhl, otevřeš i později.",
+   "en": "• Problem reports have a history: Done asks for a note on how it was solved and moves the report to the History tab (who reported, when, who resolved, note). All administrators see it, can search it and reopen downloaded diagnostics.",
+   "sk": "• Hlásenia problémov majú históriu s poznámkou, kto a ako ich vybavil; dá sa v nej hľadať.",
+   "hu": "• A hibabejelentéseknek előzményei vannak megjegyzéssel, ki és hogyan intézte el; kereshető."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.3",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Hlášení problémů mají historii: Vyřízeno se ptá na poznámku, jak se to vyřešilo, a hlášení přesune do záložky Historie (kdo nahlásil, kdy, kdo a kdy vyřídil, poznámka). Historii vidí všichni správci, jde v ní hledat a diagnostiku, kterou sis stáhl, otevřeš i později.",
+    "en": "• Problem reports have a history: Done asks for a note on how it was solved and moves the report to the History tab (who reported, when, who resolved, note). All administrators see it, can search it and reopen downloaded diagnostics.",
+    "sk": "• Hlásenia problémov majú históriu s poznámkou, kto a ako ich vybavil; dá sa v nej hľadať.",
+    "hu": "• A hibabejelentéseknek előzményei vannak megjegyzéssel, ki és hogyan intézte el; kereshető."
+   }
+  },
   {
    "verze": "2.0.2",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Popis sa zapíše aj do fotiek, ktoré už nejaký popis majú.",
     "hu": "• A felirat akkor is beíródik, ha a fotónak már van felirata."
    }
-  },
-  {
-   "verze": "1.1.0",
-   "datum": "2026-12-12",
-   "poznamky": {
-    "cs": "• Úvodní průvodce, automatické aktualizace a vyměnitelné modely rozpoznávání.",
-    "en": "• Welcome tour, automatic updates and swappable recognition models.",
-    "sk": "• Úvodný sprievodca, automatické aktualizácie a vymeniteľné modely.",
-    "hu": "• Bemutató, automatikus frissítések és cserélhető felismerő modellek."
-   }
   }
  ],
- "podpis": "Khlu5NSiM7/AhPe0J890jQo3x9n81QUSwT5MxYzOCcXobfZ2RKHgDYvH5sP8+k6I1k/ZU6qFEUBjoYtPhPh9BQ=="
+ "podpis": "4ur9XXnABoyJTMqkMJdbIvR0TohzOvWBorCrLnzMkyr7OV1MQPDl2krh4D/Y3zAJoRFM5ievm7SAAw//0pw+AA=="
 }

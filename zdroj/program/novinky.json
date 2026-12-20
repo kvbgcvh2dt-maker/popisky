@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.3",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Hlášení problémů mají historii: Vyřízeno se ptá na poznámku, jak se to vyřešilo, a hlášení přesune do záložky Historie (kdo nahlásil, kdy, kdo a kdy vyřídil, poznámka). Historii vidí všichni správci, jde v ní hledat a diagnostiku, kterou sis stáhl, otevřeš i později.",
+   "en": "• Problem reports have a history: Done asks for a note on how it was solved and moves the report to the History tab (who reported, when, who resolved, note). All administrators see it, can search it and reopen downloaded diagnostics.",
+   "sk": "• Hlásenia problémov majú históriu s poznámkou, kto a ako ich vybavil; dá sa v nej hľadať.",
+   "hu": "• A hibabejelentéseknek előzményei vannak megjegyzéssel, ki és hogyan intézte el; kereshető."
+  }
+ },
+ {
   "verze": "2.0.2",
   "datum": "2026-12-20",
   "poznamky": {

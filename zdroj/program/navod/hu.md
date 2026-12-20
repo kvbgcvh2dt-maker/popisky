@@ -338,7 +338,7 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 ### Ha valami nem működik – hiba bejelentése
 
-*Beállítások → Hiba bejelentése* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
+*Beállítások → Hiba bejelentése* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik (megjegyzéssel) – a bejelentés az **Előzményekbe** kerül, ahol kereshető. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
 
 ---
 

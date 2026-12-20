@@ -407,7 +407,7 @@ def _sprava_sdileni(d):
             if not navrh:
                 raise SP.ChybaSpravcu(_("Návrh nenalezen."))
             O.schval_navrh(navrh) if akce == "schvalit_navrh" else O.zamitni_navrh(navrh["id"])
-        elif akce in ("hlaseni_stahnout", "hlaseni_vyrizeno"):
+        elif akce in ("hlaseni_stahnout", "hlaseni_vyrizeno", "hlaseni_ukaz"):
             if not SP.jsem_spravce():
                 raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
             from . import hlaseni as HL
@@ -415,8 +415,14 @@ def _sprava_sdileni(d):
                 cil = HL.stahnout(str(d.get("id", "")))
                 if sys.platform == "darwin":
                     subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
+            elif akce == "hlaseni_ukaz":
+                cil = HL.stazeny_soubor(str(d.get("id", "")))
+                if not cil:
+                    raise ValueError(_("Hlášení nenalezeno."))
+                if sys.platform == "darwin":
+                    subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
             else:
-                HL.vyrizeno(str(d.get("id", "")))
+                HL.vyrizeno(str(d.get("id", "")), str(d.get("poznamka", ""))[:4000])
         elif akce == "prestupy_videno":
             from . import prestupy as PR
             PR.beru_na_vedomi()

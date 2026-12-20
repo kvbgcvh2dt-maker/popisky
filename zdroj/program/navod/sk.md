@@ -338,7 +338,7 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 ### Keď niečo nefunguje – nahlásenie problému
 
-*Nastavenia → Nahlásiť problém* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené*. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
+*Nastavenia → Nahlásiť problém* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené* (s poznámkou, ako sa to vyriešilo) – hlásenie sa presunie do **Histórie**, v ktorej sa dá hľadať. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
 
 ---
 

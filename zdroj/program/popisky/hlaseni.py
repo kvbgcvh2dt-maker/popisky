@@ -75,28 +75,52 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
     return {"odeslano": True, "id": meta["id"], "soubor": str(zip_cesta), "nazev": zip_cesta.name}
 
 
+HISTORIE = SLOZKA + "historie/"
+POLE = ("id", "kdo", "kdy", "verze", "popis", "velikost", "soubor")
+POLE_HIST = POLE + ("vyrizeno", "vyridil", "poznamka")
+
+
+def _ocisti(d, pole):
+    out = {}
+    for k in pole:
+        if k == "velikost":
+            out[k] = _cislo(d.get(k))
+        elif k in ("popis", "poznamka"):
+            out[k] = _txt(d.get(k), 4000)
+        else:
+            out[k] = _txt(d.get(k), 120)
+    return out
+
+
 def prijmi(soubory, maly_json):
-    """Ze stromu repozitáře (při synchronizaci) načte seznam hlášení – jen malé .json, ne samotné zipy."""
+    """Ze stromu repozitáře (při synchronizaci) načte otevřená hlášení a historii vyřízených – jen malé .json."""
     from . import synchronizace as Y
     with Y.STAV_ZAMEK:
-        znam = dict(Y.nacti_stav().get("hlaseni", {}))
-    v_repu = {}
+        st = Y.nacti_stav()
+        znam = dict(st.get("hlaseni", {}))
+        znam_h = dict(st.get("hlaseni_historie", {}))
+    v_repu, hist = {}, {}
     for c, e in soubory.items():
-        if c.startswith(SLOZKA) and c.endswith(".json"):
-            hid = c.rsplit("-", 1)[-1][:-5]
-            if hid in znam:
-                v_repu[hid] = znam[hid]
-                continue
-            try:
-                d = maly_json(e)
-            except Exception:
-                continue
-            if platne_meta(d) and d["id"] == hid:
-                v_repu[hid] = {k: (_txt(d.get(k), 4000 if k == "popis" else 120) if k != "velikost" else _cislo(d.get("velikost")))
-                               for k in ("id", "kdo", "kdy", "verze", "popis", "velikost", "soubor")}
+        if not (c.startswith(SLOZKA) and c.endswith(".json")):
+            continue
+        je_hist = c.startswith(HISTORIE)
+        if not je_hist and "/" in c[len(SLOZKA):]:
+            continue
+        hid = c.rsplit("-", 1)[-1][:-5]
+        cil, zname = (hist, znam_h) if je_hist else (v_repu, znam)
+        if hid in zname:
+            cil[hid] = zname[hid]
+            continue
+        try:
+            d = maly_json(e)
+        except Exception:
+            continue
+        if platne_meta(d) and d["id"] == hid and (not je_hist or KDY.fullmatch(str(d.get("vyrizeno", "")))):
+            cil[hid] = _ocisti(d, POLE_HIST if je_hist else POLE)
     with Y.STAV_ZAMEK:
         s = Y.nacti_stav()
-        s["hlaseni"] = v_repu                         # vyřízená (smazaná z repa) zmizí
+        s["hlaseni"] = {k: v for k, v in v_repu.items() if k not in hist}     # vyřízená zmizí z otevřených
+        s["hlaseni_historie"] = hist
         Y._uloz_stav(s)
 
 
@@ -109,8 +133,40 @@ def seznam():
     return sorted(h.values(), key=lambda m: m.get("kdy", ""), reverse=True)
 
 
+def historie():
+    """Vyřízená hlášení (nejnovější vyřízení první); u každého i to, jestli mám diagnostiku staženou u sebe."""
+    from . import synchronizace as Y
+    try:
+        st = Y.nacti_stav()
+    except Exception:
+        return []
+    stazene = st.get("hlaseni_stazene", {})
+    out = []
+    for m in st.get("hlaseni_historie", {}).values():
+        p = stazene.get(m.get("id"))
+        out.append(dict(m, stazeno=bool(p and Path(p).is_file())))
+    return sorted(out, key=lambda m: m.get("vyrizeno", ""), reverse=True)
+
+
 def pocet():
     return len(seznam())
+
+
+def _zapamatuj_stazene(hid, cesta_souboru):
+    from . import synchronizace as Y
+    with Y.STAV_ZAMEK:
+        s = Y.nacti_stav()
+        s.setdefault("hlaseni_stazene", {})[hid] = str(cesta_souboru)
+        Y._uloz_stav(s)
+
+
+def stazeny_soubor(hid):
+    """Cesta k diagnostice, kterou jsem si už stáhl (i u vyřízeného hlášení), jinak None."""
+    from . import synchronizace as Y
+    p = Y.nacti_stav().get("hlaseni_stazene", {}).get(hid)
+    if p and Path(p).is_file() and Path(p).resolve().parent == CIL.resolve():
+        return Path(p)
+    return None
 
 
 def stahnout(hid):
@@ -136,19 +192,26 @@ def stahnout(hid):
     if cil.resolve().parent != CIL.resolve():
         raise ValueError(_("Hlášení nenalezeno."))
     cil.write_bytes(data)
+    _zapamatuj_stazene(hid, cil)
     return cil
 
 
-def vyrizeno(hid):
-    """Smaže hlášení z repozitáře (u všech správců zmizí při příští synchronizaci)."""
+def vyrizeno(hid, poznamka=""):
+    """Hlášení se přesune do historie (kdo a kdy ho vyřídil + poznámka, jak se to vyřešilo).
+    Samotná diagnostika (zip) se ze sdílené databáze smaže, ať nezabírá místo – kdo si ji stáhl, má ji dál u sebe."""
     from . import synchronizace as Y
     meta = next((m for m in seznam() if m["id"] == hid), None)
-    if not meta:
+    if not meta or not platne_meta(meta):
         raise ValueError(_("Hlášení nenalezeno."))
+    zaznam = dict(_ocisti(meta, POLE), vyrizeno=time.strftime("%Y-%m-%dT%H:%M:%S"),
+                  vyridil=Y.nastaveni()["jmeno"] or "?", poznamka=_txt(poznamka, 4000))
     p = Y.over_pristup(Y.nastaveni()["repo"])
-    Y.zapis_do_repa(p["repo"], p["vetev"], {cesta(meta, "zip"): None, cesta(meta, "json"): None},
-                    f"Popisky: hlášení vyřízeno – {meta.get('kdo', '')}")
+    Y.zapis_do_repa(p["repo"], p["vetev"], {
+        cesta(meta, "zip"): None, cesta(meta, "json"): None,
+        HISTORIE + cesta(meta, "json")[len(SLOZKA):]: json.dumps(zaznam, ensure_ascii=False).encode("utf-8"),
+    }, f"Popisky: hlášení vyřízeno – {meta.get('kdo', '')}")
     with Y.STAV_ZAMEK:
         s = Y.nacti_stav()
         s.get("hlaseni", {}).pop(hid, None)
+        s.setdefault("hlaseni_historie", {})[hid] = zaznam
         Y._uloz_stav(s)

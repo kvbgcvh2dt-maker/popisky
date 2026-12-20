@@ -693,7 +693,10 @@ nav a .badge.on{display:block}
         <div class="card"><h3 data-t="sp_spravci_h"></h3><div id="spSpravci"></div></div>
         <div class="card"><h3 data-t="sp_navrhy_h"></h3><div id="spNavrhy"></div></div>
       </div>
-      <div class="card" id="kartaHlaseni"><h3 data-t="hl_h"></h3><p class="hint" style="margin-top:0" data-t="hl_spr_hint"></p><div id="spHlaseni"></div></div>
+      <div class="card" id="kartaHlaseni"><h3 data-t="hl_h"></h3><p class="hint" style="margin-top:0" data-t="hl_spr_hint"></p>
+        <div class="row" style="gap:10px;margin-bottom:10px"><div class="seg" id="hlTaby"><a data-h="otevrena" class="on"></a><a data-h="historie"></a></div>
+          <input type="text" id="hlHledat" data-tp="hledat" style="max-width:240px;display:none" oninput="kresliHlaseni(SPR)"></div>
+        <div id="spHlaseni" style="max-height:480px;overflow:auto"></div></div>
       <div class="card" id="kartaPrestupy"><h3 data-t="pr_h"></h3>
         <p class="hint" style="margin-top:0" data-t="pr_hint"></p><div class="row" id="prNoveBtn" style="gap:8px;margin-bottom:8px"></div><div id="spPrestupy" style="max-height:420px;overflow:auto"></div></div>
       <div class="card" id="kartaMobil"><h3 data-t="mob_h"></h3><p class="hint" style="margin-top:0" data-t="mob_hint"></p><div id="mobObsah"></div></div>
@@ -1621,13 +1624,21 @@ hl_odeslano:["Odesláno – správce hlášení uvidí v Editaci databáze. Dík
 hl_bez_sdileni:["Sdílení není nastavené – diagnostika {n} je uložená a ukázaná ve Finderu. Pošli ji e-mailem na info@lukaskabon.cz.", "Sharing isn't set up – diagnostics {n} is saved and shown in Finder. Send it by e-mail to info@lukaskabon.cz.", "Zdieľanie nie je nastavené – diagnostika {n} je uložená vo Finderi. Pošli ju e-mailom na info@lukaskabon.cz.", "A megosztás nincs beállítva – a(z) {n} diagnosztika a Finderben van. Küldd el e-mailben: info@lukaskabon.cz."],
 hl_odkaz:["Nahlásit problém", "Report a problem", "Nahlásiť problém", "Hiba bejelentése"],
 hl_h:["Hlášení problémů", "Problem reports", "Hlásenia problémov", "Hibabejelentések"],
-hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém). Stáhnout uloží diagnostiku do Popisky/export/Hlášení a ukáže ji ve Finderu; Vyřízeno ji ze sdílené databáze smaže.", "Colleagues report problems right from the app (Settings → Report a problem). Download saves the diagnostics to Popisky/export/Hlášení and shows it in Finder; Done removes it from the shared database.", "Kolegovia hlásia problémy priamo z aplikácie. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení; Vybavené ju zmaže.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Letöltés a Popisky/export/Hlášení mappába menti; a Kész törli."],
+hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém). Stáhnout uloží diagnostiku do Popisky/export/Hlášení a ukáže ji ve Finderu. Vyřízeno hlášení přesune do Historie i s tím, kdo a kdy ho vyřídil, a s poznámkou – historii vidí všichni správci.", "Colleagues report problems right from the app (Settings → Report a problem). Download saves the diagnostics to Popisky/export/Hlášení and shows it in Finder. Done moves the report to History with who and when resolved it and a note – all administrators see the history.", "Kolegovia hlásia problémy priamo z aplikácie. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení. Vybavené presunie hlásenie do Histórie aj s poznámkou.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Letöltés a Popisky/export/Hlášení mappába menti. A Kész az Előzményekbe helyezi megjegyzéssel."],
 hl_stahnout:["Stáhnout", "Download", "Stiahnuť", "Letöltés"],
 hl_vyrizeno:["Vyřízeno", "Done", "Vybavené", "Kész"],
 hl_q_vyrizeno:["Označit jako vyřízené? Hlášení se smaže ze sdílené databáze.", "Mark as done? The report is removed from the shared database.", "Označiť ako vybavené? Hlásenie sa zmaže.", "Késznek jelölöd? A bejelentés törlődik."],
 hl_zadne:["Žádná hlášení.", "No reports.", "Žiadne hlásenia.", "Nincs bejelentés."],
 hl_bez_popisu:["(bez popisu)", "(no description)", "(bez popisu)", "(leírás nélkül)"],
 k_dalsi_foto:["Další fotka →", "Next photo →", "Ďalšia fotka →", "Következő fotó →"],
+hl_tab_otevrena:["Otevřená ({n})", "Open ({n})", "Otvorené ({n})", "Nyitott ({n})"],
+hl_tab_historie:["Historie ({n})", "History ({n})", "História ({n})", "Előzmények ({n})"],
+hl_vyrizeno_h:["Označit jako vyřízené", "Mark as done", "Označiť ako vybavené", "Késznek jelölés"],
+hl_poznamka:["Jak se to vyřešilo (nepovinné)", "How it was solved (optional)", "Ako sa to vyriešilo (nepovinné)", "Hogyan oldódott meg (nem kötelező)"],
+hl_poznamka_ph:["Např. opraveno ve verzi 2.0.3, nebo: chyběla soupiska klubu.", "E.g. fixed in version 2.0.3, or: the club roster was missing.", "Napr. opravené vo verzii 2.0.3.", "Pl. javítva a 2.0.3-as verzióban."],
+hl_vyridil:["Vyřídil {k} · {d}", "Done by {k} · {d}", "Vybavil {k} · {d}", "Elintézte: {k} · {d}"],
+hl_ukazat:["Ukázat diagnostiku", "Show diagnostics", "Ukázať diagnostiku", "Diagnosztika megnyitása"],
+hl_historie_prazdna:["Zatím žádná vyřízená hlášení.", "No resolved reports yet.", "Zatiaľ žiadne vybavené hlásenia.", "Még nincs elintézett bejelentés."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2600,10 +2611,25 @@ function kresliPrestupy(r){const p=r.prestupy||[];
   $("#prNoveBtn").style.display=r.prestupy_nove?"":"none"; $("#prNoveBtn").innerHTML=r.prestupy_nove?`<span class="tag" style="background:#ff9f0a;color:#fff;margin-right:8px">${t("pr_nove",{n:r.prestupy_nove})}</span><button class="btn sm pri" onclick="spAkce({akce:'prestupy_videno'})">${t("pr_videno")}</button>`:"";
   $("#spPrestupy").innerHTML=p.length?p.map(x=>`<div class="sp-r"${x.nove?' style="background:rgba(255,159,10,.12);border-radius:10px"':""}><div class="t"><b>${esc(x.jmeno)}</b>: ${esc(x.z||t_raw("pr_bez_klubu"))} → <b>${esc(x.do||t_raw("pr_bez_klubu"))}</b>${x.cislo?` <span class="hint">#${esc(x.cislo)}</span>`:""}<br><span class="hint">${esc(x.kdo||"")} · ${esc((x.kdy||"").replace("T"," "))}</span></div>
     ${r.jsem_spravce?`<button class="btn sm ghost" data-i="${esc(x.id)}" onclick="spAkce({akce:'vratit_prestup',id:this.dataset.i},t('pr_q_vratit'))">${t("sp_vratit")}</button>`:""}</div>`).join(""):`<p class="hint">${t("pr_zadne")}</p>`;}
-function kresliHlaseni(r){const h=r.hlaseni||[];
+let HL_TAB="otevrena";
+document.querySelectorAll("#hlTaby a").forEach(a=>a.onclick=()=>{HL_TAB=a.dataset.h; if(SPR)kresliHlaseni(SPR)});
+async function hlaseniVyrizeno(id){let pozn="";
+  const ok=await dialog(`<h2>${t("hl_vyrizeno_h")}</h2><label class="f">${t("hl_poznamka")}</label><textarea id="hlPozn" rows="3" placeholder="${esc(t_raw("hl_poznamka_ph"))}"></textarea>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("hl_vyrizeno"),cls:"pri",v:true,fn:d=>{pozn=d.querySelector("#hlPozn").value}}]);
+  if(ok)spAkce({akce:"hlaseni_vyrizeno",id,poznamka:pozn})}
+function kresliHlaseni(r){if(!r)return; const h=r.hlaseni||[], hi=r.hlaseni_historie||[];
+  document.querySelectorAll("#hlTaby a").forEach(a=>{a.classList.toggle("on",a.dataset.h===HL_TAB); a.textContent=t(a.dataset.h==="otevrena"?"hl_tab_otevrena":"hl_tab_historie",{n:a.dataset.h==="otevrena"?h.length:hi.length})});
+  $("#hlHledat").style.display=HL_TAB==="historie"?"":"none";
+  if(HL_TAB==="historie"){const q=bezDiakr($("#hlHledat").value.trim());
+    const sez=hi.filter(x=>!q||bezDiakr([x.kdo,x.popis,x.poznamka,x.vyridil,x.verze].join(" ")).includes(q));
+    $("#spHlaseni").innerHTML=sez.length?sez.map(x=>`<div class="sp-r"><div class="t"><b>${esc(x.kdo||"")}</b> <span class="hint">· ${esc((x.kdy||"").replace("T"," "))} · ${esc(x.verze||"")}</span><br>${esc(x.popis||t_raw("hl_bez_popisu"))}
+      <div class="hint" style="margin-top:4px">${t("hl_vyridil",{k:esc(x.vyridil||"?"),d:esc((x.vyrizeno||"").replace("T"," "))})}${x.poznamka?` – <span style="color:var(--text)">${esc(x.poznamka)}</span>`:""}</div></div>
+      ${x.stazeno?`<button class="btn sm ghost" data-i="${esc(x.id)}" onclick="spAkce({akce:'hlaseni_ukaz',id:this.dataset.i})">${t("hl_ukazat")}</button>`:""}</div>`).join("")
+      :`<p class="hint">${t(hi.length?"nic_nenalezeno":"hl_historie_prazdna")}</p>`;
+    return}
   $("#spHlaseni").innerHTML=h.length?h.map(x=>`<div class="sp-r"><div class="t"><b>${esc(x.kdo||"")}</b> <span class="hint">· ${esc((x.kdy||"").replace("T"," "))} · ${esc(x.verze||"")} · ${velikostTxt(x.velikost)}</span><br>${esc(x.popis||t_raw("hl_bez_popisu"))}</div>
     ${r.jsem_spravce?`<button class="btn sm pri" data-i="${esc(x.id)}" onclick="spAkce({akce:'hlaseni_stahnout',id:this.dataset.i})">${t("hl_stahnout")}</button>
-    <button class="btn sm ghost" data-i="${esc(x.id)}" onclick="spAkce({akce:'hlaseni_vyrizeno',id:this.dataset.i},t('hl_q_vyrizeno'))">${t("hl_vyrizeno")}</button>`:""}</div>`).join(""):`<p class="hint">${t("hl_zadne")}</p>`;}
+    <button class="btn sm ghost" data-i="${esc(x.id)}" onclick="hlaseniVyrizeno(this.dataset.i)">${t("hl_vyrizeno")}</button>`:""}</div>`).join(""):`<p class="hint">${t("hl_zadne")}</p>`;}
 function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r); kresliHlaseni(r);
   if(STAV&&STAV.spravce!==r.jsem_spravce){STAV.spravce=r.jsem_spravce; spravceMenu()}
   $("#badgeEdit").classList.toggle("on",r.jsem_spravce&&(r.navrhy.length+r.zadosti.length)>0);

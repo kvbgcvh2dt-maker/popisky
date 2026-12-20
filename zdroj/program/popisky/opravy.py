@@ -340,7 +340,16 @@ def prehled():
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
         **_prestupy(),
         "hlaseni": _hlaseni(),
+        "hlaseni_historie": _hlaseni_historie(),
     }
+
+
+def _hlaseni_historie():
+    try:
+        from . import hlaseni as HL
+        return HL.historie()[:500]
+    except Exception:
+        return []
 
 
 def _hlaseni():
