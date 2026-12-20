@@ -339,3 +339,17 @@ def test_kontrolni_vypocet_modelu(vydavatel):
 def test_prah_shluku_patri_k_modelu():
     assert M.prahy(None)["SHLUK"] == 0.5
     assert M.prahy({"prahy": {"shluk": 0.4}})["SHLUK"] == 0.4
+
+
+def test_aktualizace_nepouzivaneho_modelu_ho_nezapne(vydavatel):
+    vydavatel(modely=[model_slozka(vydavatel.tmp / "zdroj")], doporuceny=False)
+    N.nastav_hodnotu("AKTUALIZACE_URL", str(vydavatel.web / "manifest.json"))
+    A.stahni_model("arcface-test", hlaseni=lambda *_: None)
+    assert M.aktivni_id("tvare") == "arcface-test"
+    N.nastav_hodnotu("MODEL_TVARI", "sface-2021dec")                      # fotograf se vrátil k SFace
+    vydavatel(modely=[model_slozka(vydavatel.tmp / "zdroj2", verze="2")], doporuceny=False)
+    from popisky import server
+    A.zkontroluj(vynutit=True)
+    assert [(x["id"], x["aktualizace"]) for x in server._aktualizace_info()["nabidka"]] == [("arcface-test", True)]
+    A.stahni_model("arcface-test", hlaseni=lambda *_: None)
+    assert M.seznam()["arcface-test"]["verze"] == "2" and M.aktivni_id("tvare") == "sface-2021dec"

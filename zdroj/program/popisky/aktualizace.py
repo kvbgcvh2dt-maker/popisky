@@ -230,7 +230,9 @@ def stahni_model(mid, hlaseni=None):
         raise ChybaAktualizace(_("Model {m} v nabídce není.", m=mid))
     if hlaseni:
         hlaseni(_("Stahuji model {m}…", m=pol.get("nazev") or mid))
-    instaluj_model(pol, adresa(), aktivovat=True, hlaseni=hlaseni)
+    byl = M.seznam().get(mid)
+    # nový model se rovnou použije; novější verze už staženého jen nahradí starou (aktivní zůstane aktivní)
+    instaluj_model(pol, adresa(), aktivovat=byl is None or M.aktivni_id(pol["typ"]) == mid, hlaseni=hlaseni)
     zkontroluj(vynutit=True)
     return mid
 

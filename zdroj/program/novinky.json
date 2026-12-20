@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.0.11",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Modely rozpoznávání: tlačítko Zkontrolovat nové modely; aktualizace modelu, který zrovna nepoužíváš, ho nezapne.\n• Kontrola: výběr popisku a přepínač Ke kontrole / V pořádku / Všechny jsou srovnané v jedné řadě.",
+   "en": "• Recognition models: Check for new models button; updating a model you don't use doesn't switch it on.\n• Review: caption picker and the To review / OK / All switch are aligned in one row.",
+   "sk": "• Modely rozpoznávania: tlačidlo Skontrolovať nové modely.\n• Kontrola: výber popisu a prepínač sú zarovnané v jednom rade.",
+   "hu": "• Felismerő modellek: Új modellek keresése gomb.\n• Ellenőrzés: a felirat-választó és a kapcsoló egy sorba igazítva."
+  }
+ },
+ {
   "verze": "2.0.10",
   "datum": "2026-12-20",
   "poznamky": {

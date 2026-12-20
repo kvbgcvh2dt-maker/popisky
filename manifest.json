@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.0.10",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.10.zip",
-  "sha256": "731a564322c1e4ff10d5e8035574a5ab49aafc1b9aa7e289d2888d83597d7e43",
-  "velikost": 583381,
+  "verze": "2.0.11",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.11.zip",
+  "sha256": "7f903b62897dde7264aef6ce0b7b6cd24e648ad12b4796b9c6e1fca7979b602a",
+  "velikost": 584241,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu: u každého týmu počet hráčů s číslem, dalších lidí a vybraných – pro rychlou kontrolu se zápisem.\n• Náhled kódů pro Photo Mechanic je vpravo nad původním zápisem, výběr sportu je v něm a je menší.\n• Tlačítka pro uložení plavou dole; popisek zápasu se vytváří, jen když ho zaškrtneš.",
-   "en": "• Roster from match sheet: each team shows numbered players, other people and selected – for a quick check against the sheet.\n• The Photo Mechanic code preview is on the right above the original sheet, with a smaller sport picker.\n• Save buttons float at the bottom; the match caption is created only when ticked.",
-   "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
-   "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
+   "cs": "• Modely rozpoznávání: tlačítko Zkontrolovat nové modely; aktualizace modelu, který zrovna nepoužíváš, ho nezapne.\n• Kontrola: výběr popisku a přepínač Ke kontrole / V pořádku / Všechny jsou srovnané v jedné řadě.",
+   "en": "• Recognition models: Check for new models button; updating a model you don't use doesn't switch it on.\n• Review: caption picker and the To review / OK / All switch are aligned in one row.",
+   "sk": "• Modely rozpoznávania: tlačidlo Skontrolovať nové modely.\n• Kontrola: výber popisu a prepínač sú zarovnané v jednom rade.",
+   "hu": "• Felismerő modellek: Új modellek keresése gomb.\n• Ellenőrzés: a felirat-választó és a kapcsoló egy sorba igazítva."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.11",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Modely rozpoznávání: tlačítko Zkontrolovat nové modely; aktualizace modelu, který zrovna nepoužíváš, ho nezapne.\n• Kontrola: výběr popisku a přepínač Ke kontrole / V pořádku / Všechny jsou srovnané v jedné řadě.",
+    "en": "• Recognition models: Check for new models button; updating a model you don't use doesn't switch it on.\n• Review: caption picker and the To review / OK / All switch are aligned in one row.",
+    "sk": "• Modely rozpoznávania: tlačidlo Skontrolovať nové modely.\n• Kontrola: výber popisu a prepínač sú zarovnané v jednom rade.",
+    "hu": "• Felismerő modellek: Új modellek keresése gomb.\n• Ellenőrzés: a felirat-választó és a kapcsoló egy sorba igazítva."
+   }
+  },
   {
    "verze": "2.0.10",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• Svetlý / tmavý vzhľad – prepínač vľavo dole.\n• Nové Učenie: program sám nájde opakujúce sa neznáme tváre („Kto je to?“), fotky opravené v Photo Mechanicu a ľudí s málo fotkami.\n• Sekcia Správa je viditeľná len správcom; žiadosť o správcovstvo je v Nastaveniach, po schválení aplikácia ponúkne reštart.\n• Štatistiky pre správcov.\n• Vzorové popisy a dátum v jazyku aplikácie.\n• Ďalšie polia zo šablóny .XMP (Headline, Sublocation, Job ID…).\n• Miesto na disku a tlačidlo Uvoľniť miesto; lepšie komprimované zálohy.",
     "hu": "• Világos / sötét megjelenés – bal lent.\n• Új Tanulás: a program megtalálja az ismétlődő ismeretlen arcokat („Ki ez?”), a Photo Mechanicben javított fotókat és a kevés fotóval rendelkezőket.\n• A Kezelés rész csak a kezelőknek látszik; a kérés a Beállításokban van, jóváhagyás után az alkalmazás újraindítást ajánl.\n• Statisztika a kezelőknek.\n• Minta képaláírások és dátum az alkalmazás nyelvén (magyarul is).\n• További mezők az .XMP sablonból (Headline, Sublocation, Job ID…).\n• Lemezterület áttekintése és Hely felszabadítása; jobban tömörített mentések."
    }
-  },
-  {
-   "verze": "1.5.0",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• „Akce“ se teď jmenuje „Upravit popisek“.\n• Značky v popisku <JMENA>, <DATUM>, <MESTO> – styl (<>, %%, ##) zvolíš nahoře v editoru, staré popisky fungují dál.\n• Nové formáty jmen: „Jan Novák z HC Vítkovice Ridera“ a Vlastní (napíšeš si sám, např. primátor <jmeno> (<strana>)).\n• Nový vzor Reportáž.\n• Klíčová slova jsou v Údajích do fotky, nově i Special Instructions.\n• Boxy jde sbalit (▾) a přetáhnout jinam (⋮⋮) – rozložení se pamatuje.\n• Okno se otevře na ~90 % obrazovky a pamatuje si velikost i polohu.\n• Popsat fotky: jasné kroky 1 Načíst a rozpoznat → 2 Zapsat popisky.\n• Správci mají vlastní položku Editace databáze.\n• Nastavení: Restartovat aplikaci, Výchozí nastavení a 📖 Návod ve všech jazycích.\n• Upřesněné texty o tom, co se sdílí (databáze lidí ano, fotky a popisky ne).",
-    "en": "• “Events” are now “Edit caption”.\n• Placeholders <JMENA>, <DATUM>, <MESTO> – choose the style (<>, %%, ##) in the editor; old captions still work.\n• New name formats: “Jan Novák from club” and Custom.\n• New Reportage template.\n• Keywords moved to Photo fields, plus Special Instructions.\n• Boxes can be collapsed and moved; the layout is remembered.\n• The window opens at ~90 % of the screen and remembers its size.\n• Caption photos: clear steps 1 Load and recognise → 2 Write captions.\n• Administrators have their own Database editing page.\n• Settings: Restart, Default settings and 📖 Manual in all languages.\n• Clearer texts on what is shared (people database yes, photos and captions no).",
-    "sk": "• „Akcie“ sa teraz volajú „Upraviť popis“.\n• Značky <JMENA>, <DATUM>, <MESTO> – štýl (<>, %%, ##) zvolíš v editore, staré popisy fungujú ďalej.\n• Nové formáty mien: „Jan Novák z klubu“ a Vlastný.\n• Nový vzor Reportáž.\n• Kľúčové slová sú v Údajoch do fotky, novo aj Special Instructions.\n• Boxy sa dajú zbaliť a presunúť, rozloženie sa pamätá.\n• Okno sa otvorí na ~90 % obrazovky a pamätá si veľkosť.\n• Popísať fotky: jasné kroky 1 Načítať a rozpoznať → 2 Zapísať popisy.\n• Správcovia majú vlastnú položku Editácia databázy.\n• Nastavenia: Reštart, Predvolené nastavenia a 📖 Návod vo všetkých jazykoch.",
-    "hu": "• Az „Események“ neve mostantól „Képaláírás szerkesztése“.\n• Jelölők <JMENA>, <DATUM>, <MESTO> – a stílus (<>, %%, ##) a szerkesztőben választható.\n• Új névformátumok: „Jan Novák klubból“ és Egyéni.\n• Új Riport minta.\n• Kulcsszavak a Fotóadatoknál, új: Special Instructions.\n• A dobozok összecsukhatók és áthelyezhetők.\n• Az ablak a képernyő ~90 %-án nyílik és megjegyzi a méretét.\n• Fotók feliratozása: 1. Betöltés és felismerés → 2. Feliratok beírása.\n• A kezelőknek saját Adatbázis szerkesztése oldaluk van.\n• Beállítások: Újraindítás, Alapbeállítások és 📖 Útmutató minden nyelven."
-   }
   }
  ],
- "podpis": "S4b1+BOZUXIggivfRhvLqN6uPTdAAxX2ulN1yqJMPHVBN2wjY+RZY08zDPGyI6T1VB4Y9OCoYjN4Xi2ph7OsBw=="
+ "podpis": "1E+87T5l/j8avFvDqfTQ7nyySd1fYYqKSy3oI/YV4ilSKyfPpVbZZblt6jF5ZQagjrz41vO+I9Bld6EnlyS1AA=="
 }

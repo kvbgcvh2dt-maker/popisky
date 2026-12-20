@@ -262,6 +262,8 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .toolbar input[type=text]{width:200px}
 .toolbar select{width:auto;min-width:150px}
+.toolbar .seg{margin:0;height:37px;box-sizing:border-box;align-items:center}
+.toolbar .seg a{display:inline-flex;align-items:center;height:100%;box-sizing:border-box;padding:0 16px}
 .selbar{display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:16px;margin-bottom:12px;
   background:var(--sel);border:1px solid var(--edge)}
 .selbar.on{display:flex;animation:in .2s ease}
@@ -368,7 +370,8 @@ input[type=number]{-moz-appearance:textfield}
   background:var(--glass-strong);border:1px solid var(--edge);cursor:default;flex:none}
 nav a .badge{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
 nav a .badge.on{display:block}
-.model-stav{margin:-2px 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.model-stav{margin:-2px 0 6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+#modelyStav{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .model{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge2)}
 .model:first-of-type{border-top:0}
 </style>
@@ -870,7 +873,7 @@ nav a .badge.on{display:block}
         <div class="card" id="kartaModely">
           <h3 data-t="h_modely"></h3>
           <p class="hint" style="margin-top:0" data-t="modely_hint"></p>
-          <div class="model-stav" id="modelyStav"></div>
+          <div class="model-stav"><span id="modelyStav"></span><button class="btn sm" id="btnModelyKontrola" onclick="zkontrolovatModely()" data-t="mod_zkontrolovat"></button></div>
           <div id="modelySeznam"></div>
           <div class="log" id="logModely" style="margin-top:10px"></div>
         </div>
@@ -1754,6 +1757,9 @@ mod_aktualizovat:["Aktualizovat", "Update", "Aktualizovať", "Frissítés"],
 mod_stahnout_q:["Stáhnout {n} ({mb} MB) a začít ho používat? Naučené tváře se pro něj přepočítají (chvilku to potrvá). K předchozímu modelu se můžeš kdykoli vrátit tlačítkem Použít.", "Download {n} ({mb} MB) and start using it? Learned faces are recalculated (takes a moment). You can switch back any time with Use.", "Stiahnuť {n} ({mb} MB) a začať ho používať? Naučené tváre sa prepočítajú. K predchádzajúcemu modelu sa môžeš kedykoľvek vrátiť.", "Letöltöd a(z) {n} modellt ({mb} MB) és használod? A tanult arcok újraszámolódnak. Bármikor visszaválthatsz."],
 zp_pocet:["{h} hráčů s číslem + {o} další · vybráno {v} z {n}", "{h} players with a number + {o} others · {v} of {n} selected", "{h} hráčov s číslom + {o} ďalší · vybraných {v} z {n}", "{h} mezszámos játékos + {o} egyéb · {v}/{n} kiválasztva"],
 zp_souhrn:["Do Photo Mechanicu půjde {n} kódů – {t}", "{n} codes go to Photo Mechanic – {t}", "Do Photo Mechanicu pôjde {n} kódov – {t}", "{n} kód kerül a Photo Mechanicba – {t}"],
+mod_zkontrolovat:["Zkontrolovat nové modely", "Check for new models", "Skontrolovať nové modely", "Új modellek keresése"],
+mod_kontroluji:["Kontroluji…", "Checking…", "Kontrolujem…", "Ellenőrzés…"],
+mod_vse_aktualni:["Modely jsou aktuální – nic nového není.", "Models are up to date – nothing new.", "Modely sú aktuálne – nič nové.", "A modellek naprakészek – nincs újdonság."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2722,7 +2728,7 @@ async function nactiNastaveni(){STAV=await api("/api/stav"); mojeDoFormulare(); 
   $("#btnAkt").disabled=!a.url||BEZI; $("#btnRestart").style.display=a.pripravena&&a.lze_restart?"":"none";
   $("#badgeAkt").classList.toggle("on",!!(a.pripravena||nove.aplikace||(nove.modely||[]).length));
   kresliModely(a);}
-function kresliModely(a){const st=a.stav||{}, nab=a.nabidka||[], d=x=>new Date(x*1000).toLocaleString(LANG,{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+function kresliModely(a){$("#btnModelyKontrola").disabled=!a.url; const st=a.stav||{}, nab=a.nabidka||[], d=x=>new Date(x*1000).toLocaleString(LANG,{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
   const novejsi=nab.filter(x=>x.aktualizace).length, nove=nab.filter(x=>!x.aktualizace).length;
   $("#modelyStav").innerHTML=!a.url?`<span class="hint">${t("mod_bez_url")}</span>`
     :st.chyba?`<span class="tag w">${t("mod_nelze_overit")}</span> <span class="hint">${esc(st.chyba)}</span>`
@@ -2735,6 +2741,10 @@ function kresliModely(a){const st=a.stav||{}, nab=a.nabidka||[], d=x=>new Date(x
     a.modely.filter(m=>m.typ===typ).map(m=>radek(m,m.aktivni?`<span class="tag g">${t("pouzivany")}</span>`:!m.podporovany?`<span class="tag w">${t("nepodporovany")}</span>`:`<button class="btn sm" onclick="pouzijModel('${esc(m.id)}')">${t("pouzit")}</button>`)).join("")+
     nab.filter(m=>m.typ===typ).map(m=>radek(m,!m.podporovany?`<span class="tag w">${t("nepodporovany")}</span>`:`<button class="btn sm ${m.doporuceny?"pri":""}" data-stahnout="${esc(m.id)}">${t(m.aktualizace?"mod_aktualizovat":"mod_stahnout")}</button>`)).join("")).join("");
   $("#modelySeznam").querySelectorAll("[data-stahnout]").forEach(b=>b.onclick=()=>stahnoutModel(nab.find(x=>x.id===b.dataset.stahnout)));}
+async function zkontrolovatModely(){const b=$("#btnModelyKontrola"); b.disabled=true; b.textContent=t_raw("mod_kontroluji");
+  try{const a=await api("/api/aktualizace/kontrola",{}); AKT=a; kresliModely(a); const st=a.stav||{}, nab=a.nabidka||[];
+    if(st.chyba)toast(st.chyba); else if(nab.some(x=>x.aktualizace))toast(t("mod_nova_verze")); else if(nab.length)toast(t("mod_nove_k_dispozici",{n:nab.length})); else toast(t("mod_vse_aktualni"))}
+  catch(e){toast(e.message)} finally{b.disabled=false; b.textContent=t_raw("mod_zkontrolovat")}}
 async function stahnoutModel(m){if(!m)return;
   if(!(await potvrd(t_raw("mod_stahnout_q").replace("{n}",m.nazev).replace("{mb}",Math.max(1,Math.round((m.velikost||0)/1048576))),"",t("mod_stahnout"),"pri")))return;
   try{await api("/api/model/stahnout",{id:m.id})}catch(e){toast(e.message);return} $("#logModely").textContent="";odLog=0;odVys=0;bezi(true);sleduj()}
