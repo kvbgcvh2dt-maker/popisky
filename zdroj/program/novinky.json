@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.1.1",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Okno osoby: text „Zatím nic – naučí se…“ u naučených tváří je na jednom řádku (byl zalomený po slovech).",
+   "en": "• Person window: the “Nothing yet – it learns…” text under learned faces is on one line (it was wrapped word by word).",
+   "sk": "• Okno osoby: text „Zatiaľ nič“ pri naučených tvárach je na jednom riadku.",
+   "hu": "• Személy ablak: a „Még semmi” szöveg egy sorban van."
+  }
+ },
+ {
   "verze": "2.1.0",
   "datum": "2026-12-20",
   "poznamky": {

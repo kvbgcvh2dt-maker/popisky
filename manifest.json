@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.1.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.1.0.zip",
-  "sha256": "26df505f59783efb27098a83f0eecba6458a940410d083af69c5a15ba9d7b22a",
-  "velikost": 592951,
+  "verze": "2.1.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.1.1.zip",
+  "sha256": "8cf0a7ae558793959a1059b2612af468082f1139b82950b416ad01c7a7fc81c3",
+  "velikost": 593148,
   "poznamky": {
-   "cs": "• Popisek: velikost písmen se už nikdy nemění – co napíšeš (např. „(zleva)“ malým), to se zapíše, i na začátku věty. Ukázka v Upravit popisek odpovídá tomu, co se zapíše do fotky.",
-   "en": "• Caption: letter case is never changed – what you type (e.g. “(from left)” lower case) is written, even at the start of a sentence. The preview in Edit caption matches what is written into the photo.",
-   "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
-   "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
+   "cs": "• Okno osoby: text „Zatím nic – naučí se…“ u naučených tváří je na jednom řádku (byl zalomený po slovech).",
+   "en": "• Person window: the “Nothing yet – it learns…” text under learned faces is on one line (it was wrapped word by word).",
+   "sk": "• Okno osoby: text „Zatiaľ nič“ pri naučených tvárach je na jednom riadku.",
+   "hu": "• Személy ablak: a „Még semmi” szöveg egy sorban van."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.1.1",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Okno osoby: text „Zatím nic – naučí se…“ u naučených tváří je na jednom řádku (byl zalomený po slovech).",
+    "en": "• Person window: the “Nothing yet – it learns…” text under learned faces is on one line (it was wrapped word by word).",
+    "sk": "• Okno osoby: text „Zatiaľ nič“ pri naučených tvárach je na jednom riadku.",
+    "hu": "• Személy ablak: a „Még semmi” szöveg egy sorban van."
+   }
+  },
   {
    "verze": "2.1.0",
    "datum": "2026-12-20",
@@ -432,17 +442,7 @@
     "sk": "• Opravené ukážky v poliach Caption Writer a Job ID.",
     "hu": "• Javított minták a Caption Writer és Job ID mezőkben."
    }
-  },
-  {
-   "verze": "1.7.0",
-   "datum": "2026-12-14",
-   "poznamky": {
-    "cs": "• Jazyk programu a jazyk popisků jsou oddělené: program můžeš mít česky a popisky psát anglicky (Nastavení → Moje údaje → Jazyk popisků). Jednotlivý popisek může mít i vlastní jazyk.\n• Funkce osob jsou ve společné databázi pro každý jazyk zvlášť (předseda vlády / Czech Prime Minister). Do popisku se vezme jen funkce v jazyce popisku; když chybí, nedá se tam nic a fotka se označí ke kontrole.\n• Synchronizace s kolegy doplňuje každý jazyk zvlášť, takže se české a anglické funkce už nemíchají.\n• U osoby můžeš zadat funkce v dalších jazycích i jinou podobu jména (např. maďarsky Babiš Andrej). Nový filtr Chybí funkce a hromadný přesun funkce zadané ve špatném jazyce.",
-    "en": "• App language and caption language are now separate: keep the app in Czech and caption in English (Settings → My details → Caption language). A single caption can have its own language.\n• People's roles are stored per language in the shared database. Only the role in the caption's language is used; if it is missing, nothing is inserted and the photo is flagged.\n• Syncing fills in each language separately – Czech and English roles no longer mix.\n• Roles in other languages and a name form per language (e.g. Hungarian order). New “Missing role” filter and bulk move of roles entered in the wrong language.",
-    "sk": "• Jazyk programu a jazyk popisov sú oddelené. Funkcie osôb sú v spoločnej databáze pre každý jazyk zvlášť a už sa nemiešajú.",
-    "hu": "• Az alkalmazás nyelve és a feliratok nyelve külön állítható. A tisztségek nyelvenként külön vannak a közös adatbázisban, már nem keverednek."
-   }
   }
  ],
- "podpis": "0yn7NCpmi62O1nnMl+4YOYHVhdcsGH+yg5hLAlA0az1SMJOjhSVSYbgBkWfk/yjlP/wgH2fBK71P5hi/+hPbAw=="
+ "podpis": "+l3I0O91zrDEqqX+x3oqzhbhRr6ndViyqxPfXY3c6AJEsKZHi731ozLZmQ2lDn1pNxVyTxDTwNjo33q2GZH/DQ=="
 }
