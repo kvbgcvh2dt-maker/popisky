@@ -40,6 +40,7 @@ def cisto():
     import time as _t
     from popisky import server as _srv, kontrola as _K
     _srv.ULOHA.stop = True
+    _srv._SMYCKA += 1          # sdílení na pozadí ze serveru tohoto testu skončí (nesmí sahat do dalších testů)
     for _ in range(int(__import__('os').environ.get('CEKANI','1200'))):
         if not (_srv.ULOHA.bezi or _srv.SYNC.bezi or _K.PREPOCET["bezi"]):
             break

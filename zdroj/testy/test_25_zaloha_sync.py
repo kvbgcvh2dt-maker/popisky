@@ -85,7 +85,7 @@ def test_pri_zavreni_nahraje_posledni_zmeny(gh):
 
 def test_interval_stahovani_15_minut(gh):
     assert Y.je_cas()
-    Y.automaticky()
-    assert not Y.je_cas()
+    r = Y.automaticky()
+    assert not Y.je_cas() and not Y.v_pauze(), (r, Y.nacti_stav().get("chyba"))
     s = Y.nacti_stav(); s["posledni_pokus"] -= 16 * 60; Y._uloz_stav(s)
     assert Y.je_cas()

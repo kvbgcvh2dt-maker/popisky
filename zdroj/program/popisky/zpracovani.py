@@ -438,6 +438,8 @@ class Popisovac:
 
     PUBLIKUM_HLAVNICH = 4   # u publika se zkusí poznat jen pár největších tváří (výrazný člověk v popředí)
 
+    PUBLIKUM_DOMINANTNI = 2.0      # tvář aspoň 2× větší než běžná tvář v davu = hlavní osoba, ne publikum
+
     def _publikum_od(self):
         try:
             return max(0, int(float(self.n.get("PUBLIKUM_OD", 20))))
@@ -468,8 +470,12 @@ class Popisovac:
         self.posledni_publikum = False
         lim = self._publikum_od()
         if lim and len(tvare) >= lim:
-            self.posledni_publikum = True
-            return self._publikum(img, tvare)
+            # publikum = hodně tváří podobné velikosti; hráč / řečník v popředí před plnou tribunou
+            # (tvář výrazně větší než ostatní) se popisuje normálně – včetně čísel dresů
+            sirky = sorted(t["box"][2] for t in tvare)
+            if sirky[-1] < self.PUBLIKUM_DOMINANTNI * sirky[len(sirky) // 2]:
+                self.posledni_publikum = True
+                return self._publikum(img, tvare)
         dav = len(tvare) >= self.DAV
         # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná
         tvare = [t for t in tvare if t.get("overeno", True)
@@ -497,7 +503,9 @@ class Popisovac:
         if not subjekty:
             return []
         # hlavní osoby podle velikosti
-        velikost = lambda s: s["box"][3]
+        # u samotné tváře se bere odhad postavy z velikosti tváře – oříznutý rámeček u kraje snímku
+        # by velkou tvář v popředí „zmenšil“ na úroveň lidí v pozadí
+        velikost = lambda s: s["box"][3] if s["postava"] else s["tvar"]["box"][3] * 6
         maxv = max(velikost(s) for s in subjekty)
         for s in subjekty:
             s["hlavni"] = velikost(s) >= self.n["RELATIVNI_VELIKOST"] * maxv
@@ -671,8 +679,14 @@ class Popisovac:
         if not nanecisto and not self.na_miste:
             shutil.copy2(soubor, cil)
         sablona = None
+        # „Popsat znovu“ u fotky, do které program už jednou zapsal: šablona (%JMENA%) ve fotce už není,
+        # použije se ta z minulého zápisu – pokud fotograf popisek mezitím sám nezměnil
+        minule = drivejsi if (drivejsi and not drivejsi.get("nanecisto") and drivejsi.get("cesta") == str(cil)
+                              and (drivejsi.get("popisek") or "") == (puvodni.get("popisek") or "")) else None
         if "%JMENA%" in normalizuj_znacky(puvodni["popisek"]):
             sablona = normalizuj_znacky(puvodni["popisek"])
+        elif minule and minule.get("sablona") and not (self.akce.popisek and self.akce.prepsat_popisek):
+            sablona = minule["sablona"]
         elif self.akce.popisek and (self.akce.prepsat_popisek or not puvodni["popisek"].strip()):
             sablona = self.akce.popisek
         nahrady = {"%DATUM%": datum_slovy(puvodni.get("datum"), self.akce.jazyk or N.jazyk_popisku()), "%MESTO%": self.akce.mesto}
@@ -685,7 +699,9 @@ class Popisovac:
             slova.append(kontrola)
         if not nanecisto:
             self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
-                          pridat_slova=slova, odebrat_slova=[] if problemy else [kontrola], pole=self.pole,
+                          pridat_slova=slova, pole=self.pole,
+                          odebrat_slova=([x for x in (minule or {}).get("slova", []) if x not in slova]
+                                         + ([] if problemy else [kontrola])),
                           dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
 
         # záznam pro Kontrolu a pozdější učení – jen hlavní osoby, otisky ve float16 (pár stovek bajtů)
@@ -696,7 +712,7 @@ class Popisovac:
             "akce": self.akce.nazev, "nauceno": None, "cas": time.time(), "sablona": sablona, "nahrady": nahrady,
             "kontrola": problemy, "slova": zapsana_slova,
             "popisek": popisek if popisek is not None else puvodni["popisek"], "subjekty": subj,
-            "z_popisku": navic, "puvodni_popisek": puvodni.get("popisek", "")[:2000],
+            "z_popisku": navic, "puvodni_popisek": puvodni.get("popisek", "")[:2000], "jmena_text": jmena_text,
         }
         if nanecisto:
             zaznam["nanecisto"] = True

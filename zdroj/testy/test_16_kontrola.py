@@ -119,3 +119,33 @@ def test_rezim_s_kopiemi(politika):
     K.uloz(v["id"], [{"i": neznamy(det)["i"], "co": "nova", "jmeno": "Joe Biden", "data": {"skupina": "Politici"}}])
     assert meta(N.HOTOVO / "Zastupitelstvo" / f.name)["osoby"] == ["Barack Obama", "Joe Biden"]
     assert meta(f)["osoby"] == []                                        # originál nedotčen
+
+
+def test_kontrola_zachova_rucni_upravu_popisku(politika):
+    """Fotograf popisek po zápisu upravil v Photo Mechanicu – oprava v Kontrole vymění jen jména."""
+    from popisky.metadata import ExifTool
+    f, = do_vstupu(DATA / "two_people.jpg")
+    v = popis(politika, f)
+    et = ExifTool(); et.zapis(f, popisek="Ostrava – mimořádné zasedání. Na snímku Barack Obama. Foto: L. K."); et.zavri()
+    det = K.detail(v["id"])
+    det = K.uloz(v["id"], [{"i": neznamy(det)["i"], "co": "nova", "jmeno": "Joe Biden", "data": {"skupina": "Politici"}}])
+    assert meta(f)["popisek"] == "Ostrava – mimořádné zasedání. Na snímku (zleva) Barack Obama a Joe Biden. Foto: L. K."
+    # text bez jmen, která program zapsal -> popisek nechá být, jména jdou jen do osob a klíčových slov
+    et = ExifTool(); et.zapis(f, popisek="Úplně jiný text"); et.zavri()
+    K.uloz(v["id"], [{"i": 0, "co": "odebrat"}])
+    assert meta(f)["popisek"] == "Úplně jiný text"
+
+
+def test_jmeno_z_puvodniho_popisku_kontrola_neodebere():
+    """Jméno, které fotograf napsal do popisku (bez tváře na fotce), po opravě v Kontrole nezmizí."""
+    from popisky.metadata import ExifTool
+    S.uloz_osobu(None, {"jmeno": "Petr Starosta", "skupina": "Politici"})
+    a = akce("Zastupitelstvo", popisek="", format_jmena="{jmeno}", skupiny=["Politici"])
+    f, = do_vstupu(DATA / "two_people.jpg")
+    et = ExifTool(); et.zapis(f, popisek="Jednání. [[Na snímku %JMENA%.]] Hostem byl Petr Starosta."); et.zavri()
+    v = popis(a, f)
+    assert K.nacti(v["id"]).get("z_popisku") == ["petr starosta"] and "Petr Starosta" in meta(f)["osoby"]
+    det = K.detail(v["id"])
+    K.uloz(v["id"], [{"i": x["i"], "co": "ignorovat"} for x in det["subjekty"] if x["hlavni"]])
+    m = meta(f)
+    assert "Petr Starosta" in m["osoby"] and "Petr Starosta" in m["klicova_slova"]

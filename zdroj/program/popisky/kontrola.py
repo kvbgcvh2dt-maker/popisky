@@ -323,11 +323,14 @@ def _prepis_fotku(z, foto):
     for s in sorted(z["subjekty"], key=lambda s: s["x"]):
         if s.get("osoba") and s.get("hlavni") and s["osoba"] not in klice:
             klice.append(s["osoba"])
+    for k in z.get("z_popisku", []):        # jména z původního popisku fotky, bez přiřazené tváře
+        if k in db.osoby and k not in klice:
+            klice.append(k)
     jmena = [db.osoby[k].jmeno if k in db.osoby else k for k in klice]
     jf = N.jazyk_funkci(akce.jazyk)
     formatovana = [formatuj_jmeno(akce.format_jmena, db.osoby.get(k), j, jf) for k, j in zip(klice, jmena)]
-    popisek = vypln_popisek(z["sablona"], spoj_jmena(formatovana, akce.zleva, akce.spojka), z.get("nahrady")) \
-        if z.get("sablona") else None
+    jmena_text = spoj_jmena(formatovana, akce.zleva, akce.spojka)
+    popisek = vypln_popisek(z["sablona"], jmena_text, z.get("nahrady")) if z.get("sablona") else None
     kluby = list(dict.fromkeys(db.osoby[k].klub for k in klice if k in db.osoby and db.osoby[k].klub))
     nova_slova = jmena + kluby
     stara = [s for s in z.get("slova", []) if s not in nova_slova]
@@ -335,10 +338,17 @@ def _prepis_fotku(z, foto):
         or bool(chybejici_funkce(akce.format_jmena, [db.osoby.get(k) for k in klice], jf))
     if z.get("nanecisto"):                 # jen načtená fotka – zapíše se až při „Popsat fotky“
         if popisek is not None:
-            z["popisek"] = popisek
+            z["popisek"], z["jmena_text"] = popisek, jmena_text
         return
     et = ExifTool()
     try:
+        if popisek is not None:
+            # fotograf popisek mezitím upravil (Photo Mechanic): nepřepsat jeho text šablonou,
+            # jen vyměnit jména; když je v textu najít nejde, popisek nechat být
+            ted = (et.precti(foto).get("popisek") or "").strip()
+            if ted != (z.get("popisek") or "").strip():
+                stary = z.get("jmena_text") or ""
+                popisek = ted.replace(stary, jmena_text, 1) if stary and stary in ted else None
         et.zapis(foto, popisek=popisek, osoby=jmena,
                  odebrat_slova=stara + ([] if zbyva else [kontrola]),
                  pridat_slova=nova_slova + ([kontrola] if zbyva else []))
@@ -346,7 +356,7 @@ def _prepis_fotku(z, foto):
         et.zavri()
     z["slova"] = nova_slova
     if popisek is not None:
-        z["popisek"] = popisek
+        z["popisek"], z["jmena_text"] = popisek, jmena_text
 
 
 # ------------------------------------------------------------------ aktuální stav fotky pro přehled „Popsat fotky“

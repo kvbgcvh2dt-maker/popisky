@@ -620,6 +620,11 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         stav["nahrany_otisk"] = _otisk_zdroju(cizi)
         _uloz_sync_cast(stav)
 
+    # osoba smazaná správcem, kterou tu někdo založil znovu: zrušit smazání (jinak by ji kolegové nedostali)
+    from . import opravy as O2
+    if O2.znovu_zalozene():
+        _sprava_faze(repo, vetev, nas, hlaseni)             # rovnou odeslat zrušení / návrh
+
     # ---------- 2) nahrát svoje
     otisk = _otisk_zdroju(cizi)
     moje = f"{SLOZKA}/{nas['jmeno']}/"

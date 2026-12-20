@@ -157,6 +157,27 @@ def vrat(oprava_id):
         zaznamenej("prejmenovat", {"z": o["data"]["na"], "na": o["data"]["z"]})
 
 
+def znovu_zalozene():
+    """Osoba, kterou správce dřív smazal, je teď v mé databázi znovu (fotograf ji založil podruhé –
+    omyl při mazání nebo jiný člověk se stejným jménem). Smazání se zruší, jinak by ji kolegové nikdy nedostali.
+    Smazání, které teprve přišlo, se provede dřív (v _sprava_faze), takže tu zůstanou jen opravdu nově založené."""
+    from .databaze import Databaze
+    s = _stav()
+    vse = list(s.get("opravy", {}).values()) + list(s.get("moje_navrhy", {}).values())
+    zrusene = {o["data"].get("id") for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    smazane = [o for o in s.get("opravy", {}).values()
+               if o.get("typ") == "smazat_osobu" and o.get("id") not in zrusene and isinstance(o.get("data"), dict)]
+    if not smazane:
+        return []
+    mam = set(Databaze().osoby)
+    out = []
+    for o in smazane:
+        if normalizuj(str(o["data"].get("jmeno", ""))) in mam:
+            zaznamenej("zrusit", {"id": o["id"]})
+            out.append(o["data"].get("jmeno"))
+    return out
+
+
 # ------------------------------------------------------------------ provedení u mě
 def proved(o):
     """Provede platnou opravu v mé databázi. Chybějící osoba nevadí (prostě tu není)."""
@@ -238,6 +259,10 @@ def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
 
 def popis(o):
     d = o.get("data", {})
+    if o.get("typ") == "zrusit" and isinstance(d, dict):
+        puv = _stav().get("opravy", {}).get(d.get("id"))
+        if puv and puv.get("typ") != "zrusit":
+            return _("vrácení opravy") + ": " + popis(puv)
     return {"prejmenovat": _("přejmenování {a} → {b}", a=d.get("z"), b=d.get("na")),
             "sloucit": _("sloučení {a} → {b}", a=d.get("z"), b=d.get("do")),
             "smazat_osobu": _("smazání osoby {a}", a=d.get("jmeno")),

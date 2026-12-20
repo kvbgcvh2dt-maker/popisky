@@ -85,3 +85,14 @@ def test_kontrola_filtr_vsech_fotek(port):
         assert str(N.nacti_nastaveni()["PUBLIKUM_OD"]) == "30"
         assert not chyby, chyby
         b.close()
+
+
+def test_hrac_pred_plnou_tribunou_neni_publikum():
+    """Hráč / řečník v popředí a desítky malých tváří na tribuně: normální fotka (čísla dresů, Kontrola),
+    ne publikum. Bez zdrojové fotky v testdata se test přeskočí."""
+    if not (DATA / "hrac_pred_tribunou.jpg").exists():
+        pytest.skip("chybí testovací fotka")
+    v = _zpracuj("hrac.jpg", "hrac_pred_tribunou.jpg")
+    assert not v["publikum"] and v["kontrola"]                          # neznámý hráč v popředí -> ke kontrole
+    z = K.nacti(v["id"])
+    assert sum(1 for s in z["subjekty"] if s.get("hlavni")) == 1         # fanoušci vzadu nejsou „hlavní“

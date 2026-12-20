@@ -188,7 +188,7 @@ Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben eg
 
 - **Kedvenc képaláírások:** ☆ csillag a képaláírás választó mellett – a kedvencek a lista tetején vannak.
 - **Fotómappa** indításkor az utoljára használt, egyébként az Asztal; a mappaválasztó ott nyílik meg.
-- **Közönség:** az a fotó, amelyen legalább annyi ember van, amennyit a *Közönség: … embertől a képen* mezőben megadsz (alapból 20, 0 = ki), gyorsan feldolgozódik: nincs mezolvasás, ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. Szürke **KÖZÖNSÉG** címkét kap.
+- **Közönség:** az a fotó, amelyen legalább annyi ember van, amennyit a *Közönség: … embertől a képen* mezőben megadsz (alapból 20, 0 = ki), gyorsan feldolgozódik: nincs mezolvasás, ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. Szürke **KÖZÖNSÉG** címkét kap. Kivétel: ha az előtérben egy arc jóval nagyobb (játékos vagy szónok a teli lelátó előtt), az normál fotó – a mezszámokat olvassa, a háttérben lévőket figyelmen kívül hagyja.
 - **Betöltés elvetése:** a *Betöltés és felismerés* után megjelenik a *✕ Mégse – semmit sem ír* gomb. Elveti a betöltött eredményeket (az Ellenőrzésből is eltűnnek), és a fotókba semmi sem íródik. Akiket közben az Ellenőrzésben megadtál, az adatbázisban maradnak.
 
 ---

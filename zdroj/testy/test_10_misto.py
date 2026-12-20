@@ -161,3 +161,28 @@ def test_odhad_velikosti_pro_1000_lidi():
     odhad_1000 = prumer * 10 * 1000
     print(f"\n   průměrný výřez {prumer/1000:.0f} kB → 1000 lidí × 10 fotek ≈ {odhad_1000/1e6:.0f} MB")
     assert odhad_1000 < 600e6
+
+
+def test_popsat_znovu_na_miste_pouzije_puvodni_sablonu():
+    """Šablona %JMENA% z Photo Mechanicu je po prvním zápisu pryč – „Popsat znovu“ použije tu z minulého zápisu."""
+    from popisky.metadata import ExifTool
+    (N.TVARE / "Politici").mkdir(parents=True, exist_ok=True)
+    a = akce(popisek="", format_jmena="{jmeno}")
+    f, = do_vstupu(DATA / "obama2.jpg")
+    et = ExifTool(); et.zapis(f, popisek="[[Na snímku %JMENA% v Ostravě.]] Foto LK"); et.zavri()
+    v1 = zpracuj(a, f, na_miste=True)
+    
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg")
+    v2 = zpracuj(a, f, na_miste=True, znovu=True)
+    
+    assert meta(f)["popisek"] == "Na snímku Barack Obama v Ostravě. Foto LK"
+    # třetí běh: osoba přejmenovaná / jiná -> staré jméno z klíčových slov zmizí
+    shutil.move(str(N.TVARE / "Politici" / "Barack Obama"), str(N.TVARE / "Politici" / "Barack H. Obama"))
+    v3 = zpracuj(a, f, na_miste=True, znovu=True)
+    m = meta(f)
+    assert m["popisek"] == "Na snímku Barack H. Obama v Ostravě. Foto LK"
+    assert "Barack Obama" not in m["klicova_slova"] and "Barack H. Obama" in m["klicova_slova"]
+    # fotograf popisek sám přepsal -> program ho nepřepíše
+    et = ExifTool(); et.zapis(f, popisek="Vlastní text"); et.zavri()
+    zpracuj(a, f, na_miste=True, znovu=True)
+    assert meta(f)["popisek"] == "Vlastní text"

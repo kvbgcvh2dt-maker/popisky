@@ -207,7 +207,9 @@ def spust_aktualizace_na_pozadi():
                 traceback.print_exc()
             time.sleep(3600)
     threading.Thread(target=beh, daemon=True).start()
-    threading.Thread(target=_sdileni_smycka, daemon=True).start()
+    global _SMYCKA
+    _SMYCKA += 1
+    threading.Thread(target=_sdileni_smycka, args=(_SMYCKA,), daemon=True).start()
 
     def zaloha():
         from . import zaloha as Z
@@ -258,14 +260,17 @@ def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
         SYNC.bezi = False
 
 
-def _sdileni_smycka():
+_SMYCKA = 0        # pořadí spuštěného serveru – smyčka staršího serveru (testy, restart) skončí
+
+
+def _sdileni_smycka(cislo=0):
     """Na pozadí: hned po startu synchronizuje, pak každých 15 minut stáhne změny kolegů
     a svoje změny nahraje zhruba minutu poté, co je uděláš (aby kolegové měli databázi hned)."""
     from . import synchronizace as S
     time.sleep(5)
     prvni = True
     predchozi_zmena = False
-    while True:
+    while cislo == _SMYCKA:
         try:
             if not ULOHA.bezi and not SYNC.bezi:
                 zmena = S.mam_zmeny()

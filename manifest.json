@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "2.0.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.5.zip",
-  "sha256": "d629b438aea5786ce5b42f46ccbf7f10a79be38986657b19a67f85c3a9e291f1",
-  "velikost": 564660,
+  "verze": "2.0.6",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.0.6.zip",
+  "sha256": "d6c7b8d0c078a2858c7350babe46fae5a354a4ea6b4b0aced47e6a17bfec89f3",
+  "velikost": 567136,
   "poznamky": {
-   "cs": "• Hlášení problémů má stavy (Odesláno, Přijato, Řeší se, Opravuje se, Vyřešeno) a zprávy: správce může kolegovi odpovědět a změnit stav, kolega to uvidí v Nastavení → Moje hlášení (s tečkou a upozorněním) a může odpovědět zpátky. Vyřešené hlášení se uloží do historie i s celou konverzací.",
-   "en": "• Problem reports now have a status (Sent, Received, In progress, Being fixed, Solved) and messages: the administrator can reply and change the status, the colleague sees it in Settings → My reports (with a dot and a notice) and can reply back. Solved reports go to history with the whole conversation.",
-   "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
-   "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
+   "cs": "• Popsat znovu (zápis přímo do fotek): použije šablonu z prvního zápisu, takže se popisek opravdu aktualizuje, a stará jména zmizí z klíčových slov.\n• Kontrola: když jsi popisek mezitím upravil v Photo Mechanicu, vymění se jen jména – tvůj text zůstane. Jména z původního popisku fotky po opravě nevypadnou.\n• Hráč nebo řečník před plnou tribunou už není „publikum“ – čtou se čísla dresů a lidé v pozadí se nehlásí.\n• Osoba, kterou správce smazal a někdo ji založil znovu, se ke kolegům zase dostane (správce dostane návrh na vrácení smazání).",
+   "en": "• Caption again (writing into photos): uses the template from the first run, so the caption really updates and old names leave the keywords.\n• Review: if you edited the caption in Photo Mechanic, only the names are replaced – your text stays. Names from the photo's original caption no longer disappear.\n• A player or speaker in front of full stands is no longer a “crowd” photo – jersey numbers are read and background people are ignored.\n• A person deleted by an administrator and created again now reaches colleagues (the administrator gets a proposal to undo the deletion).",
+   "sk": "• Popísať znova (zápis priamo do fotiek): použije šablónu z prvého zápisu, popis sa naozaj aktualizuje a staré mená zmiznú z kľúčových slov.\n• Kontrola: keď si popis upravil v Photo Mechanicu, vymenia sa len mená. Mená z pôvodného popisu po oprave nevypadnú.\n• Hráč alebo rečník pred plnou tribúnou už nie je „publikum“.\n• Osoba zmazaná správcom a založená znova sa ku kolegom opäť dostane (správca dostane návrh).",
+   "hu": "• Újrafeliratozás (közvetlenül a fotókba): az első futás sablonját használja, így a felirat tényleg frissül, a régi nevek kikerülnek a kulcsszavakból.\n• Ellenőrzés: ha a feliratot Photo Mechanicban módosítottad, csak a nevek cserélődnek. Az eredeti felirat nevei nem tűnnek el.\n• Játékos vagy szónok a teli lelátó előtt már nem „közönség” fotó.\n• A kezelő által törölt, majd újra létrehozott személy ismét eljut a kollégákhoz (a kezelő javaslatot kap)."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "2.0.6",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Popsat znovu (zápis přímo do fotek): použije šablonu z prvního zápisu, takže se popisek opravdu aktualizuje, a stará jména zmizí z klíčových slov.\n• Kontrola: když jsi popisek mezitím upravil v Photo Mechanicu, vymění se jen jména – tvůj text zůstane. Jména z původního popisku fotky po opravě nevypadnou.\n• Hráč nebo řečník před plnou tribunou už není „publikum“ – čtou se čísla dresů a lidé v pozadí se nehlásí.\n• Osoba, kterou správce smazal a někdo ji založil znovu, se ke kolegům zase dostane (správce dostane návrh na vrácení smazání).",
+    "en": "• Caption again (writing into photos): uses the template from the first run, so the caption really updates and old names leave the keywords.\n• Review: if you edited the caption in Photo Mechanic, only the names are replaced – your text stays. Names from the photo's original caption no longer disappear.\n• A player or speaker in front of full stands is no longer a “crowd” photo – jersey numbers are read and background people are ignored.\n• A person deleted by an administrator and created again now reaches colleagues (the administrator gets a proposal to undo the deletion).",
+    "sk": "• Popísať znova (zápis priamo do fotiek): použije šablónu z prvého zápisu, popis sa naozaj aktualizuje a staré mená zmiznú z kľúčových slov.\n• Kontrola: keď si popis upravil v Photo Mechanicu, vymenia sa len mená. Mená z pôvodného popisu po oprave nevypadnú.\n• Hráč alebo rečník pred plnou tribúnou už nie je „publikum“.\n• Osoba zmazaná správcom a založená znova sa ku kolegom opäť dostane (správca dostane návrh).",
+    "hu": "• Újrafeliratozás (közvetlenül a fotókba): az első futás sablonját használja, így a felirat tényleg frissül, a régi nevek kikerülnek a kulcsszavakból.\n• Ellenőrzés: ha a feliratot Photo Mechanicban módosítottad, csak a nevek cserélődnek. Az eredeti felirat nevei nem tűnnek el.\n• Játékos vagy szónok a teli lelátó előtt már nem „közönség” fotó.\n• A kezelő által törölt, majd újra létrehozott személy ismét eljut a kollégákhoz (a kezelő javaslatot kap)."
+   }
+  },
   {
    "verze": "2.0.5",
    "datum": "2026-12-20",
@@ -405,17 +415,7 @@
     "sk": "• Dva kroky: „1 · Načítať fotky“ len rozpozná (nič nezapíše) → Kontrola → „2 · Popísať fotky“ zapíše popisy aj s opravami.\n• Klik na cestu otvorí výber priečinka.\n• Zrozumiteľnejšia voľba „Popísať aj fotky, ktoré už program raz popísal“.",
     "hu": "• Két lépés: „1 · Fotók betöltése” csak felismer (semmit sem ír be) → Ellenőrzés → „2 · Feliratozás” beírja a feliratokat a javításokkal.\n• Az útvonalra kattintva mappát választhatsz.\n• Érthetőbb opció: „A már feliratozott fotókat is”."
    }
-  },
-  {
-   "verze": "1.3.0",
-   "datum": "2026-12-13",
-   "poznamky": {
-    "cs": "• Sdílená databáze tváří s kolegy přes soukromý GitHub – automaticky, nic se nepřepisuje.\n• Barvy dresů: libovolný odstín, 💧 kapátko z fotky a „Automaticky“ – program se barvu týmu naučí sám.\n• Můj výchozí popisek: každý fotograf si nahraje svůj .XMP z Photo Mechanicu a nové akce se předvyplní podle jeho zvyklosti.\n• Po aktualizaci se ukáže, co je nového (i u přeskočených verzí).\n• Zabezpečení: chráněný místní server, bezpečné ukládání dat, ověřené stahování.",
-    "en": "• Shared face database with colleagues via private GitHub – automatic, nothing is overwritten.\n• Jersey colours: any shade, 💧 eyedropper from a photo and “Automatic” – the app learns team colours itself.\n• My default caption: each photographer uploads their Photo Mechanic .XMP and new events follow their style.\n• After an update you see what's new (including skipped versions).\n• Security: protected local server, safe data storage, verified downloads.",
-    "sk": "• Zdieľaná databáza tvárí s kolegami cez súkromný GitHub – automaticky, nič sa neprepisuje.\n• Farby dresov: ľubovoľný odtieň, 💧 kvapkadlo z fotky a „Automaticky“ – program sa farbu tímu naučí sám.\n• Môj predvolený popis: každý fotograf si nahrá svoj .XMP z Photo Mechanicu.\n• Po aktualizácii sa ukáže, čo je nové (aj pri preskočených verziách).\n• Zabezpečenie: chránený miestny server, bezpečné ukladanie dát, overené sťahovanie.",
-    "hu": "• Közös arcadatbázis a kollégákkal privát GitHubon – automatikusan, semmi sem íródik felül.\n• Mezszínek: bármilyen árnyalat, 💧 pipetta a fotóról és „Automatikus” – a program magától megtanulja.\n• Alapértelmezett feliratom: minden fotós feltöltheti a saját Photo Mechanic .XMP-jét.\n• Frissítés után megjelenik, mi az újdonság (kihagyott verziókból is).\n• Biztonság: védett helyi szerver, biztonságos adattárolás, ellenőrzött letöltések."
-   }
   }
  ],
- "podpis": "4bqDDzJwLBQ+LEMW3Bd30lwqm9w93aKBI8biDb+puFHTUo5cBhAHPykoHj2Mr9DnfFL2FpK1A4iYk8Vm0LkPBg=="
+ "podpis": "9URT6IDml2eliZEyM+JoaBLV43LnSjuAfBswmssFRlrVTeQI6nWmvEAyYzscxL7iFdaWKtld/NO1q3iRbpLYDg=="
 }

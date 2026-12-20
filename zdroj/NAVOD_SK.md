@@ -188,7 +188,7 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 
 - **Obľúbené popisy:** hviezdička ☆ vedľa výberu popisu – obľúbené sú v ponuke hore.
 - **Priečinok s fotkami** je po spustení ten naposledy použitý, inak Plocha; výber priečinka sa otvorí tam.
-- **Publikum:** fotka, na ktorej je aspoň toľko ľudí, koľko nastavíš pri *Publikum: od … ľudí na fotke* (predvolene 20, 0 = vypnuté), sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a fotka nejde do Kontroly. Má sivý štítok **PUBLIKUM**.
+- **Publikum:** fotka, na ktorej je aspoň toľko ľudí, koľko nastavíš pri *Publikum: od … ľudí na fotke* (predvolene 20, 0 = vypnuté), sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a fotka nejde do Kontroly. Má sivý štítok **PUBLIKUM**. Výnimka: keď je v popredí výrazne väčšia tvár (hráč alebo rečník pred plnou tribúnou), je to normálna fotka – čítajú sa čísla dresov a ľudia vzadu sa ignorujú.
 - **Zrušiť načítanie:** po kroku *Načítať a rozpoznať* je tlačidlo *✕ Zrušiť – nič nezapisovať*. Zahodí načítané výsledky (zmiznú aj z Kontroly) a do fotiek sa nič nezapíše. Ľudia, ktorých si medzitým v Kontrole určil, zostanú v databáze.
 
 ---

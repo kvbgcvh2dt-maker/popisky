@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.5)
+# Popisky – předávací protokol (stav 20. 12. 2026, verze 2.0.6)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.0.5 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.0.6 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -109,6 +109,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.0.3: historie hlášení – `hlaseni.vyrizeno(id, poznamka)` smaže zip+json a zapíše `hlaseni/historie/<čas>-<id>.json` (meta + vyrizeno, vyridil, poznamka); `prijmi` čte otevřená i historii (stav `hlaseni`, `hlaseni_historie`), `historie()`, stažené soubory v `hlaseni_stazene` (`stazeny_soubor`, akce `hlaseni_ukaz`). UI: záložky `#hlTaby` (Otevřená / Historie), hledání `#hlHledat`, dialog `hlaseniVyrizeno` s poznámkou.
 - 2.0.4: odhadnutý sport klubu – v `selSport` zvláštní volba `__odhad__` (selected, disabled) „Hokej – odhad“, tlačítko `.sp-ok` ✓ a banner `#spPotvrditVse`; obecná tlačítka řádku klubu jen `button[data-a]`.
 - 2.0.5: hlášení = tiket. `hlaseni/zpravy/<hid>/<čas>-<id>.json` (od autor|spravce, text, stav jen od správce), `HL.napsat/moje/moje_nove/precteno/je_moje`, stav = poslední stav ze zpráv (STAVY), přečtené podle id zpráv (`hlaseni_videne_id`), `vyreseno` = vyřízeno (zprávy do historie, soubory se smažou). API `/api/hlaseni_zprava` (autor jen u svého hlášení, stav jen správce), `/api/hlaseni/moje`, `/api/stav.hlaseni_moje_nove`; UI `#mojeHlaseniBox`, `hlaseniVlakno`, `#badgeHl`. Testy v test_51.
+- 2.0.6 (audit logiky): `zpracuj` – „Popsat znovu“ na místě bere šablonu z minulého záznamu (jen když popisek ve fotce = popisek ze záznamu) a odebere minulá `slova`; záznam má `jmena_text`. `kontrola._prepis_fotku` – upravený popisek: jen výměna `jmena_text`, jinak popisek nechá; přidává `z_popisku`. Publikum jen bez dominantní tváře (`PUBLIKUM_DOMINANTNI` 2×medián); hlavní osoba u samotné tváře podle výšky tváře ×6 (ne oříznutý rámeček). `opravy.znovu_zalozene()` v sync před nahráním – zruší smazání osoby, která je znovu v DB; `popis` zrušení ukazuje co se vrací.
 
 ## Správa z mobilu – jak to funguje
 

@@ -188,7 +188,7 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 - **Oblíbené popisky:** hvězdička ☆ vedle výběru popisku – oblíbené jsou v nabídce nahoře.
 - **Složka s fotkami** je po spuštění ta naposledy použitá, jinak Plocha; výběr složky se otevře tam.
-- **Publikum:** fotka, na které je aspoň tolik lidí, kolik nastavíš u *Publikum: od … lidí na fotce* (výchozí 20, 0 = vypnuto), se zpracuje rychle: nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí lidé se nehlásí a fotka nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. Na kartě má šedý štítek **PUBLIKUM**; najdeš ji v Kontrole pod *Publikum* a můžeš ji i tak upravit.
+- **Publikum:** fotka, na které je aspoň tolik lidí, kolik nastavíš u *Publikum: od … lidí na fotce* (výchozí 20, 0 = vypnuto), se zpracuje rychle: nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí lidé se nehlásí a fotka nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. Na kartě má šedý štítek **PUBLIKUM**; najdeš ji v Kontrole pod *Publikum* a můžeš ji i tak upravit. Výjimka: když je v popředí výrazně větší tvář (hráč nebo řečník před plnou tribunou), je to normální fotka – čtou se čísla dresů a lidé vzadu se ignorují.
 - **Zrušit načtení:** po kroku *Načíst a rozpoznat* je tlačítko *✕ Zrušit – nic nezapisovat*. Zahodí načtené výsledky (zmizí i z Kontroly) a do fotek se nic nezapíše. Lidé, které jsi mezitím v Kontrole určil, zůstanou v databázi.
 
 ---

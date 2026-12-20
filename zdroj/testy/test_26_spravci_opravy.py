@@ -243,3 +243,29 @@ def test_nesdilene_osoby_se_neodeslou(svet):
     assert Y2.mam_zmeny() is False
     Y2.nastav_nesdilet([])
     assert Y2.mam_zmeny()
+
+
+def test_znovu_zalozena_smazana_osoba(svet):
+    g = svet
+    O.do_fronty(SP.SOUBOR_REPO, SP.zalozit_hlavniho(g.pem, "Lukáš"))
+    _sync()
+    _prepni("lukas", "eva"); _sync()
+    assert "Joe Biden" in _lide()
+    _prepni("eva", "lukas")
+    S.smaz_osoby(["Joe Biden"]); O.zaznamenej("smazat_osobu", {"jmeno": "Joe Biden"}); _sync()
+    _prepni("lukas", "eva"); _sync(); _sync()
+    assert "Joe Biden" not in _lide()
+    # Eva ho za měsíc vyfotí a založí znovu (smazání byl omyl / nový člověk se stejným jménem)
+    osoba("Joe Biden", "Politici", DATA / "biden.jpg")
+    _sync()
+    _prepni("eva", "lukas"); _sync(); _sync()
+    navrhy = list(Y.nacti_stav().get("navrhy", {}).values())
+    assert [n["typ"] for n in navrhy] == ["zrusit"]            # Eva není správce -> návrh na zrušení smazání
+    O.schval_navrh(navrhy[0]); _sync(); _sync()
+    assert "Joe Biden" in _lide()
+    _prepni("lukas", "petr"); _sync(); _sync()
+    assert "Joe Biden" in _lide()
+
+def test_popis_zruseni():
+    O._uloz({"opravy": {"a1": {"id": "a1", "typ": "smazat_osobu", "data": {"jmeno": "Joe Biden"}}}})
+    assert O.popis({"typ": "zrusit", "data": {"id": "a1"}}) == "vrácení opravy: smazání osoby Joe Biden"
