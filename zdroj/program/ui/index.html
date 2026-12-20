@@ -239,6 +239,11 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .tbl input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .tbl tr.klik{cursor:default}
 .tbl tr.vyb td{background:var(--sel)}
+.tbl tr.novy td{background:rgba(255,159,10,.10)}.tbl tr.novy td:first-child{box-shadow:inset 3px 0 0 #ff9f0a}
+.tbl tr.novy.vyb td{background:var(--sel)}
+.novy-tag{background:#ff9f0a;color:#fff;font-weight:700}
+.novy-ok{margin-left:6px;padding:1px 8px;font-size:11px}
+.db-nove{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 10px;border-radius:12px;border:1px solid rgba(255,159,10,.55);background:rgba(255,159,10,.10)}
 .tbl .akc{text-align:right;white-space:nowrap}
 .tblScroll{max-height:max(320px,calc(100vh - 330px));overflow:auto;margin:-6px -8px;padding:0 8px;scrollbar-width:thin}
 #dbOsoby .tbl thead th{position:sticky;top:0;z-index:2;background:var(--th);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -336,7 +341,7 @@ nav a .badge.on{display:block}
     <a data-p="popsat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg><span data-t="nav_popsat"></span></a>
     <a data-p="kontrola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="10" cy="11" r="2.6"/><path d="M5.5 18c.8-2.3 2.5-3.5 4.5-3.5s3.7 1.2 4.5 3.5"/><path d="M15.5 9.5l1.5 1.5 3-3"/></svg><span data-t="nav_kontrola"></span><i class="badge" id="badgeKon"></i></a>
     <a data-p="akce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16"/></svg><span data-t="nav_akce"></span></a>
-    <a data-p="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4 0 4 1.5 4.6 4"/></svg><span data-t="nav_db"></span></a>
+    <a data-p="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4 0 4 1.5 4.6 4"/></svg><span data-t="nav_db"></span><i class="badge" id="badgeDb"></i></a>
     <a data-p="zapis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg><span data-t="nav_zapis"></span></a>
     <a data-p="uceni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span data-t="nav_uceni"></span></a>
     <a data-p="nastaveni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="nav_nastaveni"></span><i class="badge" id="badgeAkt"></i></a>
@@ -563,11 +568,12 @@ nav a .badge.on{display:block}
           <select id="fSkupina" onchange="kresliOsoby()"></select>
           <select id="fKlub" onchange="kresliOsoby()"></select>
           <select id="fStrana" onchange="kresliOsoby()"></select>
-          <select id="fPuvod" onchange="kresliOsoby()"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option><option value="bez_funkce" id="optBezFunkce"></option></select>
+          <select id="fPuvod" onchange="kresliOsoby()"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option><option value="bez_funkce" id="optBezFunkce"></option><option value="novi" data-t="puvod_novi"></option></select>
           <button class="btn sm ghost" id="fZrusit" onclick="zrusFiltry()" data-t="zrusit_filtry"></button>
           <div style="flex:1"></div>
           <button class="btn sm pri" onclick="editOsoba(null)" data-t="pridat_osobu"></button>
         </div>
+        <div class="db-nove" id="dbNove" style="display:none"></div>
         <p class="hint" style="margin:2px 2px 10px"><span id="dbPocet"></span><span id="dbSync" class="dbsync" onclick="syncTed()" data-tt="sync_mini_tt"></span></p>
         <div class="selbar" id="selbar"><b id="selPocet"></b>
           <button class="btn sm" onclick="hromadneDlg()" data-t="upravit_vybrane"></button>
@@ -994,8 +1000,8 @@ odebrat_z_oblibenych:["Odebrat z oblíbených","Remove from favourites","Odobra�
 u_malo_pocet:["{n} lidí","{n} people","{n} ľudí","{n} személy"],
 u_dalsi_n:["Zobrazit dalších {n} (zbývá {z})","Show {n} more ({z} left)","Zobraziť ďalších {n} (zostáva {z})","Még {n} ({z} maradt)"],
 k_rychle_novy:["Přidat nového člověka „{j}“","Add new person “{j}”","Pridať nového človeka „{j}“","Új személy: „{j}”"],
-k_rychle_novy_h:["uloží se jméno i fotka tváře (skupinu a klub doplníš později v Databázi)","name and face photo are saved","uloží sa meno aj fotka tváre","a név és az arcfotó mentésre kerül"],
-k_rychle_novy_sk:["uloží se jméno i fotka tváře, skupina {s}","name and face photo are saved, group {s}","uloží sa meno aj fotka tváre, skupina {s}","név és arcfotó, csoport: {s}"],
+k_rychle_novy_h:["uloží se jméno i fotka tváře – v Databázi pak bude nahoře jako NOVÝ k doplnění","name and face photo are saved","uloží sa meno aj fotka tváre","a név és az arcfotó mentésre kerül"],
+k_rychle_novy_sk:["uloží se jméno i fotka tváře, skupina {s} – v Databázi pak bude nahoře jako NOVÝ k doplnění","name and face photo are saved, group {s}","uloží sa meno aj fotka tváre, skupina {s}","név és arcfotó, csoport: {s}"],
 dk_zrusit:["✕ Zrušit – nic nezapisovat","✕ Cancel – write nothing","✕ Zrušiť – nič nezapisovať","✕ Mégse – semmit sem ír"],
 dk_zrusit_q:["Zahodit načtené výsledky? Do fotek se nic nezapíše a zmizí i z Kontroly. Lidé, které jsi už v Kontrole určil, zůstanou v databázi.","Discard the loaded results? Nothing is written into the photos.","Zahodiť načítané výsledky? Do fotiek sa nič nezapíše.","Elveted a beolvasott eredményeket? A fotókba semmi sem kerül."],
 dk_zahodit:["Zahodit","Discard","Zahodiť","Elvetés"],
@@ -1030,6 +1036,13 @@ upravit_vybrane:["Upravit vybrané","Edit selected","Upraviť vybrané","Kijelö
 smazat:["Smazat","Delete","Zmazať","Törlés"],
 zrusit_vyber:["Zrušit výběr","Clear selection","Zrušiť výber","Kijelölés törlése"],
 zrusit_filtry:["✕ Zrušit filtry","✕ Clear filters","✕ Zrušiť filtre","✕ Szűrők törlése"],
+puvod_novi:["🆕 Nově přidaní – k doplnění","🆕 Newly added – to complete","🆕 Novo pridaní – na doplnenie","🆕 Új – kiegészítendő"],
+novy_tag:["NOVÝ · doplň","NEW · complete","NOVÝ · doplň","ÚJ · pótold"],
+novy_tt:["Přidán v Kontrole {d} · popisek {a} · fotka {f}. Klikni na řádek a doplň údaje – po uložení značka zmizí.","Added in Review {d} · caption {a} · photo {f}. Click the row and fill in the details.","Pridaný v Kontrole {d} · popis {a} · fotka {f}.","Hozzáadva {d} · {a} · {f}."],
+novy_ok_tt:["Údaje jsou v pořádku – zrušit značku NOVÝ","Details are fine – remove the NEW mark","Údaje sú v poriadku – zrušiť značku","Rendben – ÚJ jelölés törlése"],
+novi_banner:["Nově přidaní lidé: {n}. Jsou nahoře oranžově – doplň jim skupinu, klub, číslo nebo funkci (klikni na řádek). Po uložení se zařadí mezi ostatní.","Newly added people: {n}. They are at the top in orange – fill in their details.","Novo pridaní ľudia: {n}. Sú hore oranžovo – doplň im údaje.","Új személyek: {n}. Fent narancssárgával – pótold az adataikat."],
+novi_jen:["Zobrazit jen nové","Show only new","Zobraziť len nových","Csak az újak"],
+novi_vse_ok:["Všechny jsou v pořádku","All are fine","Všetci sú v poriadku","Mind rendben"],
 hotovo_btn:["Hotovo ✓","Done ✓","Hotovo ✓","Kész ✓"],
 col_jmeno:["Jméno","Name","Meno","Név"],
 col_skupina:["Skupina","Group","Skupina","Csoport"],
@@ -1685,7 +1698,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriDlg(); if(e.key
 function krokText(){const el=$("#krok1Text"); if(!el)return; const sl=(VSTUP||"").split("/").filter(Boolean).pop()||"vstup";
   el.innerHTML=t("krok1_s",{s:esc(sl)})}
 async function nactiStav(vyber){STAV=await api("/api/stav"); if(STAV.vzhled)pouzijVzhled(STAV.vzhled); if(!VSTUP)VSTUP=STAV.vstup; $("#vstup").textContent=VSTUP; krokText(); spravceMenu(); $("#naMiste").checked=!!STAV.na_miste;
-  kresliAkceVyber(vyber||$("#selAkce").value); infoAkce();}
+  kresliAkceVyber(vyber||$("#selAkce").value); infoAkce(); $("#badgeDb").classList.toggle("on",(STAV.nove_lide||0)>0);}
 function kresliAkceVyber(vyber){const s=$("#selAkce"), obl=(STAV.oblibene_akce||[]).filter(a=>STAV.akce.includes(a)), ost=STAV.akce.filter(a=>!obl.includes(a));
   s.innerHTML=!STAV.akce.length?`<option value="">${t("no_akce")}</option>`:
     (obl.length?`<optgroup label="★ ${esc(t("oblibene_popisky"))}">${obl.map(a=>`<option value="${esc(a)}">★ ${esc(a)}</option>`).join("")}</optgroup><optgroup label="${esc(t("ostatni_popisky"))}">`:"")
@@ -1878,15 +1891,16 @@ let RAZENI={k:"jmeno",smer:1};
 const velikostTxt=b=>!b?"—":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" kB";
 function filtrovane(){if(!DB)return[]; const q=$("#fHledat").value.trim().toLowerCase(), fs=$("#fSkupina").value, fk=$("#fKlub").value, fp=$("#fStrana").value, fu=$("#fPuvod").value;
   const os=DB.osoby.filter(o=>(!q||(o.kod&&o.kod.toLowerCase()===q)||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(bezDiakr(q)))&&(fs==="*"||o.skupina===fs)&&(fk==="*"||o.klub===fk)&&(fp==="*"||o.strana===fp)
-    &&(fu==="*"||(fu==="bez_funkce"?!o.popis:fu==="moje"?o.puvod!=="sdilene":o.puvod!=="moje")));
+    &&(fu==="*"||(fu==="novi"?!!o.novy:fu==="bez_funkce"?!o.popis:fu==="moje"?o.puvod!=="sdilene":o.puvod!=="moje")));
   const k=RAZENI.k, cis=["fotek","nauceno","velikost"].includes(k);
-  return os.sort((a,b)=>RAZENI.smer*(cis?((a[k]||0)-(b[k]||0)):String(a[k]||"").localeCompare(String(b[k]||""),undefined,{sensitivity:"base"}))||a.jmeno.localeCompare(b.jmeno))}
+  return os.sort((a,b)=>(!!b.novy-!!a.novy)||(a.novy&&b.novy?b.novy.kdy-a.novy.kdy:0)||RAZENI.smer*(cis?((a[k]||0)-(b[k]||0)):String(a[k]||"").localeCompare(String(b[k]||""),undefined,{sensitivity:"base"}))||a.jmeno.localeCompare(b.jmeno))}
 // Tabulka osob: vlastní rolování s pevnou hlavičkou; u velké databáze po 200 řádcích; zaškrtnutí nepřekresluje tabulku.
 const OS_KROK=200; let OS_LIMIT=OS_KROK, OS_PODPIS="", OS_SEZNAM=[];
 function aktualizujVyber(){$("#selbar").classList.toggle("on",VYBER.size>0); $("#selPocet").textContent=t("vybrano",{n:VYBER.size});
   const cv=$("#chkVse"); if(cv)cv.checked=OS_SEZNAM.length>0&&OS_SEZNAM.every(o=>VYBER.has(o.jmeno))}
-function radekOsoby(o){return `<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
-   <td><b>${esc(o.jmeno)}</b>${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
+function novyTip(n){return t_raw("novy_tt").replace("{d}",new Date(n.kdy*1000).toLocaleString()).replace("{a}",n.akce||"–").replace("{f}",n.fotka||"–")}
+function radekOsoby(o){return `<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}${o.novy?" novy":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
+   <td><b>${esc(o.jmeno)}</b>${o.novy?` <span class="tag novy-tag" title="${esc(novyTip(o.novy))}">${t("novy_tag")}</span><button class="btn sm ghost novy-ok" data-nok="${esc(o.jmeno)}" title="${esc(t_raw("novy_ok_tt"))}">✓</button>`:""}${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
    <td>${o.klub?`${esc(o.klub)} <span class="muted">${o.cislo?"#"+esc(o.cislo):""}${o.kod?" · "+esc(o.kod):""}</span>`:'<span class="muted">—</span>'}</td>
    <td>${o.strana?`<span class="tag">${esc(o.strana)}</span>`:'<span class="muted">—</span>'}</td><td>${esc(o.popis)}</td>
    <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">–</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`}
@@ -1909,7 +1923,14 @@ function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.text
   const cv=$("#chkVse"); if(cv)cv.onchange=()=>{OS_SEZNAM.forEach(o=>cv.checked?VYBER.add(o.jmeno):VYBER.delete(o.jmeno));   // vše vyfiltrované, i nezobrazené
     $("#dbOsoby").querySelectorAll("tr[data-j]").forEach(tr=>{tr.classList.toggle("vyb",cv.checked);tr.querySelector("input").checked=cv.checked}); aktualizujVyber()};
   const dal=$("#osDalsi"); if(dal)dal.onclick=()=>{OS_LIMIT+=OS_KROK; kresliOsoby()};
-  const tb=$("#dbOsoby tbody"); if(tb)tb.onclick=e=>{const tr=e.target.closest("tr[data-j]"); if(!tr)return; const j=tr.dataset.j, c=tr.querySelector("input");
+  const nov=DB.osoby.filter(o=>o.novy), bn=$("#dbNove");
+  bn.style.display=nov.length?"":"none";
+  if(nov.length){bn.innerHTML=`<span style="flex:1">🆕 ${t("novi_banner",{n:nov.length})}</span>${$("#fPuvod").value==="novi"?"":`<button class="btn sm" id="dbNoviJen">${t("novi_jen")}</button>`}<button class="btn sm ghost" id="dbNoviVse">${t("novi_vse_ok")}</button>`;
+    const j=$("#dbNoviJen"); if(j)j.onclick=()=>{zrusFiltry(); $("#fPuvod").value="novi"; kresliOsoby()};
+    $("#dbNoviVse").onclick=()=>noveHotovo(nov.map(o=>o.jmeno))}
+  $("#badgeDb").classList.toggle("on",nov.length>0);
+  const tb=$("#dbOsoby tbody"); if(tb)tb.onclick=e=>{const ok=e.target.closest("[data-nok]"); if(ok){e.stopPropagation(); noveHotovo([ok.dataset.nok]); return}
+    const tr=e.target.closest("tr[data-j]"); if(!tr)return; const j=tr.dataset.j, c=tr.querySelector("input");
     if(e.target===c||e.target.closest("td.c")){if(e.target!==c)c.checked=!c.checked; c.checked?VYBER.add(j):VYBER.delete(j); tr.classList.toggle("vyb",c.checked); aktualizujVyber(); return}
     editOsoba(j)};}
 function datalist(id,hodn){return `<datalist id="${id}">${hodn.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>`}
@@ -2222,6 +2243,7 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—";}
 async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false);
+  if(prirazeni.some(x=>x.co==="nova"))$("#badgeDb").classList.add("on");
   toast(t(r.prepocet?"k_ulozeno_hledam":"k_ulozeno"));zavriDlg(); if(r.prepocet)sledujPrepocet();
   if(!r.kontrola){toast(t("k_vse_urceno"));const id=r.id;setTimeout(()=>{if(KDET&&KDET.id===id&&!$("#ovl").classList.contains("on"))kDalsi()},900)}
   return true}catch(e){toast(e.message);return false}}
@@ -2287,15 +2309,16 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
       ||(q.split(/\s+/).length<2?`<div class="hint">${t("nic_nenalezeno")}</div>`:"");
     // napsané celé jméno, které v databázi není -> jedním klikem (nebo Enterem) nový člověk i s fotkou tváře
     const cele=hl.value.trim().replace(/\s+/g," ");
+    const sk=K_SK||KDET.skupina_akce||"";
     if(cele.split(" ").length>=2&&!p.osoby.some(o=>bezDiakr(o.jmeno)===bezDiakr(cele)))
-      vys.insertAdjacentHTML("beforeend",`<div data-nova="1"><b>➕ ${esc(t("k_rychle_novy",{j:cele}))}</b> <span class="hint">${esc(K_SK?t("k_rychle_novy_sk",{s:K_SK}):t("k_rychle_novy_h"))}</span></div>`);
+      vys.insertAdjacentHTML("beforeend",`<div data-nova="1"><b>➕ ${esc(t("k_rychle_novy",{j:cele}))}</b> <span class="hint">${esc(sk?t("k_rychle_novy_sk",{s:skupinaNazev(sk)}):t("k_rychle_novy_h"))}</span></div>`);
     vys.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>kUloz([P({i:s.i,co:"osoba",jmeno:x.dataset.j})]));
-    const nv=vys.querySelector("[data-nova]"); if(nv)nv.onclick=()=>kUloz([P({i:s.i,co:"nova",jmeno:cele,data:{skupina:K_SK}})]);
+    const nv=vys.querySelector("[data-nova]"); if(nv)nv.onclick=()=>kUloz([P({i:s.i,co:"nova",jmeno:cele,data:{skupina:sk}})]);
     $("#nJm").value=hl.value;};
   hl.oninput=kresli; kresli(); setTimeout(()=>hl.focus(),60);
   hl.onkeydown=e=>{if(e.key==="Enter"&&hl.value.trim()){e.preventDefault(); const prvni=vys.querySelector("[data-j],[data-nova]"); if(prvni)prvni.click()}};
   if($("#kAno"))$("#kAno").onclick=()=>kUloz([P({i:s.i,co:"potvrdit"})]);
-  $("#nSk").value=K_SK;
+  $("#nSk").value=K_SK||KDET.skupina_akce||"";
   $("#kNovaUloz").onclick=()=>{K_SK=$("#nSk").value.trim();kUloz([P({i:s.i,co:"nova",jmeno:$("#nJm").value,data:{skupina:$("#nSk").value,strana:$("#nSt").value,popis:$("#nPo").value,klub:$("#nKl").value,cislo:$("#nCi").value}})])};}
 let K_SK="";   // skupina naposledy přidaného nového člověka (rychlé přidání ji použije znovu)
 document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains("on")||$("#kDetail").style.display==="none"||$("#ovl").classList.contains("on"))return;
@@ -2304,6 +2327,7 @@ document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains(
   else if(e.key==="Escape"){e.preventDefault();kZpet()}
   else if(e.key==="Enter"&&!pise&&!e.metaKey&&!e.ctrlKey){e.preventDefault();kHotovo()}});
 
+async function noveHotovo(jmena){try{await api("/api/sprava",{op:"nove_hotovo",jmena}); await nactiDb()}catch(e){toast(e.message)}}
 function zrusFiltry(){$("#fHledat").value=""; ["#fSkupina","#fKlub","#fStrana"].forEach(id=>{const e=$(id); if(e&&e.options.length)e.selectedIndex=0});
   $("#fPuvod").value="*"; kresliOsoby(); $("#fHledat").focus()}
 let U_MALO_LIMIT=50;

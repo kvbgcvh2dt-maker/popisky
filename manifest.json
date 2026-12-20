@@ -3,19 +3,29 @@
  "verze_formatu": 1,
  "modely": [],
  "aplikace": {
-  "verze": "1.8.13",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.13.zip",
-  "sha256": "e5687441643d8e3580fcdf50d5b14486bc801c8f93207947b6b7ffd65cc8854a",
-  "velikost": 500545,
+  "verze": "1.8.14",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-1.8.14.zip",
+  "sha256": "ee9787cd831ab4f5b2d23f05a685c84521c51d7a135a4c510b0f20f4aba69031",
+  "velikost": 503475,
   "poznamky": {
-   "cs": "• Synchronizace je vidět: v levém panelu se při běhu točí ⟳ „Synchronizuji…“ s modrým pruhem, po dokončení krátce zeleně „✓ Synchronizováno právě teď“.",
-   "en": "• Sync is visible: a spinning ⟳ “Syncing…” in the sidebar, then a green “✓ Synced just now”.",
-   "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
-   "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
+   "cs": "• Nový člověk přidaný v Kontrole dostane skupinu podle popisku (hokej → Hokej) a v Databázi je nahoře oranžově jako NOVÝ · doplň – s datem, popiskem a fotkou, kde vznikl. Po úpravě (nebo ✓) se zařadí mezi ostatní; u Databáze v bočním panelu svítí tečka, dokud nějaký čeká.",
+   "en": "• People added in Review get the group from the caption and appear at the top of the Database in orange as NEW until you complete them.",
+   "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
+   "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
   }
  },
  "vydano": "2026-12-20",
  "historie": [
+  {
+   "verze": "1.8.14",
+   "datum": "2026-12-20",
+   "poznamky": {
+    "cs": "• Nový člověk přidaný v Kontrole dostane skupinu podle popisku (hokej → Hokej) a v Databázi je nahoře oranžově jako NOVÝ · doplň – s datem, popiskem a fotkou, kde vznikl. Po úpravě (nebo ✓) se zařadí mezi ostatní; u Databáze v bočním panelu svítí tečka, dokud nějaký čeká.",
+    "en": "• People added in Review get the group from the caption and appear at the top of the Database in orange as NEW until you complete them.",
+    "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
+    "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
+   }
+  },
   {
    "verze": "1.8.13",
    "datum": "2026-12-20",
@@ -347,5 +357,5 @@
    }
   }
  ],
- "podpis": "GXtKdWjEPjcbRC7MdlfiHLpWcsCqUbKOlXM+il5dvyq3SA/vhMz0Kxk9fC3ir2S8v1MYoUqR2VMKoZSZUbPnBw=="
+ "podpis": "K1DoclOziWwYQ9V7rWzdZTptFL8XoompH+AWnzvp1c6AmtykZv3CM+Z4/O0ZcbmS3MIyiBTK8hyrEW4v+Yh5BA=="
 }

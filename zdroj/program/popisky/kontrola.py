@@ -112,6 +112,25 @@ def _doplnit_ramecky(z):
     return z
 
 
+def skupina_akce(nazev, db=None):
+    """Skupina, do které nejspíš patří nový člověk z této akce: u zápasu skupina lidí z obou klubů (Hokej),
+    jinak jediná skupina vybraná v popisku (Politici)."""
+    if not nazev:
+        return ""
+    try:
+        a = N.nacti_akci(N.AKCE / f"{nazev}.txt")
+    except Exception:
+        return ""
+    db = db or Databaze()
+    from collections import Counter
+    kluby = {k for k, _ in a.tymy}
+    c = Counter(o.skupina for o in db.osoby.values() if o.skupina and o.klub in kluby)
+    if c:
+        return c.most_common(1)[0][0]
+    sk = [x for x in (a.skupiny or []) if x and x not in ("vše", "*")]
+    return sk[0] if len(sk) == 1 else ""
+
+
 def detail(zid):
     z = _doplnit_ramecky(nacti(zid))
     db = Databaze()
@@ -130,6 +149,7 @@ def detail(zid):
                      "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False)})
     m = _meta(cesta_fotky(z))
     return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
+            "skupina_akce": skupina_akce(z.get("akce"), db),
             "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj}
 
 
@@ -219,10 +239,14 @@ def uloz(zid, prirazeni):
         elif co == "nova":
             d = dict(p.get("data") or {})
             d["jmeno"] = p.get("jmeno", "")
+            if not (d.get("skupina") or "").strip():
+                d["skupina"] = skupina_akce(z.get("akce"), db)          # hokej -> Hokej, politika -> Politici
             try:
                 jmeno = S.uloz_osobu(None, d)
             except S.Chyba as e:
                 raise ChybaKontroly(str(e))
+            from . import nove
+            nove.oznac(jmeno, z.get("akce", ""), z.get("soubor", ""))     # v Databázi nahoře „k doplnění“
             db = Databaze()
         elif co == "osoba":
             jmeno = (p.get("jmeno") or "").strip()

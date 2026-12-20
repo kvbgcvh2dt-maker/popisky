@@ -1,5 +1,15 @@
 [
  {
+  "verze": "1.8.14",
+  "datum": "2026-12-20",
+  "poznamky": {
+   "cs": "• Nový člověk přidaný v Kontrole dostane skupinu podle popisku (hokej → Hokej) a v Databázi je nahoře oranžově jako NOVÝ · doplň – s datem, popiskem a fotkou, kde vznikl. Po úpravě (nebo ✓) se zařadí mezi ostatní; u Databáze v bočním panelu svítí tečka, dokud nějaký čeká.",
+   "en": "• People added in Review get the group from the caption and appear at the top of the Database in orange as NEW until you complete them.",
+   "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
+   "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
+  }
+ },
+ {
   "verze": "1.8.13",
   "datum": "2026-12-20",
   "poznamky": {

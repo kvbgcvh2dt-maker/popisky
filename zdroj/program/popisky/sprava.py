@@ -155,6 +155,8 @@ def prehled():
     except Exception:
         cizi = set()
     from .nastaveni import DATABAZE
+    from .nove import nacti as _nove
+    nove_lide = _nove()
     osoby = []
     for k, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
         velikost, od_kolegu = 0, 0
@@ -174,6 +176,7 @@ def prehled():
         vlastnich = len(o.reference) - od_kolegu
         osoby.append({
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo, "kod": o.kod,
+            "novy": nove_lide.get(k),
             "strana": o.strana, "popis": o.vlastni_popis, "popisy": o.popisy, "jmena": o.jmena, "fotek": len(o.reference),
             "nauceno": len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
             "puvod": "sdilene" if od_kolegu and not vlastnich else ("obe" if od_kolegu else "moje"),

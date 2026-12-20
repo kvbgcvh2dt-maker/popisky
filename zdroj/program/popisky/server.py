@@ -574,6 +574,11 @@ def _ukaz_soubor(cesta: Path):
         _otevri(cesta.parent)
 
 
+def _pocet_novych():
+    from .nove import nacti
+    return len(nacti())
+
+
 def _oblibene_akce():
     try:
         v = json.loads(str(N.nacti_nastaveni().get("OBLIBENE_POPISKY") or "[]"))
@@ -840,6 +845,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
                             "oblibene_akce": _oblibene_akce(),
+                            "nove_lide": _pocet_novych(),
                             "mac": sys.platform == "darwin",
                             "jazyk": N.nacti_nastaveni()["JAZYK"],
                             "jazyk_popisku": N.jazyk_popisku(),
@@ -1230,6 +1236,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     if op == "uloz_osobu":
                         r = {"jmeno": S.uloz_osobu(d.get("puvodni"), d["data"])}
+                        from . import nove
+                        nove.hotovo(d.get("puvodni") or "", r["jmeno"])      # upravený v Databázi = už není „k doplnění“
                         if d.get("puvodni") and N.normalizuj(r["jmeno"]) != N.normalizuj(d["puvodni"]):
                             r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
                             from .synchronizace import prejmenuj_v_nesdilenych
@@ -1237,15 +1245,25 @@ class Handler(BaseHTTPRequestHandler):
                     elif op == "smaz_osoby":
                         jmena = [str(j) for j in d["jmena"]]
                         r = {"smazano": S.smaz_osoby(jmena)}
+                        from . import nove
+                        nove.hotovo(*jmena)
                         for j in jmena:
                             r["sdileni"] = O.zaznamenej("smazat_osobu", {"jmeno": j})
                     elif op == "slouc_osoby":
                         r = {"jmeno": S.slouc_osoby(str(d["z"]), str(d["do"]))}
+                        from . import nove
+                        nove.hotovo(str(d["z"]))
                         r["sdileni"] = O.zaznamenej("sloucit", {"z": str(d["z"]), "do": r["jmeno"]})
                         from .synchronizace import prejmenuj_v_nesdilenych
                         prejmenuj_v_nesdilenych(str(d["z"]), r["jmeno"])
                     elif op == "hromadne":
                         r = S.hromadne([str(j) for j in d["jmena"]], dict(d["zmeny"]))
+                        from . import nove
+                        nove.hotovo(*[str(j) for j in d["jmena"]])
+                    elif op == "nove_hotovo":
+                        from . import nove
+                        nove.hotovo(*[str(j) for j in d.get("jmena") or []])
+                        r = {"ok": True}
                     elif op == "presun_funkce":
                         r = S.presun_funkce([str(j) for j in d["jmena"]], str(d.get("z", "")), str(d.get("do", "")))
                     elif op == "pridej_fotku":
