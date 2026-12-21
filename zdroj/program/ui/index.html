@@ -516,7 +516,7 @@ input[type=number]{-moz-appearance:textfield}
 .k-st{text-align:center;font-size:12.5px;color:var(--text2);margin:0 auto 6px;padding:4px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge);width:fit-content}
 .k-st.ok{color:#1f9d47;background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.35)}.k-st.w{color:#c77700;background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.4)}
 :root[data-vzhled="tmavy"] .k-st.ok{color:#4cd471}:root[data-vzhled="tmavy"] .k-st.w{color:#ffb340}
-.k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}
+.k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}.k-akce2 .btn{flex-direction:column;gap:2px;background:var(--glass2);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}.k-akce2 .btn:hover{border-color:var(--accent)}.k-akce2 .btn.dng{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.08)}.k-akce2 .btn.dng:hover{border-color:#ff453a}.k-akce2 .btn small{font-size:11px;font-weight:400;opacity:.75;color:var(--text2)}
 .k-legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
 .k-legenda span{display:inline-flex;align-items:center;gap:6px}.k-legenda b{font-weight:500}
 .k-legenda i{width:14px;height:10px;border-radius:3px;border:2px solid #30d158}.k-legenda i.o{border-color:#ff9f0a}.k-legenda i.s{border-color:rgba(160,160,160,.8);border-style:dashed}
@@ -2221,11 +2221,11 @@ eo_titulni:["Zobrazit v přehledu Databáze", "Show in the Database overview", "
 eo_titulni_hint:["★ = fotka v přehledu", "★ = photo in the overview", "★ = fotka v prehľade", "★ = fotó az áttekintésben"],
 eo_titulni_ok:["Fotka se bude zobrazovat v přehledu", "This photo will show in the overview", "Fotka sa bude zobrazovať v prehľade", "Ez a fotó jelenik meg az áttekintésben"],
 eo_nova_s:["Vyplň jméno a přidej 3–10 fotek tváře.", "Fill in the name and add 3–10 face photos.", "Vyplň meno a pridaj 3–10 fotiek tváre.", "Add meg a nevet és 3–10 arcfotót."],
-k_st_ign:["Teď ignorovaný – nebude v popisku", "Ignored – not in the caption", "Teraz ignorovaný – nebude v popise", "Most figyelmen kívül – nem kerül a feliratba"],
+k_st_ign:["Osoba v pozadí – nebude v popisku", "Person in the background – not in the caption", "Osoba v pozadí – nebude v popise", "Háttérben lévő személy – nem kerül a feliratba"],
 k_st_urcil:["Program určil: {o} · {z}", "The app identified: {o} · {z}", "Program určil: {o} · {z}", "A program azonosította: {o} · {z}"],
 k_st_mozna:["Program si není jistý – možná {o}", "The app is not sure – maybe {o}", "Program si nie je istý – možno {o}", "A program nem biztos – talán {o}"],
 k_st_nezna:["Tohohle člověka program nezná", "The app doesn't know this person", "Tohto človeka program nepozná", "A program nem ismeri ezt a személyt"],
-k_neni_on:["To není {o} – špatně určený", "That's not {o} – wrong", "To nie je {o} – zle určený", "Ez nem {o} – téves"],
+k_neni_on:["Není to {o}", "That's not {o}", "Nie je to {o}", "Ez nem {o}"],
 k_leg_z:["poznaný", "identified", "spoznaný", "azonosított"],
 k_leg_o:["rozhodni", "decide", "rozhodni", "dönts"],
 k_leg_s:["pozadí / ignorovaný", "background / ignored", "pozadie / ignorovaný", "háttér / figyelmen kívül"],
@@ -2237,6 +2237,8 @@ vyber_tvar_smaz:["Smazat celou fotku", "Delete the whole photo", "Zmazať celú 
 vyber_tvar_smazano:["Fotka se smaže po Uložit.", "The photo will be deleted when you Save.", "Fotka sa zmaže po Uložiť.", "A fotó a Mentés után törlődik."],
 vyber_tvar_ano:["Ponechat – to je {o}", "Keep – this is {o}", "Ponechať – to je {o}", "Megtart – ez {o}"],
 vyber_tvar_ne:["Odstraní se", "Will be removed", "Odstráni sa", "Eltávolításra kerül"],
+k_neni_on_h:["program se spletl – příště už je nesplete", "the app was wrong – it won't mix them up again", "program sa pomýlil – nabudúce ich nezamení", "a program tévedett – legközelebb nem keveri össze őket"],
+k_ignorovat_h:["poznaný správně, jen nepatří do popisku", "identified correctly, just not for the caption", "spoznaný správne, len nepatrí do popisu", "helyesen azonosítva, csak nem kerül a feliratba"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2276,7 +2278,7 @@ k_ano:["Ano, je to {o}","Yes, it's {o}","Áno, je to {o}","Igen, ő {o}"],
 k_najit:["Najít v databázi…","Find in database…","Nájsť v databáze…","Keresés az adatbázisban…"],
 k_nova:["Nový člověk","New person","Nový človek","Új személy"],
 k_ulozit_novou:["Uložit nového člověka","Save new person","Uložiť nového človeka","Új személy mentése"],
-k_ignorovat:["Ignorovat – správně, ale nedůležitý","Ignore – correct but not important","Ignorovať – správne, ale nedôležitý","Figyelmen kívül – helyes, de nem fontos"],
+k_ignorovat:["Osoba v pozadí","Person in the background","Osoba v pozadí","Háttérben lévő személy"],
 k_odebrat:["Odebrat jméno","Remove name","Odobrať meno","Név eltávolítása"],
 k_mozna:["možná {o}?","maybe {o}?","možno {o}?","talán {o}?"],
 k_neznamy:["neznámý","unknown","neznámy","ismeretlen"],
@@ -3338,7 +3340,7 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
   const html=`<div class="velka-tvar" style="${vyrezStyl(s.b,0.4,110)}"></div><h2 style="text-align:center;margin-bottom:4px">${t("k_kdo")}</h2>${stav}
     ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>
       <div class="k-nahledy" id="kNahledy"></div>`:""}
-    ${(kdo||!s.ignorovat)&&!s.novy?`<div class="k-akce2">${kdo?`<button type="button" class="btn ghost dng" id="kNeniOn">${esc(t_raw("k_neni_on",{o:kdo}))}</button>`:""}${!s.ignorovat?`<button type="button" class="btn ghost" id="kIgn">${t("k_ignorovat")}</button>`:""}</div>`:""}
+    ${(kdo||!s.ignorovat)&&!s.novy?`<div class="k-akce2">${kdo?`<button type="button" class="btn ghost dng" id="kNeniOn"><span>${esc(t_raw("k_neni_on",{o:kdo}))}</span><small>${esc(t_raw("k_neni_on_h"))}</small></button>`:""}${!s.ignorovat?`<button type="button" class="btn ghost" id="kIgn"><span>${esc(t_raw("k_ignorovat"))}</span><small>${esc(t_raw("k_ignorovat_h"))}</small></button>`:""}</div>`:""}
     <input type="text" id="kHledat" placeholder="${t("k_najit")}" style="margin-top:12px" autocomplete="off"><div class="hledani" id="kVysl"></div>
     <details style="margin-top:12px"><summary>${t("k_nova")}</summary>
       <label class="f">${t("f_jmeno")}</label><input type="text" id="nJm" placeholder="${t("ph_jmeno")}"><div class="podobna" id="nPodobna"></div>

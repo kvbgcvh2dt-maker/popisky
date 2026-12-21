@@ -226,8 +226,8 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 **Say who it is**
 
 1. **Click a face** → “Who is it?” window: *Yes, it's …*, search the database (works without diacritics and by code `V12`), *New person*. The top shows what the app identified. Two different buttons:
-   - **That's not X – wrong**: the app made a mistake. The name goes and the app remembers this face is not X. Then click again and pick the right person.
-   - **Ignore – correct but not important**: identified correctly, just not for the caption (background). Nothing is forgotten.
+   - **That's not X** (the app was wrong – it won't mix them up again): the app made a mistake. The name goes and the app remembers this face is not X. Then click again and pick the right person.
+   - **Person in the background** (identified correctly, just not for the caption): identified correctly, just not for the caption (background). Nothing is forgotten.
    On the right is the list of people left to right; the legend under the photo explains the frame colours (green identified, orange decide, grey background / ignored).
 2. The **suggested person** shows previews of their database photos under the button – you see at once whether it fits. Players have their Photo Mechanic code after the name, e.g. *Dominik Hrachovina (V49)* (without a code, the jersey number).
 3. The photo is **fixed right away** (for loaded photos the preview; the file is written in step 2) and the app remembers the face.

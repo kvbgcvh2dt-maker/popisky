@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.5.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.3.zip",
-  "sha256": "83b92845038ae6ebb81ffbb69b5b1497fa3be19776b445eb96bdc777af0eda77",
-  "velikost": 639469,
+  "verze": "2.5.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.4.zip",
+  "sha256": "068b70cde3f2d8733d5a34d2dc15262d0b1d7a04c77036a5fd842c762ce73402",
+  "velikost": 639928,
   "poznamky": {
-   "cs": "• Učení: správně poznaný člověk v pozadí (není v popisku) se už neučí jako omyl.\n• „To není X“ platí i na dalších fotkách série – program X znovu nenavrhne a nabídne dalšího nejpodobnějšího.\n• Fotka tváře se dvěma obličeji (nevybráno) použije obličej, který se podobá ostatním fotkám osoby, ne největší.\n• Jméno napsané v popisku předem (trenér mimo fotku) se nepřiřadí neznámé tváři.\n• Kontrola: na uložené fotce tváře se zakryjí sousedé.",
-   "en": "• Learning: a correctly recognised person in the background (not in the caption) is no longer learned as a mistake.\n• “That's not X” also applies to other photos of the series – the app suggests the next most similar person instead.\n• A face photo with two faces (not chosen) uses the face that matches the person's other photos, not the largest.\n• A name written in the caption beforehand is not assigned to an unknown face.\n• Review: neighbours are covered on the saved face photo.",
-   "sk": "• Učenie: správne spoznaný človek v pozadí sa už neučí ako omyl.\n• „To nie je X“ platí aj na ďalších fotkách série.\n• Fotka tváre s dvoma tvárami použije tvár podobnú ostatným fotkám osoby.\n• Meno napísané v popise vopred sa nepriradí neznámej tvári.",
-   "hu": "• Tanulás: a háttérben helyesen felismert személy már nem tanulódik tévedésként.\n• Az „Ez nem X” a sorozat többi fotójára is érvényes.\n• A két arcot tartalmazó arcfotó a személy többi fotójához hasonló arcot használja.\n• Az előre beírt név nem kerül ismeretlen archoz."
+   "cs": "• Kontrola, okno „Kdo je to?“: srozumitelnější tlačítka „Není to X“ (program se spletl – příště už ty dva lidi nesplete) a „Osoba v pozadí“ (poznaný správně, jen nepatří do popisku).",
+   "en": "• Review, “Who is it?”: clearer buttons “That's not X” (the app was wrong – it won't mix them up again) and “Person in the background” (identified correctly, just not for the caption).",
+   "sk": "• Kontrola, okno „Kto je to?“: zrozumiteľnejšie tlačidlá „Nie je to X“ a „Osoba v pozadí“.",
+   "hu": "• Ellenőrzés, „Ki ez?”: érthetőbb gombok – „Ez nem X” és „Háttérben lévő személy”."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.5.4",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Kontrola, okno „Kdo je to?“: srozumitelnější tlačítka „Není to X“ (program se spletl – příště už ty dva lidi nesplete) a „Osoba v pozadí“ (poznaný správně, jen nepatří do popisku).",
+    "en": "• Review, “Who is it?”: clearer buttons “That's not X” (the app was wrong – it won't mix them up again) and “Person in the background” (identified correctly, just not for the caption).",
+    "sk": "• Kontrola, okno „Kto je to?“: zrozumiteľnejšie tlačidlá „Nie je to X“ a „Osoba v pozadí“.",
+    "hu": "• Ellenőrzés, „Ki ez?”: érthetőbb gombok – „Ez nem X” és „Háttérben lévő személy”."
+   }
+  },
   {
    "verze": "2.5.3",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
     "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
    }
-  },
-  {
-   "verze": "1.8.4",
-   "datum": "2026-12-19",
-   "poznamky": {
-    "cs": "• Nové tlačítko Sloučit u klubů, skupin i stran – vybereš, s čím spojit a který název zůstane. Nic se nesmaže.\n• Kluby, skupiny a strany lišící se jen velkými písmeny nebo diakritikou se spojí samy.\n• Kluby s většinou stejných hráčů program nabídne ke sloučení; import z Photo Mechanicu je spojí rovnou, i když se soubor jmenuje jinak.\n• Přejmenování na existující název kluby a skupiny sloučí (dřív hlásilo chybu).",
-    "en": "• New Merge button for clubs, groups and parties.\n• Names differing only in case or diacritics are merged automatically.\n• Clubs sharing most players are offered for merging; a Photo Mechanic import merges into them.",
-    "sk": "• Nové tlačidlo Zlúčiť pri kluboch, skupinách a stranách.\n• Názvy líšiace sa len písmenami/diakritikou sa zlúčia samy.\n• Kluby s rovnakými hráčmi program ponúkne zlúčiť.",
-    "hu": "• Új Összevonás gomb a kluboknál, csoportoknál és pártoknál.\n• A csak betűméretben/ékezetben eltérő nevek automatikusan összevonódnak.\n• A közös játékosokkal rendelkező klubok összevonását a program felajánlja."
-   }
   }
  ],
- "podpis": "NMiKS3yV1XBccy2T5Yon48wcpGKdDzpaBF7sD6mgTBpY8XbQJ5iVfm5NgRCBps3ffj3Cv3DQTqcTzhODCPuCDA=="
+ "podpis": "fG2NE9G2C+FDfEQpZWZuu97ME0ktRTyPbLNydhi55GSpSQ5wPTpVOmU6bxZvOD4FuxqlPLIP/Dg1auaXUYeuAA=="
 }

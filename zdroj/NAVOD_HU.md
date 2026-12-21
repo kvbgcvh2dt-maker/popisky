@@ -221,8 +221,8 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 **Ki ez?**
 
 1. **Kattints egy arcra** → „Ki ez?“ ablak: *Igen, ő …*, keresés az adatbázisban (ékezet nélkül és `V12` kód szerint is működik), *Új személy*. Felül látod, mit azonosított a program. Két különböző gomb:
-   - **Ez nem X – téves**: a program tévedett. A név eltűnik, és a program megjegyzi, hogy ez az arc nem X. Utána kattints újra és válaszd ki a helyes személyt.
-   - **Figyelmen kívül – helyes, de nem fontos**: jól azonosította, csak nem kerül a feliratba (háttér).
+   - **Ez nem X** (a program tévedett – legközelebb nem keveri össze őket): a program tévedett. A név eltűnik, és a program megjegyzi, hogy ez az arc nem X. Utána kattints újra és válaszd ki a helyes személyt.
+   - **Háttérben lévő személy** (helyesen azonosítva, csak nem kerül a feliratba): jól azonosította, csak nem kerül a feliratba (háttér).
    Jobbra a személyek balról jobbra; a fotó alatti jelmagyarázat elmagyarázza a keretek színeit.
 2. A **javasolt személy** gombja alatt az adatbázisbeli fotóinak előnézete látszik – azonnal látod, hogy stimmel-e. Játékosoknál a név után a Photo Mechanic kód áll, pl. *Dominik Hrachovina (V49)* (kód nélkül a mezszám).
 3. A fotó **azonnal javul** (betöltött fotóknál az előnézet; a fájlba a 2. lépésben íródik), és a program megjegyzi az arcot.

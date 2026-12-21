@@ -221,8 +221,8 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 **Určiť, kto to je**
 
 1. **Klikni na tvár** → okno „Kto je to?“: *Áno, je to …*, hľadanie v databáze (funguje bez diakritiky aj podľa kódu `V12`), *Nový človek*. Hore vidíš, čo program určil. Dve rôzne tlačidlá:
-   - **To nie je X – zle určený**: program sa pomýlil. Meno zmizne a program si zapamätá, že táto tvár nie je X. Potom klikni znova a vyber správneho človeka.
-   - **Ignorovať – správne, ale nedôležitý**: človek je spoznaný dobre, len do popisu nepatrí (pozadie).
+   - **Nie je to X** (program sa pomýlil – nabudúce ich nezamení): program sa pomýlil. Meno zmizne a program si zapamätá, že táto tvár nie je X. Potom klikni znova a vyber správneho človeka.
+   - **Osoba v pozadí** (spoznaný správne, len nepatrí do popisu): človek je spoznaný dobre, len do popisu nepatrí (pozadie).
    Vpravo je zoznam ľudí zľava doprava; legenda pod fotkou vysvetľuje farby rámčekov.
 2. **Navrhnutý človek** má pod tlačidlom náhľady svojich fotiek z databázy – hneď vidíš, či sedí. Pri hráčoch je za menom kód z Photo Mechanicu, napr. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 3. Fotka sa **hneď opraví** (pri načítaných fotkách náhľad; do súboru sa zapíše v kroku 2) a program si tvár zapamätá.

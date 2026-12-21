@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.5.3)
+# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.5.4)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.5.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.5.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -129,6 +129,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.5.1: editOsoba – výběr obličeje dvoukrokově (klik označí `.ano`/`.ne`, `#vtOk` „Ponechat vybraný obličej“ teprve volá `vyber_tvar`; během požadavku tlačítka zakázaná), `#vtSmaz` „Smazat celou fotku“; `smazFotkuHned` – ✕ u uložené fotky maže hned přes `smaz_fotku` (koš), ne až po Uložit. Test v test_32.
 - 2.5.2: `kontrola.prehodnot(zid)` – při GET /api/kontrola/detail (ne během úlohy/přepočtu) porovná neurčené tváře záznamu (bez `rucne`/`ignorovat`, uložený otisk `e`) s aktuální galerií (`Popisovac._sestav_galerii`, vytažené z `__init__`); jistá shoda = jméno + přepis fotky, možná = nový návrh. Záznam nově ukládá `pp` (přísnost: malá tvář/dav/slabý nález; starší záznamy = SLABY_PRISNEJI). `prepocitej_akci` u fotek s ručním zásahem volá `prehodnot` místo vynechání; server `_prepocet` opakuje přepočet, když se během něj určil další člověk (`PREPOCET["znovu"]`). UI: „To není X“/„Ignorovat“ v těle okna (`.k-akce2`, `#kNeniOn`, `#kIgn`). Test test_64.
 - 2.5.3 (audit učení): `naucit` – minus jen u `hlavni` (pozadí není omyl), `z_popisku` se nepřiřazují neznámým tvářím; `rozpoznej_tvar` – kandidát s bližším minus vypadne a bere se další (`platne`); `databaze._vyber_z_vice` – reference s víc obličeji bere obličej podobný jednoduchým fotkám osoby, jinak se nepoužije; Kontrola přidává referenci s `box` (zakryje sousedy). Test test_65.
+- 2.5.4: kTvar – tlačítka „Není to X“ / „Osoba v pozadí“ s podřádkem (`k_neni_on_h`, `k_ignorovat_h`), `.k-akce2 .btn` s rámečkem; `k_st_ign` = „Osoba v pozadí – nebude v popisku“.
 
 ## Správa z mobilu – jak to funguje
 

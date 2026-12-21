@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.5.4",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Kontrola, okno „Kdo je to?“: srozumitelnější tlačítka „Není to X“ (program se spletl – příště už ty dva lidi nesplete) a „Osoba v pozadí“ (poznaný správně, jen nepatří do popisku).",
+   "en": "• Review, “Who is it?”: clearer buttons “That's not X” (the app was wrong – it won't mix them up again) and “Person in the background” (identified correctly, just not for the caption).",
+   "sk": "• Kontrola, okno „Kto je to?“: zrozumiteľnejšie tlačidlá „Nie je to X“ a „Osoba v pozadí“.",
+   "hu": "• Ellenőrzés, „Ki ez?”: érthetőbb gombok – „Ez nem X” és „Háttérben lévő személy”."
+  }
+ },
+ {
   "verze": "2.5.3",
   "datum": "2026-12-21",
   "poznamky": {
