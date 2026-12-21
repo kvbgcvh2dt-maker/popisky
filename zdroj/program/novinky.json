@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.5.2",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Kontrola se učí rychleji: každá fotka se při otevření porovná znovu se vším, co program mezitím poznal (fotky z Kontroly, naučené tváře). Určíš hráče na jedné fotce série a na dalších ho program pozná sám.\n• Hledání na dalších fotkách projde i fotky, kde už jsi někoho určil nebo ignoroval, a nevynechá ani lidi určené během hledání.\n• Okno „Kdo je to?“: tlačítka „To není X“ a „Ignorovat“ jsou pod návrhem a dlouhé jméno už nepřeteče.",
+   "en": "• Review learns faster: each photo is compared again with everything learned so far when you open it. Identify a player on one photo of a series and the app recognises him on the others.\n• Searching other photos also covers photos where you already identified or ignored someone and doesn't skip people identified during the search.\n• “Who is it?”: the “That's not X” and “Ignore” buttons are under the suggestion and long names no longer overflow.",
+   "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
+   "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
+  }
+ },
+ {
   "verze": "2.5.1",
   "datum": "2026-12-21",
   "poznamky": {

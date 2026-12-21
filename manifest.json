@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.5.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.1.zip",
-  "sha256": "e91fb7fa9b183a919a1dc6657b8ad8c229f55072a1f4eda5e63bcf0e985a77a4",
-  "velikost": 635662,
+  "verze": "2.5.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.2.zip",
+  "sha256": "31884c52a4e669832ff33aa67482cc437ddfb04972ec2936e31f298877fcfdc0",
+  "velikost": 637808,
   "poznamky": {
-   "cs": "• Fotka osoby s víc obličeji: klikni na správný obličej (zelený – Ponechat, ostatní červené – Odstraní se) a potvrď „Ponechat vybraný obličej“. Nově i „Smazat celou fotku“.\n• Fotka tváře smazaná křížkem zmizí z databáze hned (do koše), ne až po Uložit.",
-   "en": "• Person photo with several faces: click the right face (green – Keep, the others red – Will be removed) and confirm “Keep the chosen face”. New: “Delete the whole photo”.\n• A face photo deleted with ✕ is removed from the database straight away (to the bin), not only after Save.",
-   "sk": "• Fotka osoby s viacerými tvárami: klikni na správnu tvár (zelená – Ponechať, ostatné červené) a potvrď „Ponechať vybranú tvár“. Nové aj „Zmazať celú fotku“.\n• Fotka tváre zmazaná krížikom zmizne z databázy hneď (do koša).",
-   "hu": "• Több arcot tartalmazó fotó: kattints a helyes arcra (zöld – Megtart, a többi piros), és erősítsd meg. Új: „Az egész fotó törlése”.\n• Az ✕-szel törölt arcfotó azonnal törlődik (a kukába)."
+   "cs": "• Kontrola se učí rychleji: každá fotka se při otevření porovná znovu se vším, co program mezitím poznal (fotky z Kontroly, naučené tváře). Určíš hráče na jedné fotce série a na dalších ho program pozná sám.\n• Hledání na dalších fotkách projde i fotky, kde už jsi někoho určil nebo ignoroval, a nevynechá ani lidi určené během hledání.\n• Okno „Kdo je to?“: tlačítka „To není X“ a „Ignorovat“ jsou pod návrhem a dlouhé jméno už nepřeteče.",
+   "en": "• Review learns faster: each photo is compared again with everything learned so far when you open it. Identify a player on one photo of a series and the app recognises him on the others.\n• Searching other photos also covers photos where you already identified or ignored someone and doesn't skip people identified during the search.\n• “Who is it?”: the “That's not X” and “Ignore” buttons are under the suggestion and long names no longer overflow.",
+   "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
+   "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.5.2",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Kontrola se učí rychleji: každá fotka se při otevření porovná znovu se vším, co program mezitím poznal (fotky z Kontroly, naučené tváře). Určíš hráče na jedné fotce série a na dalších ho program pozná sám.\n• Hledání na dalších fotkách projde i fotky, kde už jsi někoho určil nebo ignoroval, a nevynechá ani lidi určené během hledání.\n• Okno „Kdo je to?“: tlačítka „To není X“ a „Ignorovat“ jsou pod návrhem a dlouhé jméno už nepřeteče.",
+    "en": "• Review learns faster: each photo is compared again with everything learned so far when you open it. Identify a player on one photo of a series and the app recognises him on the others.\n• Searching other photos also covers photos where you already identified or ignored someone and doesn't skip people identified during the search.\n• “Who is it?”: the “That's not X” and “Ignore” buttons are under the suggestion and long names no longer overflow.",
+    "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
+    "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
+   }
+  },
   {
    "verze": "2.5.1",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Import kódov z Photo Mechanicu rozumie celému textu, načítajú sa aj kódy bez čísla (tréneri), rovnaký klub sa spojí.\n• Formát mena „ako kód v Photo Mechanicu“ a hľadanie podľa kódu.\n• Mená z popisu fotky sa použijú pre neznáme tváre.\n• Lepšie čítanie dresov (detail tváre, priezvisko na chrbte).\n• Kontrola: 🩺 Do diagnostiky.",
     "hu": "• A Photo Mechanic kódok importja érti a teljes szöveget, a szám nélküli kódokat (edzők) is betölti, az azonos klubot összevonja.\n• Névformátum „mint a Photo Mechanic kód” és keresés kód szerint.\n• A fotó feliratában szereplő nevek az ismeretlen arcokhoz kerülnek.\n• Jobb mezolvasás (arc közelről, vezetéknév a háton).\n• Ellenőrzés: 🩺 Diagnosztikához."
    }
-  },
-  {
-   "verze": "1.8.2",
-   "datum": "2026-12-19",
-   "poznamky": {
-    "cs": "• Opraveno: na novějším macOS končilo čtení čísel dresů chybou „NSInvalidArgumentException – key does not exist“ a celá fotka se nepopsala. Teď chyba čtení čísel nikdy nezastaví fotku – rozpozná se podle tváří a program zkusí jiný způsob čtení.\n• Lepší hledání tváří: obličej přes celý snímek (dlouhý objektiv) se najde, logo nebo ucho vedle obličeje se už jako tvář neoznačí.\n• Nová Diagnostika pro podporu (Nastavení): jeden soubor .zip s deníkem chyb a případně problémovými fotkami – pošleš ho a chyba se dá rychle najít.",
-    "en": "• Fixed: on newer macOS reading jersey numbers failed with “NSInvalidArgumentException – key does not exist” and the whole photo was not captioned. Now a number-reading error never stops a photo.\n• Better face finding: a face filling the frame (long lens) is found; logos or an ear next to a face are no longer marked as faces.\n• New Diagnostics for support (Settings): one .zip with the error log and optionally the problem photos.",
-    "sk": "• Opravené: na novšom macOS končilo čítanie čísel dresov chybou a fotka sa nepopísala. Teraz chyba čítania čísel fotku nezastaví.\n• Lepšie hľadanie tvárí (tvár cez celý záber, logá a uši sa už neoznačia).\n• Nová Diagnostika pre podporu (Nastavenia).",
-    "hu": "• Javítva: újabb macOS-en a mezszámok olvasása hibával leállt, és a fotó nem kapott feliratot. Mostantól ez nem állítja meg a fotót.\n• Jobb arckeresés (a teljes képet kitöltő arc is megvan, logó vagy fül nem lesz arc).\n• Új Diagnosztika a támogatáshoz (Beállítások)."
-   }
   }
  ],
- "podpis": "y5y+xOnMZMn7fTkc/y6AJ5CCQsh7pqEJbYhikOXU43f3H/MUI6wuDcV28ETDdwY/iU1xVaMa71ny0N6QrQ30CQ=="
+ "podpis": "+FUX7r7CtLvdlnr0233YGkVWaivV6CnGzv7Rgt2tgbRPOFb6weyZzFXSabCOsL3MW/30lk9YeUGoax21IC3CAw=="
 }

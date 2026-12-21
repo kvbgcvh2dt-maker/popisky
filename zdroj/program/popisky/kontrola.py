@@ -364,6 +364,55 @@ def hotovo_zbytek_ignorovat(zid, vse=False):
     return uloz(zid, pr)
 
 
+def prehodnot(zid):
+    """Otevřená fotka se porovná znovu s aktuální databází: tváře, které program při popisování neznal
+    nebo si nebyl jistý, mezitím mohly dostat fotky v Kontrole (i z jiných snímků stejné série) nebo naučené tváře.
+    Ručně určené a ignorované tváře se nemění. Vrací True, když se něco změnilo (fotka se hned přepíše)."""
+    from .tvare import TvarovyModel
+    from .zpracovani import Popisovac, emb_dekod
+    z = nacti(zid)
+    kandidati = [s for s in z.get("subjekty", []) if s.get("e") and s.get("tvar", True) and not s.get("osoba")
+                 and not s.get("rucne") and not s.get("ignorovat")]
+    if not kandidati:
+        return False
+    foto = cesta_fotky(z)
+    if not foto or not foto.is_file():
+        return False
+    r = Popisovac.__new__(Popisovac)               # jen rozpoznávání, bez ExifToolu a zápisu
+    r.db, r.model = Databaze(), TvarovyModel()
+    r.n = N.nacti_nastaveni()
+    explicitni = N.nastaveni_explicitni()
+    for k, v in r.model.prahy.items():
+        if k not in explicitni:
+            r.n[k] = v
+    akce = _akce_zaznamu(z)
+    r.akce, r.tymy = akce, [(k, None) for k in dict.fromkeys(r.db.najdi_klub(t) for t, _b in akce.tymy) if k]
+    r._sestav_galerii(akce, {k for k, _b in r.tymy}, hlaseni=lambda *_: None)
+    na_fotce = {s.get("osoba") for s in z["subjekty"] if s.get("osoba")}
+    zmena = False
+    for s in kandidati:
+        try:
+            emb = emb_dekod(s["e"])
+        except Exception:
+            continue
+        if emb is None or r.model.je_sum(emb):
+            continue
+        # starší záznamy nemají uloženou „přísnost“ (malá tvář, dav, slabý nález) – počítá se jako se slabým nálezem
+        k, uroven, _sk = r.rozpoznej_tvar(emb, float(s.get("pp", Popisovac.SLABY_PRISNEJI)))
+        if uroven == "jista" and k not in na_fotce:
+            s.update(osoba=k, navrh=None, zdroj=_("tvář"), typ="tvar", problem="", hlavni=True)
+            na_fotce.add(k)
+            zmena = True
+        elif uroven == "mozna" and k != s.get("navrh") and k not in na_fotce:
+            s.update(navrh=k, problem=_("nejistá shoda: možná {a}", a=r.db.osoby[k].jmeno if k in r.db.osoby else k))
+            zmena = True
+    if zmena:
+        _prepis_fotku(z, foto)
+        z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")]
+        _uloz(z)
+    return zmena
+
+
 def _prepis_fotku(z, foto):
     from .metadata import ExifTool
     from .zpracovani import chybejici_funkce, formatuj_jmeno, spoj_jmena, vypln_popisek
@@ -466,11 +515,12 @@ def prepocitej_akci(akce_nazev, krome=None):
                 continue
             if z.get("akce") != akce_nazev or p.stem == krome or not ke_kontrole(z):
                 continue
-            if any(s.get("rucne") for s in z.get("subjekty", [])):
-                continue
             foto = cesta_fotky(z)
             if foto.is_file():
-                zaznamy.append((p.stem, foto))
+                # fotka, kde už fotograf něco určil/ignoroval: celá se znovu nerozpoznává (přepsalo by to jeho
+                # rozhodnutí), ale zbylé neurčené tváře se porovnají s novými fotkami a naučenými tvářemi
+                rucne = any(s.get("rucne") for s in z.get("subjekty", []))
+                zaznamy.append((p.stem, foto, rucne))
         PREPOCET.update(bezi=True, akce=akce_nazev, celkem=len(zaznamy), hotovo=0, opraveno=0, id=PREPOCET["id"] + 1)
         if not zaznamy:
             return True
@@ -479,8 +529,13 @@ def prepocitej_akci(akce_nazev, krome=None):
             return True
         pop = Popisovac(N.nacti_akci(p_akce), hlaseni=lambda *_a: None, na_miste=True)
         try:
-            for _zid, foto in zaznamy:
+            for _zid, foto, rucne in zaznamy:
                 try:
+                    if rucne:
+                        if prehodnot(_zid) and not ke_kontrole(nacti(_zid)):
+                            PREPOCET["opraveno"] += 1
+                        PREPOCET["hotovo"] += 1
+                        continue
                     z0 = json.loads(_zaznam_cesta(_zid).read_text(encoding="utf-8"))
                     v = pop.zpracuj(foto, znovu=True, nanecisto=bool(z0.get("nanecisto")))
                     if v and not v.get("kontrola"):

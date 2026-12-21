@@ -267,9 +267,13 @@ class Popisovac:
             hlaseni(_("{c} Rozpoznávám jen tváře.", c=dresy.CHYBA))
 
         # kandidáti na rozpoznání tváří
+        self._sestav_galerii(akce, {k for k, _ in self.tymy}, hlaseni)
+
+    def _sestav_galerii(self, akce, kluby, hlaseni=print):
+        """Galerie tváří (fotky tváře + naučené z popsaných fotek) a „tohle není on“ pro rozpoznávání.
+        Používá ji i Kontrola, když fotku otevře znovu (mezitím přibyly fotky a naučené tváře)."""
         vse = any(normalizuj(s) in ("vše", "vse", "všechny", "vsechny", "*") for s in akce.skupiny)
         skup = {normalizuj(s) for s in akce.skupiny}
-        kluby = {k for k, _ in self.tymy}
         ref, self.problemy = self.db.reference_embeddingy(self.model, hlaseni)
         self.naucene = nacti_naucene()
         self.galerie, self.minus, self.slabe_fotky = {}, {}, {}
@@ -596,7 +600,8 @@ class Popisovac:
             s.update(osoba=None, zdroj="", typ="", navrh=None, problem="", cislo="", ocr=[])
             fk, uroven, sk = (None, None, 0.0)
             if s["tvar"] is not None:
-                fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"], self._prisneji(s["tvar"], dav))
+                s["_pp"] = self._prisneji(s["tvar"], dav)
+                fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"], s["_pp"])
             s["skore"] = round(sk, 3)
             ck, cislo, duvod, zdroj_c = (None, None, "", "")
             # dres čteme u postav i u samotných tváří (detail, hráč v zákrytu) – oblast pod tváří
@@ -745,6 +750,7 @@ class Popisovac:
                 "osoba": s["osoba"], "navrh": s["navrh"], "zdroj": s["zdroj"], "problem": s["problem"],
                 "typ": s.get("typ", ""), "b": norm_box(s), "tvar": s["tvar"] is not None,
                 "e": emb_kod(s["tvar"]["emb"]) if s["tvar"] is not None else None,
+                **({"pp": round(float(s["_pp"]), 3)} if s.get("_pp") is not None else {}),
                 **({"t": s["ocr"]} if s.get("ocr") else {}),
             } for s in subjekty if s["hlavni"] or s["osoba"] or s["tvar"] is not None and s["tvar"]["box"][2] >= 0.01 * W]
 

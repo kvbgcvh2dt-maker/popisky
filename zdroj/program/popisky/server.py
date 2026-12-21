@@ -384,9 +384,15 @@ def _je_aktualizace():
 def _prepocet(akce_nazev, krome):
     from . import kontrola as K
     try:
-        K.prepocitej_akci(akce_nazev, krome)
-        with ULOHA.zamek:
-            K.obnov_vysledky(ULOHA.vysledky)
+        while True:
+            K.prepocitej_akci(akce_nazev, krome)
+            with ULOHA.zamek:
+                K.obnov_vysledky(ULOHA.vysledky)
+            # během přepočtu fotograf určil dalšího člověka -> projít fotky ještě jednou s novými tvářemi
+            dalsi = K.PREPOCET.pop("znovu", None)
+            if not dalsi or ULOHA.bezi:
+                break
+            akce_nazev, krome = dalsi
     except Exception:
         traceback.print_exc()
     finally:
@@ -965,6 +971,13 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/kontrola/detail":
                 from . import kontrola as K
                 try:
+                    if not ULOHA.bezi and not K.PREPOCET["bezi"]:
+                        try:
+                            K.prehodnot(q["id"])          # mezitím přibyly fotky / naučené tváře -> poznat znovu
+                        except K.ChybaKontroly:
+                            raise
+                        except Exception as e:
+                            print("prehodnot:", e)
                     self._json(K.detail(q["id"]))
                 except K.ChybaKontroly as e:
                     self._json({"chyba": str(e)}, 404)
@@ -1804,6 +1817,9 @@ class Handler(BaseHTTPRequestHandler):
                     K.obnov_vysledky([v for v in ULOHA.vysledky if v.get("id") == d["id"]])
                 # nově naučené tváře hned zkus najít i na ostatních fotkách ke kontrole z této akce
                 if any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
+                        and not ULOHA.bezi and K.PREPOCET["bezi"]:
+                    K.PREPOCET["znovu"] = (K.nacti(d["id"]).get("akce", ""), d["id"])
+                elif any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
                         and not ULOHA.bezi and not K.PREPOCET["bezi"]:
                     akce_nazev = K.nacti(d["id"]).get("akce", "")
                     K.PREPOCET["bezi"] = True

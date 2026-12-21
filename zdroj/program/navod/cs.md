@@ -234,7 +234,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
    Vpravo je seznam lidí zleva doprava; legenda pod fotkou vysvětluje barvy rámečků (zelená poznaný, oranžová rozhodni, šedá pozadí / ignorovaný).
 2. **Navržený člověk** má pod tlačítkem náhledy svých fotek z databáze – hned vidíš, jestli sedí. U hráčů je za jménem kód z Photo Mechanicu, např. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 3. Fotka se **hned opraví** (u načtených fotek náhled; do souboru se zapíše v kroku 2) a program si tvář zapamatuje.
-4. **Jednou určíš, všude se opraví:** program toho člověka hned hledá i na ostatních fotkách ke kontrole. Mezitím vpravo dole svítí plovoucí štítek *Hledám na dalších fotkách…* (okno se nehýbe). Ručně: *Znovu rozpoznat fotky ke kontrole*.
+4. **Jednou určíš, všude se opraví:** program toho člověka hned hledá i na ostatních fotkách ke kontrole. Mezitím vpravo dole svítí plovoucí štítek *Hledám na dalších fotkách…* (okno se nehýbe). Ručně: *Znovu rozpoznat fotky ke kontrole*. Projde i fotky, na kterých už jsi něco určil nebo ignoroval (zbylé tváře), a každá fotka se při otevření porovná znovu se vším, co se program mezitím naučil – fotky tváří z Kontroly i naučené tváře.
 
 **Nový člověk přímo z fotky**
 

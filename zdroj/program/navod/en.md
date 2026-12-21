@@ -231,7 +231,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
    On the right is the list of people left to right; the legend under the photo explains the frame colours (green identified, orange decide, grey background / ignored).
 2. The **suggested person** shows previews of their database photos under the button – you see at once whether it fits. Players have their Photo Mechanic code after the name, e.g. *Dominik Hrachovina (V49)* (without a code, the jersey number).
 3. The photo is **fixed right away** (for loaded photos the preview; the file is written in step 2) and the app remembers the face.
-4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *Recognise photos to review again*.
+4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *Recognise photos to review again*. It also goes through photos where you already identified or ignored someone (the remaining faces), and every photo is compared again with everything learned so far when you open it.
 
 **New person straight from the photo**
 

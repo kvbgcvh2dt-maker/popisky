@@ -226,7 +226,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
    Jobbra a személyek balról jobbra; a fotó alatti jelmagyarázat elmagyarázza a keretek színeit.
 2. A **javasolt személy** gombja alatt az adatbázisbeli fotóinak előnézete látszik – azonnal látod, hogy stimmel-e. Játékosoknál a név után a Photo Mechanic kód áll, pl. *Dominik Hrachovina (V49)* (kód nélkül a mezszám).
 3. A fotó **azonnal javul** (betöltött fotóknál az előnézet; a fájlba a 2. lépésben íródik), és a program megjegyzi az arcot.
-4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Közben jobbra lent egy lebegő címke látszik: *Többi fotó ellenőrzése…* (az ablak nem ugrál). Kézzel: *Ellenőrizendő fotók újrafelismerése*.
+4. **Egyszer döntesz, mindenhol javul:** a program azonnal keresi az illetőt a többi ellenőrizendő fotón is. Közben jobbra lent egy lebegő címke látszik: *Többi fotó ellenőrzése…* (az ablak nem ugrál). Kézzel: *Ellenőrizendő fotók újrafelismerése*. Azokat a fotókat is átnézi, ahol már azonosítottál vagy kihagytál valakit, és minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.
 
 **Új személy közvetlenül a fotóról**
 

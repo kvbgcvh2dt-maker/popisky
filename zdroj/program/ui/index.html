@@ -516,6 +516,7 @@ input[type=number]{-moz-appearance:textfield}
 .k-st{text-align:center;font-size:12.5px;color:var(--text2);margin:0 auto 6px;padding:4px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge);width:fit-content}
 .k-st.ok{color:#1f9d47;background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.35)}.k-st.w{color:#c77700;background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.4)}
 :root[data-vzhled="tmavy"] .k-st.ok{color:#4cd471}:root[data-vzhled="tmavy"] .k-st.w{color:#ffb340}
+.k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}
 .k-legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
 .k-legenda span{display:inline-flex;align-items:center;gap:6px}.k-legenda b{font-weight:500}
 .k-legenda i{width:14px;height:10px;border-radius:3px;border:2px solid #30d158}.k-legenda i.o{border-color:#ff9f0a}.k-legenda i.s{border-color:rgba(160,160,160,.8);border-style:dashed}
@@ -3337,6 +3338,7 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
   const html=`<div class="velka-tvar" style="${vyrezStyl(s.b,0.4,110)}"></div><h2 style="text-align:center;margin-bottom:4px">${t("k_kdo")}</h2>${stav}
     ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>
       <div class="k-nahledy" id="kNahledy"></div>`:""}
+    ${(kdo||!s.ignorovat)&&!s.novy?`<div class="k-akce2">${kdo?`<button type="button" class="btn ghost dng" id="kNeniOn">${esc(t_raw("k_neni_on",{o:kdo}))}</button>`:""}${!s.ignorovat?`<button type="button" class="btn ghost" id="kIgn">${t("k_ignorovat")}</button>`:""}</div>`:""}
     <input type="text" id="kHledat" placeholder="${t("k_najit")}" style="margin-top:12px" autocomplete="off"><div class="hledani" id="kVysl"></div>
     <details style="margin-top:12px"><summary>${t("k_nova")}</summary>
       <label class="f">${t("f_jmeno")}</label><input type="text" id="nJm" placeholder="${t("ph_jmeno")}"><div class="podobna" id="nPodobna"></div>
@@ -3348,11 +3350,10 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
       <button class="btn pri" id="kNovaUloz" style="margin-top:12px">${t("k_ulozit_novou")}</button>
       ${datalist("dlKSk",p.skupiny.map(x=>x.nazev),skupinaNazev)}${datalist("dlKSt",p.strany.map(x=>x.nazev))}</details>`;
   // „To není X“ = omyl (program si zapamatuje, že to není on); „Ignorovat“ = správně, ale do popisku nepatří
-  const tl=[];
-  if(kdo&&!s.novy)tl.push({t:t_raw("k_neni_on",{o:kdo}),cls:"ghost dng",fn:async()=>{await kUloz([P({i:s.i,co:"odebrat"})]);return false}});
-  if(!s.novy&&!s.ignorovat)tl.push({t:t("k_ignorovat"),cls:"ghost",fn:async()=>{await kUloz([P({i:s.i,co:"ignorovat"})]);return false}});
-  tl.push("|",{t:t("zrusit")});
-  dialog(html,tl);
+  // tlačítka jsou v těle okna (dlouhé jméno se zalomí, nepřeteče přes okraj)
+  dialog(html,["|",{t:t("zrusit")}]);
+  if($("#kNeniOn"))$("#kNeniOn").onclick=()=>kUloz([P({i:s.i,co:"odebrat"})]);
+  if($("#kIgn"))$("#kIgn").onclick=()=>kUloz([P({i:s.i,co:"ignorovat"})]);
   hlidejPodobna($("#nJm"),$("#nPodobna"),j=>kUloz([P({i:s.i,co:"osoba",jmeno:j})]));
   if(navrh)api("/api/fotky?jmeno="+encodeURIComponent(navrh)).then(r=>{const box=$("#kNahledy"); if(!box)return;
     const f=(r.fotky||[]).slice(-5).reverse();

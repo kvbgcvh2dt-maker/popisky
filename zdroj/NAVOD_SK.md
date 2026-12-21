@@ -226,7 +226,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
    Vpravo je zoznam ľudí zľava doprava; legenda pod fotkou vysvetľuje farby rámčekov.
 2. **Navrhnutý človek** má pod tlačidlom náhľady svojich fotiek z databázy – hneď vidíš, či sedí. Pri hráčoch je za menom kód z Photo Mechanicu, napr. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 3. Fotka sa **hneď opraví** (pri načítaných fotkách náhľad; do súboru sa zapíše v kroku 2) a program si tvár zapamätá.
-4. **Raz určíš, všade sa opraví:** program toho človeka hneď hľadá aj na ostatných fotkách na kontrolu. Medzitým vpravo dole svieti plávajúci štítok *Hľadám na ďalších fotkách…* (okno sa nehýbe). Ručne: *Znova rozpoznať fotky na kontrolu*.
+4. **Raz určíš, všade sa opraví:** program toho človeka hneď hľadá aj na ostatných fotkách na kontrolu. Medzitým vpravo dole svieti plávajúci štítok *Hľadám na ďalších fotkách…* (okno sa nehýbe). Ručne: *Znova rozpoznať fotky na kontrolu*. Prejde aj fotky, na ktorých si už niečo určil alebo ignoroval, a každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.
 
 **Nový človek priamo z fotky**
 
