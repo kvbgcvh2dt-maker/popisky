@@ -1417,7 +1417,14 @@ class Handler(BaseHTTPRequestHandler):
                     elif op == "titulni_foto":
                         r = S.nastav_titulni(str(d.get("jmeno", "")), str(d.get("soubor") or ""), str(d.get("vyrez") or ""))
                     elif op == "zapomen_vyrez":
+                        from .sdileni import _dhash_souboru
+                        pv = S.cesta_vyrezu(str(d.get("jmeno", "")), str(d.get("typ", "")), str(d.get("id", "")))
+                        h = _dhash_souboru(pv) if pv and str(d.get("typ", "")) == "plus" else None
                         r = S.zapomen_vyrez(str(d.get("jmeno", "")), str(d.get("typ", "")), str(d.get("id", "")))
+                        if h is not None:
+                            # zapomenutá naučená tvář se nesmí vrátit od kolegů
+                            r = dict(r) if isinstance(r, dict) else {"vysledek": r}
+                            r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d.get("jmeno", "")), "dhash": format(h, "x")})
                     elif op == "smaz_osoby":
                         jmena = [str(j) for j in d["jmena"]]
                         r = {"smazano": S.smaz_osoby(jmena)}
@@ -1816,11 +1823,12 @@ class Handler(BaseHTTPRequestHandler):
                 with ULOHA.zamek:
                     K.obnov_vysledky([v for v in ULOHA.vysledky if v.get("id") == d["id"]])
                 # nově naučené tváře hned zkus najít i na ostatních fotkách ke kontrole z této akce
-                if any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
-                        and not ULOHA.bezi and K.PREPOCET["bezi"]:
+                # „Fotka je v pořádku“ potvrzuje tváře (číslo dresu / popisek) – i to jsou nově naučené tváře
+                nauc = any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
+                    or (u.path.endswith("hotovo") and bool(r.get("potvrzeno")))
+                if nauc and not ULOHA.bezi and K.PREPOCET["bezi"]:
                     K.PREPOCET["znovu"] = (K.nacti(d["id"]).get("akce", ""), d["id"])
-                elif any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
-                        and not ULOHA.bezi and not K.PREPOCET["bezi"]:
+                elif nauc and not ULOHA.bezi and not K.PREPOCET["bezi"]:
                     akce_nazev = K.nacti(d["id"]).get("akce", "")
                     K.PREPOCET["bezi"] = True
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()

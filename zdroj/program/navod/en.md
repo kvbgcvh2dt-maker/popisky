@@ -264,6 +264,8 @@ When you identify the last person in a photo, the photo **stays open** – you c
 - As soon as you choose a person for a face (even a roster player without a photo yet), their face is saved to the database and the app recognises them next time.
 - **Name colours in results:** green = by face, by hand or from the caption; blue = by jersey number. When you approve a photo (*Photo is fine*), faces recognised by number or caption are saved to the people in the database, so next time the app recognises them by face too.
 
+- **The same photos again:** when you caption photos that already went through Review again (a copy in another folder, renamed, with a caption edited in PM, even a re-saved export), all your decisions still apply. A correction in Review is written to all copies of the photo.
+
 ---
 
 ## 8. Learning

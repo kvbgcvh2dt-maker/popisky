@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 ZDROJ = Path("/home/claude/Popisky")
-KOPIE = Path("/tmp/ptest/Popisky")
+KOPIE = Path(os.environ.get("PTEST", "/tmp/ptest")) / "Popisky"   # PTEST = vlastní složka pro souběžné běhy
 DATA = Path("/home/claude/testdata")
 DL = Path("/home/claude/dl")
 

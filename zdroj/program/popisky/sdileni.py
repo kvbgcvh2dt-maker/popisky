@@ -356,6 +356,8 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
     # ---------------- naučené otisky
     # výřezy naučených tváří – kopírují se vždy; u jiného modelu se z nich spočítají otisky
     nove_vyrezy = {}
+    from .sprava import nacti_zapomenute
+    zapomenute = {k: {int(h, 16) for h in v} for k, v in nacti_zapomenute().items()}
     for n in z.namelist():
         p = PurePosixPath(n)
         if len(p.parts) == 4 and p.parts[0] == "vyrezy" and p.parts[2] in ("plus", "minus") and p.suffix == ".jpg":
@@ -366,6 +368,10 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
             cil = slozka_vyrezu(k) / p.parts[2] / _cisty(p.name)
             if cil.exists():
                 continue
+            if k in zapomenute:
+                hb = _dhash_bajtu(z.read(n))
+                if hb is not None and any(_stejne(hb, h) for h in zapomenute[k]):
+                    continue                     # tuhle tvář jsem zapomněl – nevracet
             nove_vyrezy.setdefault((k, jm_v, p.parts[2]), []).append((cil, n))
     r["vyrezy"] = sum(len(v) for v in nove_vyrezy.values())
     if provest:
@@ -394,11 +400,18 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
             imp = {}
         g = nacti_naucene()
         limit = N.nacti_nastaveni()["MAX_NAUCENYCH"]
+        z_vyrezu = set()
         for jm, d in imp.items():
             jm = prevod(jm)
             if jm is None or not isinstance(d, dict):
                 continue
             k = normalizuj(jm)
+            if slozka_vyrezu(k).exists() or any(kk == k for (kk, _j, _t) in nove_vyrezy):
+                # osoba má výřezy: otisky se počítají jen z nich (zapomenutá / smazaná tvář se nevrátí)
+                if k not in z_vyrezu:
+                    r["naucene"] += sum(len(v) for (kk, _j, t), v in nove_vyrezy.items() if kk == k and t == "plus")
+                z_vyrezu.add(k)
+                continue
             cil = g.setdefault(k, {"jmeno": jm, "plus": [], "minus": []})
             for typ in ("plus", "minus"):
                 for t in d.get(typ, []):
@@ -414,6 +427,9 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 cil[typ] = cil[typ][-limit:]
         if provest:
             uloz_naucene(g)
+            from .sprava import _prepocitej_naucene
+            for k in z_vyrezu:
+                _prepocitej_naucene(k)
 
     # ---------------- zkratky a akce
     if "zkratky.json" in z.namelist():

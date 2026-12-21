@@ -215,9 +215,12 @@ def proved(o):
             from .databaze import slozka_vyrezu
             v = slozka_vyrezu(normalizuj(d["jmeno"])) / "plus"
             if v.exists():
+                smazano = False
                 for f in list(v.glob("*.jpg")):
                     if _stejne(_dhash_souboru(f), h):
-                        S._do_kose(f)
+                        S._do_kose(f); smazano = True
+                if smazano:
+                    S._prepocitej_naucene(normalizuj(d["jmeno"]))
     except (S.Chyba, OSError, KeyError, ValueError):
         return False
     return True

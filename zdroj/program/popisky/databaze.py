@@ -508,6 +508,13 @@ def slozka_vyrezu(klic):
     return VYREZY / (_cisty(klic) or "_")
 
 
+def id_vyrezu(vyrez):
+    """Id výřezu = začátek SHA1 jeho JPEGu (stejné jako název souboru u uloz_vyrez)."""
+    import hashlib
+    ok, buf = cv2.imencode(".jpg", vyrez, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    return hashlib.sha1(buf.tobytes(), usedforsecurity=False).hexdigest()[:16] if ok else None
+
+
 def uloz_vyrez(klic, typ, vyrez):
     """Uloží 112×112 výřez naučené tváře (≈ 4 kB). Duplicitní výřezy se neukládají."""
     import hashlib

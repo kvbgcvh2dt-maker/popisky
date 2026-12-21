@@ -51,7 +51,9 @@ def cesta_fotky(z):
 
 
 def ke_kontrole(z):
-    return any(s.get("problem") and s.get("hlavni") for s in z.get("subjekty", []))
+    # chybějící funkce = taky KONTROLA ve fotce (stejné pravidlo jako při zápisu), dokud fotku fotograf neschválí
+    return any(s.get("problem") and s.get("hlavni") for s in z.get("subjekty", [])) \
+        or bool(z.get("chybi_funkce") and not z.get("funkce_ok"))
 
 
 # ------------------------------------------------------------------ seznam a detail
@@ -65,7 +67,7 @@ def seznam(akce=None, jen_kontrola=False, limit=3000):
             z = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if akce and z.get("akce") != akce:
+        if akce and z.get("akce") != akce and akce not in (z.get("akce_vse") or []):
             continue
         if "subjekty" not in z or not cesta_fotky(z).is_file():
             continue
@@ -195,7 +197,8 @@ def uloz_slova(zid, slova):
         from .metadata import ExifTool
         et = ExifTool()
         try:
-            et.zapis(foto, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
+            for f in [foto] + [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
+                et.zapis(f, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
         finally:
             et.zavri()
     _uloz(z)
@@ -280,6 +283,9 @@ def uloz(zid, prirazeni):
         if co == "odebrat":
             # „To není on“: program se poučí – tuhle tvář už k tomu člověku nepřiřadí (jinak se z něj stane „magnet“)
             spatne = puvodni or s.get("navrh")
+            if puvodni and s.get("rucne"):
+                _zrus_referenci_kontroly(db, puvodni, z["id"], i)
+                db = Databaze()
             if spatne:
                 t = zarovnany_vyrez(s)
                 if t is not None:
@@ -313,14 +319,23 @@ def uloz(zid, prirazeni):
         else:
             raise ChybaKontroly(_("Neplatná tvář."))
         klic = normalizuj(jmeno)
+        if puvodni and puvodni != klic and s.get("rucne"):
+            _zrus_referenci_kontroly(db, puvodni, z["id"], i)     # fotograf opravil své vlastní určení
+            db = Databaze()
         # tvář se uloží k osobě jako malý výřez -> příště ji pozná sám
         t = zarovnany_vyrez(s)
+        if t is not None and _zrus_omyl(klic, t):
+            from .sprava import _prepocitej_naucene
+            uloz_naucene(gal)
+            _prepocitej_naucene(klic)
+            gal = nacti_naucene()
         if t is not None and model is not None and model.je_sum(t["emb"]):
             t = None                     # zátylek / logo / rozmazaná hlava: jméno ano, ale jako fotka tváře se neuloží
         if t is not None:
             x, y, w, h = vyrez_px(s)
             o = db.osoba(jmeno)
-            if not (o and len(o.reference) >= 30):          # referencí stačí rozumný počet
+            uz_je = o and any(f.name.startswith(f"kontrola-{z['id'][:8]}-{i}.") for f in o.reference)
+            if not uz_je and not (o and len(o.reference) >= 30):    # referencí stačí rozumný počet; stejnou znovu ne
                 ok, buf = cv2.imencode(".jpg", vyrez_tvare(img, (x, y, w, h)), [cv2.IMWRITE_JPEG_QUALITY, 90])
                 if ok:
                     # ve výřezu může být kus souseda (hokej, tlačenice): ostatní obličeje se zakryjí,
@@ -340,6 +355,11 @@ def uloz(zid, prirazeni):
                 gz["minus"].append(np.asarray(t["emb"], np.float32))
                 uloz_vyrez(spatne, "minus", t["vyrez"])
         s.update(osoba=klic, hlavni=True, problem="", ignorovat=False, zdroj=_("ručně"), rucne=True)
+        # jeden člověk je na fotce jen jednou: jinou tvář, kterou mu program přiřadil sám, už určit znovu
+        for j, s2 in enumerate(z["subjekty"]):
+            if j != i and s2.get("osoba") == klic and not s2.get("rucne"):
+                s2.update(osoba=None, navrh=None, zdroj="", typ="",
+                          problem=_("neznámá osoba") if s2.get("hlavni") else "")
         db = Databaze()
 
     uloz_naucene(gal)
@@ -347,15 +367,57 @@ def uloz(zid, prirazeni):
     pricti(rozhodnuti=len(prirazeni))
     _prepis_fotku(z, foto)
     z["nauceno"] = [s["osoba"] for s in sorted(z["subjekty"], key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
-    z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")]
+    z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")] \
+        + ([_("chybí funkce")] if z.get("chybi_funkce") and not z.get("funkce_ok") else [])
     _uloz(z)
     return detail(z["id"])
+
+
+def _zrus_referenci_kontroly(db, klic, zid, i):
+    """Fotograf změnil své vlastní určení: fotka tváře, kterou Kontrola k omylem určenému člověku přidala, pryč
+    (jinak by u něj zůstala cizí tvář)."""
+    o = db.osoby.get(klic) if klic else None
+    if not o:
+        return
+    from . import sprava as S
+    for f in list(o.reference):
+        if f.name.startswith(f"kontrola-{zid[:8]}-{i}.") or f.name.startswith(f"kontrola-{zid[:8]}-{i}-"):
+            try:
+                S.smaz_fotku(o.jmeno, f.name)
+            except Exception:
+                pass
+
+
+def _zrus_omyl(klic, t):
+    """Fotograf přiřadil tvář člověku, u kterého dřív řekl „Není to on“ (omyl): ten zapamatovaný omyl už neplatí."""
+    from .databaze import id_vyrezu, slozka_vyrezu, vyrezy_osoby
+    if not klic or t is None:
+        return False
+    zmena = False
+    vid = id_vyrezu(t["vyrez"])
+    for f in vyrezy_osoby(klic, "minus"):
+        if f.stem == vid:
+            f.unlink(missing_ok=True); zmena = True
+            continue
+        img = cv2.imread(str(f))
+        if img is not None:
+            from .tvare import TvarovyModel
+            try:
+                e = TvarovyModel().otisk_vyrezu(img)
+                if float(np.asarray(e, np.float32) @ np.asarray(t["emb"], np.float32)) > 0.9:
+                    f.unlink(missing_ok=True); zmena = True
+            except Exception:
+                pass
+    return zmena
 
 
 def hotovo_zbytek_ignorovat(zid, vse=False):
     """„Fotka je v pořádku“: všechny nevyřešené tváře se ignorují a KONTROLA zmizí.
     vse=True: ignorovat úplně všechny (fanoušci, publikum) – i ty, které program pojmenoval."""
     z = nacti(zid)
+    if z.get("chybi_funkce") and not z.get("funkce_ok"):
+        z["funkce_ok"] = True              # fotograf fotku schválil i bez funkce – KONTROLA kvůli funkci zmizí
+        _uloz(z)
     if vse:
         return uloz(zid, [{"i": i, "co": "ignorovat"} for i, s in enumerate(z["subjekty"])
                           if s.get("hlavni") or s.get("osoba")])
@@ -369,7 +431,9 @@ def hotovo_zbytek_ignorovat(zid, vse=False):
             # fotograf fotku schválil: tvář poznaná podle čísla dresu / popisku se uloží k člověku,
             # příště ho program pozná i podle tváře
             pr.append({"i": i, "co": "potvrdit"})
-    return uloz(zid, pr)
+    r = uloz(zid, pr)
+    r["potvrzeno"] = any(p["co"] == "potvrdit" for p in pr)
+    return r
 
 
 def prehodnot(zid):
@@ -408,22 +472,25 @@ def prehodnot(zid):
         # starší záznamy nemají uloženou „přísnost“ (malá tvář, dav, slabý nález) – počítá se jako se slabým nálezem
         k, uroven, _sk = r.rozpoznej_tvar(emb, float(s.get("pp", Popisovac.SLABY_PRISNEJI)))
         if uroven == "jista" and k not in na_fotce:
-            s.update(osoba=k, navrh=None, zdroj=_("tvář"), typ="tvar", problem="", hlavni=True)
+            # „hlavní“ zůstává, jak ho určila velikost tváře – poznaný člověk v pozadí do popisku nejde
+            s.update(osoba=k, navrh=None, zdroj=_("tvář"), typ="tvar", problem="")
             na_fotce.add(k)
             zmena = True
-        elif uroven == "mozna" and k != s.get("navrh") and k not in na_fotce:
+        elif uroven == "mozna" and s.get("hlavni") and k != s.get("navrh") and k not in na_fotce:
             s.update(navrh=k, problem=_("nejistá shoda: možná {a}", a=r.db.osoby[k].jmeno if k in r.db.osoby else k))
             zmena = True
     if zmena:
         _prepis_fotku(z, foto)
-        z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")]
+        z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")] \
+            + ([_("chybí funkce")] if z.get("chybi_funkce") and not z.get("funkce_ok") else []) \
+        + ([_("chybí funkce")] if z.get("chybi_funkce") and not z.get("funkce_ok") else [])
         _uloz(z)
     return zmena
 
 
 def _prepis_fotku(z, foto):
     from .metadata import ExifTool
-    from .zpracovani import chybejici_funkce, formatuj_jmeno, spoj_jmena, vypln_popisek
+    from .zpracovani import chybejici_funkce, formatuj_jmeno, spoj_jmena, vypln_popisek, vymen_jmena
     db = Databaze()
     n = N.nacti_nastaveni()
     kontrola = n["KLICOVE_SLOVO_KONTROLA"]
@@ -445,8 +512,8 @@ def _prepis_fotku(z, foto):
     bez = set(z.get("slova_bez") or [])
     nova_slova = [x for x in dict.fromkeys(jmena + kluby + list(z.get("slova_rucne") or [])) if x not in bez]
     stara = [s for s in z.get("slova", []) if s not in nova_slova] + [x for x in bez if x not in nova_slova]
-    zbyva = any(s.get("problem") and s.get("hlavni") for s in z["subjekty"]) \
-        or bool(chybejici_funkce(akce.format_jmena, [db.osoby.get(k) for k in klice], jf))
+    z["chybi_funkce"] = bool(chybejici_funkce(akce.format_jmena, [db.osoby.get(k) for k in klice], jf))
+    zbyva = ke_kontrole(z)
     if z.get("nanecisto"):                 # jen načtená fotka – zapíše se až při „Popsat fotky“
         if popisek is not None:
             z["popisek"], z["jmena_text"] = popisek, jmena_text
@@ -459,11 +526,11 @@ def _prepis_fotku(z, foto):
             # jen vyměnit jména; když je v textu najít nejde, popisek nechat být
             ted = (et.precti(foto).get("popisek") or "").strip()
             if ted != (z.get("popisek") or "").strip():
-                stary = z.get("jmena_text") or ""
-                popisek = ted.replace(stary, jmena_text, 1) if stary and stary in ted else None
-        et.zapis(foto, popisek=popisek, osoby=jmena,
-                 odebrat_slova=stara + ([] if zbyva else [kontrola]),
-                 pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+                popisek = vymen_jmena(ted, z, jmena_text)
+        for f in [foto] + [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
+            et.zapis(f, popisek=popisek, osoby=jmena,              # i do dalších kopií téže fotky
+                     odebrat_slova=stara + ([] if zbyva else [kontrola]),
+                     pridat_slova=nova_slova + ([kontrola] if zbyva else []))
     finally:
         et.zavri()
     z["slova"] = nova_slova
@@ -545,6 +612,12 @@ def prepocitej_akci(akce_nazev, krome=None):
                         PREPOCET["hotovo"] += 1
                         continue
                     z0 = json.loads(_zaznam_cesta(_zid).read_text(encoding="utf-8"))
+                    if any(x.get("rucne") for x in z0.get("subjekty", [])) or not ke_kontrole(z0):
+                        # fotograf mezitím na fotce něco rozhodl (souběh s Kontrolou) – nepřepsat
+                        if prehodnot(_zid) and not ke_kontrole(nacti(_zid)):
+                            PREPOCET["opraveno"] += 1
+                        PREPOCET["hotovo"] += 1
+                        continue
                     v = pop.zpracuj(foto, znovu=True, nanecisto=bool(z0.get("nanecisto")))
                     if v and not v.get("kontrola"):
                         PREPOCET["opraveno"] += 1

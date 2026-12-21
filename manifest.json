@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.5.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.4.zip",
-  "sha256": "068b70cde3f2d8733d5a34d2dc15262d0b1d7a04c77036a5fd842c762ce73402",
-  "velikost": 639928,
+  "verze": "2.5.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.5.zip",
+  "sha256": "4cbc121cc2a186ebb72e342485665e2e33f52465f08d4f8a4d84668ef9281c6e",
+  "velikost": 647588,
   "poznamky": {
-   "cs": "• Kontrola, okno „Kdo je to?“: srozumitelnější tlačítka „Není to X“ (program se spletl – příště už ty dva lidi nesplete) a „Osoba v pozadí“ (poznaný správně, jen nepatří do popisku).",
-   "en": "• Review, “Who is it?”: clearer buttons “That's not X” (the app was wrong – it won't mix them up again) and “Person in the background” (identified correctly, just not for the caption).",
-   "sk": "• Kontrola, okno „Kto je to?“: zrozumiteľnejšie tlačidlá „Nie je to X“ a „Osoba v pozadí“.",
-   "hu": "• Ellenőrzés, „Ki ez?”: érthetőbb gombok – „Ez nem X” és „Háttérben lévő személy”."
+   "cs": "• Stejné fotky podruhé (kopie v jiné složce, přejmenované, s upraveným popiskem, i znovu uložený export): všechna rozhodnutí z Kontroly platí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Fotka znovu do Kontroly nejde.\n• Oprava v Kontrole se zapíše do všech kopií téže fotky.\n• Učení z oprav v Photo Mechanicu: jména se hledají přesně (Novák ≠ Nováková), i v jiném jazyce a v Person Shown; prohozená jména ani jen načtené fotky už nenaučí špatnou tvář; další oprava vrátí dřívější naučení.\n• Kontrola: změna vlastního určení odstraní cizí tvář u omylem určeného člověka; jeden člověk jen jednou na fotce; osoba v pozadí se nepřesune do popisku.\n• Přejmenování a sloučení osob přenese i titulní fotku a jména z popisků (i s diakritikou).\n• Zapomenutá naučená tvář se nevrátí od kolegů.\n• Popisek: „Na snímku .“ už nezůstane, klub se nezdvojí, tentýž člověk podle tváře i dresu jde ke kontrole.\n• Kopie do „hotovo“: jiná fotka se stejným názvem dostane vlastní jméno (nepřeskočí se).",
+   "en": "• The same photos again (copy in another folder, renamed, edited caption, even a re-saved export): every Review decision still applies. The photo doesn't go back to Review.\n• A Review correction is written to all copies of the photo.\n• Learning from Photo Mechanic corrections: exact name matching, other languages and Person Shown; swapped names and load-only photos no longer teach a wrong face; a later correction undoes earlier learning.\n• Review: changing your own identification removes the foreign face; one person only once per photo; background people stay out of the caption.\n• Renaming and merging people keeps the cover photo and caption names.\n• A forgotten learned face doesn't come back from colleagues.\n• Caption fixes; copies to “hotovo”: a different photo with the same name gets its own name.",
+   "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
+   "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.5.5",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Stejné fotky podruhé (kopie v jiné složce, přejmenované, s upraveným popiskem, i znovu uložený export): všechna rozhodnutí z Kontroly platí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Fotka znovu do Kontroly nejde.\n• Oprava v Kontrole se zapíše do všech kopií téže fotky.\n• Učení z oprav v Photo Mechanicu: jména se hledají přesně (Novák ≠ Nováková), i v jiném jazyce a v Person Shown; prohozená jména ani jen načtené fotky už nenaučí špatnou tvář; další oprava vrátí dřívější naučení.\n• Kontrola: změna vlastního určení odstraní cizí tvář u omylem určeného člověka; jeden člověk jen jednou na fotce; osoba v pozadí se nepřesune do popisku.\n• Přejmenování a sloučení osob přenese i titulní fotku a jména z popisků (i s diakritikou).\n• Zapomenutá naučená tvář se nevrátí od kolegů.\n• Popisek: „Na snímku .“ už nezůstane, klub se nezdvojí, tentýž člověk podle tváře i dresu jde ke kontrole.\n• Kopie do „hotovo“: jiná fotka se stejným názvem dostane vlastní jméno (nepřeskočí se).",
+    "en": "• The same photos again (copy in another folder, renamed, edited caption, even a re-saved export): every Review decision still applies. The photo doesn't go back to Review.\n• A Review correction is written to all copies of the photo.\n• Learning from Photo Mechanic corrections: exact name matching, other languages and Person Shown; swapped names and load-only photos no longer teach a wrong face; a later correction undoes earlier learning.\n• Review: changing your own identification removes the foreign face; one person only once per photo; background people stay out of the caption.\n• Renaming and merging people keeps the cover photo and caption names.\n• A forgotten learned face doesn't come back from colleagues.\n• Caption fixes; copies to “hotovo”: a different photo with the same name gets its own name.",
+    "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
+    "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
+   }
+  },
   {
    "verze": "2.5.4",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
     "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
    }
-  },
-  {
-   "verze": "1.8.5",
-   "datum": "2026-12-19",
-   "poznamky": {
-    "cs": "• Kontrola: Enter = fotka v pořádku a hned další, Esc = zpět na seznam; po určení posledního člověka se další fotka otevře sama; Další ke kontrole i pod fotkou.\n• Člověka zády nebo v zákrytu přidáš kliknutím kamkoli do fotky – jméno se zapíše do popisku.\n• Ignorovat všechny lidi na fotce (publikum, fanoušci).\n• Ucho, ruka nebo logo na dresu se už neoznačí jako tvář; politik se na hokeji nenabízí jako „možná“.\n• V davu je rozpoznávání přísnější a jeden člověk nikdy nedostane dvě tváře na jedné fotce.\n• Příjmení na zádech se pozná i s chybně přečteným písmenem (STRÁNSY = Stránský).\n• Lidé pojmenovaní ve starší verzi celým textem kódu („brankář … z …“) se spojí s hráčem ze soupisky.",
-    "en": "• Review: Enter = OK and next photo, Esc = back; next photo opens after the last person is assigned.\n• Add someone without a visible face by clicking into the photo.\n• Ignore everyone in the photo (crowds).\n• Ears, hands and jersey logos are no longer faces.\n• Stricter recognition in crowds; one person never gets two faces in one photo.\n• Surnames on jerseys are read even with one wrong letter.",
-    "sk": "• Kontrola: Enter = v poriadku a ďalšia, Esc = späť.\n• Človeka zozadu pridáš kliknutím do fotky.\n• Ignorovať všetkých na fotke.\n• Ucho, ruka ani logo už nie sú tvár.\n• Prísnejšie rozpoznávanie v dave.",
-    "hu": "• Ellenőrzés: Enter = rendben és következő, Esc = vissza.\n• Háttal álló személyt kattintással adhatsz hozzá.\n• Mindenki figyelmen kívül hagyása.\n• Fül, kéz vagy logó már nem arc.\n• Szigorúbb felismerés tömegben."
-   }
   }
  ],
- "podpis": "fG2NE9G2C+FDfEQpZWZuu97ME0ktRTyPbLNydhi55GSpSQ5wPTpVOmU6bxZvOD4FuxqlPLIP/Dg1auaXUYeuAA=="
+ "podpis": "48sAdUqSh799gGwhblVKSfckfU1F/+t/NjTQakTGR6WkTQ0TTU4a69pOFFsoyAXRZONHlqhgW6FmpN6GxQDfDw=="
 }

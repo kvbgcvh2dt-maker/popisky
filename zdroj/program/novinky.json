@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.5.5",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Stejné fotky podruhé (kopie v jiné složce, přejmenované, s upraveným popiskem, i znovu uložený export): všechna rozhodnutí z Kontroly platí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Fotka znovu do Kontroly nejde.\n• Oprava v Kontrole se zapíše do všech kopií téže fotky.\n• Učení z oprav v Photo Mechanicu: jména se hledají přesně (Novák ≠ Nováková), i v jiném jazyce a v Person Shown; prohozená jména ani jen načtené fotky už nenaučí špatnou tvář; další oprava vrátí dřívější naučení.\n• Kontrola: změna vlastního určení odstraní cizí tvář u omylem určeného člověka; jeden člověk jen jednou na fotce; osoba v pozadí se nepřesune do popisku.\n• Přejmenování a sloučení osob přenese i titulní fotku a jména z popisků (i s diakritikou).\n• Zapomenutá naučená tvář se nevrátí od kolegů.\n• Popisek: „Na snímku .“ už nezůstane, klub se nezdvojí, tentýž člověk podle tváře i dresu jde ke kontrole.\n• Kopie do „hotovo“: jiná fotka se stejným názvem dostane vlastní jméno (nepřeskočí se).",
+   "en": "• The same photos again (copy in another folder, renamed, edited caption, even a re-saved export): every Review decision still applies. The photo doesn't go back to Review.\n• A Review correction is written to all copies of the photo.\n• Learning from Photo Mechanic corrections: exact name matching, other languages and Person Shown; swapped names and load-only photos no longer teach a wrong face; a later correction undoes earlier learning.\n• Review: changing your own identification removes the foreign face; one person only once per photo; background people stay out of the caption.\n• Renaming and merging people keeps the cover photo and caption names.\n• A forgotten learned face doesn't come back from colleagues.\n• Caption fixes; copies to “hotovo”: a different photo with the same name gets its own name.",
+   "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
+   "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
+  }
+ },
+ {
   "verze": "2.5.4",
   "datum": "2026-12-21",
   "poznamky": {

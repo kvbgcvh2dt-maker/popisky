@@ -117,19 +117,32 @@ def _prejmenuj_v_naucenych(stare, nove):
         shutil.rmtree(src, ignore_errors=True)
     if ks == kn:
         return
+    # titulní fotka putuje s osobou (při sloučení zůstane cílova, když nějakou má)
+    try:
+        tit = nacti_titulni()
+        if ks in tit:
+            v = tit.pop(ks)
+            tit.setdefault(kn, v)
+            _titulni_soubor().write_text(json.dumps(tit, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
     if ZAZNAMY.exists():
+        hledat = (f'"{ks}"', json.dumps(ks))            # záznamy mohou mít diakritiku i jako \u00e1
         for p in ZAZNAMY.glob("*.json"):
             try:
                 t = p.read_text(encoding="utf-8")
-                if f'"{ks}"' not in t:
+                if not any(h in t for h in hledat):
                     continue
                 z = json.loads(t)
                 for s_ in z.get("subjekty", []):
                     for pole in ("osoba", "navrh"):
                         if s_.get(pole) == ks:
                             s_[pole] = kn
-                if z.get("nauceno"):
-                    z["nauceno"] = [kn if x == ks else x for x in z["nauceno"]]
+                for pole in ("nauceno", "z_popisku"):
+                    if z.get(pole):
+                        z[pole] = list(dict.fromkeys(kn if x == ks else x for x in z[pole]))
+                if z.get("naucene_z"):
+                    z["naucene_z"] = [[kn if a == ks else a, b, c] for a, b, c in z["naucene_z"]]
                 p.write_text(json.dumps(z), encoding="utf-8")
             except Exception:
                 pass
@@ -996,9 +1009,34 @@ def zapomen_vyrez(jmeno, typ, vid):
     if not p:
         raise Chyba(_("Naučená tvář nenalezena."))
     k = normalizuj(jmeno)
+    try:                                   # zapamatovat: stejná tvář se nesmí vrátit ze sdílení / importu
+        from .sdileni import _dhash_souboru
+        h = _dhash_souboru(p)
+        if h is not None:
+            zap = nacti_zapomenute()
+            zap.setdefault(k, [])
+            if format(h, "x") not in zap[k]:
+                zap[k].append(format(h, "x"))
+            _zapomenute_soubor().write_text(json.dumps(zap, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
     p.unlink(missing_ok=True)
     _prepocitej_naucene(k)
     return naucene_osoby(jmeno)
+
+
+def _zapomenute_soubor():
+    from .nastaveni import NAUCENE
+    return NAUCENE / "zapomenute.json"
+
+
+def nacti_zapomenute():
+    """{klíč osoby: [dhash výřezu]} – naučené tváře, které fotograf zapomněl (Zapomenout)."""
+    try:
+        d = json.loads(_zapomenute_soubor().read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def slozky_osoby(jmeno):
@@ -1201,8 +1239,15 @@ def _prepocitej_naucene(klic, model=None):
     model = model or TvarovyModel()
     g = nacti_naucene(model.id)
     z = g.setdefault(klic, {"jmeno": klic, "plus": [], "minus": []})
+    try:
+        limit = int(N.nacti_nastaveni()["MAX_NAUCENYCH"])
+    except Exception:
+        limit = 300
     for typ in ("plus", "minus"):
         ots = []
+        soubory = sorted(vyrezy_osoby(klic, typ), key=lambda f: f.stat().st_mtime)
+        for f in soubory[:-limit] if len(soubory) > limit else []:
+            f.unlink(missing_ok=True)                    # limit naučených: nejstarší pryč (výřez i otisk)
         for f in vyrezy_osoby(klic, typ):
             img = cv2.imread(str(f))
             if img is not None:

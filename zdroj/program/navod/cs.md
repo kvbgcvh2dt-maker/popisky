@@ -268,6 +268,8 @@ Když určíš posledního člověka na fotce, fotka **zůstane otevřená** –
 - Jakmile u tváře vybereš člověka (i hráče ze soupisky, který zatím nemá fotku), jeho tvář se uloží do databáze a program ho příště pozná.
 - **Barvy jmen ve výsledcích:** zelená = podle tváře, ručně nebo z popisku; modrá = podle čísla dresu. Když fotku schválíš (*Fotka je v pořádku*), tváře poznané podle čísla nebo popisku se uloží k lidem do databáze a příště je program pozná i podle obličeje.
 
+- **Stejné fotky podruhé:** když dáš popsat znovu fotky, které už prošly Kontrolou (kopie v jiné složce, přejmenované, s upraveným popiskem v PM, i znovu uložený export), platí všechna tvoje rozhodnutí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Oprava v Kontrole se zapíše do všech kopií téže fotky.
+
 ---
 
 ## 8. Učení

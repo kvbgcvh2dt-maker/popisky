@@ -51,6 +51,8 @@ _T = {
     'Nepovedené fotky tváře (zátylek, rozmazané) se nepoužijí: {s}': ('Poor face photos (back of head, blurry) will not be used: {s}', 'Nepodarené fotky tváre (zátylok, rozmazané) sa nepoužijú: {s}', 'Rossz arcfotók (tarkó, elmosódott) nem lesznek használva: {s}'),
     'Osoba neexistuje.': ('The person does not exist.', 'Osoba neexistuje.', 'A személy nem létezik.'),
     'Fotka nenalezena.': ('Photo not found.', 'Fotka nenájdená.', 'A fotó nem található.'),
+    '{a} je na fotce dvakrát – zkontroluj': ('{a} appears twice in the photo – check', '{a} je na fotke dvakrát – skontroluj', '{a} kétszer szerepel a fotón – ellenőrizd'),
+    'chybí funkce': ('missing role', 'chýba funkcia', 'hiányzó tisztség'),
     'Napiš zprávu.': ('Write a message.', 'Napíš správu.', 'Írj üzenetet.'),
     'Hlášení nenalezeno.': ('Report not found.', 'Hlásenie nenájdené.', 'A bejelentés nem található.'),
     'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),

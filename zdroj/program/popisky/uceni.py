@@ -235,6 +235,13 @@ def pojmenuj(clenove, jmeno, nova=False, data=None):
     if not jmeno:
         raise K.ChybaKontroly(_("Napiš jméno."))
     hotovo = chyb = 0
+    # jeden člověk je na fotce jen jednou: ze dvou tváří jedné fotky ve skupině dostane jméno jen první
+    videne, jen_jednou = set(), []
+    for zid, i in clenove:
+        if zid not in videne:
+            videne.add(zid)
+            jen_jednou.append((zid, i))
+    clenove = jen_jednou
     for n, (zid, i) in enumerate(clenove):
         co = "nova" if (nova and n == 0) else "osoba"
         try:

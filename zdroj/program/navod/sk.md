@@ -259,6 +259,8 @@ Keď určíš posledného človeka na fotke, fotka **zostane otvorená** – mô
 - Hneď ako pri tvári vyberieš človeka (aj hráča zo súpisky, ktorý zatiaľ nemá fotku), jeho tvár sa uloží do databázy a program ho nabudúce spozná.
 - **Farby mien vo výsledkoch:** zelená = podľa tváre, ručne alebo z popisu; modrá = podľa čísla dresu. Keď fotku schváliš (*Fotka je v poriadku*), tváre spoznané podľa čísla alebo popisu sa uložia k ľuďom do databázy a nabudúce ich program spozná aj podľa tváre.
 
+- **Rovnaké fotky druhýkrát:** pri kópiách fotiek, ktoré už prešli Kontrolou (iná zložka, premenované, export), platia všetky tvoje rozhodnutia. Oprava v Kontrole sa zapíše do všetkých kópií.
+
 ---
 
 ## 8. Učenie

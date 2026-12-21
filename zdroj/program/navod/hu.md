@@ -259,6 +259,8 @@ Ha a fotón az utolsó személyt is megadod, a fotó **nyitva marad** – még j
 - Amint egy archoz személyt választasz (akár olyan keretbeli játékost, akinek még nincs fotója), az arca az adatbázisba kerül, és legközelebb a program felismeri.
 - **Névszínek az eredményekben:** zöld = arc, kézi megadás vagy felirat alapján; kék = mezszám alapján. Amikor jóváhagyod a fotót (*A fotó rendben van*), a szám vagy felirat alapján felismert arcok az adatbázisba kerülnek, így legközelebb arc alapján is felismeri őket.
 
+- **Ugyanazok a fotók újra:** az Ellenőrzésen már átment fotók másolatainál (más mappa, átnevezés, export) minden döntésed érvényes marad. Az Ellenőrzés javítása minden másolatba bekerül.
+
 ---
 
 ## 8. Tanulás
