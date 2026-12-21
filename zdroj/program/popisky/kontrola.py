@@ -156,7 +156,50 @@ def detail(zid):
     m = _meta(cesta_fotky(z))
     return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
             "skupina_akce": skupina_akce(z.get("akce"), db),
-            "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj}
+            "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj,
+            "slova": slova_fotky(z, m), "nanecisto": bool(z.get("nanecisto"))}
+
+
+def _akce_zaznamu(z):
+    p_akce = N.AKCE / f"{z.get('akce', '')}.txt"
+    return N.nacti_akci(p_akce) if p_akce.exists() else N.Akce(nazev=z.get("akce", ""), format_jmena="{jmeno}")
+
+
+def _automaticka_slova(z):
+    """Klíčová slova, která program dává sám: z popisku (akce) + jména a kluby lidí na fotce."""
+    jen_auto = [x for x in (z.get("slova") or []) if x not in (z.get("slova_rucne") or [])]
+    return list(dict.fromkeys(list(_akce_zaznamu(z).klicova_slova) + jen_auto))
+
+
+def slova_fotky(z, meta=None):
+    """Klíčová slova, jak budou / jsou ve fotce (bez štítku KONTROLA)."""
+    kontrola = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
+    if not z.get("nanecisto") and meta is not None:
+        return [x for x in meta.get("klicova_slova", []) if x != kontrola]
+    bez = set(z.get("slova_bez") or [])
+    return [x for x in dict.fromkeys(_automaticka_slova(z) + list(z.get("slova_rucne") or [])) if x not in bez and x != kontrola]
+
+
+def uloz_slova(zid, slova):
+    """Fotograf v Kontrole upravil klíčová slova fotky: navíc přidaná si záznam pamatuje (přežijí i opravu jmen),
+    odebraná automatická taky. Zapsaná fotka se upraví hned, načtená až při „Popsat fotky“."""
+    z = nacti(zid)
+    kontrola = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
+    chci = [x for x in dict.fromkeys(str(x).strip()[:120] for x in (slova or [])) if x and x != kontrola][:300]
+    foto = cesta_fotky(z)
+    pred = slova_fotky(z, None if z.get("nanecisto") else _meta(foto))
+    auto = _automaticka_slova(z)
+    z["slova_rucne"] = [x for x in chci if x not in auto]
+    z["slova_bez"] = [x for x in auto if x not in chci]
+    if not z.get("nanecisto"):
+        from .metadata import ExifTool
+        et = ExifTool()
+        try:
+            et.zapis(foto, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
+        finally:
+            et.zavri()
+    _uloz(z)
+    return detail(zid)
 
 
 def _meta(p):
@@ -332,13 +375,15 @@ def _prepis_fotku(z, foto):
     jmena_text = spoj_jmena(formatovana, akce.zleva, akce.spojka)
     popisek = vypln_popisek(z["sablona"], jmena_text, z.get("nahrady")) if z.get("sablona") else None
     kluby = list(dict.fromkeys(db.osoby[k].klub for k in klice if k in db.osoby and db.osoby[k].klub))
-    nova_slova = jmena + kluby
-    stara = [s for s in z.get("slova", []) if s not in nova_slova]
+    bez = set(z.get("slova_bez") or [])
+    nova_slova = [x for x in dict.fromkeys(jmena + kluby + list(z.get("slova_rucne") or [])) if x not in bez]
+    stara = [s for s in z.get("slova", []) if s not in nova_slova] + [x for x in bez if x not in nova_slova]
     zbyva = any(s.get("problem") and s.get("hlavni") for s in z["subjekty"]) \
         or bool(chybejici_funkce(akce.format_jmena, [db.osoby.get(k) for k in klice], jf))
     if z.get("nanecisto"):                 # jen načtená fotka – zapíše se až při „Popsat fotky“
         if popisek is not None:
             z["popisek"], z["jmena_text"] = popisek, jmena_text
+        z["slova"] = nova_slova            # ignorovaná / opravená osoba už v klíčových slovech nezůstane
         return
     et = ExifTool()
     try:

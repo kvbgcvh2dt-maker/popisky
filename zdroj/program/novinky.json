@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.4.1",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Rozpoznávání: zátylky, loga a rozmazané hlavy už nedostanou jméno tak snadno; nepovedená fotka v databázi (např. zátylek) se nepoužije, aby z člověka neudělala „magnet“.\n• Kontrola: po určení posledního člověka fotka zůstane otevřená – dál až Enter nebo „Fotka je v pořádku“.\n• Kontrola: nový panel Klíčová slova – přidat, odebrat; ignorovaný člověk z nich zmizí.\n• Popisek končící jmény dostane tečku sám a nikdy nezůstanou dvě tečky.\n• Nastavení: „Nahlásit problém – diagnostika“.",
+   "en": "• Recognition: backs of heads, logos and blurry heads no longer get a name so easily; a poor photo in the database is not used so it can't become a “magnet”.\n• Review: after identifying the last person the photo stays open – move on with Enter or “Photo is fine”.\n• Review: new Keywords panel – add, remove; an ignored person disappears from them.\n• A caption ending with names gets its full stop automatically, never two.\n• Settings: “Report a problem – diagnostics”.",
+   "sk": "• Rozpoznávanie: zátylky, logá a rozmazané hlavy už nedostanú meno tak ľahko.\n• Kontrola: fotka po určení posledného človeka zostane otvorená.\n• Kontrola: panel Kľúčové slová.\n• Bodka na konci popisu sama, nikdy dve.",
+   "hu": "• Felismerés: tarkó, logó és elmosódott fej már nem kap könnyen nevet.\n• Ellenőrzés: az utolsó személy után a fotó nyitva marad.\n• Ellenőrzés: Kulcsszavak panel.\n• A nevekkel végződő felirat magától kap pontot, sosem kettőt."
+  }
+ },
+ {
   "verze": "2.4.0",
   "datum": "2026-12-21",
   "poznamky": {

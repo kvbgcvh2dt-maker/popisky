@@ -158,6 +158,8 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 **Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
 
+**Pont a végén:** ha a felirat nevekkel végződik, a pontot nem kell beírnod – a program kiteszi. Ha beírod és senkit sem ismer fel, nem lesz két pont.
+
 **A szerkesztő elrendezése:** felül a felirat neve, állapota (*Kész* / *Kitöltendő: N* – kattintásra megnyílik, mi hiányzik), **Képaláírás betöltése PM-ből** és *Mentés*; ez a sáv görgetéskor is látszik. Alatta a **Sablonjaim**. Az űrlapnak öt része van – egyszerre egy nyitott, a többi egysoros összefoglalót mutat:
 - **Képaláírás és kulcsszavak** – ami minden fotózáskor változik: Description/Caption, kulcsszavak, Headline és Title. A jelölők színes címkék (*Nevek*, *Dátum*, *Város*), a gombokkal a kurzorhoz szúrhatók. A szaggatott keretes rész kimarad, ha senkit sem ismer fel – jelöld ki a szöveget, és kattints az *Opcionális rész* gombra. Kézi jelölők: *Szerkesztés szövegként*.
 - **Nevek**, **Kit keressen**, **Fotóadatok**, **Haladó**.
@@ -245,7 +247,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 | Esc | Vissza a fotók listájára (vagy bezárja a „Ki ez?“ ablakot) |
 | → | Következő fotó |
 
-Ha a fotón az utolsó személyt is megadod, a következő fotó magától megnyílik.
+Ha a fotón az utolsó személyt is megadod, a fotó **nyitva marad** – még javíthatsz nevet vagy kulcsszavakat. Továbblépés: Enter vagy *A fotó rendben*.
 
 **Mi mentődik automatikusan**
 
@@ -358,7 +360,7 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 ### Ha valami nem működik – hiba bejelentése
 
-*Beállítások → Hiba bejelentése* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik (megjegyzéssel) – a bejelentés az **Előzményekbe** kerül, ahol kereshető. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
+*Beállítások → Hiba bejelentése – diagnosztika* (vagy a bal alsó **Hiba bejelentése** link): írd le röviden, mi történt, és kattints a **Küldés a kezelőnek** gombra. A program diagnosztikát csatol (hozzáférési kulcsok és tokenek nélkül), igény szerint kicsinyített problémás fotókkal. A bejelentés a privát közös adatbázison át megy – az alkalmazásban csak a kezelők látják az *Adatbázis szerkesztése → Hibabejelentések* részben, ahol letöltik és *Kész*-nek jelölik (megjegyzéssel) – a bejelentés az **Előzményekbe** kerül, ahol kereshető. Megosztás nélkül a fájl a Finderben mentődik – küldd el e-mailben.
 
 **Állapot és üzenetek.** A bejelentéseid a *Beállítások → Bejelentéseim* részben vannak, állapottal: **Elküldve → Fogadva → Folyamatban → Javítás alatt → Megoldva**. Ha a kezelő állapotot vált vagy ír neked, a *Beállítások* mellett pont és értesítés jelenik meg. A *Megnyitás* a teljes beszélgetést mutatja, és válaszolhatsz vagy kiegészítheted. A kezelő az *Adatbázis szerkesztése → Hibabejelentések* részben a *Megnyitás* gombbal állapotot választ és válaszol; a *Megoldva* lezárja a bejelentést és a beszélgetéssel együtt az Előzményekbe teszi. Az üzenetek a közös adatbázison át mennek, a következő szinkronizáláskor érkeznek (általában pár percen belül).
 
@@ -407,7 +409,7 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 ## 15. Ha valami nem működik
 
-- A leggyorsabb a *Beállítások → Hiba bejelentése*.
+- A leggyorsabb a *Beállítások → Hiba bejelentése – diagnosztika*.
 - Vagy írj az **info@lukaskabon.cz** címre (az alkalmazásban *Beállítások → Névjegy → E-mail írása*).
 - Csatold a Popisky mappából a `.aktualizace/aplikace.log` és `.aktualizace/spoustec.log` fájlokat (a rejtett fájlokat a Finderben ⌘⇧. mutatja).
 - Gyakran segít a *Beállítások → Program → Alkalmazás újraindítása*.

@@ -106,7 +106,20 @@ def vypln_popisek(sablona, jmena_text, nahrady=None):
     t = re.sub(r",\s*([.;:])", r"\1", t)               # ani „Akce,.“
     t = re.sub(r"[ \t]{2,}", " ", t)
     t = re.sub(r" +([.,;:])", r"\1", t)
-    return t.strip()
+    return dokonci_vetu(t.strip(), sablona, jmena_text)
+
+
+def dokonci_vetu(t, sablona, jmena_text):
+    """Tečka na konci: popisek, který končí jmény, dostane tečku sám (fotograf ji psát nemusí);
+    když ji napsal a jména chybí, nezůstanou na konci dvě. Tři tečky (…) zůstávají."""
+    t = re.sub(r"(?<!\.)\.\s*\.(?!\.)", ".", t)
+    from .nastaveni import normalizuj_znacky
+    sab = normalizuj_znacky(sablona or "").rstrip()
+    # jen popisek o víc větách („…, Město. %JMENA%“) – samotná jména (%JMENA%) zůstanou bez tečky
+    konci_jmeny = bool(re.search(r"%JMENA%\s*(\]\])?$", sab)) and "." in sab.split("%JMENA%")[0]
+    if konci_jmeny and jmena_text and t and t[-1] not in ".!?…":
+        t += "."
+    return t
 
 
 def formatuj_jmeno(fmt, osoba, jmeno, jazyk=None):
@@ -259,7 +272,7 @@ class Popisovac:
         kluby = {k for k, _ in self.tymy}
         ref, self.problemy = self.db.reference_embeddingy(self.model, hlaseni)
         self.naucene = nacti_naucene()
-        self.galerie, self.minus = {}, {}
+        self.galerie, self.minus, self.slabe_fotky = {}, {}, {}
         # Porovnává se se VŠEMI lidmi v databázi. Skupiny a kluby akce jen určují, koho program čeká:
         # člověka mimo ně (např. politik na fotbale) zapíše jen při velmi jisté shodě, jinak ho navrhne ke kontrole.
         self.v_akci = set()
@@ -273,9 +286,18 @@ class Popisovac:
             if nau and nau.get("plus"):
                 casti.append(np.stack(nau["plus"]))
             if casti:
-                self.galerie[k] = np.concatenate(casti)
+                g = np.concatenate(casti)
+                # nepovedená fotka (zátylek, rozmazaná) by z osoby udělala „magnet“ na všechny zátylky a loga
+                dobre = [i for i in range(len(g)) if not self.model.je_sum(g[i])]
+                if len(dobre) < len(g):
+                    self.slabe_fotky[k] = len(g) - len(dobre)
+                if dobre:
+                    self.galerie[k] = g[dobre]
             if nau and nau.get("minus"):
                 self.minus[k] = np.stack(nau["minus"])
+        if self.slabe_fotky:
+            hlaseni(_("Nepovedené fotky tváře (zátylek, rozmazané) se nepoužijí: {s}",
+                      s=", ".join(f"{self.db.osoby[k].jmeno} ({n})" for k, n in sorted(self.slabe_fotky.items()) if k in self.db.osoby)))
         hlaseni(_("Připraveno: {n} osob s tváří", n=len(self.galerie))
                 + (_(", {n} hráčů na soupiskách", n=sum(len(self.db.soupisky[k]) for k, _b in self.tymy)) if self.tymy else ""))
 
@@ -532,9 +554,11 @@ class Popisovac:
                 self.posledni_publikum = True
                 return self._publikum(img, tvare)
         dav = len(tvare) >= self.DAV
-        # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná
+        # otisk jako zátylek / logo / rozmazaná plocha = není to tvář, kterou jde rozpoznat (neukazuje se ani jako neznámý)
+        tvare = [t for t in tvare if not self.model.je_sum(t["emb"])]
+        # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná – i s rezervou
         tvare = [t for t in tvare if t.get("overeno", True)
-                 or self.rozpoznej_tvar(t["emb"], self._prisneji(t, dav))[1] == "jista"]
+                 or self.rozpoznej_tvar(t["emb"], self._prisneji(t, dav) + self.SLABY_PRISNEJI)[1] == "jista"]
         postavy = dresy.najdi_postavy(img) if (self.tymy and dresy.DOSTUPNE) else []
         subjekty = [{"box": b, "postava": True, "tvar": None} for b in postavy]
         # přiřaď tváře k postavám – k té, jejíž střed je tváři nejblíž (u překrývajících se hráčů)
@@ -613,11 +637,16 @@ class Popisovac:
                              problem=_("neznámá osoba") if s["hlavni"] else "")
         return subjekty
 
+    SLABY_NALEZ = 0.80      # skóre detektoru: pod tím jsou často zátylky, uši, loga, rozmazané hlavy
+    SLABY_PRISNEJI = 0.12
+
     def _prisneji(self, t, dav):
-        """Malá tvář nebo dav lidí = méně spolehlivé otisky -> vyšší prahy."""
+        """Malá tvář, dav lidí nebo slabý nález = méně spolehlivé otisky -> vyšší prahy."""
         p = 0.0
         if t["box"][2] < self.MALA_TVAR:
             p += 0.06
+        if t.get("skore", 1.0) < self.SLABY_NALEZ:
+            p += self.SLABY_PRISNEJI
         if dav:
             p += 0.05
         return p
@@ -755,12 +784,16 @@ class Popisovac:
         kontrola = self.n["KLICOVE_SLOVO_KONTROLA"]
         slova = list(self.akce.klicova_slova) + [self.jmeno(k) for k in klice]
         slova += list(dict.fromkeys(self.db.osoby[k].klub for k in klice if self.db.osoby.get(k) and self.db.osoby[k].klub))
+        # klíčová slova, která fotograf u fotky upravil v Kontrole (přidaná navíc / odebraná)
+        _z0 = nacteny or minule or {}
+        rucne_slova, bez_slov = list(_z0.get("slova_rucne") or []), list(_z0.get("slova_bez") or [])
+        slova = [x for x in dict.fromkeys(slova + rucne_slova) if x not in bez_slov]
         if problemy:
             slova.append(kontrola)
         if not nanecisto:
             self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
                           pridat_slova=slova, pole=self.pole,
-                          odebrat_slova=([x for x in (minule or {}).get("slova", []) if x not in slova]
+                          odebrat_slova=([x for x in (minule or {}).get("slova", []) + bez_slov if x not in slova]
                                          + ([] if problemy else [kontrola])),
                           dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
 
@@ -774,6 +807,9 @@ class Popisovac:
             "popisek": popisek if popisek is not None else puvodni["popisek"], "subjekty": subj,
             "z_popisku": navic, "puvodni_popisek": puvodni.get("popisek", "")[:2000], "jmena_text": jmena_text,
         }
+        if rucne_slova or bez_slov:
+            zaznam["slova_rucne"], zaznam["slova_bez"] = rucne_slova, bez_slov
+            zaznam["slova"] = [x for x in dict.fromkeys(zapsana_slova + rucne_slova) if x not in bez_slov]
         if nanecisto:
             zaznam["nanecisto"] = True
         if publikum:

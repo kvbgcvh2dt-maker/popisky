@@ -132,6 +132,32 @@ class TvarovyModel:
     def otisk_vyrezu(self, vyrez):
         return self.rozpoznavac.otisk(vyrez)
 
+    # ---- „šum“ (2.4.1): zátylky, logo, rozmazané hlavy mají otisk podobný otisku šedé plochy / rozmazaného šumu.
+    # U modelů, kde se to od skutečných tváří spolehlivě odliší (změřeno na fotkách z hokeje), se takové nálezy
+    # nerozpoznávají a nepovedené fotky v galerii osoby se nepoužijí („magnet“, který by přitahoval zátylky).
+    SUM_PRAH = {"edgeface-base": 0.20}
+
+    def sum_prah(self):
+        return self.SUM_PRAH.get(getattr(self.rozpoznavac, "id", ""))
+
+    def _sum_stred(self):
+        if getattr(self, "_sum", None) is None:
+            rng = np.random.default_rng(1)
+            vzory = [np.full((112, 112, 3), 128, np.uint8),
+                     cv2.GaussianBlur(rng.integers(0, 255, (112, 112, 3), dtype=np.uint8), (0, 0), 8),
+                     np.full((112, 112, 3), (120, 150, 200), np.uint8),
+                     cv2.GaussianBlur(rng.integers(60, 200, (112, 112, 3), dtype=np.uint8), (0, 0), 20)]
+            st = np.stack([self.rozpoznavac.otisk(v) for v in vzory]).mean(0)
+            self._sum = (st / (np.linalg.norm(st) + 1e-9)).astype(np.float32)
+        return self._sum
+
+    def je_sum(self, emb):
+        """True = otisk spíš zátylku / loga / rozmazané plochy než tváře (jen u modelů se změřeným prahem)."""
+        p = self.sum_prah()
+        if p is None or emb is None or len(emb) != len(self._sum_stred()):
+            return False
+        return float(np.asarray(emb, np.float32) @ self._sum_stred()) >= p
+
 
 def podobnost(emb, galerie):
     """Kosinová podobnost vůči galerii (matice N×D).

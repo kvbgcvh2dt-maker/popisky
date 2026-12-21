@@ -164,6 +164,8 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 **Čísla dresů (sport):** přepínač v kartě Týmy a čísla dresů. U týmových sportů (hokej, fotbal, volejbal, para hokej) ho zapni a přidej oba týmy; u individuálních sportů, politiky, reportáže a ostatních akcí ho nech vypnutý. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), naber ji **kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě.
 
+**Tečka na konci:** když popisek končí jmény (*… Ostrava. Jména*), tečku za ně psát nemusíš – program ji doplní sám. Když ji napíšeš a na fotce nikoho nepozná, nezůstanou na konci dvě.
+
 **Rozložení editoru:** nahoře je název popisku, stav (*Připraveno* / *K doplnění: N* – klikem se otevře, co chybí), **Načíst popisek z PM** a *Uložit popisek*; tahle lišta zůstává vidět i při posunu. Pod ní jsou **Moje šablony**. Formulář má pět sekcí – otevřená je vždy jedna, ostatní ukazují jednu větu se shrnutím a zelenou fajfku nebo oranžový vykřičník:
 - **Popisek a klíčová slova** – to, co se mění při každém focení: Description/Caption, klíčová slova, Headline a Title. V textu jsou značky vidět jako barevné štítky (*Jména*, *Datum*, *Město*); vkládají se tlačítky pod textem na místo kurzoru. Část, která se vynechá, když program nikoho nepozná, je čárkovaně orámovaná – označ text a klikni na *Volitelná část*. Kdo chce psát značky ručně, přepne na *Upravit jako text*.
 - **Jména** – formát jména, „(zleva)“, spojka, přepisování starého popisku.
@@ -244,6 +246,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
 - **Kolik zbývá:** nahoře vedle *Zpět na seznam* je „Ke kontrole zbývá 12 z 40 fotek“ s ukazatelem průběhu (v režimu V pořádku / Všechny pořadí fotky). Po každé opravě se číslo hned sníží.
 - **Fotka je v pořádku** je vždy nahoře v pravém sloupci, na stejném místě, ať je na fotce jeden člověk nebo padesát.
 - **Odebrat z Kontroly:** ✕ na kartě (nebo *Odebrat zobrazené z kontroly*) → hlavní tlačítko **Odebrat z Kontroly** fotky jen vyřadí ze seznamu – zůstanou ve své složce a nic se s nimi nestane. Jen pro fotky, které opravdu nechceš (rozmazané, prázdné), je vlevo nenápadná volba *Přesunout fotky pryč ze složky…* – přesune originály do *Popisky/Ke smazání* a vždy se ještě jednou zeptá. Program sám žádnou fotku nemaže.
+- **Klíčová slova** (pravý sloupec, pod *Popisek ve fotce*): co bude / je ve fotce v Keywords. Křížkem slovo odebereš, do pole napíšeš nové (víc oddělíš čárkou) a Enter. U zapsané fotky se změna zapíše hned, u načtené s popiskem při *Popsat fotky*. Jména a kluby lidí program doplňuje sám – když někoho ignoruješ nebo opravíš, z klíčových slov zmizí.
 - **Do diagnostiky** (vpravo nahoře) přiloží tuto fotku k diagnostice pro vývojáře.
 
 **Rychle z klávesnice**
@@ -254,7 +257,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
 | Esc | Zpět na seznam fotek (nebo zavře okno „Kdo je to?“) |
 | → | Další fotka |
 
-Když určíš posledního člověka na fotce, další fotka se otevře sama.
+Když určíš posledního člověka na fotce, fotka **zůstane otevřená** – můžeš ještě opravit jiné jméno nebo klíčová slova. Na další fotku přejdeš až Enterem nebo *Fotka je v pořádku* (tlačítko krátce zabliká).
 
 **Co se ukládá samo**
 
@@ -341,7 +344,7 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
 - **Opravy správce** (přejmenování, sloučení dvou osob, smazání osoby nebo jedné tváře) se **provedou u všech**. Ostatní posílají **návrhy ke schválení**.
 - **Možné duplicity:** stejný člověk zapsaný různě („Andrej Babis“ / „Babiš Andrej“); u lidí s fotkami program porovná i tváře.
 - **Historie oprav:** kdo, co a kdy; správce může opravu vrátit.
-- **Hlášení problémů:** co kolegové nahlásí z aplikace (*Nastavení → Nahlásit problém*), uvidíš tady i s popisem, verzí programu a velikostí diagnostiky; svítí tečka u *Editace databáze*. *Stáhnout* uloží diagnostiku do `Popisky/export/Hlášení`, *Vyřízeno* (s nepovinnou poznámkou, jak se to vyřešilo) ho přesune do záložky **Historie**. Historii vidí všichni správci, jde v ní hledat (jméno, popis, poznámka, verze) a u hlášení, která máš stažená, otevřeš diagnostiku i později.
+- **Hlášení problémů:** co kolegové nahlásí z aplikace (*Nastavení → Nahlásit problém – diagnostika*), uvidíš tady i s popisem, verzí programu a velikostí diagnostiky; svítí tečka u *Editace databáze*. *Stáhnout* uloží diagnostiku do `Popisky/export/Hlášení`, *Vyřízeno* (s nepovinnou poznámkou, jak se to vyřešilo) ho přesune do záložky **Historie**. Historii vidí všichni správci, jde v ní hledat (jméno, popis, poznámka, verze) a u hlášení, která máš stažená, otevřeš diagnostiku i později.
 - **Přestupy hráčů:** přestup může udělat kdokoli a projeví se u všech hned. Správci ho uvidí v *Editaci databáze → Přestupy hráčů* (kdo, kdy, odkud kam); nové přestupy od kolegů jsou zvýrazněné a svítí tečka u *Editace databáze*, dokud nedáš *Beru na vědomí*. Přestup omylem vrátíš tlačítkem *Vrátit* – hráč se u všech vrátí do původního klubu.
 - **Statistiky:** nahoře aktuální stav – osoby ve sdílené databázi i u tebe, sdílející kolegové (a kdo má starší verzi), fotky ke kontrole, velikost na GitHubu, poslední synchronizace. Níž využití za týden / měsíc / celkem, graf popsaných fotek, sdílená databáze podle skupin a tabulka kolegů. Hned se ukáže poslední známý stav, čerstvá data z GitHubu se dotáhnou samy. Počítají se jen čísla a jména osob z databáze – žádné fotky ani popisky.
 - **Osoby ve sdílené databázi** (v Editaci databáze): všichni lidé, které kolegové sdílejí, kdo je sdílí, kolik fotek přidal a jestli je osoba i u tebe; s hledáním a filtrem skupin.
@@ -368,7 +371,7 @@ Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany
 
 ### Když něco nefunguje – nahlášení problému
 
-*Nastavení → Nahlásit problém* (nebo odkaz **Nahlásit problém** vlevo dole pod copyrightem): napiš krátce, co se stalo, a klikni **Odeslat správci**. Program přiloží diagnostiku – verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování; přístupové klíče a tokeny v ní nikdy nejsou. Zaškrtnutím přiložíš i fotky, které skončily chybou nebo bez nalezené tváře (zmenšené), a k nim rozbor, co program na fotce viděl. Konkrétní problémovou fotku označíš v Kontrole tlačítkem **Do diagnostiky** – přiloží se přednostně.
+*Nastavení → Nahlásit problém – diagnostika* (nebo odkaz **Nahlásit problém** vlevo dole pod copyrightem): napiš krátce, co se stalo, a klikni **Odeslat správci**. Program přiloží diagnostiku – verzi programu a macOS, nastavení, popisky, soupisky, deník chyb s celým výpisem a poslední zpracování; přístupové klíče a tokeny v ní nikdy nejsou. Zaškrtnutím přiložíš i fotky, které skončily chybou nebo bez nalezené tváře (zmenšené), a k nim rozbor, co program na fotce viděl. Konkrétní problémovou fotku označíš v Kontrole tlačítkem **Do diagnostiky** – přiloží se přednostně.
 
 Hlášení se pošle přes soukromou sdílenou databázi – v aplikaci ho uvidí jen správci v *Editaci databáze → Hlášení problémů*, kde si ho stáhnou (uloží se do `Popisky/export/Hlášení` a ukáže ve Finderu) a po vyřešení označí *Vyřízeno* – můžou připsat, jak se to vyřešilo. Hlášení se tím přesune do **Historie** (kdo ho nahlásil, kdy, kdo a kdy ho vyřídil, poznámka); samotná diagnostika se ze sdílené databáze smaže, ať nezabírá místo, a kdo si ji stáhl, má ji dál u sebe (*Ukázat diagnostiku*). Když sdílení nastavené není, diagnostika se jen uloží a ukáže ve Finderu – pošli ji e-mailem. *Jen uložit soubor* vytvoří diagnostiku bez odeslání.
 
@@ -418,7 +421,7 @@ Hlášení se pošle přes soukromou sdílenou databázi – v aplikaci ho uvid�
 
 ## 15. Když něco nefunguje
 
-- Nejrychlejší je *Nastavení → Nahlásit problém* – správce dostane popis i diagnostiku.
+- Nejrychlejší je *Nastavení → Nahlásit problém – diagnostika* – správce dostane popis i diagnostiku.
 - Nebo napiš na **info@lukaskabon.cz** (v aplikaci *Nastavení → O aplikaci → Napsat e-mail*).
 - Přilož soubory `.aktualizace/aplikace.log` a `.aktualizace/spoustec.log` ze složky Popisky (skryté soubory zobrazíš ve Finderu klávesami ⌘⇧.).
 - Často pomůže *Nastavení → Program → Restartovat aplikaci*.

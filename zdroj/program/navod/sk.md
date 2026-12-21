@@ -158,6 +158,8 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 **Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri tímových športoch (hokej, futbal, volejbal, para hokej) ho zapni a pridaj oba tímy; pri individuálnych športoch, politike, reportáži a ostatných akciách ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **koliesko** (ľubovoľný odtieň), naber ju **kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám.
 
+**Bodka na konci:** keď popis končí menami, bodku za ne písať nemusíš – program ju doplní sám. Keď ju napíšeš a nikoho nespozná, nezostanú na konci dve.
+
 **Rozloženie editora:** hore je názov popisu, stav (*Pripravené* / *Na doplnenie: N* – klikom sa otvorí, čo chýba), **Načítať popis z PM** a *Uložiť popis*; lišta zostáva viditeľná aj pri posune. Pod ňou sú **Moje šablóny**. Formulár má päť sekcií – otvorená je vždy jedna, ostatné ukazujú jednu vetu so zhrnutím:
 - **Popis a kľúčové slová** – to, čo sa mení pri každom fotení: Description/Caption, kľúčové slová, Headline a Title. Značky sú farebné štítky (*Mená*, *Dátum*, *Mesto*), vkladajú sa tlačidlami na miesto kurzora. Časť, ktorá sa vynechá, keď program nikoho nespozná, je prerušovane orámovaná – označ text a klikni na *Voliteľná časť*. Ručné písanie značiek: *Upraviť ako text*.
 - **Mená**, **Koho hľadať**, **Údaje do fotky**, **Pokročilé**.
@@ -245,7 +247,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 | Esc | Späť na zoznam fotiek (alebo zavrie okno „Kto je to?“) |
 | → | Ďalšia fotka |
 
-Keď určíš posledného človeka na fotke, ďalšia fotka sa otvorí sama.
+Keď určíš posledného človeka na fotke, fotka **zostane otvorená** – môžeš ešte opraviť iné meno alebo kľúčové slová. Ďalej prejdeš Enterom alebo *Fotka je v poriadku*.
 
 **Čo sa ukladá samo**
 
@@ -358,7 +360,7 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 ### Keď niečo nefunguje – nahlásenie problému
 
-*Nastavenia → Nahlásiť problém* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené* (s poznámkou, ako sa to vyriešilo) – hlásenie sa presunie do **Histórie**, v ktorej sa dá hľadať. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
+*Nastavenia → Nahlásiť problém – diagnostika* (alebo odkaz **Nahlásiť problém** vľavo dole): krátko napíš, čo sa stalo, a klikni **Odoslať správcovi**. Program priloží diagnostiku (bez prístupových kľúčov a tokenov), prípadne aj zmenšené problémové fotky. Hlásenie sa pošle cez súkromnú zdieľanú databázu – v aplikácii ho uvidia len správcovia v *Editácii databázy → Hlásenia problémov*, kde si ho stiahnu a označia *Vybavené* (s poznámkou, ako sa to vyriešilo) – hlásenie sa presunie do **Histórie**, v ktorej sa dá hľadať. Bez zdieľania sa diagnostika uloží do Findera – pošli ju e-mailom.
 
 **Stav hlásenia a správy.** Svoje hlásenia nájdeš v *Nastavenia → Moje hlásenia* aj so stavom: **Odoslané → Prijaté → Rieši sa → Opravuje sa → Vyriešené**. Keď správca stav zmení alebo ti napíše, pri *Nastaveniach* sa objaví bodka a upozornenie. *Otvoriť* ukáže celú konverzáciu a môžeš správcovi odpovedať alebo niečo doplniť. Správca v *Editácii databázy → Hlásenia problémov* klikne pri hlásení na *Otvoriť*, vyberie stav a napíše odpoveď; stav *Vyriešené* hlásenie uzavrie a presunie do Histórie aj s konverzáciou. Správy idú cez zdieľanú databázu, takže prídu po najbližšej synchronizácii (zvyčajne do pár minút).
 
@@ -406,7 +408,7 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 ## 15. Keď niečo nefunguje
 
-- Najrýchlejšie je *Nastavenia → Nahlásiť problém*.
+- Najrýchlejšie je *Nastavenia → Nahlásiť problém – diagnostika*.
 - Alebo napíš na **info@lukaskabon.cz** (v aplikácii *Nastavenia → O aplikácii → Napísať e-mail*).
 - Prilož súbory `.aktualizace/aplikace.log` a `.aktualizace/spoustec.log` z priečinka Popisky (skryté súbory zobrazíš vo Finderi klávesmi ⌘⇧.).
 - Často pomôže *Nastavenia → Program → Reštartovať aplikáciu*.

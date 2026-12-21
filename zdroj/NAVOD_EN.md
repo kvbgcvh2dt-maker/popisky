@@ -160,6 +160,8 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 
 **Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
+**Full stop at the end:** when the caption ends with names, you don't need to type the full stop – the app adds it. If you type it and nobody is recognised, there won't be two.
+
 **Editor layout:** at the top are the caption name, its status (*Ready* / *To fill in: N* – click to open what is missing), **Load caption from PM** and *Save caption*; this bar stays visible when scrolling. Below it are **My templates**. The form has five sections – one is open at a time, the others show a one-line summary and a green tick or an orange exclamation mark:
 - **Caption and keywords** – what changes at every shoot: Description/Caption, keywords, Headline and Title. Placeholders show as coloured tags (*Names*, *Date*, *City*), inserted at the cursor with the buttons below. The part left out when nobody is recognised has a dashed frame – select text and click *Optional part*. To type placeholders by hand, switch to *Edit as text*.
 - **Names** – name format, “(from left)”, conjunction, replacing the old caption.
@@ -250,7 +252,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 | Esc | Back to the photo list (or closes the “Who is it?” window) |
 | → | Next photo |
 
-When you identify the last person in a photo, the next photo opens by itself.
+When you identify the last person in a photo, the photo **stays open** – you can still fix another name or the keywords. Move on with Enter or *Photo is fine* (the button briefly flashes).
 
 **What is saved automatically**
 
@@ -337,7 +339,7 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **Administrators' fixes** (rename, merge two people, delete a person or one face) are **applied for everyone**. Others send **proposals to approve**.
 - **Possible duplicates:** the same person written differently (“Andrej Babis” / “Babiš Andrej”); for people with photos the app also compares faces.
 - **Fix history:** who, what and when; an administrator can revert a fix.
-- **Problem reports:** what colleagues report from the app (*Settings → Report a problem*) appears here with the description, app version and diagnostics size; a dot shows at *Database editing*. *Download* saves the diagnostics to `Popisky/export/Hlášení`, *Done* (with an optional note) moves it to the **History** tab. All administrators see the history, can search it (name, description, note, version) and open diagnostics they downloaded later.
+- **Problem reports:** what colleagues report from the app (*Settings → Report a problem – diagnostics*) appears here with the description, app version and diagnostics size; a dot shows at *Database editing*. *Download* saves the diagnostics to `Popisky/export/Hlášení`, *Done* (with an optional note) moves it to the **History** tab. All administrators see the history, can search it (name, description, note, version) and open diagnostics they downloaded later.
 - **Player transfers:** anyone can transfer a player and it applies for everyone at once. Administrators see it in *Database editing → Player transfers* (who, when, from where to where); new transfers by colleagues are highlighted and a dot shows at *Database editing* until you click *Got it*. Undo a mistaken transfer with *Undo* – the player returns to the original club for everyone.
 - **Statistics:** at the top the current state – people in the shared and your database, sharing colleagues (and who is on an older version), photos to review, size on GitHub, last sync. Below usage per week / month / total, a chart of captioned photos, the shared database by group and a colleagues table. The last known state appears immediately; fresh data from GitHub load by themselves. Only numbers and names of people from the database are counted – no photos or captions.
 - **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos they added and whether the person is also in your database; with search and a group filter.
@@ -364,7 +366,7 @@ Fixes from the phone (rename, merge, delete, group, party and roles) are sent as
 
 ### When something doesn't work – report a problem
 
-*Settings → Report a problem* (or the **Report a problem** link at the bottom left under the copyright): briefly describe what happened and click **Send to administrator**. The app attaches diagnostics – app and macOS version, settings, captions, rosters, error log with full traces and the last run; access keys and tokens are never included. Tick the box to attach photos that ended with an error or without a detected face (downsized) with an analysis of what the app saw. Mark a specific problem photo in Review with **Add to diagnostics** – it is attached first.
+*Settings → Report a problem – diagnostics* (or the **Report a problem** link at the bottom left under the copyright): briefly describe what happened and click **Send to administrator**. The app attaches diagnostics – app and macOS version, settings, captions, rosters, error log with full traces and the last run; access keys and tokens are never included. Tick the box to attach photos that ended with an error or without a detected face (downsized) with an analysis of what the app saw. Mark a specific problem photo in Review with **Add to diagnostics** – it is attached first.
 
 The report goes through the private shared database – in the app only administrators see it in *Database editing → Problem reports*, where they download it (saved to `Popisky/export/Hlášení` and shown in Finder) and mark it *Done* once solved – with a note on how it was solved. The report moves to **History** (who reported it and when, who resolved it and when, the note); the diagnostics file itself is removed from the shared database to save space, and whoever downloaded it keeps it (*Show diagnostics*). Without sharing, the diagnostics file is just saved and shown in Finder – send it by e-mail. *Only save the file* creates diagnostics without sending.
 
@@ -414,7 +416,7 @@ The report goes through the private shared database – in the app only administ
 
 ## 15. When something doesn't work
 
-- The quickest way is *Settings → Report a problem* – the administrator gets your description and the diagnostics.
+- The quickest way is *Settings → Report a problem – diagnostics* – the administrator gets your description and the diagnostics.
 - Or write to **info@lukaskabon.cz** (in the app *Settings → About → Write e-mail*).
 - Attach the files `.aktualizace/aplikace.log` and `.aktualizace/spoustec.log` from the Popisky folder (show hidden files in Finder with ⌘⇧.).
 - *Settings → App → Restart the app* often helps.

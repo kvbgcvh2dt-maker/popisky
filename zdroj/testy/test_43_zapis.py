@@ -120,10 +120,10 @@ def test_trener_bez_cisla_skupina_a_klub():
 def test_velke_pismeno_na_zacatku_vety():
     from popisky.zpracovani import vypln_popisek as V
     # 2.0.16: velikost písmen se nemění – zapíše se přesně, co fotograf napsal
-    assert V("Zápas, Ostrava. %JMENA%", "(zleva) Jan a Petr") == "Zápas, Ostrava. (zleva) Jan a Petr"
-    assert V("Zápas, Ostrava. %JMENA%", "(Zleva) Jan a Petr") == "Zápas, Ostrava. (Zleva) Jan a Petr"
+    assert V("Zápas, Ostrava. %JMENA%", "(zleva) Jan a Petr") == "Zápas, Ostrava. (zleva) Jan a Petr."   # 2.4.1: tečka za jmény
+    assert V("Zápas, Ostrava. %JMENA%", "(Zleva) Jan a Petr") == "Zápas, Ostrava. (Zleva) Jan a Petr."
     assert V("Zápas. [[Na snímku %JMENA%.]]", "(Zleva) Jan a Petr") == "Zápas. Na snímku (Zleva) Jan a Petr."
-    assert V("Zápas. %JMENA%", "brankář Jan Novák z Domácích") == "Zápas. brankář Jan Novák z Domácích"
+    assert V("Zápas. %JMENA%", "brankář Jan Novák z Domácích") == "Zápas. brankář Jan Novák z Domácích."
 
 
 def test_oblibene_popisky_a_vychozi_dialog(port):

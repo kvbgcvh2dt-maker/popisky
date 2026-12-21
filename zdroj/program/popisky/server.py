@@ -1782,6 +1782,13 @@ class Handler(BaseHTTPRequestHandler):
                     from . import aktualizace as A
                     N.nastav_hodnotu("NOVINKY_VIDENE", A.verze_programu())
                 self._json({"ok": True})
+            elif u.path == "/api/kontrola/slova":
+                from . import kontrola as K
+                try:
+                    r = K.uloz_slova(d["id"], d.get("slova") or [])
+                except K.ChybaKontroly as e:
+                    return self._json({"chyba": str(e)}, 400)
+                self._json(r)
             elif u.path in ("/api/kontrola/uloz", "/api/kontrola/hotovo"):
                 from . import kontrola as K
                 try:

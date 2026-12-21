@@ -48,6 +48,7 @@ _T = {
     'Neplatná šablona.': ('Invalid template.', 'Neplatná šablóna.', 'Érvénytelen sablon.'),
     'Šablona je příliš velká.': ('The template is too large.', 'Šablóna je príliš veľká.', 'A sablon túl nagy.'),
     'Šablon je už moc – nějaké smaž.': ('Too many templates – delete some.', 'Šablón je už veľa – nejaké zmaž.', 'Túl sok a sablon – törölj néhányat.'),
+    'Nepovedené fotky tváře (zátylek, rozmazané) se nepoužijí: {s}': ('Poor face photos (back of head, blurry) will not be used: {s}', 'Nepodarené fotky tváre (zátylok, rozmazané) sa nepoužijú: {s}', 'Rossz arcfotók (tarkó, elmosódott) nem lesznek használva: {s}'),
     'Napiš zprávu.': ('Write a message.', 'Napíš správu.', 'Írj üzenetet.'),
     'Hlášení nenalezeno.': ('Report not found.', 'Hlásenie nenájdené.', 'A bejelentés nem található.'),
     'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),

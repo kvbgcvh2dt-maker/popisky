@@ -207,6 +207,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .jm-pravidlo span{color:var(--text2)}
 .jm-pravidlo i{font-style:normal;font-weight:700;color:#ff9f0a}
 .ak-seg .lbl{font-size:11.5px;color:var(--text2);padding:4px 6px 4px 8px}
+.k-slova{display:flex;flex-wrap:wrap;gap:6px}
+.k-slovo{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:999px;font-size:12.5px;background:var(--glass2);border:1px solid var(--edge)}
+.k-slovo button{border:0;background:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 4px;border-radius:50%}
+.k-slovo button:hover{color:#ff453a}
+#kHotovoBtn.pulz{animation:kpulz 1.2s ease 2}
+@keyframes kpulz{50%{box-shadow:0 0 0 6px rgba(10,132,255,.35)}}
 .ak-sablony{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--edge)}
 .ak-sab-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);font-weight:600;margin-right:4px}
 .ak-sab-seznam{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0;align-items:center}
@@ -680,12 +686,16 @@ nav a .badge.on{display:block}
             <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="kZpet()" data-t="k_zpet"></button><button class="btn sm" onclick="kDalsi()" data-t="k_dalsi"></button></div></div>
           <div>
             <div class="k-akce">
-              <button class="btn pri" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
+              <button class="btn pri" id="kHotovoBtn" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
               <p class="hint" style="text-align:center;margin:6px 0 0" data-t="k_hotovo_s"></p>
             </div>
             <div class="card"><h3 data-t="k_tvare"></h3><div class="klist" id="kTvare"></div>
               <button class="btn sm ghost" id="kIgnVse" style="width:100%;justify-content:center;margin-top:8px;display:none" onclick="kIgnorovatVse()" data-t="k_ignorovat_vse"></button></div>
             <div class="card"><h3 data-t="k_popisek"></h3><div class="preview" id="kPopisek" style="margin-top:0"></div></div>
+            <div class="card"><h3 data-t="k_slova_h"></h3>
+              <div class="k-slova" id="kSlova"></div>
+              <div class="row" style="margin-top:8px;gap:6px;flex-wrap:nowrap"><input type="text" id="kSlovoNove" data-tp="k_slova_ph" style="flex:1"><button class="btn sm" onclick="kSlovoPridej()" data-t="k_slova_pridat"></button></div>
+              <p class="hint" style="margin:6px 0 0" id="kSlovaHint"></p></div>
           </div>
         </div>
       </div>
@@ -1250,7 +1260,7 @@ tag_tvare:["tváře","faces","tváre","arcok"],
 nikdo:["nikdo nerozpoznán","nobody recognised","nikto nerozpoznaný","senkit nem ismert fel"],
 b_kon:["KONTROLA","CHECK","KONTROLA","ELLENŐRZÉS"],
 b_err:["CHYBA","ERROR","CHYBA","HIBA"],
-diag_h:["Nahlásit problém", "Report a problem", "Nahlásiť problém", "Hiba bejelentése"],
+diag_h:["Nahlásit problém – diagnostika", "Report a problem – diagnostics", "Nahlásiť problém – diagnostika", "Hiba bejelentése – diagnosztika"],
 diag_hint:["Když něco nefunguje, napiš krátce co a klikni Odeslat správci. Program přiloží diagnostiku (verze programu a macOS, nastavení, popisky, soupisky, deník chyb, poslední zpracování; nikdy přístupové klíče) a pošle ji přes soukromou sdílenou databázi správcům. Bez sdílení se diagnostika uloží a ukáže ve Finderu – pošli ji e-mailem.", "If something doesn't work, briefly describe it and click Send to administrator. The app attaches diagnostics (app and macOS version, settings, captions, rosters, error log, last run; never access keys) and sends it to administrators via the private shared database. Without sharing, the diagnostics file is saved and shown in Finder – send it by e-mail.", "Keď niečo nefunguje, krátko napíš čo a klikni Odoslať správcovi. Program priloží diagnostiku (bez prístupových kľúčov) a pošle ju cez súkromnú zdieľanú databázu správcom. Bez zdieľania sa uloží a ukáže vo Finderi – pošli ju e-mailom.", "Ha valami nem működik, írd le röviden, és kattints a Küldés a kezelőnek gombra. A program diagnosztikát csatol (hozzáférési kulcsok nélkül), és a privát közös adatbázison át elküldi a kezelőknek. Megosztás nélkül a fájl elmentődik a Finderben – küldd el e-mailben."],
 diag_fotky:["Přiložit fotky, které skončily chybou nebo bez nalezené tváře (max. 10, zmenšené) – pomůže to najít příčinu","Attach photos that ended with an error or without a found face (max. 10, downscaled)","Priložiť fotky s chybou alebo bez nájdenej tváre (max. 10, zmenšené)","Csatold a hibás vagy arc nélküli fotókat (max. 10, kicsinyítve)"],
 diag_btn:["Jen uložit soubor", "Only save the file", "Len uložiť súbor", "Csak fájl mentése"],
@@ -1924,7 +1934,7 @@ hl_odeslano:["Odesláno – správce hlášení uvidí v Editaci databáze. Dík
 hl_bez_sdileni:["Sdílení není nastavené – diagnostika {n} je uložená a ukázaná ve Finderu. Pošli ji e-mailem na info@lukaskabon.cz.", "Sharing isn't set up – diagnostics {n} is saved and shown in Finder. Send it by e-mail to info@lukaskabon.cz.", "Zdieľanie nie je nastavené – diagnostika {n} je uložená vo Finderi. Pošli ju e-mailom na info@lukaskabon.cz.", "A megosztás nincs beállítva – a(z) {n} diagnosztika a Finderben van. Küldd el e-mailben: info@lukaskabon.cz."],
 hl_odkaz:["Nahlásit problém", "Report a problem", "Nahlásiť problém", "Hiba bejelentése"],
 hl_h:["Hlášení problémů", "Problem reports", "Hlásenia problémov", "Hibabejelentések"],
-hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém). Otevřít ukáže konverzaci: vybereš stav (Přijato, Řeší se, Opravuje se, Vyřešeno) a napíšeš kolegovi – uvidí to v Nastavení → Moje hlášení. Stáhnout uloží diagnostiku do Popisky/export/Hlášení. Vyřešené hlášení jde do Historie i s konverzací – historii vidí všichni správci.", "Colleagues report problems right from the app (Settings → Report a problem). Open shows the conversation: pick a status (Received, In progress, Being fixed, Solved) and write to the colleague – they see it in Settings → My reports. Download saves the diagnostics to Popisky/export/Hlášení. Solved reports go to History with the conversation – all administrators see the history.", "Kolegovia hlásia problémy priamo z aplikácie. Otvoriť ukáže konverzáciu: vyberieš stav a napíšeš kolegovi – uvidí to v Nastavenia → Moje hlásenia. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení. Vyriešené hlásenie ide do Histórie aj s konverzáciou.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Megnyitás a beszélgetést mutatja: állapotot választasz és írsz a kollégának – a Beállítások → Bejelentéseim részben látja. A Letöltés a Popisky/export/Hlášení mappába menti. A megoldott bejelentés a beszélgetéssel együtt az Előzményekbe kerül."],
+hl_spr_hint:["Kolegové hlásí problémy přímo z aplikace (Nastavení → Nahlásit problém – diagnostika). Otevřít ukáže konverzaci: vybereš stav (Přijato, Řeší se, Opravuje se, Vyřešeno) a napíšeš kolegovi – uvidí to v Nastavení → Moje hlášení. Stáhnout uloží diagnostiku do Popisky/export/Hlášení. Vyřešené hlášení jde do Historie i s konverzací – historii vidí všichni správci.", "Colleagues report problems right from the app (Settings → Report a problem). Open shows the conversation: pick a status (Received, In progress, Being fixed, Solved) and write to the colleague – they see it in Settings → My reports. Download saves the diagnostics to Popisky/export/Hlášení. Solved reports go to History with the conversation – all administrators see the history.", "Kolegovia hlásia problémy priamo z aplikácie. Otvoriť ukáže konverzáciu: vyberieš stav a napíšeš kolegovi – uvidí to v Nastavenia → Moje hlásenia. Stiahnuť uloží diagnostiku do Popisky/export/Hlášení. Vyriešené hlásenie ide do Histórie aj s konverzáciou.", "A kollégák közvetlenül az alkalmazásból jelentenek hibát. A Megnyitás a beszélgetést mutatja: állapotot választasz és írsz a kollégának – a Beállítások → Bejelentéseim részben látja. A Letöltés a Popisky/export/Hlášení mappába menti. A megoldott bejelentés a beszélgetéssel együtt az Előzményekbe kerül."],
 hl_stahnout:["Stáhnout", "Download", "Stiahnuť", "Letöltés"],
 hl_vyrizeno:["Vyřízeno", "Done", "Vybavené", "Kész"],
 hl_q_vyrizeno:["Označit jako vyřízené? Hlášení se smaže ze sdílené databáze.", "Mark as done? The report is removed from the shared database.", "Označiť ako vybavené? Hlásenie sa zmaže.", "Késznek jelölöd? A bejelentés törlődik."],
@@ -2164,6 +2174,13 @@ kl_pozna:["Pozná podle tváře {a} z {b}", "Recognises by face {a} of {b}", "Sp
 kl_dopln:["doplň fotky", "add photos", "doplň fotky", "adj hozzá fotókat"],
 kl_pm:["Zkratka pro PM:", "PM abbreviation:", "Skratka pre PM:", "PM rövidítés:"],
 kl_vice:["Přejmenovat, sloučit, smazat", "Rename, merge, delete", "Premenovať, zlúčiť, zmazať", "Átnevezés, összevonás, törlés"],
+k_slova_h:["Klíčová slova", "Keywords", "Kľúčové slová", "Kulcsszavak"],
+k_slova_ph:["přidat slovo (víc oddělíš čárkou)", "add a keyword (separate several with commas)", "pridať slovo (viac oddelíš čiarkou)", "kulcsszó hozzáadása (több vesszővel)"],
+k_slova_pridat:["Přidat", "Add", "Pridať", "Hozzáadás"],
+k_slova_zadna:["Fotka zatím nemá klíčová slova.", "The photo has no keywords yet.", "Fotka zatiaľ nemá kľúčové slová.", "A fotónak még nincsenek kulcsszavai."],
+k_slova_hint:["Změny se zapíšou do fotky hned. Jména a kluby lidí na fotce program doplňuje sám.", "Changes are written to the photo immediately. Names and clubs are added automatically.", "Zmeny sa zapíšu do fotky hneď. Mená a kluby program dopĺňa sám.", "A változások azonnal a fotóba kerülnek. A neveket és klubokat a program adja hozzá."],
+k_slova_hint_nac:["Zapíšou se do fotky s popiskem při „Popsat fotky“. Jména a kluby lidí na fotce program doplňuje sám.", "Written to the photo with the caption at “Caption photos”. Names and clubs are added automatically.", "Zapíšu sa do fotky s popisom pri „Popísať fotky“. Mená a kluby program dopĺňa sám.", "A „Fotók feliratozása” lépésben kerülnek a fotóba. A neveket és klubokat a program adja hozzá."],
+k_vse_urceno_enter:["Všechny tváře určené – Enter nebo „Fotka je v pořádku“ = další fotka", "All faces identified – Enter or “Photo is OK” = next photo", "Všetky tváre určené – Enter alebo „Fotka je v poriadku“ = ďalšia fotka", "Minden arc azonosítva – Enter vagy „A fotó rendben” = következő fotó"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2665,7 +2682,10 @@ function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$(
   const txt=spojJmena(akVybraniLide(AK_N).map(o=>fmtJmeno(f,o)),z,sp), dat=datumUkazka($("#aJazyk").value), mesto=$("#pMesto").value||"…";
   const vypln=x=>esc(x).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc(mesto)}</em>`);
   const sestav=x=>AK_NIKDO?vypln(akUklid(x.replace(/\[\[[\s\S]*?\]\]/g,"").replace(/%JMENA%/g,""))):vypln(x.replace(/\[\[([\s\S]*?)\]\]/g,"$1")).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
-  const p=sestav(naVnitrni($("#aPopisek").value)), h=sestav(naVnitrni(($("#aHeadline").value||"").trim()));
+  const src=naVnitrni($("#aPopisek").value), konciJm=/%JMENA%\s*(\]\])?$/.test(src.trimEnd())&&src.split("%JMENA%")[0].includes(".");
+  const tecka=html=>{html=html.replace(/(^|[^.])\.\s*\.(?!\.)/g,"$1."); const pl=html.replace(/<[^>]+>/g,"").trim();
+    return !AK_NIKDO&&konciJm&&pl&&!/[.!?…]$/.test(pl)?html+".":html};   // jako program: tečka za jmény, nikdy dvě
+  const p=tecka(sestav(src)), h=sestav(naVnitrni(($("#aHeadline").value||"").trim()));
   $("#nahled").innerHTML=(h?`<b>${h}</b><br>`:"")+(p||`<span class="hint">${esc(t_raw("ak_prazdny"))}</span>`);
   akFoto(); jmPravidlo(); kresliVolbyFormatu(); akStav()}
 function akFoto(){const el=$("#akFoto"); if(!el)return; const sport=$("#aDresy").checked, [t1]=akTymy();
@@ -3170,11 +3190,20 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
   $("#kTvare").innerHTML=serazene.map(s=>`<div class="r" data-i="${s.i}"><div class="mini-tvar ${kStav(s)}" style="${vyrezStyl(s.b)}"></div>
     <div style="flex:1"><b>${esc(kStitek(s))}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
-  $("#kPopisek").textContent=d.popisek||"—";}
+  $("#kPopisek").textContent=d.popisek||"—"; kKresliSlova();}
+// klíčová slova fotky (Keywords): × odebere, nové se přidá; zapsaná fotka se upraví hned, načtená až při „Popsat fotky“
+function kKresliSlova(){const d=KDET, el=$("#kSlova"); if(!el||!d)return; const sl=d.slova||[];
+  el.innerHTML=sl.length?sl.map(x=>`<span class="k-slovo">${esc(x)}<button type="button" title="${esc(t_raw("smazat"))}" data-s="${esc(x)}">&#215;</button></span>`).join(""):`<span class="hint">${esc(t_raw("k_slova_zadna"))}</span>`;
+  el.querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>kSlovaUloz(sl.filter(x=>x!==b.dataset.s)));
+  $("#kSlovaHint").textContent=t_raw(d.nanecisto?"k_slova_hint_nac":"k_slova_hint")}
+async function kSlovaUloz(slova){try{const iw=KDET.iw,ih=KDET.ih; const r=await api("/api/kontrola/slova",{id:KDET.id,slova}); KDET=Object.assign(r,{iw,ih}); kKresliSlova(); toast(t("ulozeno"))}catch(e){toast(e.message)}}
+(()=>{const i=document.getElementById("kSlovoNove"); if(i)i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); e.stopPropagation(); kSlovoPridej()}})})();
+function kSlovoPridej(){const i=$("#kSlovoNove"); const nova=i.value.split(",").map(x=>x.trim()).filter(Boolean); if(!nova.length)return; i.value="";
+  kSlovaUloz([...(KDET.slova||[]),...nova.filter(x=>!(KDET.slova||[]).includes(x))])}
 async function kUloz(prirazeni){try{const iw=KDET.iw,ih=KDET.ih;const r=await api("/api/kontrola/uloz",{id:KDET.id,prirazeni});KDET=Object.assign(r,{iw,ih});kKresli(false); kPrehled();
   if(prirazeni.some(x=>x.co==="nova"))$("#badgeDb").classList.add("on");
   toast(t(r.prepocet?"k_ulozeno_hledam":"k_ulozeno"));zavriDlg(); if(r.prepocet)sledujPrepocet();
-  if(!r.kontrola){toast(t("k_vse_urceno"));const id=r.id;setTimeout(()=>{if(KDET&&KDET.id===id&&!$("#ovl").classList.contains("on"))kDalsi()},900)}
+  if(!r.kontrola){toast(t_raw("k_vse_urceno_enter")); const b=$("#kHotovoBtn"); if(b){b.classList.remove("pulz"); void b.offsetWidth; b.classList.add("pulz")}}   // další fotka až po Enter / „Fotka je v pořádku“
   return true}catch(e){toast(e.message);return false}}
 let PREP_T=null;
 async function kPrepocitat(){const a=$("#kAkce").value; if(!a){toast(t("k_vyber_akci"));return}
