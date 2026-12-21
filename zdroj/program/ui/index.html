@@ -502,8 +502,14 @@ input[type=number]{-moz-appearance:textfield}
 .fotky div .vice.ok{background:var(--ok);color:#fff;cursor:default}
 .vyber-tvare{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
 .vyber-tvare .tv{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.vyber-tvare .tv button{width:96px;height:96px;border-radius:14px;border:2px solid var(--edge);background:#111 center/cover;cursor:pointer;padding:0}
-.vyber-tvare .tv button:hover,.vyber-tvare .tv button:focus-visible{border-color:var(--accent);outline:none;transform:scale(1.03)}
+.vyber-tvare .tv button{width:112px;border-radius:14px;border:2px solid var(--edge);background:transparent;cursor:pointer;padding:0;overflow:hidden;display:flex;flex-direction:column;color:var(--text)}
+.vyber-tvare .tv button i{display:block;width:100%;height:108px;background:#111 center/cover}
+.vyber-tvare .tv button .vt-s{font-size:11px;font-weight:600;line-height:1.25;padding:4px 4px 5px;min-height:15px;text-align:center}
+.vyber-tvare .tv button:hover,.vyber-tvare .tv button:focus-visible{border-color:var(--accent);outline:none}
+.vyber-tvare .tv button.ano{border-color:#30d158;background:rgba(48,209,88,.16)}.vyber-tvare .tv button.ano .vt-s{color:#1f9d47}
+.vyber-tvare .tv button.ne{border-color:#ff453a;opacity:.7}.vyber-tvare .tv button.ne i{filter:grayscale(1)}.vyber-tvare .tv button.ne .vt-s{color:#ff453a}
+:root[data-vzhled="tmavy"] .vyber-tvare .tv button.ano .vt-s{color:#4cd471}
+.vyber-tvare .vt-akce{gap:8px;margin-top:10px;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-top:5px}
 .btn.dng{color:var(--bad)}
 /* kontrola */
@@ -2224,6 +2230,12 @@ k_leg_o:["rozhodni", "decide", "rozhodni", "dönts"],
 k_leg_s:["pozadí / ignorovaný", "background / ignored", "pozadie / ignorovaný", "háttér / figyelmen kívül"],
 k_zmenit:["změnit", "change", "zmeniť", "módosítás"],
 eo_zadne_fotky:["Zatím žádná fotka tváře – přidej 3–10 fotek, nebo ho urči v Kontrole.", "No face photos yet – add 3–10 photos or identify him in Review.", "Zatiaľ žiadna fotka tváre – pridaj 3–10 fotiek alebo ho urči v Kontrole.", "Még nincs arcfotó – adj hozzá 3–10 fotót, vagy azonosítsd az Ellenőrzésben."],
+vyber_tvar_info2:["Klikni na obličej, který patří k osobě, a potvrď. Ostatní obličeje se z fotky vyříznou a zakryjí. Když je fotka celá špatná, smaž ji.", "Click the face that belongs to the person and confirm. The other faces are cut off and covered. If the whole photo is wrong, delete it.", "Klikni na tvár, ktorá patrí osobe, a potvrď. Ostatné tváre sa z fotky vyrežú a zakryjú. Keď je fotka celá zlá, zmaž ju.", "Kattints a személyhez tartozó arcra, és erősítsd meg. A többi arcot a program kivágja és letakarja. Ha az egész fotó rossz, töröld."],
+vyber_tvar_ok:["Ponechat vybraný obličej", "Keep the chosen face", "Ponechať vybranú tvár", "A kiválasztott arc megtartása"],
+vyber_tvar_smaz:["Smazat celou fotku", "Delete the whole photo", "Zmazať celú fotku", "Az egész fotó törlése"],
+vyber_tvar_smazano:["Fotka se smaže po Uložit.", "The photo will be deleted when you Save.", "Fotka sa zmaže po Uložiť.", "A fotó a Mentés után törlődik."],
+vyber_tvar_ano:["Ponechat – to je {o}", "Keep – this is {o}", "Ponechať – to je {o}", "Megtart – ez {o}"],
+vyber_tvar_ne:["Odstraní se", "Will be removed", "Odstráni sa", "Eltávolításra kerül"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2903,7 +2915,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
   const kresliFotky=()=>{const box=$("#eFotky");if(!box)return;
     box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div class="${TIT.foto===f?"tit-on":""}" style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}${verze[f]?"&v="+verze[f]:""}')"><span class="x" data-f="${esc(f)}">✕</span><span class="tit" data-tf="${esc(f)}" title="${esc(t_raw("eo_titulni"))}">&#9733;</span>${(tvari[f]||0)>1?`<span class="vice" data-vf="${esc(f)}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:tvari[f]})}</span>`:verze[f]?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:""}</div>`).join("")
       +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span>${n.tvare&&n.tvare.length>1?(n.box?`<span class="vice ok">${(()=>{const k=Object.values(n.dalsi||{}).filter(x=>x.jmeno&&x.jmeno.trim()).length;return k?t("dalsi_osoby_tag",{n:k}):t("vice_tvari_ok")})()}</span>`:`<span class="vice" data-vn="${i}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:n.tvare.length})}</span>`):""}</div>`).join("");
-    box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f)smazane.push(x.dataset.f);else nove.splice(+x.dataset.n,1);$("#eVyberTvar").innerHTML="";kresliFotky();kresliHlavu()});
+    box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f){smazFotkuHned(x.dataset.f);return} nove.splice(+x.dataset.n,1);$("#eVyberTvar").innerHTML="";kresliFotky();kresliHlavu()});
     box.querySelectorAll(".tit[data-tf]").forEach(x=>x.onclick=ev=>{ev.stopPropagation(); nastavTitulni(x.dataset.tf,"")});
     box.querySelectorAll(".vice[data-vf]").forEach(v=>v.onclick=()=>vyberTvar({f:v.dataset.vf}));
     box.querySelectorAll(".vice[data-vn]").forEach(v=>v.onclick=()=>vyberTvar({n:nove[+v.dataset.vn]}));
@@ -2926,17 +2938,32 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
     vt.querySelectorAll("input[data-d]").forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.d; n.dalsi[i]=n.dalsi[i]||{box:n.tvare[i].box,jmeno:"",skupina:sk,popis:""}; n.dalsi[i][inp.dataset.k]=inp.value; kresliFotky()});
     $("#eDalsiOk").onclick=pokracuj;
     const prvni=vt.querySelector("input[data-k=jmeno]"); if(prvni)prvni.focus()};
+  // uložená fotka se smaže hned (do koše databáze, jde vrátit) – ne až po Uložit, aby to nevypadalo, že mazání nefunguje
+  const smazFotkuHned=async f=>{if(!jmeno){smazane.push(f);kresliFotky();kresliHlavu();return}
+    try{const r=await api("/api/sprava",{op:"smaz_fotku",jmeno,soubor:f}); fotky=fotky.filter(x=>x!==f); delete tvari[f];
+      if(TIT.foto===f)TIT.foto=""; $("#eVyberTvar").innerHTML=""; kresliFotky(); kresliHlavu(); toastSdileni(r,"smazano"); nactiDb()}catch(e){toast(e.message)}};
   const vyberTvar=async cil=>{const vt=$("#eVyberTvar"); if(!vt)return;
     let tv=cil.n?cil.n.tvare:null;
     if(!tv){vt.innerHTML=`<div class="vyber-tvare"><span class="tocka"></span>${t("hledam_tvare")}</div>`;
       try{tv=(await api("/api/sprava",{op:"tvare_fotky",jmeno,soubor:cil.f})).tvare}catch(e){vt.innerHTML="";toast(e.message);return}}
-    const kdo=esc(($("#eJm")&&$("#eJm").value.trim())||o.jmeno||"—");
-    vt.innerHTML=`<div class="vyber-tvare"><b>${t("vyber_tvar_h",{o:kdo})}</b><div class="hint">${t("vyber_tvar_info")}</div>
-      <div class="tv">${tv.map((x,i)=>`<button type="button" data-i="${i}" style="background-image:url('data:image/jpeg;base64,${x.nahled}')" aria-label="${i+1}"></button>`).join("")}</div></div>`;
-    vt.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{const box=tv[+b.dataset.i].box;
+    const kdoR=($("#eJm")&&$("#eJm").value.trim())||o.jmeno||"—", kdo=esc(kdoR);
+    // dvoukrokový výběr: klik = označí správný (zelený „ponechat“, ostatní červené „odstraní se“), potvrzení teprve uloží
+    vt.innerHTML=`<div class="vyber-tvare"><b>${t("vyber_tvar_h",{o:kdo})}</b><div class="hint">${t("vyber_tvar_info2")}</div>
+      <div class="tv">${tv.map((x,i)=>`<button type="button" data-i="${i}" aria-label="${i+1}"><i style="background-image:url('data:image/jpeg;base64,${x.nahled}')"></i><span class="vt-s"></span></button>`).join("")}</div>
+      <div class="row vt-akce"><button type="button" class="btn sm pri" id="vtOk" disabled>${t("vyber_tvar_ok")}</button>${cil.f?`<button type="button" class="btn sm ghost dng" id="vtSmaz">${t("vyber_tvar_smaz")}</button>`:""}<button type="button" class="btn sm ghost" id="vtZavri">${t("zrusit")}</button></div></div>`;
+    let zvoleny=-1;
+    const tlac=[...vt.querySelectorAll("button[data-i]")];
+    tlac.forEach(b=>b.onclick=()=>{zvoleny=+b.dataset.i;
+      tlac.forEach(x=>{const on=+x.dataset.i===zvoleny; x.classList.toggle("ano",on); x.classList.toggle("ne",!on);
+        x.querySelector(".vt-s").textContent=on?t_raw("vyber_tvar_ano",{o:kdoR}):t_raw("vyber_tvar_ne")});
+      $("#vtOk").disabled=false});
+    $("#vtZavri").onclick=()=>{vt.innerHTML=""; kresliFotky()};
+    if(cil.f)$("#vtSmaz").onclick=()=>smazFotkuHned(cil.f);
+    $("#vtOk").onclick=async()=>{if(zvoleny<0)return; const b=tlac[zvoleny]; const box=tv[zvoleny].box;
+      vt.querySelectorAll("button").forEach(x=>x.disabled=true); $("#vtOk").innerHTML=`<span class="tocka"></span>`;
       if(cil.n){cil.n.box=box; kresliFotky(); toast(t("tvar_vybran")); dalsiOsoby(cil.n,+b.dataset.i); return}
       try{await api("/api/sprava",{op:"vyber_tvar",jmeno,soubor:cil.f,box}); tvari[cil.f]=1; verze[cil.f]=Date.now(); vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran"));
-        const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message)}});
+        const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message); vt.querySelectorAll("button").forEach(x=>x.disabled=false); $("#vtOk").textContent=t_raw("vyber_tvar_ok")}};
     vt.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const tl=[]; if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
   tl.push("|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{

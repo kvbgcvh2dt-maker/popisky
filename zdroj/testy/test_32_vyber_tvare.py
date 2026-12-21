@@ -4,6 +4,7 @@ import urllib.request
 
 import cv2
 import pytest
+import shutil
 from conftest import N, DATA, osoba, hlavicky_aplikace
 from popisky import server, sprava as S
 from popisky.databaze import Databaze, pocty_tvari
@@ -68,3 +69,38 @@ def test_spatny_box_se_odmitne(port):
     osoba("Jan Novák", "Politici", DVA)
     with pytest.raises(urllib.error.HTTPError):
         _api(port, "/api/sprava", {"op": "vyber_tvar", "jmeno": "Jan Novák", "soubor": "x.jpg", "box": [5, 5, 1, 1]})
+
+
+# 2.5.1: výběr obličeje ve dvou krocích (označit → Ponechat), Smazat celou fotku a ✕ mažou hned (do koše)
+def test_vyber_obliceje_v_okne_osoby_dvoukrokove_a_smazani_hned():
+    from playwright.sync_api import sync_playwright
+    N.nastav_hodnotu("PRUVODCE_HOTOVO","ano"); N.nastav_hodnotu("NOVINKY_VIDENE",(N.PROGRAM/"verze.txt").read_text().strip())
+    d=osoba("Barack Obama","Politici",DATA/"obama.jpg",DATA/"two_people.jpg",DATA/"obama2.jpg")
+    shutil.copy(DATA/"two_people.jpg", d/"9.jpg")
+    Databaze().reference_embeddingy(TvarovyModel())
+    srv,port=server.spust_server(0)
+    with sync_playwright() as pw:
+        b=pw.webkit.launch(); pg=b.new_page(viewport={"width":1440,"height":950}); ch=[]; pg.on("pageerror",lambda e: ch.append(str(e)))
+        pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(900); pg.evaluate("document.documentElement.dataset.vzhled='tmavy'")
+        pg.click("nav a[data-p=db]"); pg.wait_for_timeout(1000)
+        pg.click(".gk[data-j='Barack Obama'] .gk-i"); pg.wait_for_timeout(1200)
+        assert pg.locator("#eFotky .vice[data-vf]").count()==2
+        pg.click("#eFotky .vice[data-vf] >> nth=0"); pg.wait_for_timeout(1500)
+        assert pg.is_disabled("#vtOk")
+        pg.click(".vyber-tvare .tv button >> nth=1"); pg.wait_for_timeout(300)
+        assert "Ponechat" in pg.inner_text(".vyber-tvare .tv button.ano") and pg.locator(".vyber-tvare .tv button.ne").count()==1
+        pg.click(".vyber-tvare .tv button >> nth=0"); pg.click("#vtOk"); 
+        for _ in range(80):
+            if pg.locator("#eFotky .vice[data-vf]").count()==1 and pg.locator("#vtSmaz").count(): break
+            pg.wait_for_timeout(250)
+        pg.wait_for_selector("#vtSmaz",timeout=20000)
+        # další fotka se 2 obličeji se nabídne sama → smazat celou
+        assert pg.is_visible("#vtSmaz")
+        pg.click("#vtSmaz"); pg.wait_for_timeout(1500)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
+        b.close()
+    srv.shutdown(); assert not ch, ch
+    zbyle=sorted(f.name for f in d.iterdir() if f.suffix==".jpg")
+    assert len(zbyle)==3
+    from popisky.databaze import pocty_tvari
+    Databaze().reference_embeddingy(TvarovyModel()); assert max(pocty_tvari(d).values())==1
