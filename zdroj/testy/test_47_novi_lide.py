@@ -46,6 +46,7 @@ def test_databaze_zvyrazni_nove(port):
         pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(1000)
         assert "on" in pg.get_attribute("#badgeDb", "class")
         pg.click("nav a[data-p='db']"); pg.wait_for_timeout(800)
+        pg.evaluate("dbPohled('tabulka')")
         prvni = pg.locator("#dbOsoby tbody tr").first
         assert "novy" in prvni.get_attribute("class") and "Jindřich Abdul" in prvni.inner_text()
         assert pg.is_visible("#dbNove")

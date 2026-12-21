@@ -89,6 +89,10 @@ Skryté složky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace` (
 
 ## 4. Databáze: lidé, sporty, kluby, skupiny a strany
 
+**Lidé** jsou v **galerii tváří**: karta s fotkou, funkcí, klubem, číslem dresu a velikostí. Štítek ukazuje počet fotek, „naučeno“, nebo oranžové **bez fotky**. Vlevo je panel: rychlé filtry (*Všichni, Bez fotky, Od kolegů, Moji, Nově přidaní*), **skupiny a sporty** s počty lidí a **kolik databáze zabírá** (s odkazem *Zmenšit databázi*). Nad kartami upozornění „N lidí nemá fotku tváře“ s tlačítkem *Zobrazit je*. Klik na kartu otevře osobu; zaškrtnutím v rohu karty vybereš víc lidí pro hromadnou úpravu. Přepínač **Mřížka / Tabulka** vrátí klasickou tabulku se všemi sloupci (program si volbu pamatuje).
+
+**Kluby a týmy** jsou karty: barevný pruh, počet hráčů a velikost, miniatury tváří, lišta **Pozná podle tváře X z Y** (zelená / oranžová / červená – kde chybí fotky), sport, zkratka pro PM s výsledným kódem a tlačítka *Hráči* a *Export pro PM*. Přejmenovat, sloučit a smazat je pod **⋯**, aby se nedalo kliknout omylem.
+
 **Jak to do sebe zapadá**
 
 - Každý člověk patří do jedné **skupiny**. Skupina je buď **sport** (Hokej, Tenis…), nebo jiná skupina (Politici, Reportáž). Podle skupin popisek ví, koho na fotkách čekat.
@@ -148,7 +152,12 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 **Jména:**
 
-- **Formát jména:** jen jméno; Jan Novák (strana); Jan Novák (funkce / klub); Jan Novák (klub); funkce Jan Novák; Jan Novák (klub, č. 17); **Jan Novák z HC Vítkovice Ridera**; nebo **Vlastní** – napíšeš si sám, např. `primátor <jmeno> (<strana>)`. Použít jde `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`. Prázdný údaj se vynechá i se spojkou před ním.
+- **Formát jména** vybíráš z dlaždic s hotovou ukázkou, rozdělených podle druhu akce:
+  - *Sport:* **Kód z Photo Mechanicu** (doporučeno – text přesně jako v Code Replacements, např. „brankář Jan Novák z Vítkovic“), **Jméno z klubu** („Jan Novák z HC Vítkovice Ridera“), Jméno (klub, č. číslo), Jméno (klub), Jméno (klub, no. číslo) – anglicky.
+  - *Politika a veřejné akce:* **Funkce jméno (strana)** (doporučeno – „primátor Jan Novák (ANO)“), Jméno (strana), Funkce jméno, Jméno (funkce).
+  - *Ostatní:* Jen jméno, **Vlastní** – poskládáš ze štítků *Jméno, Funkce, Klub, Číslo, Strana, Kód* a vlastního textu. Neznámou značku kontrola hned označí, aby se nezapsala do fotky.
+  Prázdný údaj se vynechá i se spojkou před ním. Při zapnutí čísel dresů program sám nabídne „Jméno z klubu“.
+- **Jak spojit víc jmen:** *Na začátek* („(zleva)“ – jen když je jmen víc) a *Před poslední jméno* („a“). Mezi ostatními je čárka: „(zleva) Jan Novák z HC Vítkovice Ridera, Petr Malý z HC Vítkovice Ridera a Tomáš Beneš z Rytíři Kladno“. Pod poli je pravidlo s ukázkou pro 1, 2 a 3 jména; ukázka vpravo bere tvoje týmy a přepíná se *1 / 2 / 3 / Nikoho*.
 - **„(zleva)“ a spojka „a“** – jak má začínat a spojovat výčet jmen. Velikost písmen program nikdy nemění – „(zleva)“ zůstane malým, „(Zleva)“ velkým, i na začátku věty.
 - **Koho program čeká:** skupiny (Politici, Hokej…) nebo všichni. Tváře se ale porovnávají se **všemi** lidmi v databázi: lidi ze skupin popisku zapíše při běžné shodě, ostatní (třeba politika na fotbale) jen při velmi jisté shodě, jinak je nabídne v Kontrole.
 - **Přepsat stávající popisek:** text z foťáku nebo starý popisek se nahradí; popisek z Photo Mechanicu se značkou `<JMENA>` se jen doplní.
@@ -271,7 +280,7 @@ Nahoře vidíš souhrn: kolik lidí program zná, kolik tváří se naučil, kol
 - **Šablona (.XMP):** *Upravit popisek → Uložit jako šablonu pro PM* vytvoří `export/<popisek>.XMP` (načteš ho v PM přes *Metadata Template → Load*). *Načíst popisek z PM* převezme popisek, klíčová slova a pole z tvé šablony nebo popsané fotky.
 - **Code Replacements:** *Databáze → Kluby a týmy → Import z PM / Export pro PM* (např. `=v17=` → Jan Novák). **Znak kódu** (např. `/v17/`) nastavíš tamtéž.
   - Text kódu může být i celý, jak ho píšeš do popisků: `V31  brankář Jan Novák z Domácích`. Program si z něj vezme čisté jméno (Jan Novák), funkci (brankář) a celý text si zapamatuje. Kódy bez čísla (`VT  trenér …`, `V  hráč bez čísla`) se načtou taky. Klub se stejným názvem (i bez diakritiky) se spojí s tím, který už máš.
-  - Chceš v popisku jména přesně jako z kódů? V popisku zvol formát jména **jako kód v Photo Mechanicu** (značka `<pm>`). Značka `<kod>` vypíše samotný kód.
+  - Chceš v popisku jména přesně jako z kódů? V popisku zvol formát jména **Kód z Photo Mechanicu** (značka `<pm>`). Značka `<kod>` vypíše samotný kód.
   - V Databázi i při výběru osoby v Kontrole můžeš hledat podle kódu – napiš `V12`.
 - **Jména, která už jsou v popisku fotky:** když do popisku v Photo Mechanicu napíšeš jméno (třeba kódem), program ho použije – přiřadí ho neznámé tváři (u více lidí zleva doprava) a jméno v popisku nechá. Člověka, kterého zná podle tváře, nepřiřadí tváři, která mu není podobná.
 - **Čísla a jména na dresech:** program čte číslo i u detailu, kde je vidět jen tvář, a pozná i příjmení na zádech dresu. Postavu bez tváře (divák za sklem, odraz) už nehlásí jako neznámou osobu.

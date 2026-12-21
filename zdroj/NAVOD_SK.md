@@ -89,6 +89,8 @@ Skryté priečinky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace
 
 ## 4. Databáza: ľudia, športy, kluby, skupiny a strany
 
+**Ľudia** sú v **galérii tvárí** (fotka, funkcia, klub, číslo, veľkosť; štítok počet fotiek alebo **bez fotky**). Vľavo rýchle filtre, **skupiny a športy** s počtami a **veľkosť databázy**. Prepínač **Mriežka / Tabuľka**. **Kluby** sú karty s lištou **Spozná podľa tváre X z Y**; premenovať, zlúčiť a zmazať je pod **⋯**.
+
 **Ako to do seba zapadá**
 
 - Každý človek patrí do jednej **skupiny**. Skupina je buď **šport** (Hokej, Tenis…), alebo iná skupina (Politici, Reportáž). Podľa skupín popis vie, koho na fotkách čakať.
@@ -148,7 +150,8 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 **Mená:**
 
-- **Formát mena:** len meno; Jan Novák (strana); Jan Novák (funkcia / klub); Jan Novák (klub); funkcia Jan Novák; Jan Novák (klub, č. 17); **Jan Novák z HC Vítkovice Ridera**; **ako kód v Photo Mechanicu** (`<pm>`); alebo **Vlastný** – napíšeš si sám, napr. `primátor <jmeno> (<strana>)`. Použiť sa dá `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. Prázdny údaj sa vynechá aj so spojkou pred ním.
+- **Formát mena** vyberieš z dlaždíc s ukážkou podľa druhu akcie: *Šport:* **Kód z Photo Mechanicu** (odporúčané), **Meno z klubu**, Meno (klub, č. číslo), Meno (klub), Meno (klub, no. číslo). *Politika:* **Funkcia meno (strana)** (odporúčané), Meno (strana), Funkcia meno, Meno (funkcia). *Ostatné:* Len meno, **Vlastný** – zo štítkov a vlastného textu.
+- **Ako spojiť viac mien:** *Na začiatok* („(zľava)“ – len pri viacerých menách) a *Pred posledné meno* („a“); medzi ostatnými čiarka. Ukážka vpravo berie tvoje tímy a prepína *1 / 2 / 3 / Nikoho*.
 - **„(zľava)“ a spojka „a“** – ako má začínať a spájať výpočet mien. Veľkosť písmen program nikdy nemení – „(zľava)“ zostane malým, „(Zľava)“ veľkým, aj na začiatku vety.
 - **Koho program čaká:** skupiny (Politici, Hokej…) alebo všetci. Tváre sa ale porovnávajú so **všetkými** ľuďmi v databáze: ľudí zo skupín popisu zapíše pri bežnej zhode, ostatných (napr. politika na futbale) len pri veľmi istej zhode, inak ich ponúkne v Kontrole.
 - **Prepísať existujúci popis:** text z fotoaparátu alebo starý popis sa nahradí; popis z Photo Mechanicu so značkou `<JMENA>` sa len doplní.

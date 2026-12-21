@@ -89,6 +89,8 @@ Ne töröld a rejtett `.prostredi` (Python), `.nastroje` (exiftool) és `.aktual
 
 ## 4. Adatbázis: személyek, sportágak, klubok, csoportok és pártok
 
+A **személyek** **arcgalériában** jelennek meg (fotó, tisztség, klub, mezszám, méret; címke: fotók száma vagy **nincs fotó**). Bal oldalt gyorsszűrők, **csoportok és sportágak** számokkal és **az adatbázis mérete**. **Rács / Táblázat** kapcsoló. A **klubok** kártyák **Arc alapján felismer X / Y** sávval; átnevezés, összevonás, törlés a **⋯** alatt.
+
 **Hogyan kapcsolódik össze**
 
 - Mindenki egy **csoportba** tartozik. A csoport vagy **sportág** (Jégkorong, Tenisz…), vagy más csoport (Politikusok, Riport). A csoportokból tudja a felirat, kiket várjon a képeken.
@@ -148,7 +150,8 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 **Nevek:**
 
-- **Névformátum:** csak név; Jan Novák (párt); Jan Novák (tisztség / klub); Jan Novák (klub); tisztség Jan Novák; Jan Novák (klub, 17-es); **Jan Novák (HC Vítkovice Ridera)**; **mint a Photo Mechanic kód** (`<pm>`); vagy **Egyéni** – magad írod, pl. `polgármester <jmeno> (<strana>)`. Használható: `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. Az üres adat az előtte álló kötőszóval együtt kimarad.
+- **Névformátum** – csempék élő példával, eseménytípus szerint: *Sport:* **Photo Mechanic kód** (ajánlott), **Név a klubból**, Név (klub, č. szám), Név (klub), Név (klub, no. szám). *Politika:* **Tisztség név (párt)** (ajánlott), Név (párt), Tisztség név, Név (tisztség). *Egyéb:* Csak név, **Egyéni** – címkékből és saját szövegből.
+- **Több név összekapcsolása:** *Az elejére* („(balról)” – csak több névnél) és *Az utolsó név elé* („és”); a többi között vessző. Az előnézet a csapataidat használja, kapcsoló *1 / 2 / 3 / Senkit*.
 - **„(balról)“ és az „és“ kötőszó** – hogyan kezdődjön és kapcsolódjon a nevek felsorolása. A program sosem változtat a kis- és nagybetűkön – ahogy beírod, úgy kerül be, a mondat elején is.
 - **Kiket vár a program:** csoportok (Politikusok, Jégkorong…) vagy mindenki. Az arcokat azonban **mindenkivel** összeveti az adatbázisban: a felirat csoportjaiba tartozókat normál egyezésnél beírja, másokat (pl. politikust focimeccsen) csak nagyon biztos egyezésnél, különben az Ellenőrzésben ajánlja fel.
 - **A meglévő felirat felülírása:** a fényképezőgép szövege vagy a régi felirat lecserélődik; a `<JMENA>` jelölőt tartalmazó Photo Mechanic felirat csak kiegészül.

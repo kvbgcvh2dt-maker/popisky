@@ -304,12 +304,17 @@ _ZNACKA_JMENA = re.compile(r"(?:<|%|#|\{)\s*(jmeno|jméno|popis|funkce|klub|cisl
 _ZNACKA_JMENA_MAPA = {"jméno": "jmeno", "funkce": "popis", "číslo": "cislo", "kód": "kod"}
 
 
+_PREDLOZKA_ZNACKY = re.compile(r"(?:<|%|#|\{)\s*(z|ze|zo|od|from|of)\s+(klub|strana)\s*(?:>|%|#|\})", re.I)
+
+
 def normalizuj_format(text):
-    """Formát jména: <jmeno> z <klub>, %jmeno%, #jmeno# i {jmeno} → vnitřní {jmeno}."""
+    """Formát jména: <jmeno> z <klub>, %jmeno%, #jmeno# i {jmeno} → vnitřní {jmeno}.
+    Předložka omylem uvnitř značky („<z klub>“) se vytáhne ven: „z {klub}“ – jinak by se zapsala doslova."""
     def zam(m):
         k = m.group(1).lower()
         return "{" + _ZNACKA_JMENA_MAPA.get(k, k) + "}"
-    return _ZNACKA_JMENA.sub(zam, text or "")
+    text = _PREDLOZKA_ZNACKY.sub(lambda m: m.group(1) + " {" + m.group(2).lower() + "}", text or "")
+    return _ZNACKA_JMENA.sub(zam, text)
 
 
 def normalizuj(s: str) -> str:

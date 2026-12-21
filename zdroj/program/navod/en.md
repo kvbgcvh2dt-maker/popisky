@@ -89,6 +89,10 @@ Do not delete the hidden folders `.prostredi` (Python), `.nastroje` (exiftool) a
 
 ## 4. Database: people, sports, clubs, groups and parties
 
+**People** are shown as a **face gallery**: card with photo, role, club, jersey number and size; a label shows the number of photos, “learned” or orange **no photo**. The left panel has quick filters (*Everyone, Without photo, From colleagues, Mine, Newly added*), **groups and sports** with counts and **the database size** (*Shrink database*). A warning “N people have no face photo” offers *Show them*. Click a card to open the person; tick the corner to select several. **Grid / Table** switches back to the full table (remembered).
+
+**Clubs and teams** are cards: colour stripe, players and size, face thumbnails, a **Recognises by face X of Y** bar, sport, PM abbreviation with the resulting code, *Players* and *Export for PM*. Rename, merge and delete are under **⋯**.
+
 **How it fits together**
 
 - Everyone belongs to one **group**. A group is either a **sport** (Ice hockey, Tennis…) or another group (Politicians, Reportage). From the groups a caption knows whom to expect in the photos.
@@ -148,7 +152,8 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 
 **Names:**
 
-- **Name format:** name only; Jan Novák (party); Jan Novák (role / club); Jan Novák (club); role Jan Novák; Jan Novák (club, no. 17); **Jan Novák of HC Vítkovice Ridera**; **as the Photo Mechanic code** (`<pm>`); or **Custom** – write your own, e.g. `mayor <jmeno> (<strana>)`. You can use `<jmeno>`, `<funkce>`, `<klub>`, `<strana>`, `<cislo>`, `<pm>`, `<kod>`. An empty value is left out together with the word before it.
+- **Name format** – pick a tile with a live example, grouped by event type: *Sport:* **Photo Mechanic code** (recommended), **Name from club** (“Jan Novák from HC Vítkovice Ridera” – in Czech “z”), Name (club, č. number), Name (club), Name (club, no. number). *Politics and public events:* **Role name (party)** (recommended), Name (party), Role name, Name (role). *Other:* Name only, **Custom** – built from tags *Name, Role, Club, Number, Party, Code* and your own text; an unknown tag is flagged by the check.
+- **Joining several names:** *At the start* (“(from left)” – only with several names) and *Before the last name* (“and”); commas between the others. A rule with examples for 1, 2 and 3 names is shown; the preview uses your teams and switches *1 / 2 / 3 / Nobody*.
 - **“(from left)” and the word “and”** – how the list of names starts and is joined. The app never changes letter case – “(from left)” stays lower case, “(From left)” upper case, even at the start of a sentence.
 - **Who the app expects:** groups (Politicians, Ice hockey…) or everyone. Faces are still compared with **everyone** in the database: people from the caption's groups are written on a normal match, others (e.g. a politician at a football match) only on a very sure match, otherwise they are offered in Review.
 - **Overwrite the existing caption:** camera text or an old caption is replaced; a Photo Mechanic caption with the `<JMENA>` placeholder is only completed.

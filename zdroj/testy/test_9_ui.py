@@ -68,7 +68,7 @@ def test_akce_klub_a_osoba_pres_okno(stranka):
     pg = stranka
     pg.click("nav a[data-p=db]"); pg.click("#dbTabs a[data-tab=kluby]")
     pg.click("text=+ Nový klub / tým"); pg.fill("#nkNazev", "HC Vítkovice Ridera"); pg.click("#dlg .btn.pri")
-    pg.wait_for_selector("#dbKluby tr[data-k='HC Vítkovice Ridera']")
+    pg.wait_for_selector("#dbKluby .kl[data-k='HC Vítkovice Ridera']")
     # nová osoba s fotkou
     pg.click("#dbTabs a[data-tab=osoby]"); pg.click("text=+ Přidat osobu")
     pg.fill("#eJm", "Barack Obama"); pg.fill("#eSk", "Politici"); pg.fill("#eSt", "Demokraté")
@@ -77,7 +77,7 @@ def test_akce_klub_a_osoba_pres_okno(stranka):
     assert pg.locator("#eFotky .nova").count() == 1
     pg.click("#dlg .btn.pri"); assert ceka(pg, "Uloženo")
     try:
-        pg.wait_for_selector("#dbOsoby tr[data-j='Barack Obama']", timeout=10000)
+        pg.evaluate("dbPohled('tabulka')"); pg.wait_for_selector("#dbOsoby tr[data-j='Barack Obama']", timeout=10000)
     except Exception:
         print("DIAG tab:", pg.is_visible("#tab-osoby"), "ovl:", pg.get_attribute("#ovl", "class"),
               "filtry:", pg.eval_on_selector_all("#tab-osoby select", "e=>e.map(x=>x.value)"),
@@ -122,7 +122,7 @@ def test_hromadna_uprava_a_mazani_v_okne(stranka):
     pg = stranka
     for j in ("A Jedna", "B Dva", "C Tři"):
         S.uloz_osobu(None, {"jmeno": j, "skupina": "Politici"})
-    pg.click("nav a[data-p=db]"); pg.wait_for_timeout(400)
+    pg.click("nav a[data-p=db]"); pg.wait_for_timeout(400); pg.evaluate("dbPohled('tabulka')")
     pg.click("#dbOsoby tr[data-j='A Jedna'] td.c"); pg.click("#dbOsoby tr[data-j='B Dva'] td.c")
     assert "2" in pg.inner_text("#selPocet")
     pg.click("text=Upravit vybrané"); pg.fill("#hSt", "Nová strana"); pg.click("#dlg .btn.pri")

@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.3.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.3.0.zip",
-  "sha256": "23b85ffe7365982e19f0209d4e74b356987eb17bf2b94ac23135b1593decc829",
-  "velikost": 612360,
+  "verze": "2.4.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.4.0.zip",
+  "sha256": "41790c41de0f395126db55f7b9b84c8990a18f8865e815ea06f927229dff6e2d",
+  "velikost": 622970,
   "poznamky": {
-   "cs": "• Nový panel Upravit popisek: pět přehledných sekcí se shrnutím jednou větou, nahoře stav „Připraveno / K doplnění“ a lišta s Uložit, která zůstává vidět.\n• Značky v textu jsou barevné štítky (Jména, Datum, Město); volitelná část „Na snímku …“ je čárkovaně orámovaná.\n• Popisek, klíčová slova, Headline a Title jsou pohromadě v první sekci.\n• Ukázka jako fotka s přepínačem „Poznal 2 lidi / Nikoho“ a kontrolou; klikem na ukázku se otevře, kde se co upravuje.\n• Moje šablony: ulož svůj standardní popisek a příště ho použij jedním klikem; výchozí šablona předvyplní každý nový popisek.",
-   "en": "• New Edit caption panel: five clear sections with one-line summaries, a “Ready / To fill in” status and a Save bar that stays visible.\n• Placeholders are coloured tags (Names, Date, City); the optional “Pictured …” part has a dashed frame.\n• Caption, keywords, Headline and Title are together in the first section.\n• Preview as a photo with a “2 recognised / Nobody” switch and a check; click the preview to open where it is edited.\n• My templates: save your standard caption and apply it with one click; the default template pre-fills every new caption.",
-   "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
-   "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
+   "cs": "• Jména v popisku: formát vybíráš z dlaždic s hotovou ukázkou, rozdělených na Sport / Politika / Ostatní, s jednotnými názvy. Doporučené: Kód z Photo Mechanicu a Funkce jméno (strana).\n• „(zleva) A z klubu, B z klubu a C z klubu“ – pravidlo s ukázkou pro 1, 2 a 3 jména; ukázka bere tvoje týmy.\n• Vlastní formát jména ze štítků; chybná značka (např. „<z klub>“) se opraví nebo ji kontrola označí – do fotky se už nezapíše.\n• Databáze: lidé jako galerie tváří s panelem skupin, rychlými filtry, upozorněním „bez fotky“ a velikostí; přepínač na tabulku.\n• Kluby jako karty s lištou „Pozná podle tváře X z Y“; přejmenovat, sloučit a smazat pod ⋯.",
+   "en": "• Names in captions: choose the format from tiles with live examples, grouped Sport / Politics / Other, with consistent names. Recommended: Photo Mechanic code and Role name (party).\n• “(from left) A, B and C” – a rule with examples for 1, 2 and 3 names; the preview uses your teams.\n• Custom name format built from tags; a wrong tag (e.g. “<z klub>”) is fixed or flagged – it is no longer written into photos.\n• Database: people as a face gallery with a groups panel, quick filters, a “no photo” warning and sizes; switch to table.\n• Clubs as cards with a “Recognises by face X of Y” bar; rename, merge and delete under ⋯.",
+   "sk": "• Mená v popise: formát z dlaždíc s ukážkou (Šport / Politika / Ostatné). Odporúčané: Kód z Photo Mechanicu a Funkcia meno (strana).\n• „(zľava) A, B a C“ s ukážkou pre 1, 2 a 3 mená.\n• Databáza: galéria tvárí s panelom skupín a veľkosťou; kluby ako karty.",
+   "hu": "• Nevek: formátum csempékből élő példával (Sport / Politika / Egyéb).\n• „(balról) A, B és C” szabály példákkal.\n• Adatbázis: arcgaléria csoportpanellel és mérettel; klubok kártyákként."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.4.0",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Jména v popisku: formát vybíráš z dlaždic s hotovou ukázkou, rozdělených na Sport / Politika / Ostatní, s jednotnými názvy. Doporučené: Kód z Photo Mechanicu a Funkce jméno (strana).\n• „(zleva) A z klubu, B z klubu a C z klubu“ – pravidlo s ukázkou pro 1, 2 a 3 jména; ukázka bere tvoje týmy.\n• Vlastní formát jména ze štítků; chybná značka (např. „<z klub>“) se opraví nebo ji kontrola označí – do fotky se už nezapíše.\n• Databáze: lidé jako galerie tváří s panelem skupin, rychlými filtry, upozorněním „bez fotky“ a velikostí; přepínač na tabulku.\n• Kluby jako karty s lištou „Pozná podle tváře X z Y“; přejmenovat, sloučit a smazat pod ⋯.",
+    "en": "• Names in captions: choose the format from tiles with live examples, grouped Sport / Politics / Other, with consistent names. Recommended: Photo Mechanic code and Role name (party).\n• “(from left) A, B and C” – a rule with examples for 1, 2 and 3 names; the preview uses your teams.\n• Custom name format built from tags; a wrong tag (e.g. “<z klub>”) is fixed or flagged – it is no longer written into photos.\n• Database: people as a face gallery with a groups panel, quick filters, a “no photo” warning and sizes; switch to table.\n• Clubs as cards with a “Recognises by face X of Y” bar; rename, merge and delete under ⋯.",
+    "sk": "• Mená v popise: formát z dlaždíc s ukážkou (Šport / Politika / Ostatné). Odporúčané: Kód z Photo Mechanicu a Funkcia meno (strana).\n• „(zľava) A, B a C“ s ukážkou pre 1, 2 a 3 mená.\n• Databáza: galéria tvárí s panelom skupín a veľkosťou; kluby ako karty.",
+    "hu": "• Nevek: formátum csempékből élő példával (Sport / Politika / Egyéb).\n• „(balról) A, B és C” szabály példákkal.\n• Adatbázis: arcgaléria csoportpanellel és mérettel; klubok kártyákként."
+   }
+  },
   {
    "verze": "2.3.0",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Fotka s viacerými ľuďmi: po výbere tváre program ponúkne aj ostatné tváre – napíš meno a založí sa ďalšia osoba.",
     "hu": "• Több ember a képen: a választás után a program a többi arcot is felajánlja – írd be a nevet, és új személy jön létre."
    }
-  },
-  {
-   "verze": "1.7.3",
-   "datum": "2026-12-14",
-   "poznamky": {
-    "cs": "• Fotka s víc lidmi u osoby: program ukáže všechny nalezené obličeje a ty klikneš na ten správný. Ostatní obličeje se z kopie v databázi vyříznou a zakryjí, takže se program nenaučí špatnou tvář.\n• Fotky v databázi, na kterých je víc obličejů, mají v úpravě osoby žlutý štítek – kliknutím vybereš správný obličej. Dokud nevybereš, fotka se nezmenšuje.",
-    "en": "• Photo with several people: the app shows all faces found and you click the right one. The other faces are cut off and covered in the database copy.\n• Database photos with several faces have a yellow label when editing the person – click it to choose the right face.",
-    "sk": "• Fotka s viacerými ľuďmi: program ukáže všetky tváre a ty klikneš na správnu. Ostatné sa z kópie v databáze vyrežú a zakryjú.",
-    "hu": "• Több ember a képen: a program megmutatja az arcokat, te rákattintasz a helyesre. A többit az adatbázisbeli másolatból kivágja és letakarja."
-   }
   }
  ],
- "podpis": "JuDptFM+Q0VEnE2TwOxSx5kVjQg6ea/o4pohus772uB8xolj4nLQFx2F/iFmxg+ORvjFWJlmFu71zyqtB/YIAQ=="
+ "podpis": "Ks/86Y6A0CxrTU4bR0VlEdBkZ24R+wQBn5zMAnU0XJRqD49NacJPe62v/9BKMlHBcdrz/2YUU7PcIvNriiBBCg=="
 }

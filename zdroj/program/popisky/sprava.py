@@ -174,7 +174,14 @@ def prehled():
             except ValueError:
                 pass
         vlastnich = len(o.reference) - od_kolegu
+        foto = ""                                        # náhled do galerie: první fotka tváře ze složky osoby
+        if o.slozka:
+            for f in o.reference:
+                if Path(f).parent == Path(o.slozka):
+                    foto = Path(f).name
+                    break
         osoby.append({
+            "foto": foto,
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo, "kod": o.kod,
             "novy": nove_lide.get(k),
             "strana": o.strana, "popis": o.vlastni_popis, "popisy": o.popisy, "jmena": o.jmena, "fotek": len(o.reference),

@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.4.0",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Jména v popisku: formát vybíráš z dlaždic s hotovou ukázkou, rozdělených na Sport / Politika / Ostatní, s jednotnými názvy. Doporučené: Kód z Photo Mechanicu a Funkce jméno (strana).\n• „(zleva) A z klubu, B z klubu a C z klubu“ – pravidlo s ukázkou pro 1, 2 a 3 jména; ukázka bere tvoje týmy.\n• Vlastní formát jména ze štítků; chybná značka (např. „<z klub>“) se opraví nebo ji kontrola označí – do fotky se už nezapíše.\n• Databáze: lidé jako galerie tváří s panelem skupin, rychlými filtry, upozorněním „bez fotky“ a velikostí; přepínač na tabulku.\n• Kluby jako karty s lištou „Pozná podle tváře X z Y“; přejmenovat, sloučit a smazat pod ⋯.",
+   "en": "• Names in captions: choose the format from tiles with live examples, grouped Sport / Politics / Other, with consistent names. Recommended: Photo Mechanic code and Role name (party).\n• “(from left) A, B and C” – a rule with examples for 1, 2 and 3 names; the preview uses your teams.\n• Custom name format built from tags; a wrong tag (e.g. “<z klub>”) is fixed or flagged – it is no longer written into photos.\n• Database: people as a face gallery with a groups panel, quick filters, a “no photo” warning and sizes; switch to table.\n• Clubs as cards with a “Recognises by face X of Y” bar; rename, merge and delete under ⋯.",
+   "sk": "• Mená v popise: formát z dlaždíc s ukážkou (Šport / Politika / Ostatné). Odporúčané: Kód z Photo Mechanicu a Funkcia meno (strana).\n• „(zľava) A, B a C“ s ukážkou pre 1, 2 a 3 mená.\n• Databáza: galéria tvárí s panelom skupín a veľkosťou; kluby ako karty.",
+   "hu": "• Nevek: formátum csempékből élő példával (Sport / Politika / Egyéb).\n• „(balról) A, B és C” szabály példákkal.\n• Adatbázis: arcgaléria csoportpanellel és mérettel; klubok kártyákként."
+  }
+ },
+ {
   "verze": "2.3.0",
   "datum": "2026-12-21",
   "poznamky": {

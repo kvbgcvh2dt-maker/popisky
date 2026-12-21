@@ -124,11 +124,11 @@ def test_databaze_ui_sporty(port):
         pg.click("nav a[data-p='db']"); pg.wait_for_timeout(600)
         assert "Kluby a týmy" in pg.inner_text("#dbTabs") and "Skupiny a sporty" in pg.inner_text("#dbTabs")
         pg.click("#dbTabs a[data-tab='kluby']"); pg.wait_for_timeout(300)
-        assert pg.locator("#dbKluby tr[data-k]").count() == 2
-        pg.select_option("#dbKluby tr[data-k='HC Domácí'] select.sp", "Hokej"); pg.wait_for_timeout(700)
+        assert pg.locator("#dbKluby .kl[data-k]").count() == 2
+        pg.select_option("#dbKluby .kl[data-k='HC Domácí'] select.sp", "Hokej"); pg.wait_for_timeout(700)
         assert SP.sport_klubu("HC Domácí")[0] == "Hokej"
         pg.select_option("#fSportKlub", "Tenis"); pg.wait_for_timeout(200)
-        assert pg.locator("#dbKluby tr[data-k]").count() == 1
+        assert pg.locator("#dbKluby .kl[data-k]").count() == 1
         pg.screenshot(path="/tmp/Sp_kluby.png")
         pg.click("#dbTabs a[data-tab='skupiny']"); pg.wait_for_timeout(300)
         t = pg.inner_text("#dbSkupiny")
@@ -156,12 +156,12 @@ def test_odhadnuty_sport_jde_potvrdit(port):
         chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
         pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(800)
         pg.click("nav a[data-p='db']"); pg.wait_for_timeout(500); pg.click("#dbTabs a[data-tab='kluby']"); pg.wait_for_timeout(300)
-        assert "Hokej – odhad" in pg.inner_text("#dbKluby tr[data-k='HC Domácí']")
+        assert "Hokej – odhad" in pg.inner_text("#dbKluby .kl[data-k='HC Domácí']")
         assert "3 klubů" in pg.inner_text("#dbKluby")
-        pg.select_option("#dbKluby tr[data-k='HC Domácí'] select.sp", "Hokej"); pg.wait_for_timeout(700)
+        pg.select_option("#dbKluby .kl[data-k='HC Domácí'] select.sp", "Hokej"); pg.wait_for_timeout(700)
         assert SP.nacti_kluby().get("HC Domácí") == "Hokej"
-        assert "odhad" not in pg.inner_text("#dbKluby tr[data-k='HC Domácí']")
-        pg.click("#dbKluby tr[data-k='HC Hosté'] .sp-ok"); pg.wait_for_timeout(700)
+        assert "odhad" not in pg.inner_text("#dbKluby .kl[data-k='HC Domácí']")
+        pg.click("#dbKluby .kl[data-k='HC Hosté'] .sp-ok"); pg.wait_for_timeout(700)
         assert SP.nacti_kluby().get("HC Hosté") == "Hokej"
         pg.click("#spPotvrditVse"); pg.wait_for_timeout(800)
         assert SP.nacti_kluby().get("HC Třetí") == "Hokej" and not pg.is_visible("#spPotvrditVse")

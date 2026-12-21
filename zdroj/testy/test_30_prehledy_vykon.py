@@ -164,14 +164,14 @@ def test_okno_udaje_databaze_statistiky(monkeypatch):
             pg.reload(); pg.wait_for_timeout(1200)
             assert not pg.is_visible("#pmAutor")                # podruhé už ne
             # databáze: počet, původ, velikost, řazení
-            pg.click("nav a[data-p=db]"); pg.wait_for_timeout(600)
+            pg.click("nav a[data-p=db]"); pg.wait_for_timeout(600); pg.evaluate("dbPohled('tabulka')")   # 2.4.0: výchozí je galerie
             assert "3" in pg.inner_text("#dbPocet") and "kB" in pg.inner_text("#dbOsoby")
             pg.click('#dbOsoby th[data-raz="fotek"]'); pg.wait_for_timeout(200)
             prvni = pg.eval_on_selector_all("#dbOsoby tr[data-j]", "e=>e.map(x=>x.dataset.j)")
             assert prvni[0] == "Barack Obama"
-            pg.select_option("#fPuvod", "sdilene"); pg.wait_for_timeout(200)
+            pg.evaluate("v=>{document.querySelector('#fPuvod').value=v;kresliOsoby()}", "sdilene"); pg.wait_for_timeout(200)
             assert pg.eval_on_selector_all("#dbOsoby tr[data-j]", "e=>e.length") == 0
-            pg.select_option("#fPuvod", "*")
+            pg.evaluate("v=>{document.querySelector('#fPuvod').value=v;kresliOsoby()}", "*")
             # úprava jedné vybrané osoby = běžný editor s vyplněnými údaji
             pg.click('#dbOsoby tr[data-j="Joe Biden"] input'); pg.click("text=Upravit vybrané"); pg.wait_for_timeout(500)
             assert pg.input_value("#eJm") == "Joe Biden" and pg.input_value("#eSt") == "Demokraté" and pg.input_value("#ePo") == "prezident"
