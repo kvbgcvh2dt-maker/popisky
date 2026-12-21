@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.5.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.2.zip",
-  "sha256": "31884c52a4e669832ff33aa67482cc437ddfb04972ec2936e31f298877fcfdc0",
-  "velikost": 637808,
+  "verze": "2.5.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.3.zip",
+  "sha256": "83b92845038ae6ebb81ffbb69b5b1497fa3be19776b445eb96bdc777af0eda77",
+  "velikost": 639469,
   "poznamky": {
-   "cs": "• Kontrola se učí rychleji: každá fotka se při otevření porovná znovu se vším, co program mezitím poznal (fotky z Kontroly, naučené tváře). Určíš hráče na jedné fotce série a na dalších ho program pozná sám.\n• Hledání na dalších fotkách projde i fotky, kde už jsi někoho určil nebo ignoroval, a nevynechá ani lidi určené během hledání.\n• Okno „Kdo je to?“: tlačítka „To není X“ a „Ignorovat“ jsou pod návrhem a dlouhé jméno už nepřeteče.",
-   "en": "• Review learns faster: each photo is compared again with everything learned so far when you open it. Identify a player on one photo of a series and the app recognises him on the others.\n• Searching other photos also covers photos where you already identified or ignored someone and doesn't skip people identified during the search.\n• “Who is it?”: the “That's not X” and “Ignore” buttons are under the suggestion and long names no longer overflow.",
-   "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
-   "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
+   "cs": "• Učení: správně poznaný člověk v pozadí (není v popisku) se už neučí jako omyl.\n• „To není X“ platí i na dalších fotkách série – program X znovu nenavrhne a nabídne dalšího nejpodobnějšího.\n• Fotka tváře se dvěma obličeji (nevybráno) použije obličej, který se podobá ostatním fotkám osoby, ne největší.\n• Jméno napsané v popisku předem (trenér mimo fotku) se nepřiřadí neznámé tváři.\n• Kontrola: na uložené fotce tváře se zakryjí sousedé.",
+   "en": "• Learning: a correctly recognised person in the background (not in the caption) is no longer learned as a mistake.\n• “That's not X” also applies to other photos of the series – the app suggests the next most similar person instead.\n• A face photo with two faces (not chosen) uses the face that matches the person's other photos, not the largest.\n• A name written in the caption beforehand is not assigned to an unknown face.\n• Review: neighbours are covered on the saved face photo.",
+   "sk": "• Učenie: správne spoznaný človek v pozadí sa už neučí ako omyl.\n• „To nie je X“ platí aj na ďalších fotkách série.\n• Fotka tváre s dvoma tvárami použije tvár podobnú ostatným fotkám osoby.\n• Meno napísané v popise vopred sa nepriradí neznámej tvári.",
+   "hu": "• Tanulás: a háttérben helyesen felismert személy már nem tanulódik tévedésként.\n• Az „Ez nem X” a sorozat többi fotójára is érvényes.\n• A két arcot tartalmazó arcfotó a személy többi fotójához hasonló arcot használja.\n• Az előre beírt név nem kerül ismeretlen archoz."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.5.3",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Učení: správně poznaný člověk v pozadí (není v popisku) se už neučí jako omyl.\n• „To není X“ platí i na dalších fotkách série – program X znovu nenavrhne a nabídne dalšího nejpodobnějšího.\n• Fotka tváře se dvěma obličeji (nevybráno) použije obličej, který se podobá ostatním fotkám osoby, ne největší.\n• Jméno napsané v popisku předem (trenér mimo fotku) se nepřiřadí neznámé tváři.\n• Kontrola: na uložené fotce tváře se zakryjí sousedé.",
+    "en": "• Learning: a correctly recognised person in the background (not in the caption) is no longer learned as a mistake.\n• “That's not X” also applies to other photos of the series – the app suggests the next most similar person instead.\n• A face photo with two faces (not chosen) uses the face that matches the person's other photos, not the largest.\n• A name written in the caption beforehand is not assigned to an unknown face.\n• Review: neighbours are covered on the saved face photo.",
+    "sk": "• Učenie: správne spoznaný človek v pozadí sa už neučí ako omyl.\n• „To nie je X“ platí aj na ďalších fotkách série.\n• Fotka tváre s dvoma tvárami použije tvár podobnú ostatným fotkám osoby.\n• Meno napísané v popise vopred sa nepriradí neznámej tvári.",
+    "hu": "• Tanulás: a háttérben helyesen felismert személy már nem tanulódik tévedésként.\n• Az „Ez nem X” a sorozat többi fotójára is érvényes.\n• A két arcot tartalmazó arcfotó a személy többi fotójához hasonló arcot használja.\n• Az előre beírt név nem kerül ismeretlen archoz."
+   }
+  },
   {
    "verze": "2.5.2",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Nové tlačidlo Zlúčiť pri kluboch, skupinách a stranách.\n• Názvy líšiace sa len písmenami/diakritikou sa zlúčia samy.\n• Kluby s rovnakými hráčmi program ponúkne zlúčiť.",
     "hu": "• Új Összevonás gomb a kluboknál, csoportoknál és pártoknál.\n• A csak betűméretben/ékezetben eltérő nevek automatikusan összevonódnak.\n• A közös játékosokkal rendelkező klubok összevonását a program felajánlja."
    }
-  },
-  {
-   "verze": "1.8.3",
-   "datum": "2026-12-19",
-   "poznamky": {
-    "cs": "• Import kódů z Photo Mechanicu rozumí celému textu („brankář Jan Novák z Domácích“): v databázi je čisté jméno a funkce, načtou se i kódy bez čísla (trenéři). Klub se stejným názvem se spojí s existujícím. Soupisky nahrané ve starší verzi se opravily samy – trenéry (kódy bez čísla) nahraj prosím znovu.\n• Nový formát jména „jako kód v Photo Mechanicu“ a hledání podle kódu (napiš V12).\n• Jména, která už jsou v popisku fotky (třeba z kódu), program použije pro neznámé tváře a nezahodí je.\n• Lepší čtení dresů: číslo i u detailu tváře, příjmení na zádech, druhý tým podle barvy. Divák za sklem už není „neznámá osoba“.\n• Kontrola: tlačítko 🩺 Do diagnostiky přiloží problémovou fotku k diagnostice.",
-    "en": "• Photo Mechanic code import understands the full text (“goalkeeper Jan Novák of Home”): clean name and role in the database, codes without a number (coaches) too; a club with the same name is merged.\n• New name format “as the Photo Mechanic code” and search by code (type V12).\n• Names already in the photo caption are used for unknown faces and kept.\n• Better jersey reading: numbers on face close-ups, surnames on the back, the other team by colour. People behind glass are no longer “unknown person”.\n• Review: 🩺 Add to diagnostics.",
-    "sk": "• Import kódov z Photo Mechanicu rozumie celému textu, načítajú sa aj kódy bez čísla (tréneri), rovnaký klub sa spojí.\n• Formát mena „ako kód v Photo Mechanicu“ a hľadanie podľa kódu.\n• Mená z popisu fotky sa použijú pre neznáme tváre.\n• Lepšie čítanie dresov (detail tváre, priezvisko na chrbte).\n• Kontrola: 🩺 Do diagnostiky.",
-    "hu": "• A Photo Mechanic kódok importja érti a teljes szöveget, a szám nélküli kódokat (edzők) is betölti, az azonos klubot összevonja.\n• Névformátum „mint a Photo Mechanic kód” és keresés kód szerint.\n• A fotó feliratában szereplő nevek az ismeretlen arcokhoz kerülnek.\n• Jobb mezolvasás (arc közelről, vezetéknév a háton).\n• Ellenőrzés: 🩺 Diagnosztikához."
-   }
   }
  ],
- "podpis": "+FUX7r7CtLvdlnr0233YGkVWaivV6CnGzv7Rgt2tgbRPOFb6weyZzFXSabCOsL3MW/30lk9YeUGoax21IC3CAw=="
+ "podpis": "NMiKS3yV1XBccy2T5Yon48wcpGKdDzpaBF7sD6mgTBpY8XbQJ5iVfm5NgRCBps3ffj3Cv3DQTqcTzhODCPuCDA=="
 }

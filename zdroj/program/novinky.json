@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.5.3",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Učení: správně poznaný člověk v pozadí (není v popisku) se už neučí jako omyl.\n• „To není X“ platí i na dalších fotkách série – program X znovu nenavrhne a nabídne dalšího nejpodobnějšího.\n• Fotka tváře se dvěma obličeji (nevybráno) použije obličej, který se podobá ostatním fotkám osoby, ne největší.\n• Jméno napsané v popisku předem (trenér mimo fotku) se nepřiřadí neznámé tváři.\n• Kontrola: na uložené fotce tváře se zakryjí sousedé.",
+   "en": "• Learning: a correctly recognised person in the background (not in the caption) is no longer learned as a mistake.\n• “That's not X” also applies to other photos of the series – the app suggests the next most similar person instead.\n• A face photo with two faces (not chosen) uses the face that matches the person's other photos, not the largest.\n• A name written in the caption beforehand is not assigned to an unknown face.\n• Review: neighbours are covered on the saved face photo.",
+   "sk": "• Učenie: správne spoznaný človek v pozadí sa už neučí ako omyl.\n• „To nie je X“ platí aj na ďalších fotkách série.\n• Fotka tváre s dvoma tvárami použije tvár podobnú ostatným fotkám osoby.\n• Meno napísané v popise vopred sa nepriradí neznámej tvári.",
+   "hu": "• Tanulás: a háttérben helyesen felismert személy már nem tanulódik tévedésként.\n• Az „Ez nem X” a sorozat többi fotójára is érvényes.\n• A két arcot tartalmazó arcfotó a személy többi fotójához hasonló arcot használja.\n• Az előre beírt név nem kerül ismeretlen archoz."
+  }
+ },
+ {
   "verze": "2.5.2",
   "datum": "2026-12-21",
   "poznamky": {

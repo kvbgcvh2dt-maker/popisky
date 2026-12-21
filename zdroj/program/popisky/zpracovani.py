@@ -384,12 +384,15 @@ class Popisovac:
         if not self.galerie:
             return None, None, 0.0
         skore = sorted(((podobnost(emb, g), k) for k, g in self.galerie.items()), reverse=True)
-        s1, k1 = skore[0]
-        s2 = skore[1][0] if len(skore) > 1 else -1
+        # „tohle není on“: když je tvář blíž zapamatovanému omylu než fotkám toho člověka, kandidát vypadává
+        # (dřív ho program navrhl znovu jako „možná X“) a bere se další v pořadí
+        platne = [(sk, k) for sk, k in skore if not (k in self.minus and float(np.max(self.minus[k] @ emb)) > sk)]
+        if not platne:
+            return None, None, skore[0][0]
+        s1, k1 = platne[0]
+        s2 = platne[1][0] if len(platne) > 1 else -1
         mimo = 0 if k1 in self.v_akci else self.n["NAVIC_MIMO_AKCI"]
         mozna = self.n["MOZNA_SHODA"] + prisneji + mimo          # politik na hokeji jen při opravdu velké podobnosti
-        if k1 in self.minus and float(np.max(self.minus[k1] @ emb)) > s1:
-            return k1, "mozna" if s1 >= mozna else None, s1
         prah = self.n["JISTA_SHODA"] + mimo + prisneji
         if s1 >= prah and s1 - s2 >= self.n["ODSTUP"]:
             return k1, "jista", s1
@@ -963,11 +966,15 @@ def naucit(hlaseni=print):
                 if k and k in finalni:
                     pridej(k, "plus", s["emb"], soubor); vysvetleno.add(k); stat["potvrzeno"] += 1
                 else:
-                    if k:
+                    # omyl jen u jména, které program do popisku napsal a fotograf ho smazal; správně poznaný
+                    # člověk v pozadí v popisku nebyl nikdy – to není omyl
+                    if k and s.get("hlavni"):
                         pridej(k, "minus", s["emb"], soubor); stat["chyb"] += 1
                     if s["hlavni"]:
                         zbyle.append(s)
-            nevysvetlena = [k for k in finalni if k not in vysvetleno]
+            # jména, která v popisku byla už před popsáním (bez tváře na fotce – trenér, autor citace), se k neznámé
+            # tváři nepřiřazují: hrozilo by naučit cizí obličej
+            nevysvetlena = [k for k in finalni if k not in vysvetleno and k not in (zaznam.get("z_popisku") or [])]
             if nevysvetlena and len(nevysvetlena) == len(zbyle):
                 for k, s in zip(nevysvetlena, sorted(zbyle, key=lambda s: s["x"])):
                     pridej(k, "plus", s["emb"], soubor); stat["opraveno"] += 1

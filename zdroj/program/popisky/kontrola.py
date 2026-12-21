@@ -323,8 +323,16 @@ def uloz(zid, prirazeni):
             if not (o and len(o.reference) >= 30):          # referencí stačí rozumný počet
                 ok, buf = cv2.imencode(".jpg", vyrez_tvare(img, (x, y, w, h)), [cv2.IMWRITE_JPEG_QUALITY, 90])
                 if ok:
-                    S.pridej_fotku(jmeno, f"kontrola-{z['id'][:8]}-{i}.jpg", buf.tobytes(),
-                                   skupina=(o.skupina if o and o.skupina else (p.get("data") or {}).get("skupina")))
+                    # ve výřezu může být kus souseda (hokej, tlačenice): ostatní obličeje se zakryjí,
+                    # aby fotka nebyla „2× obličej“ a nenaučil se sousedův
+                    x0, y0 = max(0, x - 0.6 * w), max(0, y - 0.6 * h)
+                    cw, ch = min(W, x + 1.6 * w) - x0, min(H, y + 1.7 * h) - y0
+                    box = ((x - x0) / cw, (y - y0) / ch, w / cw, h / ch) if cw > 0 and ch > 0 else None
+                    sk_os = o.skupina if o and o.skupina else (p.get("data") or {}).get("skupina")
+                    try:
+                        S.pridej_fotku(jmeno, f"kontrola-{z['id'][:8]}-{i}.jpg", buf.tobytes(), skupina=sk_os, box=box)
+                    except S.Chyba:
+                        S.pridej_fotku(jmeno, f"kontrola-{z['id'][:8]}-{i}.jpg", buf.tobytes(), skupina=sk_os)
             # omyl: zapamatovat „tohle není X“
             spatne = puvodni or (s.get("navrh") if co != "potvrdit" else None)
             if spatne and spatne != klic:

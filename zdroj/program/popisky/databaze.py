@@ -179,6 +179,29 @@ def sluc_info(moje, cizi):
     return nove, rozdily
 
 
+_VYBRANO_Z_VICE = {}      # klíč fotky -> vybraný otisk (aby se nedetekovalo pořád znovu)
+
+
+def _vyber_z_vice(model, f, zaznam, jednoduche):
+    """Otisk pro referenční fotku s víc obličeji: bez fotek s jedním obličejem největší (jako dřív),
+    jinak obličej nejpodobnější těmto fotkám; žádný podobný -> None (fotka se nepoužije)."""
+    if not jednoduche:
+        return zaznam["emb"]
+    ref = np.stack([np.asarray(e, np.float32) for e in jednoduche])
+    prah = float(getattr(model, "prahy", {}).get("MOZNA_SHODA", 0.38))
+    e0 = np.asarray(zaznam["emb"], np.float32)
+    if float(np.max(ref @ e0)) >= prah:
+        return zaznam["emb"]
+    st = f.stat()
+    k = (str(f), st.st_mtime_ns, st.st_size, model.id, len(jednoduche))
+    if k not in _VYBRANO_Z_VICE:
+        img = cv2.imread(str(f), cv2.IMREAD_COLOR)
+        tv = model.najdi(img, max_strana=1600) if img is not None else []
+        nej = max(tv, key=lambda t: float(np.max(ref @ np.asarray(t["emb"], np.float32))), default=None)
+        _VYBRANO_Z_VICE[k] = nej["emb"] if nej is not None and float(np.max(ref @ np.asarray(nej["emb"], np.float32))) >= prah else None
+    return _VYBRANO_Z_VICE[k]
+
+
 def pocty_tvari(slozka: Path) -> dict:
     """{soubor: počet tváří} pro fotky osoby podle mezipaměti otisků (bez nové detekce).
     Fotky, které mezipaměť nezná (nebo se od té doby změnily), ve výsledku nejsou."""
@@ -365,7 +388,7 @@ class Databaze:
         nova, vysledek, problemy = {}, {}, []
         self.nove_naucene = {"tvari": 0, "osoby": []}          # nově naučené referenční tváře v tomhle běhu
         for k, o in self.osoby.items():
-            embs = []
+            embs, vice = [], []
             for i, f in enumerate(list(o.reference)):
                 if not f.exists():
                     continue
@@ -399,10 +422,19 @@ class Databaze:
                 nova[klic] = zaznam
                 if zaznam["emb"] is None:
                     problemy.append(_("{o}: na fotce {f} nebyla nalezena tvář", o=o.jmeno, f=f.name))
+                elif zaznam["pocet"] > 1:
+                    vice.append((klic, f))
+                    problemy.append(_("{o}: na fotce {f} je víc tváří ({n}) – použita největší; správnou vyber v úpravě osoby", o=o.jmeno, f=f.name, n=zaznam["pocet"]))
                 else:
                     embs.append(np.asarray(zaznam["emb"], np.float32))
-                    if zaznam["pocet"] > 1:
-                        problemy.append(_("{o}: na fotce {f} je víc tváří ({n}) – použita největší; správnou vyber v úpravě osoby", o=o.jmeno, f=f.name, n=zaznam["pocet"]))
+            # fotka s víc obličeji, kde fotograf ještě nevybral: největší obličej nemusí být ten člověk
+            # (soused v popředí). Když má osoba i fotky s jedním obličejem, vezme se obličej, který se jim podobá;
+            # když se nepodobá žádný, fotka se nepoužije (jinak by z člověka byl „magnet“ na souseda).
+            for klic, f in vice:
+                e = _vyber_z_vice(model, f, nova[klic], embs)
+                if e is not None:
+                    nova[klic] = {"emb": e, "pocet": nova[klic]["pocet"]}
+                    embs.append(np.asarray(e, np.float32))
             if embs:
                 vysledek[k] = np.stack(embs)
         try:
