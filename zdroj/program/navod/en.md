@@ -217,13 +217,18 @@ How the app decides: sure face → the name is written; jersey number on a roste
 
 ---
 
+- **Photo in the overview (2.5.0):** in the person window hover a face photo or a learned crop and click **★** – it shows on the gallery card. A person with no face photo shows a learned face. Deleting a learned crop updates the “learned” count and recognition straight away.
+
 ## 7. Review
 
 Photos the app wasn't sure about (red dot at **Review**). At the top switch **To review / OK / Crowd / All** (with counts) – so you can check and fix photos the app captioned by itself too; *Next* then goes through the photos in order. Click a photo – you see frames around people: **green** = recognised, **orange** = you decide, **dashed** = background.
 
 **Say who it is**
 
-1. **Click a face** → “Who is it?” window: *Yes, it's …*, search the database (works without diacritics and by code `V12`), *New person*, *Ignore*, *Remove name*.
+1. **Click a face** → “Who is it?” window: *Yes, it's …*, search the database (works without diacritics and by code `V12`), *New person*. The top shows what the app identified. Two different buttons:
+   - **That's not X – wrong**: the app made a mistake. The name goes and the app remembers this face is not X. Then click again and pick the right person.
+   - **Ignore – correct but not important**: identified correctly, just not for the caption (background). Nothing is forgotten.
+   On the right is the list of people left to right; the legend under the photo explains the frame colours (green identified, orange decide, grey background / ignored).
 2. The **suggested person** shows previews of their database photos under the button – you see at once whether it fits. Players have their Photo Mechanic code after the name, e.g. *Dominik Hrachovina (V49)* (without a code, the jersey number).
 3. The photo is **fixed right away** (for loaded photos the preview; the file is written in step 2) and the app remembers the face.
 4. **Decide once, fixed everywhere:** the app immediately looks for that person in the other photos to review. Meanwhile a floating label *Checking other photos…* shows at the bottom right (the window doesn't move). Manually: *Recognise photos to review again*.

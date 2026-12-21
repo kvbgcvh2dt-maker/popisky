@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.4.1)
+# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.5.0)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.4.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.5.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -125,6 +125,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.3.0: Upravit popisek přepracován (C2): lepkavá `.ak-lista` (název, `#akStav`, PM import, Uložit), `.ak-sablony` + `popisky/sablony.py` (akce/sablony/*.json, `.vychozi`; API /api/sablony, /api/sablona[/smaz|/vychozi]; novaAkce bere výchozí šablonu před muj_popisek), sekce `.ak-sek` (akSek), editor `#aEditor` (contenteditable se štítky; `#aPopisek` zůstává zdrojem pravdy, edHtml/edSer/aPopisekNastav, \u200b za štítky), ukázka `#akFoto`/`#akIptc`/`#akKontrola`, AK_NIKDO. Testy: test_60 (WebKit+Chromium, import .XMP přes tlačítko), data_pm/Denik_sport.XMP.
 - 2.4.0: Jména – dlaždice `#aFormatVolby` (FMT_SKUPINY/FMT_NAZ, skrytý `#aFormat` zůstává), vlastní formát editorem `#aFormatEd` (fmtHtml/fmtSer, `#aFormatVlastni` zdroj), `fmtJmeno`/`spojJmena` = JS kopie formatuj_jmeno/spoj_jmena, ukázka 1/2/3 (AK_N, akLide z týmů), `fmtNeznama` v kontrole; `normalizuj_format` + formatVnitrni vytáhnou předložku ze značky (<z klub> → z {klub}). Databáze – galerie `.gk` (DB_POHLED v localStorage, `kresliGalerii`, `kresliDbSide`, `kresliDbPozor`, filtr bez_fotky), `prehled()` vrací `foto`; kluby `.kl[data-k]` karty s `.kl-menu`. Testy: test_61.
 - 2.4.1: `TvarovyModel.je_sum` (podobnost se středem šumu; práh jen u změřených modelů: SUM_PRAH edgeface-base 0,20) – šum se nerozpoznává a nepovedené řádky galerie osoby se nepoužijí (`Popisovac.slabe_fotky`, hlášení v logu); slabý nález skóre < 0,80 = práh +0,12, neověřený nález +0,12 navíc. Kontrola: klíčová slova (`slova_fotky`, `uloz_slova`, záznam `slova_rucne`/`slova_bez`, POST /api/kontrola/slova, zpracuj je přenese), načtený záznam po opravě aktualizuje `slova`; žádný samovolný kDalsi po určení všech tváří. `dokonci_vetu`: tečka za jmény na konci, nikdy „..“. Test test_62.
+- 2.5.0: titulní fotka osoby (`databaze/.titulni.json`, `sprava.nastav_titulni`, op `titulni_foto`, prehled vrací `foto`/`vyrez`); „naučeno“ = počet výřezů; `zapomen_vyrez` smaže výřez a `_prepocitej_naucene` přepočítá otisky z výřezů; `srovnej_naucene()` při startu; `naucit.pridej` bere jen otisky s výřezem a ne šum. Kontrola: „odebrat“ = „To není X“ zapíše minus i pro `navrh`; reference z Kontroly se nepřidá pro šum. UI: nové okno Upravit osobu (`.eo`), galerie bez `<input>` (AutoFill), kTvar se stavem a tlačítky To není X / Ignorovat, legenda. Test test_63.
 
 ## Správa z mobilu – jak to funguje
 

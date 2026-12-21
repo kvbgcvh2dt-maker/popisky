@@ -1401,6 +1401,8 @@ class Handler(BaseHTTPRequestHandler):
                             r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
                             from .synchronizace import prejmenuj_v_nesdilenych
                             prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
+                    elif op == "titulni_foto":
+                        r = S.nastav_titulni(str(d.get("jmeno", "")), str(d.get("soubor") or ""), str(d.get("vyrez") or ""))
                     elif op == "zapomen_vyrez":
                         r = S.zapomen_vyrez(str(d.get("jmeno", "")), str(d.get("typ", "")), str(d.get("id", "")))
                     elif op == "smaz_osoby":
@@ -1971,6 +1973,10 @@ def spust_server(port=0):
         zm3 = sjednot_slozky_osob()
         if zm3:
             DG.zapis(f"Sloučené složky osob: {zm3}")
+        from .sprava import srovnej_naucene
+        zm4 = srovnej_naucene()
+        if zm4:
+            DG.zapis(f"Přepočítané naučené tváře: {zm4}")
     except Exception as e:  # noqa: BLE001
         DG.zapis_vyjimku("Oprava soupisek", e)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)

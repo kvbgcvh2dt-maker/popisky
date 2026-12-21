@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.4.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.4.1.zip",
-  "sha256": "654a0d1048eecea74c79c918232c90d85beb2d31ba25c0e3cbc1306e4ace7dab",
-  "velikost": 627828,
+  "verze": "2.5.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.0.zip",
+  "sha256": "fb465238d997922aa4005ba86c2a83381f11abc55f2bc5de36495b871dc0818c",
+  "velikost": 633777,
   "poznamky": {
-   "cs": "• Rozpoznávání: zátylky, loga a rozmazané hlavy už nedostanou jméno tak snadno; nepovedená fotka v databázi (např. zátylek) se nepoužije, aby z člověka neudělala „magnet“.\n• Kontrola: po určení posledního člověka fotka zůstane otevřená – dál až Enter nebo „Fotka je v pořádku“.\n• Kontrola: nový panel Klíčová slova – přidat, odebrat; ignorovaný člověk z nich zmizí.\n• Popisek končící jmény dostane tečku sám a nikdy nezůstanou dvě tečky.\n• Nastavení: „Nahlásit problém – diagnostika“.",
-   "en": "• Recognition: backs of heads, logos and blurry heads no longer get a name so easily; a poor photo in the database is not used so it can't become a “magnet”.\n• Review: after identifying the last person the photo stays open – move on with Enter or “Photo is fine”.\n• Review: new Keywords panel – add, remove; an ignored person disappears from them.\n• A caption ending with names gets its full stop automatically, never two.\n• Settings: “Report a problem – diagnostics”.",
-   "sk": "• Rozpoznávanie: zátylky, logá a rozmazané hlavy už nedostanú meno tak ľahko.\n• Kontrola: fotka po určení posledného človeka zostane otvorená.\n• Kontrola: panel Kľúčové slová.\n• Bodka na konci popisu sama, nikdy dve.",
-   "hu": "• Felismerés: tarkó, logó és elmosódott fej már nem kap könnyen nevet.\n• Ellenőrzés: az utolsó személy után a fotó nyitva marad.\n• Ellenőrzés: Kulcsszavak panel.\n• A nevekkel végződő felirat magától kap pontot, sosem kettőt."
+   "cs": "• Databáze: karta ukáže náhled i u člověka jen s naučenou tváří; hvězdičkou ★ v okně osoby vybereš, která fotka se ukazuje v přehledu.\n• Nové okno Upravit osobu: portrét, štítky, údaje vlevo a fotky tváře vpravo.\n• Smazání naučené tváře se hned projeví v počtu „naučeno“ i v rozpoznávání (starší nesoulady program při startu opraví sám).\n• Klik do galerie už neotevírá nabídku automatického vyplňování.\n• Kontrola: okno „Kdo je to?“ ukazuje, co program určil, a má dvě jasná tlačítka – „To není X – špatně určený“ (program si omyl zapamatuje) a „Ignorovat – správně, ale nedůležitý“; legenda barev rámečků.",
+   "en": "• Database: a card shows a thumbnail even for a person with only a learned face; pick the overview photo with ★ in the person window.\n• New Edit person window: portrait, badges, details on the left and face photos on the right.\n• Deleting a learned face updates the “learned” count and recognition immediately (older mismatches are fixed at startup).\n• Clicking the gallery no longer opens the autofill menu.\n• Review: “Who is it?” shows what the app identified and has two clear buttons – “That's not X – wrong” (the app remembers the mistake) and “Ignore – correct but not important”; frame colour legend.",
+   "sk": "• Databáza: karta ukáže náhľad aj pri človeku len s naučenou tvárou; hviezdičkou ★ v okne osoby vyberieš fotku v prehľade.\n• Nové okno Upraviť osobu: portrét, štítky, údaje vľavo a fotky tváre vpravo.\n• Zmazanie naučenej tváre sa hneď prejaví v počte „naučené“ aj v rozpoznávaní.\n• Klik do galérie už neotvára ponuku automatického vypĺňania.\n• Kontrola: okno „Kto je to?“ ukazuje, čo program určil, a má dve jasné tlačidlá – „To nie je X – zle určený“ a „Ignorovať – správne, ale nedôležitý“; legenda farieb.",
+   "hu": "• Adatbázis: a kártya akkor is mutat képet, ha csak tanult arc van; a ★-gal választod ki az áttekintés fotóját.\n• Új Személy szerkesztése ablak: portré, címkék, adatok balra, arcfotók jobbra.\n• Egy tanult arc törlése azonnal frissíti a „tanult” számot és a felismerést.\n• A galériára kattintva már nem nyílik meg az automatikus kitöltés.\n• Ellenőrzés: a „Ki ez?” ablak mutatja, mit azonosított a program, és két egyértelmű gombja van – „Ez nem X – téves” és „Figyelmen kívül – helyes, de nem fontos”; színmagyarázat."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.5.0",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Databáze: karta ukáže náhled i u člověka jen s naučenou tváří; hvězdičkou ★ v okně osoby vybereš, která fotka se ukazuje v přehledu.\n• Nové okno Upravit osobu: portrét, štítky, údaje vlevo a fotky tváře vpravo.\n• Smazání naučené tváře se hned projeví v počtu „naučeno“ i v rozpoznávání (starší nesoulady program při startu opraví sám).\n• Klik do galerie už neotevírá nabídku automatického vyplňování.\n• Kontrola: okno „Kdo je to?“ ukazuje, co program určil, a má dvě jasná tlačítka – „To není X – špatně určený“ (program si omyl zapamatuje) a „Ignorovat – správně, ale nedůležitý“; legenda barev rámečků.",
+    "en": "• Database: a card shows a thumbnail even for a person with only a learned face; pick the overview photo with ★ in the person window.\n• New Edit person window: portrait, badges, details on the left and face photos on the right.\n• Deleting a learned face updates the “learned” count and recognition immediately (older mismatches are fixed at startup).\n• Clicking the gallery no longer opens the autofill menu.\n• Review: “Who is it?” shows what the app identified and has two clear buttons – “That's not X – wrong” (the app remembers the mistake) and “Ignore – correct but not important”; frame colour legend.",
+    "sk": "• Databáza: karta ukáže náhľad aj pri človeku len s naučenou tvárou; hviezdičkou ★ v okne osoby vyberieš fotku v prehľade.\n• Nové okno Upraviť osobu: portrét, štítky, údaje vľavo a fotky tváre vpravo.\n• Zmazanie naučenej tváre sa hneď prejaví v počte „naučené“ aj v rozpoznávaní.\n• Klik do galérie už neotvára ponuku automatického vypĺňania.\n• Kontrola: okno „Kto je to?“ ukazuje, čo program určil, a má dve jasné tlačidlá – „To nie je X – zle určený“ a „Ignorovať – správne, ale nedôležitý“; legenda farieb.",
+    "hu": "• Adatbázis: a kártya akkor is mutat képet, ha csak tanult arc van; a ★-gal választod ki az áttekintés fotóját.\n• Új Személy szerkesztése ablak: portré, címkék, adatok balra, arcfotók jobbra.\n• Egy tanult arc törlése azonnal frissíti a „tanult” számot és a felismerést.\n• A galériára kattintva már nem nyílik meg az automatikus kitöltés.\n• Ellenőrzés: a „Ki ez?” ablak mutatja, mit azonosított a program, és két egyértelmű gombja van – „Ez nem X – téves” és „Figyelmen kívül – helyes, de nem fontos”; színmagyarázat."
+   }
+  },
   {
    "verze": "2.4.1",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "",
     "hu": ""
    }
-  },
-  {
-   "verze": "1.8.0",
-   "datum": "2026-12-15",
-   "poznamky": {
-    "cs": "• Správa z mobilu pro správce: přehled sdílené databáze na iPhonu (osoby, fotografové, skupiny), hledání chyb (různý zápis jména, podobná a prohozená jména, velká písmena, různé strany a funkce u kolegů) a opravy jedním klepnutím. Propojení přes QR kód v Editaci databáze.\n• Mobil opravy jen navrhne – tvůj Mac je při synchronizaci sám podepíše a rozešle. Klíč správce do mobilu nejde.\n• Nová oprava pro všechny: úprava skupiny, strany a funkcí osoby (dřív se šířila jen jména).",
-    "en": "• Manage from your phone (administrators): overview of the shared database on the iPhone, finding mistakes (different spellings, similar or swapped names, letter case, different parties and roles) and one-tap corrections. Link via a QR code in Database editing.\n• The phone only proposes – your Mac signs and distributes the corrections at the next sync.\n• New correction for everyone: editing a person's group, party and roles.",
-    "sk": "• Správa z mobilu pre správcov: prehľad zdieľanej databázy na iPhone, hľadanie chýb a opravy. Mobil opravy len navrhne – Mac ich podpíše a rozošle.\n• Nová oprava pre všetkých: úprava skupiny, strany a funkcií osoby.",
-    "hu": "• Kezelés telefonról: a közös adatbázis áttekintése iPhone-on, hibakeresés és javítás. A telefon csak javasol – a Mac aláírja és kiküldi.\n• Új javítás mindenkinek: csoport, párt és tisztség módosítása."
-   }
   }
  ],
- "podpis": "VM/9YuqHDVNiALOZzMmKU8SnC4HFXhtjdyj7/ZMUbaTfCSGB8qJbXwWZGsDHy1rxpotn0JZKvmWnt6W6FiMvDw=="
+ "podpis": "RBpQvJhFeWSVrtaOuO5UciioJrmecOUcQ508mDXjTSqsrEMYvJnbCtKDnu+SrXJozb1EfpD54WwWgsG23bRvDQ=="
 }

@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.5.0",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Databáze: karta ukáže náhled i u člověka jen s naučenou tváří; hvězdičkou ★ v okně osoby vybereš, která fotka se ukazuje v přehledu.\n• Nové okno Upravit osobu: portrét, štítky, údaje vlevo a fotky tváře vpravo.\n• Smazání naučené tváře se hned projeví v počtu „naučeno“ i v rozpoznávání (starší nesoulady program při startu opraví sám).\n• Klik do galerie už neotevírá nabídku automatického vyplňování.\n• Kontrola: okno „Kdo je to?“ ukazuje, co program určil, a má dvě jasná tlačítka – „To není X – špatně určený“ (program si omyl zapamatuje) a „Ignorovat – správně, ale nedůležitý“; legenda barev rámečků.",
+   "en": "• Database: a card shows a thumbnail even for a person with only a learned face; pick the overview photo with ★ in the person window.\n• New Edit person window: portrait, badges, details on the left and face photos on the right.\n• Deleting a learned face updates the “learned” count and recognition immediately (older mismatches are fixed at startup).\n• Clicking the gallery no longer opens the autofill menu.\n• Review: “Who is it?” shows what the app identified and has two clear buttons – “That's not X – wrong” (the app remembers the mistake) and “Ignore – correct but not important”; frame colour legend.",
+   "sk": "• Databáza: karta ukáže náhľad aj pri človeku len s naučenou tvárou; hviezdičkou ★ v okne osoby vyberieš fotku v prehľade.\n• Nové okno Upraviť osobu: portrét, štítky, údaje vľavo a fotky tváre vpravo.\n• Zmazanie naučenej tváre sa hneď prejaví v počte „naučené“ aj v rozpoznávaní.\n• Klik do galérie už neotvára ponuku automatického vypĺňania.\n• Kontrola: okno „Kto je to?“ ukazuje, čo program určil, a má dve jasné tlačidlá – „To nie je X – zle určený“ a „Ignorovať – správne, ale nedôležitý“; legenda farieb.",
+   "hu": "• Adatbázis: a kártya akkor is mutat képet, ha csak tanult arc van; a ★-gal választod ki az áttekintés fotóját.\n• Új Személy szerkesztése ablak: portré, címkék, adatok balra, arcfotók jobbra.\n• Egy tanult arc törlése azonnal frissíti a „tanult” számot és a felismerést.\n• A galériára kattintva már nem nyílik meg az automatikus kitöltés.\n• Ellenőrzés: a „Ki ez?” ablak mutatja, mit azonosított a program, és két egyértelmű gombja van – „Ez nem X – téves” és „Figyelmen kívül – helyes, de nem fontos”; színmagyarázat."
+  }
+ },
+ {
   "verze": "2.4.1",
   "datum": "2026-12-21",
   "poznamky": {

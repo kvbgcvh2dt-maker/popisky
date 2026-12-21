@@ -914,13 +914,16 @@ def naucit(hlaseni=print):
         return nej["vyrez"] if nej is not None and float(nej["emb"] @ emb) > 0.9 else None
 
     def pridej(klic, typ, emb, soubor=None):
+        if typ == "plus" and model.je_sum(np.asarray(emb, np.float32)):
+            return                       # zátylek / logo se jako tvář nenaučí
+        v = vyrez_pro(soubor, np.asarray(emb, np.float32)) if soubor is not None else None
+        if soubor is not None and v is None:
+            return                       # naučené = vždy s výřezem, aby bylo v Databázi vidět (a dalo se smazat)
         z = gal.setdefault(klic, {"jmeno": mapa_jmen.get(klic, klic), "plus": [], "minus": []})
         z[typ].append(np.asarray(emb, dtype=np.float32))
         z[typ] = z[typ][-n["MAX_NAUCENYCH"]:]
-        if soubor is not None:
-            v = vyrez_pro(soubor, np.asarray(emb, np.float32))
-            if v is not None:
-                uloz_vyrez(klic, typ, v)
+        if v is not None:
+            uloz_vyrez(klic, typ, v)
 
     from .kompakt import smaz_stare_zaznamy
     smaz_stare_zaznamy(int(n["ZAZNAMY_DNU"]))

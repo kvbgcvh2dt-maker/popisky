@@ -49,7 +49,7 @@ def test_galerie_lidi(pg):
     assert pg.locator("#dbOsoby .gk").count() == 3 and not pg.is_visible("#dbPozor")
     pg.click("#dbSide [data-pu='*']"); pg.click("#dbSide [data-sk='*']"); pg.wait_for_timeout(200)
     # výběr více karet pro hromadnou úpravu
-    pg.hover(".gk[data-j='Jan Novák']"); pg.click(".gk[data-j='Jan Novák'] .gk-chk input")
+    pg.hover(".gk[data-j='Jan Novák']"); pg.click(".gk[data-j='Jan Novák'] .gk-chk")
     assert pg.is_visible("#selbar") and "1" in pg.inner_text("#selPocet")
     pg.click("#selbar .ghost"); pg.wait_for_timeout(100)
     # klik na kartu otevře osobu

@@ -278,7 +278,15 @@ def uloz(zid, prirazeni):
             s.update(osoba=None, hlavni=False, problem="", ignorovat=True, rucne=True)
             continue
         if co == "odebrat":
-            s.update(osoba=None, problem=_("neznámá osoba") if s.get("hlavni") else "")
+            # „To není on“: program se poučí – tuhle tvář už k tomu člověku nepřiřadí (jinak se z něj stane „magnet“)
+            spatne = puvodni or s.get("navrh")
+            if spatne:
+                t = zarovnany_vyrez(s)
+                if t is not None:
+                    gz = gal.setdefault(spatne, {"jmeno": spatne, "plus": [], "minus": []})
+                    gz["minus"].append(np.asarray(t["emb"], np.float32))
+                    uloz_vyrez(spatne, "minus", t["vyrez"])
+            s.update(osoba=None, navrh=None, problem=_("neznámá osoba") if s.get("hlavni") else "", rucne=True)
             continue
         if co == "potvrdit":
             if not (s.get("osoba") or s.get("navrh")):
@@ -307,6 +315,8 @@ def uloz(zid, prirazeni):
         klic = normalizuj(jmeno)
         # tvář se uloží k osobě jako malý výřez -> příště ji pozná sám
         t = zarovnany_vyrez(s)
+        if t is not None and model is not None and model.je_sum(t["emb"]):
+            t = None                     # zátylek / logo / rozmazaná hlava: jméno ano, ale jako fotka tváře se neuloží
         if t is not None:
             x, y, w, h = vyrez_px(s)
             o = db.osoba(jmeno)

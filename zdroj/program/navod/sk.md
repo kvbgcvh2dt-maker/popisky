@@ -212,13 +212,18 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 
 ---
 
+- **Fotka v prehľade (2.5.0):** v okne osoby nabehni na fotku tváre alebo naučený výrez a klikni na **★** – zobrazí sa na karte v galérii. Človek bez fotky tváre ukáže naučenú tvár. Zmazanie naučeného výrezu hneď upraví počet „naučené“ aj rozpoznávanie.
+
 ## 7. Kontrola
 
 Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). Hore prepínaš **Na kontrolu / V poriadku / Publikum / Všetky** – skontrolovať a opraviť tak môžeš aj fotky, ktoré program popísal sám. Klikni na fotku – uvidíš rámčeky okolo ľudí: **zelený** = spoznaný, **oranžový** = rozhodni, **čiarkovaný** = pozadie.
 
 **Určiť, kto to je**
 
-1. **Klikni na tvár** → okno „Kto je to?“: *Áno, je to …*, hľadanie v databáze (funguje bez diakritiky aj podľa kódu `V12`), *Nový človek*, *Ignorovať*, *Odobrať meno*.
+1. **Klikni na tvár** → okno „Kto je to?“: *Áno, je to …*, hľadanie v databáze (funguje bez diakritiky aj podľa kódu `V12`), *Nový človek*. Hore vidíš, čo program určil. Dve rôzne tlačidlá:
+   - **To nie je X – zle určený**: program sa pomýlil. Meno zmizne a program si zapamätá, že táto tvár nie je X. Potom klikni znova a vyber správneho človeka.
+   - **Ignorovať – správne, ale nedôležitý**: človek je spoznaný dobre, len do popisu nepatrí (pozadie).
+   Vpravo je zoznam ľudí zľava doprava; legenda pod fotkou vysvetľuje farby rámčekov.
 2. **Navrhnutý človek** má pod tlačidlom náhľady svojich fotiek z databázy – hneď vidíš, či sedí. Pri hráčoch je za menom kód z Photo Mechanicu, napr. *Dominik Hrachovina (V49)* (bez kódu číslo dresu).
 3. Fotka sa **hneď opraví** (pri načítaných fotkách náhľad; do súboru sa zapíše v kroku 2) a program si tvár zapamätá.
 4. **Raz určíš, všade sa opraví:** program toho človeka hneď hľadá aj na ostatných fotkách na kontrolu. Medzitým vpravo dole svieti plávajúci štítok *Hľadám na ďalších fotkách…* (okno sa nehýbe). Ručne: *Znova rozpoznať fotky na kontrolu*.

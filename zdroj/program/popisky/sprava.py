@@ -157,6 +157,7 @@ def prehled():
     from .nastaveni import DATABAZE
     from .nove import nacti as _nove
     nove_lide = _nove()
+    titulni = nacti_titulni()
     osoby = []
     for k, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
         velikost, od_kolegu = 0, 0
@@ -174,18 +175,14 @@ def prehled():
             except ValueError:
                 pass
         vlastnich = len(o.reference) - od_kolegu
-        foto = ""                                        # náhled do galerie: první fotka tváře ze složky osoby
-        if o.slozka:
-            for f in o.reference:
-                if Path(f).parent == Path(o.slozka):
-                    foto = Path(f).name
-                    break
+        foto, vyrez = titulni_foto(k, o, titulni)          # náhled do galerie (vybraný fotografem, jinak první)
+        plus_vyrezu = _pocet_vyrezu(k, "plus")
         osoby.append({
-            "foto": foto,
+            "foto": foto, "vyrez": vyrez,
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo, "kod": o.kod,
             "novy": nove_lide.get(k),
             "strana": o.strana, "popis": o.vlastni_popis, "popisy": o.popisy, "jmena": o.jmena, "fotek": len(o.reference),
-            "nauceno": len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
+            "nauceno": plus_vyrezu if plus_vyrezu is not None else len(nau.get(k, {}).get("plus", [])), "velikost": velikost,
             "puvod": "sdilene" if od_kolegu and not vlastnich else ("obe" if od_kolegu else "moje"),
         })
     skupiny = {s: 0 for s in db.skupiny()}
@@ -993,26 +990,14 @@ def cesta_vyrezu(jmeno, typ, vid):
 
 
 def zapomen_vyrez(jmeno, typ, vid):
-    """Smaže naučenou tvář (výřez i její otisk v galerii) – když se program naučil omylem někoho jiného."""
-    import cv2
-    import numpy as np
-    from .tvare import TvarovyModel
+    """Smaže naučenou tvář (výřez i její otisk) – když se program naučil omylem někoho jiného.
+    Otisky osoby se pak přepočítají přesně podle zbylých výřezů (nic „neviditelného“ nezůstane)."""
     p = cesta_vyrezu(jmeno, typ, vid)
     if not p:
         raise Chyba(_("Naučená tvář nenalezena."))
-    img = cv2.imread(str(p))
     k = normalizuj(jmeno)
-    g = nacti_naucene()
-    z = g.get(k)
-    if img is not None and z and z.get(typ):
-        e = TvarovyModel().otisk_vyrezu(img)
-        sez = [np.asarray(x, np.float32).ravel() for x in z[typ]]
-        podob = [float(x @ e / (np.linalg.norm(x) or 1)) for x in sez]
-        i = int(np.argmax(podob))
-        if podob[i] > 0.9:
-            del z[typ][i]
-            uloz_naucene(g)
     p.unlink(missing_ok=True)
+    _prepocitej_naucene(k)
     return naucene_osoby(jmeno)
 
 
@@ -1142,3 +1127,116 @@ def _pro_stranu(stara, nova, presne=False):
                         zapis_info(oso, info)
                         n += 1
     return n
+
+
+# ------------------------------------------------------------------ titulní fotka osoby (náhled v Databázi, 2.5.0)
+def _titulni_soubor():
+    return DATABAZE / ".titulni.json"
+
+
+def nacti_titulni():
+    try:
+        d = json.loads(_titulni_soubor().read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _pocet_vyrezu(klic, typ):
+    """Počet naučených výřezů – None, když osoba žádnou složku výřezů nemá (starší naučení jen v otiscích)."""
+    from .databaze import slozka_vyrezu
+    d = slozka_vyrezu(klic) / typ
+    if not d.parent.exists():
+        return None
+    return len(list(d.glob("*.jpg"))) if d.exists() else 0
+
+
+def titulni_foto(klic, o, titulni=None):
+    """-> (soubor fotky tváře, id naučeného výřezu): vybraná titulní, jinak první fotka tváře, jinak první naučená tvář."""
+    from .databaze import vyrezy_osoby
+    volba = (titulni if titulni is not None else nacti_titulni()).get(klic) or {}
+    vlastni = [Path(f).name for f in o.reference if o.slozka and Path(f).parent == Path(o.slozka)]
+    if volba.get("f") in vlastni:
+        return volba["f"], ""
+    plus = [f.stem for f in vyrezy_osoby(klic, "plus")]
+    if volba.get("v") in plus:
+        return "", volba["v"]
+    if vlastni:
+        return vlastni[0], ""
+    return "", (plus[0] if plus else "")
+
+
+def nastav_titulni(jmeno, soubor="", vyrez=""):
+    db = Databaze()
+    o = db.osoba(jmeno)
+    if not o:
+        raise Chyba(_("Osoba neexistuje."))
+    k = normalizuj(o.jmeno)
+    d = nacti_titulni()
+    if soubor:
+        if not cesta_fotky(o.jmeno, soubor):
+            raise Chyba(_("Fotka nenalezena."))
+        d[k] = {"f": Path(soubor).name}
+    elif vyrez:
+        if not cesta_vyrezu(o.jmeno, "plus", vyrez):
+            raise Chyba(_("Naučená tvář nenalezena."))
+        d[k] = {"v": vyrez}
+    else:
+        d.pop(k, None)
+    tmp = _titulni_soubor().with_suffix(".tmp")
+    DATABAZE.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(_titulni_soubor())
+    f, v = titulni_foto(k, o, d)
+    return {"foto": f, "vyrez": v}
+
+
+def _prepocitej_naucene(klic, model=None):
+    """Otisky naučených tváří osoby = přesně podle výřezů, které jsou vidět (po smazání výřezu nesmí otisk zůstat).
+    Galerie ostatních modelů se zahodí – při přepnutí modelu se přepočítají z výřezů."""
+    import cv2
+    import numpy as np
+    from .databaze import vyrezy_osoby, galerie_soubor
+    from .tvare import TvarovyModel
+    model = model or TvarovyModel()
+    g = nacti_naucene(model.id)
+    z = g.setdefault(klic, {"jmeno": klic, "plus": [], "minus": []})
+    for typ in ("plus", "minus"):
+        ots = []
+        for f in vyrezy_osoby(klic, typ):
+            img = cv2.imread(str(f))
+            if img is not None:
+                ots.append(np.asarray(model.otisk_vyrezu(img), np.float32))
+        z[typ] = ots
+    if not z["plus"] and not z["minus"]:
+        g.pop(klic, None)
+    uloz_naucene(g, model.id)
+    aktivni = galerie_soubor(model.id)
+    for p in aktivni.parent.glob("galerie-*.npz") if aktivni.parent.exists() else []:
+        if p.name != aktivni.name:
+            p.unlink(missing_ok=True)
+
+
+def srovnej_naucene():
+    """Při startu: osoby, u kterých nesedí počet otisků a výřezů (smazaný výřez ve starší verzi), se přepočítají."""
+    from .zpracovani import VYREZY_DIR
+    g = nacti_naucene()
+    spatne = []
+    d = VYREZY_DIR()
+    if not d.exists():
+        return []
+    for slozka in d.iterdir():
+        if not slozka.is_dir():
+            continue
+        k = slozka.name
+        for typ in ("plus", "minus"):
+            n = len(list((slozka / typ).glob("*.jpg"))) if (slozka / typ).exists() else 0
+            if n != len(g.get(k, {}).get(typ, [])):
+                spatne.append(k)
+                break
+    if spatne:
+        from .tvare import TvarovyModel
+        m = TvarovyModel()
+        for k in spatne:
+            _prepocitej_naucene(k, m)
+    return spatne
