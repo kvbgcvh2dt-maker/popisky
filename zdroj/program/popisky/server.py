@@ -1004,6 +1004,13 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/muj_popisek":
                 from .pm import muj_popisek
                 self._json(muj_popisek())
+            elif u.path == "/api/sablony":
+                from . import sablony as SB
+                self._json({"sablony": SB.seznam(), "vychozi": SB.vychozi()})
+            elif u.path == "/api/sablona":
+                from . import sablony as SB
+                d = SB.nacti(q.get("nazev") or "")
+                self._json(d if d is not None else {"chyba": _("Šablona neexistuje.")}, 200 if d is not None else 404)
             elif u.path == "/api/sdileni":
                 self._json(_sdileni_info())
             elif u.path == "/api/sdileni_stav":          # lehký dotaz pro ukazatel v bočním panelu (každých pár sekund)
@@ -1243,6 +1250,18 @@ class Handler(BaseHTTPRequestHandler):
                 if not r["popisek"] and not r["klicova_slova"] and not r["pole"] and not r.get("dalsi"):
                     return self._json({"chyba": _("V souboru jsem nenašel popisek ani klíčová slova.")}, 400)
                 self._json(r)
+            elif u.path in ("/api/sablona", "/api/sablona/smaz", "/api/sablona/vychozi"):
+                from . import sablony as SB
+                try:
+                    if u.path == "/api/sablona":
+                        n = SB.uloz(d.get("nazev"), d.get("data"), d.get("vychozi"))
+                    elif u.path == "/api/sablona/smaz":
+                        SB.smaz(d.get("nazev")); n = ""
+                    else:
+                        SB.nastav_vychozi(d.get("nazev") or ""); n = d.get("nazev") or ""
+                except ValueError as e:
+                    return self._json({"chyba": _(str(e))}, 400)
+                self._json({"ok": True, "nazev": n, "sablony": SB.seznam(), "vychozi": SB.vychozi()})
             elif u.path == "/api/muj_popisek":
                 from .metadata import ExifTool
                 from .pm import import_sablony, nastav_muj_popisek

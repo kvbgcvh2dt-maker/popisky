@@ -155,7 +155,13 @@ Príklad: `Modernizácia areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímke <J
 
 **Čísla dresov (šport):** prepínač v karte Tímy a čísla dresov. Pri tímových športoch (hokej, futbal, volejbal, para hokej) ho zapni a pridaj oba tímy; pri individuálnych športoch, politike, reportáži a ostatných akciách ho nechaj vypnutý. Farba dresu rozhoduje, keď rovnaké číslo majú oba tímy: vyber ju zo zoznamu, klikni na **koliesko** (ľubovoľný odtieň), naber ju **kvapkadlom** z fotky, alebo nechaj **Automaticky** – program sa ju naučí sám.
 
-**Rozloženie editora:** vpravo je stále vidieť **Ukážku popisu** (ako bude vyzerať vo fotke, koho program hľadá, tímy, kľúčové slová) a tlačidlo *Uložiť popis*. Hore je **Načítať popis z PM** – najrýchlejší začiatok, šablóna vyplní popis, kľúčové slová aj údaje naraz. Polia, ktoré sa menia len výnimočne (pozícia autora, autor popisu, Title, Job ID, kategórie, naliehavosť, pokyny, ďalšie polia, štýl značiek a jazyk popisu), sú v zbalenej časti **Ďalšie polia a pokročilé**; vedľa nadpisu je vidieť, koľko je vyplnených.
+**Rozloženie editora:** hore je názov popisu, stav (*Pripravené* / *Na doplnenie: N* – klikom sa otvorí, čo chýba), **Načítať popis z PM** a *Uložiť popis*; lišta zostáva viditeľná aj pri posune. Pod ňou sú **Moje šablóny**. Formulár má päť sekcií – otvorená je vždy jedna, ostatné ukazujú jednu vetu so zhrnutím:
+- **Popis a kľúčové slová** – to, čo sa mení pri každom fotení: Description/Caption, kľúčové slová, Headline a Title. Značky sú farebné štítky (*Mená*, *Dátum*, *Mesto*), vkladajú sa tlačidlami na miesto kurzora. Časť, ktorá sa vynechá, keď program nikoho nespozná, je prerušovane orámovaná – označ text a klikni na *Voliteľná časť*. Ručné písanie značiek: *Upraviť ako text*.
+- **Mená**, **Koho hľadať**, **Údaje do fotky**, **Pokročilé**.
+
+Vpravo je **Ukážka popisu** s obrázkom, hotovým popisom, údajmi a kontrolou; prepínač *Spoznal 2 ľudí / Nikoho*. Klikom na čokoľvek v ukážke sa otvorí sekcia, kde sa to upravuje.
+
+**Moje šablóny:** svoj štandardný popis si ulož tlačidlom *+ Uložiť ako šablónu* – nabudúce ho použiješ jedným klikom a doplníš len popis a kľúčové slová. Šablóna s hviezdičkou (*Predvolená pre nové popisy*) sa použije pre každý nový popis. Šablóny zostávajú len u teba.
 
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions**. Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 

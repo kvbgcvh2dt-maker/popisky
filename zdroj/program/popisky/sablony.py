@@ -1,0 +1,98 @@
+"""Moje šablony popisků (2.3.0): fotograf si uloží svůj standardní popisek (autor, práva, místo, klíčová slova,
+text…) a při dalším focení ho jedním klikem použije – bez importu z Photo Mechanicu.
+
+Uloženo lokálně v akce/sablony/<název>.json (nesdílí se s kolegy). Jednu šablonu lze označit jako výchozí –
+podle ní se předvyplní každý nový popisek (má přednost před „Můj výchozí popisek“ z Nastavení)."""
+import json
+from . import nastaveni as N
+
+MAX_SABLON = 200
+MAX_VELIKOST = 200_000
+_ZAKAZANE = '/\\:*?"<>|'
+
+
+def _slozka():
+    return N.AKCE / "sablony"
+
+
+def cisty_nazev(nazev):
+    n = "".join(c for c in str(nazev or "").strip() if c not in _ZAKAZANE and c >= " ").strip().strip(".")
+    return n[:80]
+
+
+def _vychozi_soubor():
+    return _slozka() / ".vychozi"
+
+
+def vychozi():
+    try:
+        n = _vychozi_soubor().read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return n if (_slozka() / f"{n}.json").exists() else ""
+
+
+def seznam():
+    if not _slozka().exists():
+        return []
+    v = vychozi()
+    return [{"nazev": p.stem, "vychozi": p.stem == v}
+            for p in sorted(_slozka().glob("*.json"), key=lambda p: p.stem.lower()) if not p.name.startswith(".")]
+
+
+def nacti(nazev):
+    n = cisty_nazev(nazev)
+    if not n:
+        return None
+    try:
+        d = json.loads((_slozka() / f"{n}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def uloz(nazev, data, jako_vychozi=None):
+    n = cisty_nazev(nazev)
+    if not n:
+        raise ValueError("Zadej název šablony.")
+    if not isinstance(data, dict):
+        raise ValueError("Neplatná šablona.")
+    data = {k: v for k, v in data.items() if k != "nazev"}
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    if len(text.encode("utf-8")) > MAX_VELIKOST:
+        raise ValueError("Šablona je příliš velká.")
+    s = _slozka()
+    s.mkdir(parents=True, exist_ok=True)
+    cil = s / f"{n}.json"
+    if not cil.exists() and len(list(s.glob("*.json"))) >= MAX_SABLON:
+        raise ValueError("Šablon je už moc – nějaké smaž.")
+    tmp = cil.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(cil)
+    if jako_vychozi is True:
+        nastav_vychozi(n)
+    elif jako_vychozi is False and vychozi() == n:
+        nastav_vychozi("")
+    return n
+
+
+def nastav_vychozi(nazev):
+    n = cisty_nazev(nazev)
+    s = _slozka()
+    s.mkdir(parents=True, exist_ok=True)
+    if n and not (s / f"{n}.json").exists():
+        raise ValueError("Šablona neexistuje.")
+    _vychozi_soubor().write_text(n, encoding="utf-8")
+
+
+def smaz(nazev):
+    n = cisty_nazev(nazev)
+    p = _slozka() / f"{n}.json"
+    if n and p.exists():
+        p.unlink()
+    if vychozi() == "" and _vychozi_soubor().exists():
+        try:
+            if _vychozi_soubor().read_text(encoding="utf-8").strip() == n:
+                _vychozi_soubor().write_text("", encoding="utf-8")
+        except OSError:
+            pass

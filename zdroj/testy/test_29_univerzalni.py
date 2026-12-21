@@ -136,14 +136,14 @@ def test_okno_oblibene_koncept_export(port):
         chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
         pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(800)
         # nový popisek: kraj a země z posledně použitých, po výběru města se doplní
-        pg.click("text=+ Nový popisek"); pg.wait_for_timeout(600)
+        pg.click("text=+ Nový popisek"); pg.wait_for_timeout(600); pg.evaluate("document.querySelectorAll('#p-akce .ak-sek').forEach(x=>x.classList.add('open'))")   # 2.3.0: sekce
         assert pg.input_value("#pKraj") == "Moravskoslezský" and pg.input_value("#pZeme") == "Česká republika"
         pg.fill("#pKraj", ""); pg.fill("#pMesto", "Opava"); pg.dispatch_event("#pMesto", "change")
         assert pg.input_value("#pKraj") == "Moravskoslezský"
         pg.click("#hv_mesto"); pg.wait_for_timeout(300)
         assert pg.inner_text("#hv_mesto") == "★" and O.nacti()["pole"]["mesto"]["oblibene"] == ["Opava"]
         # rozpracovaný popisek přežije zavření okna
-        pg.fill("#aNazev", "Rozdělaná akce"); pg.fill("#aPopisek", "Ještě nedopsáno <DATUM>"); pg.wait_for_timeout(1200)
+        pg.fill("#aNazev", "Rozdělaná akce"); pg.evaluate("t=>aPopisekNastav(t)", "Ještě nedopsáno <DATUM>"); pg.dispatch_event("#aEditor", "input"); pg.wait_for_timeout(1200)
         pg.reload(); pg.wait_for_timeout(800)
         pg.click("text=+ Nový popisek"); pg.wait_for_timeout(700)
         assert pg.input_value("#aNazev") == "Rozdělaná akce" and "nedopsáno" in pg.input_value("#aPopisek")
@@ -151,6 +151,7 @@ def test_okno_oblibene_koncept_export(port):
         pg.click("#konceptBar a"); pg.wait_for_timeout(700)
         assert pg.input_value("#aNazev") == "" and not pg.is_visible("#konceptBar")
         # sport: týmy jsou schované, dokud se nezapnou čísla dresů
+        pg.evaluate("document.querySelectorAll('#p-akce .ak-sek').forEach(x=>x.classList.add('open'))")
         assert not pg.is_visible("#aTymy + button")
         pg.click("label:has(#aDresy)"); assert pg.is_visible("#aTymy + button")
         # export databáze: „Vše“ přepíná všechny skupiny
@@ -161,9 +162,8 @@ def test_okno_oblibene_koncept_export(port):
         vse = pg.eval_on_selector_all("#expSkupiny .chip[data-v]", "e=>e.map(x=>x.dataset.v)")
         assert {"Politici", "Reportáž"} <= set(vse) and pg.eval_on_selector_all("#expSkupiny .chip.on[data-v]", "e=>e.length") == len(vse)
         # vlastní značky v editoru
-        pg.click("nav a[data-p=akce]"); pg.wait_for_timeout(600)
-        pg.fill("#aPopisek", "Akce <DATUM>, <JMENA>")
-        pg.evaluate("document.querySelector('#akVice').open=true")   # 2.2.0: v Dalších polích
+        pg.click("nav a[data-p=akce]"); pg.wait_for_timeout(600); pg.evaluate("document.querySelectorAll('#p-akce .ak-sek').forEach(x=>x.classList.add('open'))")
+        pg.evaluate("t=>aPopisekNastav(t)", "Akce <DATUM>, <JMENA>")
         pg.select_option("#aZnacky", "*"); pg.wait_for_timeout(200)
         pg.fill("#dlgZ1", "$"); pg.fill("#dlgZ2", "$"); pg.click("#dlg .btn.pri"); pg.wait_for_timeout(500)
         assert pg.input_value("#aPopisek") == "Akce $DATUM$, $JMENA$" and N.nacti_nastaveni()["ZNACKY"] == "$$"
@@ -254,9 +254,9 @@ def test_headline_nahore_a_se_znackami():
         with sync_playwright() as p:
             b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 950})
             pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(600)
-            pg.click("text=+ Nový popisek"); pg.wait_for_timeout(600)
+            pg.click("text=+ Nový popisek"); pg.wait_for_timeout(600); pg.evaluate("document.querySelectorAll('#p-akce .ak-sek').forEach(x=>x.classList.add('open'))")
             pg.fill("#aNazev", "S titulkem"); pg.fill("#aHeadline", "Návštěva, <MESTO>"); pg.fill("#pMesto", "Praha")
-            pg.fill("#aPopisek", "Text <DATUM>. [[Na snímku <JMENA>.]]"); pg.dispatch_event("#aPopisek", "input")
+            pg.evaluate("t=>aPopisekNastav(t)", "Text <DATUM>. [[Na snímku <JMENA>.]]")
             assert "Návštěva, Praha" in pg.inner_text("#nahled")
             assert "Headline" not in pg.eval_on_selector_all("#aDalsiVyber option", "e=>e.map(x=>x.textContent).join()")
             # pořadí polí jako v PM: klíčová slova, autor, copyright, město…

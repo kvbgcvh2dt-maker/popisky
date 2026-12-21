@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.3.0",
+  "datum": "2026-12-21",
+  "poznamky": {
+   "cs": "• Nový panel Upravit popisek: pět přehledných sekcí se shrnutím jednou větou, nahoře stav „Připraveno / K doplnění“ a lišta s Uložit, která zůstává vidět.\n• Značky v textu jsou barevné štítky (Jména, Datum, Město); volitelná část „Na snímku …“ je čárkovaně orámovaná.\n• Popisek, klíčová slova, Headline a Title jsou pohromadě v první sekci.\n• Ukázka jako fotka s přepínačem „Poznal 2 lidi / Nikoho“ a kontrolou; klikem na ukázku se otevře, kde se co upravuje.\n• Moje šablony: ulož svůj standardní popisek a příště ho použij jedním klikem; výchozí šablona předvyplní každý nový popisek.",
+   "en": "• New Edit caption panel: five clear sections with one-line summaries, a “Ready / To fill in” status and a Save bar that stays visible.\n• Placeholders are coloured tags (Names, Date, City); the optional “Pictured …” part has a dashed frame.\n• Caption, keywords, Headline and Title are together in the first section.\n• Preview as a photo with a “2 recognised / Nobody” switch and a check; click the preview to open where it is edited.\n• My templates: save your standard caption and apply it with one click; the default template pre-fills every new caption.",
+   "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
+   "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
+  }
+ },
+ {
   "verze": "2.2.0",
   "datum": "2026-12-21",
   "poznamky": {

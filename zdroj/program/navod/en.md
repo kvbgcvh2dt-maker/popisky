@@ -155,7 +155,16 @@ Example: `Modernisation of the Tatra Trucks plant, <DATUM>, <MESTO>. [[Pictured 
 
 **Jersey numbers (sport):** a switch in the Teams and jersey numbers card. For team sports (hockey, football, volleyball, para hockey) turn it on and add both teams; for individual sports, politics, reportage and other events leave it off. The jersey colour decides when both teams have the same number: pick it from the list, click the **circle** (any shade), take it with the **eyedropper** from a photo, or leave **Automatic** – the app learns it from players it recognises for sure.
 
-**Editor layout:** the **Caption preview** on the right is always visible (how the caption will look, whom the app looks for, teams, keywords), together with *Save caption*. At the top is **Load caption from PM** – the quickest start, a template fills in the caption, keywords and fields at once. Fields that rarely change (creator's job title, caption writer, Title, Job ID, categories, urgency, instructions, more fields, placeholder style and caption language) are in the collapsed **More fields and advanced** section; its heading shows how many are filled in.
+**Editor layout:** at the top are the caption name, its status (*Ready* / *To fill in: N* – click to open what is missing), **Load caption from PM** and *Save caption*; this bar stays visible when scrolling. Below it are **My templates**. The form has five sections – one is open at a time, the others show a one-line summary and a green tick or an orange exclamation mark:
+- **Caption and keywords** – what changes at every shoot: Description/Caption, keywords, Headline and Title. Placeholders show as coloured tags (*Names*, *Date*, *City*), inserted at the cursor with the buttons below. The part left out when nobody is recognised has a dashed frame – select text and click *Optional part*. To type placeholders by hand, switch to *Edit as text*.
+- **Names** – name format, “(from left)”, conjunction, replacing the old caption.
+- **Whom to look for** – groups and jersey numbers with teams.
+- **Photo details** – creator and rights, location.
+- **Advanced** – rare fields, placeholder style, caption language, saving a PM template.
+
+On the right is the **Caption preview**: a picture with recognised faces, the finished caption, the main photo details and a check. The *2 recognised / Nobody* switch also shows the caption when nobody is recognised. Click anything in the preview to open the section where it is edited.
+
+**My templates:** save your standard caption (creator, rights, location, names, whom to look for…) with *+ Save as template* – next time apply it with one click on its name and fill in just the caption and keywords. The template marked with a star (*Default for new captions*) is used for every *+ New caption*. *Manage* = change the default or delete. Templates stay on your computer and are not shared.
 
 **Photo fields** (like in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions** (notes for the newsroom). Empty fields stay unchanged in the photo. Empty author, copyright and source are taken from *My details*.
 

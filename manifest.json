@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.2.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.2.0.zip",
-  "sha256": "b21ea9b852aee6a923bc96ad00e14ad2e7d9897ae63cbd60b8ed79bec933c816",
-  "velikost": 598682,
+  "verze": "2.3.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.3.0.zip",
+  "sha256": "23b85ffe7365982e19f0209d4e74b356987eb17bf2b94ac23135b1593decc829",
+  "velikost": 612360,
   "poznamky": {
-   "cs": "• Upravit popisek: ukázka popisku je stále vidět vpravo i s tlačítkem Uložit; načtení šablony z Photo Mechanicu je nahoře; vzácná pole jsou ve sbalené části „Další pole a pokročilé“ (s počtem vyplněných).\n• Popsat fotky: hlídání složky, popsání znovu a publikum jsou v „Dalších možnostech“ – zapnutá volba je vidět i po sbalení; hotové kroky mají fajfku; po načtení je jen jedno hlavní tlačítko.\n• Rychlejší: už popsané fotky se při dalším načtení vůbec neotevírají a další fotka se načítá na pozadí.",
-   "en": "• Edit caption: the caption preview stays visible on the right with the Save button; loading a Photo Mechanic template is at the top; rarely used fields are in the collapsed “More fields and advanced” (with a count of filled ones).\n• Caption photos: watch folder, caption again and crowd are under “More options” – an option that is on stays visible when collapsed; finished steps get a tick; after loading there is a single main button.\n• Faster: already captioned photos are not opened at all when loading again, and the next photo is read in the background.",
-   "sk": "• Upraviť popis: ukážka je stále vidieť vpravo aj s tlačidlom Uložiť; načítanie šablóny z Photo Mechanicu je hore; zriedkavé polia sú v zbalenej časti „Ďalšie polia a pokročilé“.\n• Popísať fotky: sledovanie priečinka, popísanie znova a publikum sú v „Ďalších možnostiach“; hotové kroky majú fajku; po načítaní je len jedno hlavné tlačidlo.\n• Rýchlejšie: už popísané fotky sa pri ďalšom načítaní vôbec neotvárajú.",
-   "hu": "• Képaláírás szerkesztése: az előnézet jobbra mindig látszik a Mentés gombbal; a Photo Mechanic-sablon betöltése felül van; a ritka mezők a „További mezők, haladó” részben.\n• Feliratozás: mappafigyelés, újrafeliratozás és közönség a „További beállítások” alatt; a kész lépések pipát kapnak.\n• Gyorsabb: a már feliratozott fotókat újbóli betöltéskor meg sem nyitja."
+   "cs": "• Nový panel Upravit popisek: pět přehledných sekcí se shrnutím jednou větou, nahoře stav „Připraveno / K doplnění“ a lišta s Uložit, která zůstává vidět.\n• Značky v textu jsou barevné štítky (Jména, Datum, Město); volitelná část „Na snímku …“ je čárkovaně orámovaná.\n• Popisek, klíčová slova, Headline a Title jsou pohromadě v první sekci.\n• Ukázka jako fotka s přepínačem „Poznal 2 lidi / Nikoho“ a kontrolou; klikem na ukázku se otevře, kde se co upravuje.\n• Moje šablony: ulož svůj standardní popisek a příště ho použij jedním klikem; výchozí šablona předvyplní každý nový popisek.",
+   "en": "• New Edit caption panel: five clear sections with one-line summaries, a “Ready / To fill in” status and a Save bar that stays visible.\n• Placeholders are coloured tags (Names, Date, City); the optional “Pictured …” part has a dashed frame.\n• Caption, keywords, Headline and Title are together in the first section.\n• Preview as a photo with a “2 recognised / Nobody” switch and a check; click the preview to open where it is edited.\n• My templates: save your standard caption and apply it with one click; the default template pre-fills every new caption.",
+   "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
+   "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
   }
  },
  "vydano": "2026-12-21",
  "historie": [
+  {
+   "verze": "2.3.0",
+   "datum": "2026-12-21",
+   "poznamky": {
+    "cs": "• Nový panel Upravit popisek: pět přehledných sekcí se shrnutím jednou větou, nahoře stav „Připraveno / K doplnění“ a lišta s Uložit, která zůstává vidět.\n• Značky v textu jsou barevné štítky (Jména, Datum, Město); volitelná část „Na snímku …“ je čárkovaně orámovaná.\n• Popisek, klíčová slova, Headline a Title jsou pohromadě v první sekci.\n• Ukázka jako fotka s přepínačem „Poznal 2 lidi / Nikoho“ a kontrolou; klikem na ukázku se otevře, kde se co upravuje.\n• Moje šablony: ulož svůj standardní popisek a příště ho použij jedním klikem; výchozí šablona předvyplní každý nový popisek.",
+    "en": "• New Edit caption panel: five clear sections with one-line summaries, a “Ready / To fill in” status and a Save bar that stays visible.\n• Placeholders are coloured tags (Names, Date, City); the optional “Pictured …” part has a dashed frame.\n• Caption, keywords, Headline and Title are together in the first section.\n• Preview as a photo with a “2 recognised / Nobody” switch and a check; click the preview to open where it is edited.\n• My templates: save your standard caption and apply it with one click; the default template pre-fills every new caption.",
+    "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
+    "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
+   }
+  },
   {
    "verze": "2.2.0",
    "datum": "2026-12-21",
@@ -432,17 +442,7 @@
     "sk": "• Fotka s viacerými ľuďmi: program ukáže všetky tváre a ty klikneš na správnu. Ostatné sa z kópie v databáze vyrežú a zakryjú.",
     "hu": "• Több ember a képen: a program megmutatja az arcokat, te rákattintasz a helyesre. A többit az adatbázisbeli másolatból kivágja és letakarja."
    }
-  },
-  {
-   "verze": "1.7.2",
-   "datum": "2026-12-14",
-   "poznamky": {
-    "cs": "• Tabulka osob v Databázi má vlastní rolování a hlavička se sloupci zůstává pořád nahoře.\n• U velké databáze se ukazuje po 200 řádcích (tlačítko Zobrazit další); hledání, filtry i Vybrat vše dál pracují s celou databází.\n• Zaškrtávání je rychlé i u tisíců osob.",
-    "en": "• The people table has its own scrolling with a fixed header.\n• Large databases show 200 rows at a time (Show more); search, filters and Select all still cover everything.\n• Ticking rows stays fast even with thousands of people.",
-    "sk": "• Tabuľka osôb má vlastné rolovanie a hlavička zostáva hore. Pri veľkej databáze sa ukazuje po 200 riadkoch.",
-    "hu": "• A személyek táblázata külön görgethető, a fejléc fent marad. Nagy adatbázisnál 200 soronként jelenik meg."
-   }
   }
  ],
- "podpis": "Sprz9xIg2TjPyeMPbNhlKNos2f3vvMW0zy6H3aRhxLnbqWRMFt9x2h71Ul3vrHZ6yIG7KiYj+pf/bepU1DJ9BA=="
+ "podpis": "JuDptFM+Q0VEnE2TwOxSx5kVjQg6ea/o4pohus772uB8xolj4nLQFx2F/iFmxg+ORvjFWJlmFu71zyqtB/YIAQ=="
 }

@@ -155,7 +155,16 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 
 **Čísla dresů (sport):** přepínač v kartě Týmy a čísla dresů. U týmových sportů (hokej, fotbal, volejbal, para hokej) ho zapni a přidej oba týmy; u individuálních sportů, politiky, reportáže a ostatních akcí ho nech vypnutý. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), naber ji **kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě.
 
-**Rozložení editoru:** vpravo je stále vidět **Ukázka popisku** (jak bude vypadat ve fotce, koho program hledá, týmy, klíčová slova) a tlačítko *Uložit popisek*. Nahoře je **Načíst popisek z PM** – nejrychlejší začátek, šablona vyplní popisek, klíčová slova i údaje najednou. Pole, která se mění jen výjimečně (pozice autora, autor popisku, Title, Job ID, kategorie, naléhavost, pokyny, další pole, styl značek a jazyk popisku), jsou ve sbalené části **Další pole a pokročilé**; vedle nadpisu je vidět, kolik jich je vyplněných.
+**Rozložení editoru:** nahoře je název popisku, stav (*Připraveno* / *K doplnění: N* – klikem se otevře, co chybí), **Načíst popisek z PM** a *Uložit popisek*; tahle lišta zůstává vidět i při posunu. Pod ní jsou **Moje šablony**. Formulář má pět sekcí – otevřená je vždy jedna, ostatní ukazují jednu větu se shrnutím a zelenou fajfku nebo oranžový vykřičník:
+- **Popisek a klíčová slova** – to, co se mění při každém focení: Description/Caption, klíčová slova, Headline a Title. V textu jsou značky vidět jako barevné štítky (*Jména*, *Datum*, *Město*); vkládají se tlačítky pod textem na místo kurzoru. Část, která se vynechá, když program nikoho nepozná, je čárkovaně orámovaná – označ text a klikni na *Volitelná část*. Kdo chce psát značky ručně, přepne na *Upravit jako text*.
+- **Jména** – formát jména, „(zleva)“, spojka, přepisování starého popisku.
+- **Koho hledat** – skupiny a čísla dresů s týmy.
+- **Údaje do fotky** – autor a práva, místo.
+- **Pokročilé** – vzácná pole, značky, jazyk popisku, uložení šablony pro PM.
+
+Vpravo je **Ukázka popisku**: obrázek s rozpoznanými tvářemi, hotový popisek, hlavní údaje do fotky a kontrola. Přepínač *Poznal 2 lidi / Nikoho* ukáže i popisek, když program nikoho nepozná. Klikem na cokoli v ukázce se otevře sekce, kde se to upravuje.
+
+**Moje šablony:** svůj standardní popisek (autor, práva, místo, jména, koho hledat…) si ulož tlačítkem *+ Uložit jako šablonu* – příště ho použiješ jedním klikem na jeho název a doplníš jen popisek a klíčová slova. Šablonu označenou hvězdičkou (*Výchozí pro nové popisky*) program použije pro každý *+ Nový popisek*. *Spravovat* = změnit výchozí nebo smazat. Šablony jsou jen u tebe, s kolegy se nesdílejí.
 
 **Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
 

@@ -89,8 +89,9 @@ def test_akce_klub_a_osoba_pres_okno(stranka):
     assert (o["skupina"], o["strana"], o["klub"], o["cislo"], o["fotek"]) == ("Politici", "Demokraté", "HC Vítkovice Ridera", "44", 1)
     # akce s týmem
     pg.click("nav a[data-p=akce]"); pg.wait_for_timeout(400)
-    pg.fill("#aNazev", "Zápas"); pg.fill("#aPopisek", "Ostrava. ")
-    pg.click("text=Vložit „Na snímku …“")
+    pg.evaluate("document.querySelectorAll('#p-akce .ak-sek').forEach(x=>x.classList.add('open'))")   # 2.3.0: sekce
+    pg.fill("#aNazev", "Zápas"); pg.evaluate("t=>aPopisekNastav(t)", "Ostrava. ")
+    pg.click(".ak-chipadd:has-text('Volitelná část')")
     pg.click("label:has(#aDresy)"); pg.wait_for_timeout(200)          # sport: zapnout čísla dresů → tým se předvyplní
     assert "Na snímku" in pg.inner_text("#nahled") and "Jan Novák" in pg.inner_text("#nahled")
     pg.click("text=Uložit popisek"); assert ceka(pg, "uložen")

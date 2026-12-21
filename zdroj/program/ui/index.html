@@ -129,21 +129,84 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .zp-kroky li{counter-increment:k;display:grid;grid-template-columns:30px 1fr;column-gap:10px;font-size:13px;color:var(--text2);line-height:1.45}
 .zp-kroky li::before{content:counter(k);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;background:var(--accent)}
 .zp-kroky li b{color:var(--text);font-size:13.5px}
-.ak-pm{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;padding:14px 18px;border-radius:16px;border:1px dashed var(--edge);background:var(--glass2)}
-.ak-pm-t{display:flex;flex-direction:column;gap:3px;flex:1 1 360px;min-width:0}.ak-pm-t small{line-height:1.4}
-.ak-pm .row{flex-wrap:wrap;gap:8px}
-.ak-prace{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:0 16px;align-items:start}
-.ak-bok{position:sticky;top:12px}
-.ak-ukazka{border-radius:20px;padding:18px 20px;margin-bottom:14px;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:var(--shadow)}
-.ak-h{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin:0 0 10px;font-weight:600}
-.ak-ukazka #nahled{margin-top:0;line-height:1.5;max-height:calc(100vh - 230px);overflow:auto}
-.ak-tl{margin-top:14px;gap:8px}
-.ak-souhrn{margin-top:12px;display:grid;gap:6px;font-size:12.5px}.ak-souhrn div{display:grid;grid-template-columns:auto 1fr;gap:10px}.ak-souhrn span{color:var(--text2)}.ak-souhrn b{font-weight:500;text-align:right;overflow-wrap:anywhere}
-.ak-vice>summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);font-weight:600}
-.ak-vice[open]>summary{margin-bottom:6px}
-.ak-vice-n{margin-left:8px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--accent)}
-.ak-lista{display:none}
-@media (max-width:1180px){.ak-prace{grid-template-columns:minmax(0,1fr)}.ak-bok{position:static;order:-1}.ak-tl{display:none}.ak-lista{display:flex}}
+.ak-sablony{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--edge)}
+.ak-sab-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);font-weight:600;margin-right:4px}
+.ak-sab-seznam{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0;align-items:center}
+#p-akce .ak-sab{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1.5px solid var(--edge);background:var(--glass2);font:inherit;font-size:13px;font-weight:500;color:var(--text);cursor:pointer}
+#p-akce .ak-sab:hover{border-color:var(--accent)}
+#p-akce .ak-sab.vych{border-color:rgba(10,132,255,.55)}
+#p-akce .ak-sab .hv{color:#ff9f0a;font-size:12px}
+.ak-sab-prazdne{font-size:12.5px;color:var(--text3)}
+.sab-radek{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge)}
+.ak-lista{position:sticky;top:-1px;z-index:6;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-6px -8px 6px;padding:8px 8px 12px;background:linear-gradient(var(--glass-strong),var(--glass-strong)) padding-box;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px}
+.ak-nazev{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:0}
+.ak-nad{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--text2);font-weight:600}
+#p-akce input#aNazev{font-size:24px;font-weight:700;background:transparent;border:0;border-bottom:1px dashed var(--edge);border-radius:0;padding:2px 0;height:auto;box-shadow:none;color:var(--text)}
+#p-akce input#aNazev:focus{border-bottom-color:var(--accent)}
+.ak-stav{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;background:rgba(255,159,10,.15);color:#c77700;border:1px solid rgba(255,159,10,.4)}
+.ak-stav.ok{background:rgba(48,209,88,.14);color:#1f9d47;border-color:rgba(48,209,88,.4);cursor:default}
+:root[data-vzhled="tmavy"] .ak-stav{color:#ffb340}:root[data-vzhled="tmavy"] .ak-stav.ok{color:#4cd471}
+.ak-akce{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ak-sub{margin:0 0 12px}
+.ak-prace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,34%);gap:0 16px;align-items:start}
+.ak-bok{position:sticky;top:84px}
+.ak-sek{border-radius:18px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px;box-shadow:var(--shadow)}
+.ak-sek>header{display:flex;align-items:center;gap:12px;padding:13px 18px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ak-sek>header .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ak-sek>header .tx b{font-size:14.5px;font-weight:600}
+.ak-veta{font-size:12.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ak-ik{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff}
+.ak-ik svg{width:18px;height:18px}
+.ak-st{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:#30d158}
+.ak-st.w{background:#ff9f0a}
+.ak-rozb{font-style:normal;font-size:12.5px;color:var(--text3);min-width:52px;text-align:right}
+.ak-sek>.tel{display:none;padding:2px 18px 18px}
+.ak-sek.open{background:var(--glass-strong)}
+.ak-sek.open>.tel{display:block}
+.ak-sek.open .ak-veta{display:none}
+.ak-skh{font-size:13px;font-weight:600;margin:16px 0 2px}
+.ak-skh+.grid2>div>label.f:first-child{margin-top:6px}
+.ak-misto{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.ak-ed-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ak-textmod{font-size:12px;color:var(--accent);white-space:nowrap}
+.ak-ed{min-height:92px;padding:12px 14px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);line-height:2;font-size:15px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.ak-ed:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
+.ak-ed:empty::before{content:attr(data-ph);color:var(--text3)}
+.ak-tok{display:inline-block;padding:0 9px;margin:0 1px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:22px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);vertical-align:1px;white-space:nowrap;user-select:all;-webkit-user-select:all}
+.ak-tok.datum{background:linear-gradient(135deg,#ff9f0a,#ff6b3d)}
+.ak-tok.mesto{background:linear-gradient(135deg,#30d158,#1fa77a)}
+.ak-opt{border:1px dashed rgba(10,132,255,.6);border-radius:8px;padding:1px 4px;background:rgba(10,132,255,.08)}
+.ak-vloz{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ak-vloz .lbl{font-size:12.5px;color:var(--text2)}
+#p-akce .ak-chipadd{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--glass2);font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+#p-akce .ak-chipadd:hover{border-color:var(--accent)}
+.ak-chipadd b{font-weight:600}.ak-chipadd .hint{font-size:12px}
+.ak-tip{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(10,132,255,.08);font-size:12.5px;color:var(--text2);line-height:1.45}
+.ak-tip b{color:var(--accent);white-space:nowrap}
+.ak-ukazka{border-radius:20px;padding:16px 18px;margin-bottom:14px;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.ak-uk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.ak-h{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin:0;font-weight:600}
+.ak-seg{display:inline-flex;padding:2px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge)}
+.ak-seg a{padding:4px 11px;border-radius:999px;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap}
+.ak-seg a.on{background:var(--accent);color:#fff;font-weight:600}
+.ak-foto{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#1b2a44 0%,#30486e 55%,#c9d9ea 56%,#e8f0f8 100%)}
+.ak-foto.civil{background:linear-gradient(180deg,#3b3f4a 0%,#5b6170 60%,#7b8190 100%)}
+.ak-hrac{position:absolute;bottom:12%;width:17%;height:56%}
+.ak-hrac i{position:absolute;left:28%;top:0;width:44%;aspect-ratio:1;border-radius:50%;background:#e9c3a0}
+.ak-hrac u{position:absolute;left:0;right:0;top:30%;bottom:0;border-radius:40% 40% 10% 10%;background:var(--c);text-decoration:none;color:#fff;font:700 22px/1 system-ui;display:grid;place-items:center}
+.ak-box{position:absolute;border:2px solid #30d158;border-radius:6px;transform:translate(-50%,0)}
+.ak-box span{position:absolute;left:50%;transform:translateX(-50%);top:-22px;white-space:nowrap;font-size:11px;font-weight:600;background:#30d158;color:#04210d;padding:2px 6px;border-radius:5px}
+#p-akce .preview#nahled{margin-top:12px;line-height:1.55;cursor:pointer;max-height:none}
+.ak-iptc{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;padding-top:12px;border-top:1px solid var(--edge);cursor:pointer}
+.ak-iptc span{color:var(--text2)} .ak-iptc b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.ak-iptc b.chybi{color:#ff9f0a;font-weight:500;font-style:italic}
+.ak-foto:hover,#p-akce #nahled:hover,.ak-iptc:hover{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.ak-kontrola{margin-top:12px;display:grid;gap:6px;font-size:12.5px;padding-top:10px;border-top:1px solid var(--edge)}
+.ak-kontrola div{display:flex;gap:8px;align-items:center}
+.ak-kontrola .o,.ak-kontrola .w{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
+.ak-kontrola .o{background:#30d158}.ak-kontrola .w{background:#ff9f0a}
+.ak-kontrola a{color:var(--accent);cursor:pointer}
+@media (max-width:1180px){.ak-prace{grid-template-columns:minmax(0,1fr)}.ak-bok{position:static;order:-1}.ak-misto{grid-template-columns:1fr 1fr!important}}
 .ps-krok>h3{display:flex;align-items:center;gap:10px}
 .ps-krok>h3::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;letter-spacing:0;color:#fff;border:2px solid var(--text3);box-sizing:border-box}
 .ps-krok.ok>h3::before{content:"\2713";background:#30d158;border-color:#30d158}
@@ -552,76 +615,104 @@ nav a .badge.on{display:block}
 
     <!-- AKCE -->
     <section class="page" id="p-akce">
-      <h1 id="akceTitul"></h1>
-      <p class="sub" data-t="a_sub"></p>
-      <div class="card hint" id="konceptBar" style="display:none">↺ <span data-t="koncept_obnoven"></span> <a href="#" onclick="konceptZahodit();return false" style="color:var(--accent)" data-t="koncept_zahodit"></a></div>
-      <div class="ak-pm">
-        <div class="ak-pm-t"><b data-t="ak_pm_t"></b><small class="hint" data-t="pm_hint"></small></div>
-        <div class="row">
-          <button class="btn sm" onclick="$('#fileXmp').click()" data-t="nacist_pm"></button>
-          <button class="btn sm ghost" onclick="exportPopisek()" data-t="ulozit_pm"></button>
+      <div class="ak-lista">
+        <div class="ak-nazev"><div class="ak-nad" id="akceTitul"></div><input type="text" id="aNazev" data-tp="a_nazev_ph" oninput="akStav()"></div>
+        <span class="ak-stav" id="akStav"></span>
+        <div class="ak-akce">
+          <button class="btn sm ghost" onclick="$('#fileXmp').click()" data-t="nacist_pm" data-tt="pm_hint"></button>
           <input type="file" id="fileXmp" accept=".xmp,.XMP,.jpg,.jpeg,.JPG,.JPEG" style="display:none" onchange="importPopisek(this)">
+          <button class="btn ghost" onclick="ukaz('popsat')" data-t="zpet"></button>
+          <button class="btn pri" onclick="ulozAkci()" data-t="ulozit_akci"></button>
         </div>
       </div>
+      <div class="ak-sablony">
+        <span class="ak-sab-lbl" data-t="ak_moje_sablony"></span>
+        <div class="ak-sab-seznam" id="akSabSeznam"></div>
+        <button class="btn sm" onclick="sablonaUloz()" data-t="ak_sab_ulozit"></button>
+        <button class="btn sm ghost" id="akSabSprava" onclick="sablonySprava()" data-t="ak_sab_sprava"></button>
+      </div>
+      <p class="sub ak-sub" data-t="a_sub2"></p>
+      <div class="card hint" id="konceptBar" style="display:none">↺ <span data-t="koncept_obnoven"></span> <a href="#" onclick="konceptZahodit();return false" style="color:var(--accent)" data-t="koncept_zahodit"></a></div>
       <div class="ak-prace">
         <div class="ak-form">
-          <div class="card">
-            <h3 data-t="ak_h_text"></h3>
-            <label class="f" data-t="a_nazev"></label>
-        <input type="text" id="aNazev" data-tp="a_nazev_ph">
-        <label class="f" data-t="f_headline"></label>
-        <input type="text" id="aHeadline" oninput="nahled()" data-tp="ph_headline">
-        <label class="f" data-t="a_popisek"></label>
-        <textarea id="aPopisek" oninput="nahled()" data-tp="a_popisek_ph"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="btn sm" onclick="vloz(zn('JMENA'))" data-t="vloz_jmena"></button>
-          <button class="btn sm" onclick="vloz(zobrazZnacky(t_raw('vloz_na_snimku_txt')))" data-t="vloz_na_snimku"></button>
-          <button class="btn sm" onclick="vloz(zn('DATUM'))" data-t="vloz_datum"></button>
-          <button class="btn sm" onclick="vloz(zn('MESTO'))" data-t="vloz_mesto"></button>
-          <span class="hint" data-t="hint_zavorky"></span>
-        </div>
+          <div class="ak-sek" id="akSek_text" data-sek="text">
+            <header onclick="akSek('text')"><span class="ak-ik" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+              <div class="tx"><b data-t="ak_h_text"></b><span class="ak-veta" id="akVeta_text"></span></div><span class="ak-st" id="akSt_text"></span><i class="ak-rozb"></i></header>
+            <div class="tel">
+              <div class="ak-ed-h"><label class="f" style="margin-top:0" data-t="a_popisek"></label><a href="#" class="ak-textmod" id="akTextMod" onclick="akTextovyRezim();return false" data-t="ak_jako_text"></a></div>
+              <div class="ak-ed" id="aEditor" contenteditable="true" spellcheck="true" data-tp="a_popisek_ph"></div>
+              <textarea id="aPopisek" oninput="nahled()" data-tp="a_popisek_ph" style="display:none"></textarea>
+              <div class="ak-vloz"><span class="lbl" data-t="ak_vlozit"></span>
+                <button type="button" class="ak-chipadd" onmousedown="event.preventDefault()" onclick="vloz(zn('JMENA'))"><span class="ak-tok jmena" data-t="tok_jmena"></span></button>
+                <button type="button" class="ak-chipadd" onmousedown="event.preventDefault()" onclick="vloz(zn('DATUM'))"><span class="ak-tok datum" data-t="tok_datum"></span></button>
+                <button type="button" class="ak-chipadd" onmousedown="event.preventDefault()" onclick="vloz(zn('MESTO'))"><span class="ak-tok mesto" data-t="tok_mesto"></span></button>
+                <button type="button" class="ak-chipadd" onmousedown="event.preventDefault()" onclick="vlozVolitelnou()"><b data-t="ak_volitelna"></b><span class="hint" data-t="ak_volitelna_s"></span></button>
+              </div>
+              <label class="f" data-t="slova"></label>
+              <input type="text" id="aSlova" data-tp="ph_slova" oninput="nahled()">
+              <div class="grid2" style="gap:0 14px">
+                <div><label class="f" data-t="f_headline"></label><input type="text" id="aHeadline" oninput="nahled()" data-tp="ph_headline"></div>
+                <div><label class="f" data-t="f_title"></label><input type="text" id="pTitle" data-tp="ph_title"></div>
+              </div>
+              <div class="ak-tip"><b data-t="ak_tip"></b><span data-t="ak_tip_t"></span></div>
+            </div>
           </div>
-        <div class="card">
-          <h3 data-t="h_jmena"></h3>
-          <label class="f" data-t="format"></label>
+          <div class="ak-sek" id="akSek_jmena" data-sek="jmena">
+            <header onclick="akSek('jmena')"><span class="ak-ik" style="background:linear-gradient(135deg,#bf5af2,#7d3cff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+              <div class="tx"><b data-t="h_jmena"></b><span class="ak-veta" id="akVeta_jmena"></span></div><span class="ak-st" id="akSt_jmena"></span><i class="ak-rozb"></i></header>
+            <div class="tel">
+              <label class="f" data-t="format"></label>
           <select id="aFormat" onchange="formatZmenen()"></select>
           <div id="aFormatVlastniBox" style="display:none;margin-top:8px"><input type="text" id="aFormatVlastni" oninput="nahled()"><div class="hint" id="aFormatVlastniHint" style="margin-top:4px"></div></div>
           <div class="grid2" style="gap:0 12px">
             <div><label class="f" data-t="zleva_lbl"></label><input type="text" id="aZleva" oninput="nahled()"></div>
             <div><label class="f" data-t="spojka_lbl"></label><input type="text" id="aSpojka" oninput="nahled()"></div>
           </div>
-          <label class="f" data-t="koho"></label>
-          <div class="chips" id="aSkupiny"></div>
-          <label class="sw" style="margin-top:14px"><input type="checkbox" id="aPrepsat"><span></span><div><span data-t="prepsat"></span><small data-t="prepsat_s"></small></div></label>
-        </div>
-        <div class="card">
-          <h3 data-t="h_tymy"></h3>
-          <label class="sw" style="margin-top:0"><input type="checkbox" id="aDresy" onchange="dresyZmena(true)"><span></span><div><span data-t="dresy_lbl"></span><small data-t="dresy_s"></small></div></label>
+              <label class="sw" style="margin-top:14px"><input type="checkbox" id="aPrepsat"><span></span><div><span data-t="prepsat"></span><small data-t="prepsat_s"></small></div></label>
+            </div>
+          </div>
+          <div class="ak-sek" id="akSek_koho" data-sek="koho">
+            <header onclick="akSek('koho')"><span class="ak-ik" style="background:linear-gradient(135deg,#30d158,#1fa77a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></span>
+              <div class="tx"><b data-t="ak_h_koho"></b><span class="ak-veta" id="akVeta_koho"></span></div><span class="ak-st" id="akSt_koho"></span><i class="ak-rozb"></i></header>
+            <div class="tel">
+              <label class="f" style="margin-top:0" data-t="koho"></label>
+              <div class="chips" id="aSkupiny"></div>
+              <div style="margin-top:16px"><label class="sw" style="margin-top:0"><input type="checkbox" id="aDresy" onchange="dresyZmena(true)"><span></span><div><span data-t="dresy_lbl"></span><small data-t="dresy_s"></small></div></label>
           <div id="aDresyBox" style="display:none">
           <p class="hint" data-t="tymy_hint"></p>
           <div id="aTymy"></div>
           <button class="btn sm" onclick="pridejTym()" data-t="pridat_tym"></button>
           <p class="hint" id="bezSoupisek" style="display:none" data-t="bez_soupisek"></p>
-          </div>
-        </div>
-          <div class="card">
-            <h3 data-t="h_pole"></h3>
-            <p class="hint" style="margin-top:0" data-t="pole_hint"></p>
-            <label class="f" data-t="slova" style="margin-top:0"></label>
-        <input type="text" id="aSlova" data-tp="ph_slova">
-            <div class="grid2" style="gap:0 14px">
-              <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
-              <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
-              <div><label class="f" data-t="f_credit"></label><input type="text" id="pCredit" data-tp="ph_credit"></div>
-              <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
-              <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
-              <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
-              <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
-              <div><label class="f" data-t="f_kodzeme"></label><input type="text" id="pKodZeme" data-tp="ph_kodzeme"></div>
+          </div></div>
             </div>
           </div>
-          <details class="card ak-vice" id="akVice"><summary><span data-t="ak_vice"></span><span class="ak-vice-n" id="akViceN"></span></summary>
-            <p class="hint" data-t="ak_vice_s"></p>
+          <div class="ak-sek" id="akSek_udaje" data-sek="udaje">
+            <header onclick="akSek('udaje')"><span class="ak-ik" style="background:linear-gradient(135deg,#ff9f0a,#ff6b3d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+              <div class="tx"><b data-t="h_pole"></b><span class="ak-veta" id="akVeta_udaje"></span></div><span class="ak-st" id="akSt_udaje"></span><i class="ak-rozb"></i></header>
+            <div class="tel">
+              <p class="hint" style="margin-top:0" data-t="pole_hint"></p>
+              <div class="ak-skh" data-t="ak_autor_prava"></div>
+              <div class="grid2" style="gap:0 14px">
+                <div><label class="f" data-t="f_autor"></label><input type="text" id="pAutor"></div>
+                <div><label class="f" data-t="f_prava"></label><input type="text" id="pPrava"></div>
+                <div><label class="f" data-t="f_credit"></label><input type="text" id="pCredit" data-tp="ph_credit"></div>
+                <div><label class="f" data-t="f_zdroj"></label><div class="obl"><input type="text" id="pZdroj" list="dl_zdroj" autocomplete="off" oninput="hvezda('zdroj')"><button type="button" class="hv" id="hv_zdroj" onclick="prepniOblibenou('zdroj')" data-tt="obl_tt">☆</button></div><datalist id="dl_zdroj"></datalist></div>
+              </div>
+              <div class="ak-skh" data-t="ak_misto"></div>
+              <div class="grid2 ak-misto" style="gap:0 14px">
+                <div><label class="f" data-t="f_mesto"></label><div class="obl"><input type="text" id="pMesto" list="dl_mesto" autocomplete="off" oninput="nahled();hvezda('mesto')" onchange="mestoVybrano()"><button type="button" class="hv" id="hv_mesto" onclick="prepniOblibenou('mesto')" data-tt="obl_tt">☆</button></div><datalist id="dl_mesto"></datalist></div>
+                <div><label class="f" data-t="f_kraj"></label><div class="obl"><input type="text" id="pKraj" list="dl_kraj" autocomplete="off" oninput="hvezda('kraj')"><button type="button" class="hv" id="hv_kraj" onclick="prepniOblibenou('kraj')" data-tt="obl_tt">☆</button></div><datalist id="dl_kraj"></datalist></div>
+                <div><label class="f" data-t="f_zeme"></label><div class="obl"><input type="text" id="pZeme" list="dl_zeme" autocomplete="off" oninput="hvezda('zeme')"><button type="button" class="hv" id="hv_zeme" onclick="prepniOblibenou('zeme')" data-tt="obl_tt">☆</button></div><datalist id="dl_zeme"></datalist></div>
+                <div><label class="f" data-t="f_kodzeme"></label><input type="text" id="pKodZeme" data-tp="ph_kodzeme"></div>
+              </div>
+
+            </div>
+          </div>
+          <div class="ak-sek" id="akSek_pokrocile" data-sek="pokrocile">
+            <header onclick="akSek('pokrocile')"><span class="ak-ik" style="background:linear-gradient(135deg,#8e8e93,#636366)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></span>
+              <div class="tx"><b data-t="ak_h_pokrocile"></b><span class="ak-veta" id="akVeta_pokrocile"></span></div><span class="ak-st" id="akSt_pokrocile"></span><i class="ak-rozb"></i></header>
+            <div class="tel">
+              <p class="hint" style="margin-top:0" data-t="ak_vice_s"></p>
             <div class="grid2" style="gap:0 14px">
               <div><label class="f" data-t="znacky_lbl"></label>
           <select id="aZnacky" onchange="zmenZnacky(this.value)"><option value="<>">&lt;JMENA&gt;</option><option value="%%">%JMENA%</option><option value="##">#JMENA#</option><option value="*" data-t="znacky_vlastni"></option></select></div>
@@ -629,7 +720,7 @@ nav a .badge.on{display:block}
           <select id="aJazyk" onchange="nahled()"><option value="" data-t="jazyk_data_app"></option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="en">English – 10 December 2026</option><option value="ap">English AP – Thursday, Dec. 10, 2026</option><option value="hu">Magyar</option></select></div>
               <div><label class="f" data-t="f_pozice"></label><input type="text" id="pPozice" data-tp="ph_pozice"></div>
               <div><label class="f" data-t="f_pisatel"></label><input type="text" id="pPisatel" data-tp="ph_pisatel"></div>
-              <div><label class="f" data-t="f_title"></label><input type="text" id="pTitle" data-tp="ph_title"></div>
+              
               <div><label class="f" data-t="f_jobid"></label><input type="text" id="pJobId" data-tp="ph_jobid"></div>
               <div><label class="f" data-t="f_kategorie"></label><input type="text" id="pKategorie" data-tp="ph_kategorie"></div>
               <div><label class="f" data-t="f_doplnkat"></label><input type="text" id="pDoplnKat" data-tp="ph_doplnkat"></div>
@@ -642,20 +733,23 @@ nav a .badge.on{display:block}
         <div class="row" style="margin-top:8px"><select id="aDalsiVyber" style="width:auto;min-width:240px"></select>
           <button class="btn sm" onclick="pridejDalsiPole()" data-t="pridat_pole"></button></div>
         <p class="hint" style="margin-bottom:0" data-t="dalsi_hint"></p>
-          </details>
+              <div class="ak-skh" data-t="ak_pm_h"></div>
+              <p class="hint" style="margin-top:0" data-t="pm_hint"></p>
+              <button class="btn sm" onclick="exportPopisek()" data-t="ulozit_pm"></button>
+            </div>
+          </div>
         </div>
         <aside class="ak-bok">
           <div class="ak-ukazka">
-            <div class="ak-h" data-t="ak_h_ukazka"></div>
-            <div class="preview" id="nahled"></div>
-            <div class="ak-souhrn" id="akSouhrn"></div>
-            <div class="row ak-tl"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
-              <button class="btn" onclick="ukaz('popsat')" data-t="zpet"></button></div>
+            <div class="ak-uk-h"><div class="ak-h" data-t="ak_h_ukazka"></div>
+              <div class="ak-seg"><a class="on" id="akPoznal" onclick="akNikdo(false)" data-t="ak_poznal"></a><a id="akNikoho" onclick="akNikdo(true)" data-t="ak_nikoho"></a></div></div>
+            <div class="ak-foto" id="akFoto" data-sek="koho"></div>
+            <div class="preview" id="nahled" data-sek="text"></div>
+            <div class="ak-iptc" id="akIptc" data-sek="udaje"></div>
+            <div class="ak-kontrola" id="akKontrola"></div>
           </div>
         </aside>
       </div>
-      <div class="row lista-ulozit ak-lista"><button class="btn pri big" onclick="ulozAkci()" data-t="ulozit_akci"></button>
-        <button class="btn" onclick="ukaz('popsat')" data-t="zpet"></button></div>
     </section>
 
     <!-- DATABÁZE -->
@@ -1840,7 +1934,7 @@ k_odebrat_q1:["Odebrat fotku z Kontroly?", "Remove the photo from Review?", "Odo
 k_presun_q1:["Opravdu přesunout originální fotku pryč z její složky?", "Really move the original photo out of its folder?", "Naozaj presunúť originálnu fotku preč z jej priečinka?", "Biztosan áthelyezed az eredeti fotót a mappájából?"],
 k_presun_ano1:["Přesunout fotku", "Move the photo", "Presunúť fotku", "Fotó áthelyezése"],
 ak_pm_t:["Máš šablonu z Photo Mechanicu? Načti ji – vyplní popisek, klíčová slova i údaje do fotky najednou.","Have a Photo Mechanic template? Load it – it fills in the caption, keywords and photo details at once.","Máš šablónu z Photo Mechanicu? Načítaj ju – vyplní popis, kľúčové slová aj údaje do fotky naraz.","Van Photo Mechanic-sablonod? Töltsd be – egyszerre kitölti a képaláírást, a kulcsszavakat és az adatokat."],
-ak_h_text:["Text popisku","Caption text","Text popisu","Képaláírás szövege"],
+ak_h_text:["Popisek a klíčová slova","Caption and keywords","Popis a kľúčové slová","Képaláírás és kulcsszavak"],
 ak_h_ukazka:["Ukázka popisku","Caption preview","Ukážka popisu","Előnézet"],
 ak_vice:["Další pole a pokročilé","More fields and advanced","Ďalšie polia a pokročilé","További mezők, haladó"],
 ak_vice_n:["vyplněno: {n}","filled in: {n}","vyplnené: {n}","kitöltve: {n}"],
@@ -1848,6 +1942,71 @@ ak_vice_s:["Pole, která se mění jen výjimečně. Většinou je doplní šabl
 ps_vice:["Další možnosti","More options","Ďalšie možnosti","További beállítások"],
 ps_vice_zap:["zapnuto: {x}","on: {x}","zapnuté: {x}","bekapcsolva: {x}"],
 ps_znovu_kr:["popsat znovu","caption again","popísať znova","újrafeliratozás"],
+a_sub2:["Popisek si nachystáš jednou před focením. Program do něj při popisu doplní jména, datum a místo.", "Prepare the caption once before the shoot. When captioning, the app fills in names, date and place.", "Popis si pripravíš raz pred fotením. Program doň pri popise doplní mená, dátum a miesto.", "A képaláírást egyszer, fotózás előtt készíted el. A program kitölti a neveket, a dátumot és a helyet."],
+ak_h_koho:["Koho hledat", "Whom to look for", "Koho hľadať", "Kit keressen"],
+ak_h_pokrocile:["Pokročilé", "Advanced", "Pokročilé", "Haladó"],
+ak_jako_text:["Upravit jako text", "Edit as text", "Upraviť ako text", "Szerkesztés szövegként"],
+ak_jako_stitky:["Zobrazit se štítky", "Show with tags", "Zobraziť so štítkami", "Megjelenítés címkékkel"],
+ak_vlozit:["Vložit:", "Insert:", "Vložiť:", "Beszúrás:"],
+tok_jmena:["Jména", "Names", "Mená", "Nevek"],
+tok_datum:["Datum", "Date", "Dátum", "Dátum"],
+tok_mesto:["Město", "City", "Mesto", "Város"],
+ak_volitelna:["Volitelná část", "Optional part", "Voliteľná časť", "Opcionális rész"],
+ak_volitelna_s:["– zmizí, když nikoho nepozná", "– left out when nobody is recognised", "– zmizne, keď nikoho nespozná", "– kimarad, ha senkit sem ismer fel"],
+ak_tip:["Tip", "Tip", "Tip", "Tipp"],
+ak_tip_t:["Barevné štítky program při popisu nahradí skutečnými údaji. Čárkovaně orámovaná část se vynechá, když na fotce nikoho nepozná – označ text a klikni na „Volitelná část“. Klikem na cokoli v ukázce vpravo otevřeš místo, kde se to upravuje.", "The coloured tags are replaced with real data when captioning. The dashed part is left out when nobody is recognised – select text and click “Optional part”. Click anything in the preview on the right to open the place where it is edited.", "Farebné štítky program pri popise nahradí skutočnými údajmi. Prerušovane orámovaná časť sa vynechá, keď na fotke nikoho nespozná – označ text a klikni na „Voliteľná časť“. Klikom na čokoľvek v ukážke vpravo otvoríš miesto, kde sa to upravuje.", "A színes címkéket a program valós adatokkal helyettesíti. A szaggatott keretes rész kimarad, ha senkit sem ismer fel – jelöld ki a szöveget, és kattints az „Opcionális rész” gombra. Az előnézetben bármire kattintva megnyílik, hol szerkeszthető."],
+ak_autor_prava:["Autor a práva", "Creator and rights", "Autor a práva", "Szerző és jogok"],
+ak_misto:["Místo", "Location", "Miesto", "Helyszín"],
+ak_pm_h:["Photo Mechanic", "Photo Mechanic", "Photo Mechanic", "Photo Mechanic"],
+ak_poznal:["Poznal 2 lidi", "2 recognised", "Spoznal 2 ľudí", "2 felismerve"],
+ak_nikoho:["Nikoho", "Nobody", "Nikoho", "Senkit"],
+ak_upravit:["Upravit", "Edit", "Upraviť", "Szerkesztés"],
+ak_sbalit:["Sbalit", "Collapse", "Zbaliť", "Bezárás"],
+ak_prazdny:["Text popisku je zatím prázdný", "The caption text is still empty", "Text popisu je zatiaľ prázdny", "A képaláírás még üres"],
+ak_chybi:["chybí", "missing", "chýba", "hiányzik"],
+ak_doplnit:["doplnit", "fill in", "doplniť", "kitöltés"],
+ak_k_text:["Text popisku je prázdný", "The caption text is empty", "Text popisu je prázdny", "A képaláírás üres"],
+ak_k_bez_jmen:["Popisek neobsahuje Jména – program je nebude mít kam vložit", "The caption has no Names tag – the app has nowhere to put them", "Popis neobsahuje Mená – program ich nebude mať kam vložiť", "A képaláírásban nincs Nevek címke – a program nem tudja hova tenni a neveket"],
+ak_k_jmena:["Popisek obsahuje jména", "The caption contains names", "Popis obsahuje mená", "A képaláírás tartalmazza a neveket"],
+ak_k_autor:["Autor není vyplněný", "Creator is not filled in", "Autor nie je vyplnený", "A szerző nincs kitöltve"],
+ak_k_prava:["Copyright není vyplněný", "Copyright is not filled in", "Copyright nie je vyplnený", "A copyright nincs kitöltve"],
+ak_k_udaje:["Autor a copyright jsou vyplněné", "Creator and copyright are filled in", "Autor a copyright sú vyplnené", "A szerző és a copyright ki van töltve"],
+ak_stav_ok:["Připraveno", "Ready", "Pripravené", "Kész"],
+ak_stav_w:["K doplnění: {n}", "To fill in: {n}", "Na doplnenie: {n}", "Kitöltendő: {n}"],
+ak_v_jmena:["{f} · před více jmény „{z}“ · spojka „{s}“", "{f} · before several names “{z}” · joined by “{s}”", "{f} · pred viac menami „{z}“ · spojka „{s}“", "{f} · több név előtt „{z}” · kötőszó „{s}”"],
+ak_v_prepsat:["přepisuje starý popisek", "replaces the old caption", "prepisuje starý popis", "felülírja a régi feliratot"],
+ak_v_koho:["Hledá: {s}", "Looks for: {s}", "Hľadá: {s}", "Keres: {s}"],
+ak_v_dresy:["čísla dresů: {t}", "jersey numbers: {t}", "čísla dresov: {t}", "mezszámok: {t}"],
+ak_v_dresy_bez:["čísla dresů zapnutá – přidej týmy", "jersey numbers on – add the teams", "čísla dresov zapnuté – pridaj tímy", "mezszámok bekapcsolva – add hozzá a csapatokat"],
+ak_v_slova:["{n} klíčových slov", "{n} keywords", "{n} kľúčových slov", "{n} kulcsszó"],
+ak_v_chybi:["chybí: {x}", "missing: {x}", "chýba: {x}", "hiányzik: {x}"],
+ak_v_pok_nic:["Nic měnit nemusíš – značky, jazyk a vzácná pole", "Nothing to change – tags, language and rare fields", "Nič meniť nemusíš – značky, jazyk a zriedkavé polia", "Nem kell semmit módosítani – jelölők, nyelv, ritka mezők"],
+ak_v_pok_n:["vyplněno polí: {n} (většinou ze šablony PM)", "fields filled in: {n} (usually from the PM template)", "vyplnené polia: {n} (väčšinou zo šablóny PM)", "kitöltött mezők: {n} (általában a PM-sablonból)"],
+ak_moje_sablony:["Moje šablony", "My templates", "Moje šablóny", "Sablonjaim"],
+ak_moje_sablony_h:["Moje šablony popisků", "My caption templates", "Moje šablóny popisov", "Képaláírás-sablonjaim"],
+ak_sab_ulozit:["+ Uložit jako šablonu", "+ Save as template", "+ Uložiť ako šablónu", "+ Mentés sablonként"],
+ak_sab_sprava:["Spravovat", "Manage", "Spravovať", "Kezelés"],
+ak_sab_prazdne:["Ulož si svůj standardní popisek – příště ho použiješ jedním klikem a doplníš jen popisek a klíčová slova.", "Save your standard caption – next time use it with one click and fill in just the caption and keywords.", "Ulož si svoj štandardný popis – nabudúce ho použiješ jedným klikom a doplníš len popis a kľúčové slová.", "Mentsd el a szokásos feliratodat – legközelebb egy kattintással használhatod, és csak a feliratot és a kulcsszavakat kell kitöltened."],
+ak_sab_tt:["Použít tuto šablonu", "Use this template", "Použiť túto šablónu", "Sablon használata"],
+ak_sab_tt_vych:["Použít tuto šablonu (výchozí pro nové popisky)", "Use this template (default for new captions)", "Použiť túto šablónu (predvolená pre nové popisy)", "Sablon használata (alapértelmezett az új feliratokhoz)"],
+ak_sab_pouzit_q:["Použít šablonu „{n}“?", "Use template “{n}”?", "Použiť šablónu „{n}“?", "Használod a(z) „{n}” sablont?"],
+ak_sab_pouzit_s:["Text popisku, klíčová slova i ostatní údaje se nahradí podle šablony. Název popisku zůstane.", "The caption text, keywords and other details will be replaced from the template. The caption name stays.", "Text popisu, kľúčové slová aj ostatné údaje sa nahradia podľa šablóny. Názov popisu zostane.", "A felirat szövege, a kulcsszavak és a többi adat a sablon szerint cserélődik. A név megmarad."],
+ak_sab_pouzit:["Použít šablonu", "Use template", "Použiť šablónu", "Sablon használata"],
+ak_sab_pouzita:["Použita šablona „{n}“ – doplň popisek a klíčová slova", "Template “{n}” applied – fill in the caption and keywords", "Použitá šablóna „{n}“ – doplň popis a kľúčové slová", "„{n}” sablon alkalmazva – töltsd ki a feliratot és a kulcsszavakat"],
+ak_sab_ulozit_h:["Uložit jako šablonu", "Save as template", "Uložiť ako šablónu", "Mentés sablonként"],
+ak_sab_ulozit_s:["Uloží se všechno: text, klíčová slova, údaje do fotky, jména i koho hledat. Šablona zůstane jen u tebe.", "Everything is saved: text, keywords, photo details, names and whom to look for. The template stays only on your computer.", "Uloží sa všetko: text, kľúčové slová, údaje do fotky, mená aj koho hľadať. Šablóna zostane len u teba.", "Minden mentésre kerül: szöveg, kulcsszavak, fotóadatok, nevek és kit keressen. A sablon csak nálad marad."],
+ak_sab_nazev:["Název šablony", "Template name", "Názov šablóny", "Sablon neve"],
+ak_sab_nazev_ph:["např. Noviny – sport", "e.g. Newspaper – sport", "napr. Noviny – šport", "pl. Újság – sport"],
+ak_sab_vychozi:["Výchozí pro nové popisky", "Default for new captions", "Predvolená pre nové popisy", "Alapértelmezett az új feliratokhoz"],
+ak_sab_vychozi_s:["každý nový popisek začne z této šablony", "every new caption starts from this template", "každý nový popis začne z tejto šablóny", "minden új felirat ebből a sablonból indul"],
+ak_sab_bez_nazvu:["Zadej název šablony.", "Enter a template name.", "Zadaj názov šablóny.", "Add meg a sablon nevét."],
+ak_sab_prepsat:["Šablona „{n}“ už existuje. Přepsat ji?", "Template “{n}” already exists. Overwrite it?", "Šablóna „{n}“ už existuje. Prepísať ju?", "A(z) „{n}” sablon már létezik. Felülírod?"],
+ak_sab_ulozena:["Šablona „{n}“ uložena", "Template “{n}” saved", "Šablóna „{n}“ uložená", "„{n}” sablon mentve"],
+ak_sab_sprava_s:["Výchozí šablona (hvězdička) předvyplní každý nový popisek. Smazáním šablony se nic jiného nezmění.", "The default template (star) pre-fills every new caption. Deleting a template changes nothing else.", "Predvolená šablóna (hviezdička) predvyplní každý nový popis. Zmazaním šablóny sa nič iné nezmení.", "Az alapértelmezett sablon (csillag) minden új feliratot kitölt. A törlés mást nem változtat."],
+ak_sab_je_vychozi:["Výchozí – zrušit", "Default – unset", "Predvolená – zrušiť", "Alapértelmezett – visszavonás"],
+ak_sab_nastavit_vych:["Nastavit jako výchozí", "Set as default", "Nastaviť ako predvolenú", "Beállítás alapértelmezettnek"],
+ak_sab_smazat_q:["Smazat šablonu „{n}“?", "Delete template “{n}”?", "Zmazať šablónu „{n}“?", "Törlöd a(z) „{n}” sablont?"],
+ak_zavrit:["Zavřít", "Close", "Zavrieť", "Bezárás"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2094,7 +2253,7 @@ async function zmenZnacky(v){const stary=$("#aPopisek").value, f=formatVnitrni($
     if(!r||z.length!==2||![...z].every(c=>ZNAKY_VLASTNI.includes(c))){if(r)toast(t("znacky_neplatne"));kresliZnackyVyber();return}
     v=z}
   try{await api("/api/nastaveni",{klic:"ZNACKY",hodnota:v})}catch(e){toast(e.message);return}
-  STAV.znacky=v; kresliZnackyVyber(); $("#aPopisek").value=zobrazZnacky(stary); $("#aFormatVlastni").value=formatZobraz(f); prelozStranku(); formatyVyber(aktualniFormat()); nahled();}
+  STAV.znacky=v; kresliZnackyVyber(); aPopisekNastav(zobrazZnacky(stary)); $("#aFormatVlastni").value=formatZobraz(f); prelozStranku(); formatyVyber(aktualniFormat()); nahled();}
 function aktualniFormat(){const v=$("#aFormat").value; return v==="vlastni"?(formatVnitrni($("#aFormatVlastni").value)||"{jmeno}"):v}
 function formatZmenen(){const vl=$("#aFormat").value==="vlastni"; $("#aFormatVlastniBox").style.display=vl?"":"none";
   if(vl&&!$("#aFormatVlastni").value)$("#aFormatVlastni").value=formatZobraz("{jmeno} ({popis})");
@@ -2105,7 +2264,7 @@ function formatyVyber(hodnota){const s=$("#aFormat");const cur=hodnota||(s.value
   $("#aFormatVlastniBox").style.display=s.value==="vlastni"?"":"none"; if(s.value==="vlastni")formatZmenen();}
 function barvaNazev(b){if(!b)return t("barva_auto");const r=BARVY[b];return r?r[LI[LANG]]:b}
 function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new");
-  $("#aNazev").value=a.nazev||""; $("#aPopisek").value=zobrazZnacky(a.popisek||""); kresliZnackyVyber();
+  $("#aNazev").value=a.nazev||""; aPopisekNastav(zobrazZnacky(a.popisek||""),true); kresliZnackyVyber(); akSek("text",true,true);
   $("#aFormatVlastni").value=""; formatyVyber(a.format_jmena||"{jmeno} ({popis})");
   $("#aZleva").value=a.zleva??t("zleva_def"); $("#aSpojka").value=a.spojka??t("spojka_def");
   $("#aSlova").value=(a.klicova_slova||[]).join(", "); $("#aPrepsat").checked=a.prepsat_popisek??true;
@@ -2118,15 +2277,18 @@ function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new
   $("#aDresy").checked=a.dresy??((a.tymy||[]).length>0);
   mojeDoFormulare();
   $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; dresyZmena(false);
-  ["mesto","kraj","zeme","zdroj"].forEach(hvezda); nahled();}
+  ["mesto","kraj","zeme","zdroj"].forEach(hvezda); nahled(); nactiSablony();}
 async function upravAkci(){await nactiStav($("#selAkce").value); const n=$("#selAkce").value; await nactiOblibene();
   KONCEPT_ZAKLAD=null; vyplnEditor(n?await api("/api/akce?nazev="+encodeURIComponent(n)):{}); KONCEPT_ZAKLAD=n||"";
   await konceptObnov(KONCEPT_ZAKLAD); ukaz("akce")}
-async function novaAkce(){await nactiStav($("#selAkce").value); let m={}; try{m=await api("/api/muj_popisek")}catch(e){} await nactiOblibene();
+async function novaAkce(){await nactiStav($("#selAkce").value); await nactiSablony();
+  if(SAB_VYCHOZI){let d=null; try{d=await api("/api/sablona?nazev="+encodeURIComponent(SAB_VYCHOZI))}catch(e){}
+    if(d){await nactiOblibene(); KONCEPT_ZAKLAD=null; vyplnEditor({...d,nazev:""}); KONCEPT_ZAKLAD=""; const obn=await konceptObnov(""); ukaz("akce"); if(!obn)setTimeout(()=>$("#aEditor").focus(),80); return}}
+  let m={}; try{m=await api("/api/muj_popisek")}catch(e){} await nactiOblibene();
   const pole={...(m.pole||{})}; ["kraj","zeme","zdroj"].forEach(k=>{if(!pole[k]&&!(k==="zdroj"&&STAV.moje.MOJE_ZDROJ))pole[k]=navrhPole(k)});
   KONCEPT_ZAKLAD=null; vyplnEditor({popisek:m.popisek,format_jmena:m.format_jmena,zleva:m.zleva,spojka:m.spojka,pole,dalsi:m.dalsi}); KONCEPT_ZAKLAD="";
   const obnoveno=await konceptObnov(""); ukaz("akce"); if(obnoveno)return;
-  const z=m.zastupce||"Popis akce", ta=$("#aPopisek"), i=ta.value.indexOf(z); if(i>=0)setTimeout(()=>{ta.focus();ta.setSelectionRange(i,i+z.length)},50)}
+  const z=m.zastupce||"Popis akce"; if($("#aPopisek").value.includes(z))setTimeout(()=>edVyber(z),50)}
 const jeHex=v=>/^#[0-9a-f]{6}$/i.test(v||"");
 function pridejTym(x={}){const d=document.createElement("div");d.className="team";
   const kluby=STAV.kluby.includes(x.klub)||!x.klub?STAV.kluby:[x.klub,...STAV.kluby];
@@ -2162,27 +2324,136 @@ function kapatko(hotovo){let vybrana=null;
     vybrana="#"+[0,1,2].map(k=>med(k).toString(16).padStart(2,"0")).join("").toUpperCase();
     $("#kapVzorek").style.display="";$("#kapVzorek").style.background=vybrana;$("#kapHex").textContent=vybrana};
   p.then(ok=>{if(ok&&vybrana)hotovo(vybrana)});}
-function vloz(x){const ta=$("#aPopisek"),s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+x+ta.value.slice(ta.selectionEnd??s);ta.focus();nahled()}
+
+// =========== Moje šablony (2.3.0): uložený standardní popisek, použití jedním klikem, výchozí pro nové popisky
+let SABLONY=[], SAB_VYCHOZI="";
+async function nactiSablony(){try{const r=await api("/api/sablony"); SABLONY=r.sablony||[]; SAB_VYCHOZI=r.vychozi||""}catch(e){SABLONY=[]} kresliSablony()}
+function kresliSablony(){const el=$("#akSabSeznam"); if(!el)return;
+  el.innerHTML=SABLONY.length?SABLONY.map(x=>`<button type="button" class="ak-sab ${x.vychozi?"vych":""}" data-n="${esc(x.nazev)}" title="${esc(t_raw(x.vychozi?"ak_sab_tt_vych":"ak_sab_tt"))}">${x.vychozi?'<span class="hv">&#9733;</span>':""}${esc(x.nazev)}</button>`).join("")
+    :`<span class="ak-sab-prazdne">${esc(t_raw("ak_sab_prazdne"))}</span>`;
+  el.querySelectorAll(".ak-sab").forEach(b=>b.onclick=()=>sablonaPouzij(b.dataset.n));
+  $("#akSabSprava").style.display=SABLONY.length?"":"none"}
+async function sablonaPouzij(n){let d; try{d=await api("/api/sablona?nazev="+encodeURIComponent(n))}catch(e){toast(e.message);return}
+  const vyplneno=$("#aPopisek").value.trim()||$("#aSlova").value.trim();
+  if(vyplneno&&!await dialog(`<h2>${esc(t_raw("ak_sab_pouzit_q",{n}))}</h2><p class="hint">${esc(t_raw("ak_sab_pouzit_s"))}</p>`,["|",{t:t("zrusit"),v:false},{t:t_raw("ak_sab_pouzit"),cls:"pri",v:true}]))return;
+  const nazev=$("#aNazev").value; vyplnEditor({...d,nazev}); if(!nazev)$("#akceTitul").textContent=t("a_new");
+  akSek("text",true); setTimeout(()=>{$("#aEditor").focus()},60); toast(t_raw("ak_sab_pouzita",{n}))}
+async function sablonaUloz(){const nav=$("#aNazev").value.trim();
+  const r=await dialog(`<h2>${esc(t_raw("ak_sab_ulozit_h"))}</h2><p class="hint">${esc(t_raw("ak_sab_ulozit_s"))}</p>
+    <label class="f">${esc(t_raw("ak_sab_nazev"))}</label><input type="text" id="dlgSab" maxlength="80" value="${esc(SABLONY.some(x=>x.nazev===nav)?nav:"")}" placeholder="${esc(t_raw("ak_sab_nazev_ph"))}" list="dlgSabDl" oninput="$('#dlgSabHint').textContent=SABLONY.some(x=>x.nazev===this.value.trim())?t_raw('ak_sab_prepsat',{n:this.value.trim()}):''"><div class="hint" id="dlgSabHint" style="margin-top:4px;color:#ff9f0a"></div>
+    <datalist id="dlgSabDl">${SABLONY.map(x=>`<option value="${esc(x.nazev)}">`).join("")}</datalist>
+    <label class="sw" style="margin-top:14px"><input type="checkbox" id="dlgSabVych" ${!SABLONY.length||SABLONY.some(x=>x.vychozi&&x.nazev===nav)?"checked":""}><span></span><div><span>${esc(t_raw("ak_sab_vychozi"))}</span><small>${esc(t_raw("ak_sab_vychozi_s"))}</small></div></label>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:async d=>{const n=d.querySelector("#dlgSab").value.trim(); if(!n){toast(t_raw("ak_sab_bez_nazvu"));return false}
+      try{const r=await api("/api/sablona",{nazev:n,data:editorData(),vychozi:d.querySelector("#dlgSabVych").checked}); SABLONY=r.sablony; SAB_VYCHOZI=r.vychozi; kresliSablony(); toast(t_raw("ak_sab_ulozena",{n:r.nazev}))}catch(e){toast(e.message);return false}}}]);}
+async function sablonySprava(){const radky=()=>SABLONY.map(x=>`<div class="sab-radek"><b>${x.vychozi?'<span style="color:#ff9f0a">&#9733;</span> ':""}${esc(x.nazev)}</b>
+    <button class="btn sm ${x.vychozi?"":"ghost"}" onclick="sablonaVychozi(this.dataset.n)" data-n="${esc(x.nazev)}">${esc(t_raw(x.vychozi?"ak_sab_je_vychozi":"ak_sab_nastavit_vych"))}</button>
+    <button class="btn sm ghost dng" onclick="sablonaSmaz(this.dataset.n,this)" data-n="${esc(x.nazev)}">${esc(t("smazat"))}</button></div>`).join("")||`<p class="hint">${esc(t_raw("ak_sab_prazdne"))}</p>`;
+  window.SAB_RADKY=radky;
+  await dialog(`<h2>${esc(t_raw("ak_moje_sablony_h"))}</h2><p class="hint">${esc(t_raw("ak_sab_sprava_s"))}</p><div id="dlgSabList">${radky()}</div>`,["|",{t:t_raw("ak_zavrit"),cls:"pri",v:true}])}
+async function sablonaVychozi(n){const zrusit=SABLONY.some(x=>x.nazev===n&&x.vychozi);
+  try{const r=await api("/api/sablona/vychozi",{nazev:zrusit?"":n}); SABLONY=r.sablony; SAB_VYCHOZI=r.vychozi; kresliSablony(); const l=$("#dlgSabList"); if(l)l.innerHTML=SAB_RADKY()}catch(e){toast(e.message)}}
+async function sablonaSmaz(n,b){if(b&&!b.dataset.potvrd){b.dataset.potvrd="1"; b.textContent=t_raw("ak_sab_opravdu"); b.classList.remove("ghost"); b.classList.add("red"); return}
+  try{const r=await api("/api/sablona/smaz",{nazev:n}); SABLONY=r.sablony; SAB_VYCHOZI=r.vychozi; kresliSablony(); const l=$("#dlgSabList"); if(l)l.innerHTML=SAB_RADKY()}catch(e){toast(e.message)}}
+// =========== Upravit popisek (2.3.0): editor se štítky, sbalitelné sekce, ukázka ve fotce, kontrola
+// #aPopisek (skrytý textarea) zůstává jediným zdrojem pravdy – ukládání, import i export se nemění.
+let AK_TEXTMOD=false, AK_NIKDO=false;
+// za štítkem i volitelnou částí je neviditelná mezera (\u200b), aby kurzor na konci stál ZA nimi, ne uvnitř
+function edHtml(v){return esc(naVnitrni(v)).replace(/\[\[([\s\S]*?)\]\]/g,(m,x)=>`<span class="ak-opt">${x}</span>\u200b`)
+  .replace(/%(JMENA|DATUM|MESTO)%/g,(m,k)=>`<span class="ak-tok ${k.toLowerCase()}" contenteditable="false" data-k="${k}">${esc(t_raw("tok_"+k.toLowerCase()))}</span>\u200b`).replace(/\n/g,"<br>")}
+function edSer(n){let o="";
+  for(const c of n.childNodes){
+    if(c.nodeType===3)o+=c.nodeValue.replace(/\u00a0/g," ").replace(/\u200b/g,"");
+    else if(c.nodeName==="BR")o+="\n";
+    else if(c.classList&&c.classList.contains("ak-tok"))o+=zn(c.dataset.k);
+    else if(c.classList&&c.classList.contains("ak-opt")){const x=edSer(c); if(x.trim())o+="[["+x+"]]"}
+    else if(c.nodeName==="DIV"||c.nodeName==="P"){if(o&&!o.endsWith("\n"))o+="\n"; o+=edSer(c)}
+    else if(c.nodeType===1)o+=edSer(c)}
+  return o}
+function edRender(){const ed=$("#aEditor"); if(!ed)return; ed.dataset.ph=zobrazZnacky(t_raw("a_popisek_ph")); ed.innerHTML=edHtml($("#aPopisek").value)}
+function edSync(){const ed=$("#aEditor"); $("#aPopisek").value=edSer(ed).replace(/\n$/,""); nahled()}
+function aPopisekNastav(v,tise){$("#aPopisek").value=v||""; edRender(); if(!tise)nahled()}
+function edVyber(z){const ed=$("#aEditor"); if(AK_TEXTMOD){const ta=$("#aPopisek"),i=ta.value.indexOf(z); if(i>=0){ta.focus();ta.setSelectionRange(i,i+z.length)} return}
+  const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){const i=n.nodeValue.indexOf(z); if(i>=0){ed.focus(); const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+z.length); const sl=getSelection(); sl.removeAllRanges(); sl.addRange(r); return}}}
+// kurzor v textu nebyl → vkládá se na konec
+function edKurzor(){const ed=$("#aEditor"), sl=getSelection(); const uvnitr=sl.rangeCount&&ed.contains(sl.anchorNode); ed.focus();
+  if(!uvnitr){const r=document.createRange(); r.selectNodeContents(ed); r.collapse(false); sl.removeAllRanges(); sl.addRange(r)}
+  return sl}
+function edVlozHtml(h){document.execCommand("insertHTML",false,h); edSync()}
+function vloz(x){
+  if(AK_TEXTMOD){const ta=$("#aPopisek"),s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+x+ta.value.slice(ta.selectionEnd??s);ta.focus();nahled();return}
+  edKurzor(); edVlozHtml(edHtml(x))}
+function vlozVolitelnou(){
+  if(AK_TEXTMOD){const ta=$("#aPopisek"),a=ta.selectionStart,b=ta.selectionEnd; if(a!==b){ta.value=ta.value.slice(0,a)+"[["+ta.value.slice(a,b)+"]]"+ta.value.slice(b);ta.focus();nahled();return} vloz(zobrazZnacky(t_raw("vloz_na_snimku_txt")));return}
+  const sl=edKurzor(); const r=sl.getRangeAt(0);
+  if(!r.collapsed){const d=document.createElement("div"); d.appendChild(r.cloneContents()); edVlozHtml(edHtml("[["+edSer(d)+"]]")); return}
+  edVlozHtml(edHtml(zobrazZnacky(t_raw("vloz_na_snimku_txt"))))}
+function akTextovyRezim(){AK_TEXTMOD=!AK_TEXTMOD; $("#aPopisek").style.display=AK_TEXTMOD?"":"none"; $("#aEditor").style.display=AK_TEXTMOD?"none":"";
+  $("#akTextMod").textContent=t_raw(AK_TEXTMOD?"ak_jako_stitky":"ak_jako_text"); if(!AK_TEXTMOD)edRender(); (AK_TEXTMOD?$("#aPopisek"):$("#aEditor")).focus()}
+function edPriprav(){const ed=$("#aEditor"); if(!ed)return;
+  ed.addEventListener("input",edSync);
+  ed.addEventListener("blur",()=>{if(!AK_TEXTMOD)edRender()});
+  ed.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();document.execCommand("insertLineBreak");edSync()}});
+  ed.addEventListener("paste",e=>{e.preventDefault(); const x=(e.clipboardData||window.clipboardData).getData("text/plain")||""; document.execCommand("insertText",false,x); edSync()});
+  ed.addEventListener("drop",e=>e.preventDefault());
+  $("#akTextMod").textContent=t_raw("ak_jako_text");
+  document.querySelectorAll("#p-akce .ak-bok [data-sek]").forEach(el=>el.addEventListener("click",()=>akSek(el.dataset.sek,true)));
+  $("#akStav").addEventListener("click",()=>{const k=AK_PRVNI_PROBLEM; if(k)akSek(k,true)})}
+// sekce: otevřená je vždy jen jedna (klik na otevřenou ji sbalí)
+function akSek(k,otevrit,bezPosunu){let cil=null;
+  document.querySelectorAll("#p-akce .ak-sek").forEach(x=>{const on=x.dataset.sek===k&&(otevrit||!x.classList.contains("open")); x.classList.toggle("open",on); if(on)cil=x;
+    x.querySelector(".ak-rozb").textContent=t_raw(on?"ak_sbalit":"ak_upravit")});
+  if(cil&&!bezPosunu)setTimeout(()=>cil.scrollIntoView({block:"nearest",behavior:"smooth"}),30)}
+function akNikdo(v){AK_NIKDO=v; $("#akPoznal").classList.toggle("on",!v); $("#akNikoho").classList.toggle("on",v); nahled()}
+const AK_JM=[["Jan Novák","primátor","HC Domácí","17","ANO","D17","brankář Jan Novák z Domácích"],["Petr Svoboda","náměstek","HC Hosté","9","ODS","H9","Petr Svoboda z Hostů"]];
+function akUklid(t){return t.replace(/,(\s*,)+/g,",").replace(/,\s*([.;:])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/ +([.,;:])/g,"$1").trim()}
 function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$("#aZleva").value.trim(), sp=$("#aSpojka").value.trim()||"a";
-  const jm=[["Jan Novák","primátor","HC Domácí","17","ANO","D17","brankář Jan Novák z Domácích"],["Petr Svoboda","náměstek","HC Hosté","9","ODS","H9","Petr Svoboda z Hostů"]]
-    .map(([j,p,k,c,s,kd,pm])=>f.replace("{pm}",pm).replace("{jmeno}",j).replace("{popis}",p).replace("{klub}",k).replace("{cislo}",c).replace("{strana}",s).replace("{kod}",kd));
-  const txt=(z?z+" ":"")+jm.join(` ${sp} `); let p=naVnitrni($("#aPopisek").value)||"%JMENA%";
-  const hl=($("#aHeadline").value||"").trim();
-  const jz=$("#aJazyk").value, dat=datumUkazka(jz);
-  p=esc(p).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`)
-    .replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
-  const h=esc(naVnitrni(hl)).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc($("#pMesto").value||"…")}</em>`).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
-  $("#nahled").innerHTML=(h?`<b>${h}</b><br>`:"")+p; akViceSouhrn(); akSouhrn();}
-// sbalená „Další pole“: kolik jich je vyplněných (ať o nich fotograf ví, i když je nevidí)
-function akSouhrn(){const el=$("#akSouhrn"); if(!el)return; const r=[];
-  const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.textContent.trim());
-  r.push([t_raw("koho"),sk.length?sk.join(", "):"—"]);
-  if($("#aDresy").checked){const ty=[...$("#aTymy").querySelectorAll(".team .tk")].map(x=>x.value).filter(Boolean); r.push([t_raw("h_tymy"),ty.length?ty.join(", "):"—"])}
-  const sl=$("#aSlova").value.trim(); if(sl)r.push([t_raw("slova"),sl]);
-  el.innerHTML=r.map(([k,v])=>`<div><span>${esc(k.replace(/:$/,"").replace(/\s*\(.*\)$/,""))}</span><b>${esc(v)}</b></div>`).join("")}
-function akViceSouhrn(){const d=$("#akVice"); if(!d)return;
-  const n=[...d.querySelectorAll("input[type=text],textarea,select")].filter(e=>!["aZnacky","aJazyk","aDalsiVyber"].includes(e.id)&&(e.value||"").trim()).length;
-  $("#akViceN").textContent=n?t_raw("ak_vice_n").replace("{n}",n):""}
+  const jm=AK_JM.map(([j,p,k,c,s,kd,pm])=>f.replace("{pm}",pm).replace("{jmeno}",j).replace("{popis}",p).replace("{klub}",k).replace("{cislo}",c).replace("{strana}",s).replace("{kod}",kd));
+  const txt=(z?z+" ":"")+jm.join(` ${sp} `), dat=datumUkazka($("#aJazyk").value), mesto=$("#pMesto").value||"…";
+  const vypln=x=>esc(x).replace(/%DATUM%/g,`<em>${esc(dat)}</em>`).replace(/%MESTO%/g,`<em>${esc(mesto)}</em>`);
+  const sestav=x=>AK_NIKDO?vypln(akUklid(x.replace(/\[\[[\s\S]*?\]\]/g,"").replace(/%JMENA%/g,""))):vypln(x.replace(/\[\[([\s\S]*?)\]\]/g,"$1")).replace(/%JMENA%/g,`<em>${esc(txt)}</em>`);
+  const p=sestav(naVnitrni($("#aPopisek").value)), h=sestav(naVnitrni(($("#aHeadline").value||"").trim()));
+  $("#nahled").innerHTML=(h?`<b>${h}</b><br>`:"")+(p||`<span class="hint">${esc(t_raw("ak_prazdny"))}</span>`);
+  akFoto(); akStav()}
+function akFoto(){const el=$("#akFoto"); if(!el)return; const sport=$("#aDresy").checked;
+  el.className="ak-foto"+(sport?"":" civil");
+  el.innerHTML=[[22,"#d32f2f","#3d4656"],[58,"#1565c0","#2b3340"]].map(([l,c,c2],i)=>`<div class="ak-hrac" style="left:${l}%;--c:${sport?c:c2}"><i></i><u>${sport?AK_JM[i][3]:""}</u></div>`
+    +(AK_NIKDO?"":`<div class="ak-box" style="left:${l+8.5}%;top:30.5%;width:9.5%;height:14%"><span>${esc(AK_JM[i][0])}</span></div>`)).join("")}
+const akBez=k=>t_raw(k).replace(/\s*\(.*\)$/,"").replace(/:$/,"");
+let AK_PRVNI_PROBLEM="";
+function akStav(){if(!$("#akStav"))return; const v=id=>($("#"+id).value||"").trim();
+  const text=naVnitrni($("#aPopisek").value).trim(), maJmena=/%JMENA%/.test(text);
+  // ukázka údajů do fotky
+  const misto=[v("pMesto"),v("pKraj"),v("pZeme")].filter(Boolean).join(", ")+(v("pKodZeme")?` (${v("pKodZeme")})`:"");
+  const chybi=`<b class="chybi">${esc(t_raw("ak_chybi"))}</b>`;
+  const radky=[["f_autor",v("pAutor"),1],["f_prava",v("pPrava"),1],["f_credit",v("pCredit")],["ak_misto",misto],["slova",v("aSlova")]];
+  $("#akIptc").innerHTML=radky.filter(([,x,pov])=>x||pov).map(([k,x])=>`<span>${esc(akBez(k))}</span>${x?`<b>${esc(x)}</b>`:chybi}`).join("");
+  // kontrola
+  const pr=[]; const ok=[];
+  if(!text)pr.push(["text","ak_k_text"]); else if(!maJmena)pr.push(["text","ak_k_bez_jmen"]); else ok.push("ak_k_jmena");
+  if(!v("pAutor"))pr.push(["udaje","ak_k_autor"]); if(!v("pPrava"))pr.push(["udaje","ak_k_prava"]);
+  if(v("pAutor")&&v("pPrava"))ok.push("ak_k_udaje");
+  AK_PRVNI_PROBLEM=pr.length?pr[0][0]:"";
+  $("#akKontrola").innerHTML=ok.map(k=>`<div><span class="o">&#10003;</span>${esc(t_raw(k))}</div>`).join("")
+    +pr.map(([s,k])=>`<div><span class="w">!</span><span>${esc(t_raw(k))} – <a data-k="${s}">${esc(t_raw("ak_doplnit"))}</a></span></div>`).join("");
+  $("#akKontrola").querySelectorAll("a[data-k]").forEach(a=>a.onclick=()=>akSek(a.dataset.k,true));
+  const st=$("#akStav"); st.classList.toggle("ok",!pr.length); st.textContent=pr.length?"! "+t_raw("ak_stav_w",{n:pr.length}):"\u2713 "+t_raw("ak_stav_ok");
+  // souhrny sekcí (jedna věta) a stav
+  const zn_=k=>t_raw("tok_"+k.toLowerCase()).toLowerCase();
+  const veta=text?"„"+text.replace(/\[\[([\s\S]*?)\]\]/g,"$1").replace(/%(JMENA|DATUM|MESTO)%/g,(m,k)=>zn_(k)).replace(/\s+/g," ")+"“":t_raw("ak_prazdny");
+  const fo=$("#aFormat"), fl=fo.value==="vlastni"?($("#aFormatVlastni").value||""):(fo.options[fo.selectedIndex]||{}).text||"";
+  const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.textContent.trim()).join(", ")||"—";
+  const ty=[...$("#aTymy").querySelectorAll(".team .tk")].map(x=>x.value).filter(Boolean);
+  const pok=[...$("#akSek_pokrocile").querySelectorAll("input[type=text],textarea,select")].filter(e=>!["aZnacky","aJazyk","aDalsiVyber"].includes(e.id)&&(e.value||"").trim()).length;
+  const ud=[v("pAutor"),v("pPrava"),v("pMesto")].filter(Boolean), nsl=v("aSlova")?v("aSlova").split(",").filter(x=>x.trim()).length:0;
+  const chybiUd=[!v("pAutor")&&akBez("f_autor"),!v("pPrava")&&akBez("f_prava")].filter(Boolean);
+  const V={text:veta+(nsl?" · "+t_raw("ak_v_slova",{n:nsl}):""),
+    jmena:t_raw("ak_v_jmena",{f:fl,z:$("#aZleva").value.trim()||"—",s:$("#aSpojka").value.trim()||"a"})+($("#aPrepsat").checked?" · "+t_raw("ak_v_prepsat"):""),
+    koho:t_raw("ak_v_koho",{s:sk})+($("#aDresy").checked?" · "+(ty.length?t_raw("ak_v_dresy",{t:ty.join(", ")}):t_raw("ak_v_dresy_bez")):""),
+    udaje:ud.join(" · ")+(chybiUd.length?(ud.length?" · ":"")+t_raw("ak_v_chybi",{x:chybiUd.join(", ")}):""),
+    pokrocile:pok?t_raw("ak_v_pok_n",{n:pok}):t_raw("ak_v_pok_nic")};
+  const W={text:pr.some(x=>x[0]==="text"),udaje:pr.some(x=>x[0]==="udaje")};
+  for(const k in V){$("#akVeta_"+k).textContent=V[k]; const e=$("#akSt_"+k); e.classList.toggle("w",!!W[k]); e.innerHTML=W[k]?"!":"&#10003;"}}
 function editorData(){const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.dataset.s);
   return {nazev:$("#aNazev").value,popisek:naVnitrni($("#aPopisek").value),format_jmena:aktualniFormat(),zleva:$("#aZleva").value,spojka:$("#aSpojka").value,
     skupiny:sk.length?sk:["vše"],klicova_slova:$("#aSlova").value.split(",").map(s=>s.trim()).filter(Boolean),prepsat_popisek:$("#aPrepsat").checked,
@@ -2196,7 +2467,7 @@ function ctiSoubor(f,jakoText){return new Promise((ok,err)=>{const r=new FileRea
   r.onload=()=>ok({nazev:f.name,data:jakoText?r.result:r.result.split(",")[1]});r.onerror=err; jakoText?r.readAsText(f,"utf-8"):r.readAsDataURL(f);})}
 async function importPopisek(inp){const f0=inp.files[0];inp.value="";if(!f0)return;
   try{const f=await ctiSoubor(f0,false);const r=await api("/api/import_popisek",{nazev_souboru:f.nazev,data:f.data});
-  if(r.popisek)$("#aPopisek").value=zobrazZnacky(r.popisek); if(r.klicova_slova.length)$("#aSlova").value=r.klicova_slova.join(", ");
+  if(r.popisek)aPopisekNastav(zobrazZnacky(r.popisek),true); if(r.klicova_slova.length)$("#aSlova").value=r.klicova_slova.join(", ");
   if(r.format_jmena)formatyVyber(r.format_jmena); if(r.zleva)$("#aZleva").value=r.zleva;
   const pl=r.pole||{}; [["pMesto","mesto"],["pKraj","kraj"],["pZeme","zeme"],["pZdroj","zdroj"],["pAutor","autor"],["pPrava","prava"],["pNal","nalehavost"],["pInstr","instrukce"]].forEach(([id,k])=>{if(pl[k])$("#"+id).value=pl[k]});
   const nd=Object.keys(r.dalsi||{}).length; if(nd)dalsiDoFormulare(r.dalsi,true); if(r.jazyk)$("#aJazyk").value=r.jazyk;
@@ -3047,7 +3318,7 @@ let KONCEPT_T=null, KONCEPT_ZAKLAD=null, KONCEPT_STOP=0;
 function konceptUloz(){const smi=()=>KONCEPT_ZAKLAD!==null&&$("#p-akce").classList.contains("on")&&Date.now()-KONCEPT_STOP>1500;
   if(!smi())return; clearTimeout(KONCEPT_T);
   KONCEPT_T=setTimeout(()=>{if(smi())api("/api/koncept",{zaklad:KONCEPT_ZAKLAD,data:editorData()}).catch(()=>{})},700)}
-$("#akVice").addEventListener("input",akViceSouhrn); ["click","change","input"].forEach(ev=>$("#p-akce").addEventListener(ev,()=>setTimeout(akSouhrn,0)));
+edPriprav(); ["click","change","input"].forEach(ev=>$("#p-akce").addEventListener(ev,e=>{if(e.target.closest&&e.target.closest(".ak-sek>.tel"))setTimeout(akStav,0)}));
 ["input","change","click"].forEach(ev=>$("#p-akce").addEventListener(ev,e=>{if(ev==="click"&&!e.target.closest(".x,.btn,.chip,.kap"))return; konceptUloz()}));
 async function konceptObnov(zaklad){let k=null; try{k=(await api("/api/koncept")).koncept}catch(e){}
   const ano=!!(k&&k.zaklad===zaklad&&k.data); if(ano){const z=KONCEPT_ZAKLAD; KONCEPT_ZAKLAD=null; vyplnEditor(k.data); KONCEPT_ZAKLAD=z}
@@ -3355,8 +3626,8 @@ async function zeptejSeNaMoje(){if(!STAV||STAV.moje_dotaz)return; const m=STAV.m
   if(ok){pruvodceMojeUloz(); toast(t("moje_ulozeno"))}}
 function pruvodceHotovo(){api("/api/pruvodce",{hotovo:true}).catch(()=>{})}
 const KROKY=[["popsat",'nav a[data-p="popsat"]',"c1"],["popsat","#selAkce","c2"],["popsat","#akceHvezda","c18"],["popsat","#vstup","c3"],["popsat","#psVice>summary","c4"],
-  ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aPopisek","c6"],["akce",'label:has(#aDresy)',"c7"],
-  ["akce","#pMesto","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["zapis",'nav a[data-p="zapis"]',"c17"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
+  ["popsat",".kroky","c5"],["kontrola",'nav a[data-p="kontrola"]',"c13"],["akce","#aEditor","c6"],["akce","#akSek_koho>header","c7"],
+  ["akce","#akSek_udaje>header","c15"],["db","#dbTabs","c8"],["db",'#tab-osoby .toolbar .btn.pri',"c9"],["zapis",'nav a[data-p="zapis"]',"c17"],["uceni","#uSouhrn","c10"],["nastaveni","#kartaMoje","c16"],
   ["nastaveni","#kartaAkt","c11"],["nastaveni","#syncMini","c19"],["nastaveni",".nav-bottom","c12"]];
 async function prohlidka(){let i=0, smer=1; const spot=$("#spot"), tip=$("#tip");
   const konec=()=>{spot.style.display="none";tip.style.display="none";document.removeEventListener("keydown",kl);ukaz("popsat");pruvodceHotovo()};

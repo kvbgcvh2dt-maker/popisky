@@ -155,7 +155,13 @@ A `[[ ]]` közötti szöveg kimarad, ha a program senkit sem ismer fel a fotón.
 
 **Mezszámok (sport):** kapcsoló a Csapatok és mezszámok kártyán. Csapatsportoknál (jégkorong, labdarúgás, röplabda, parajégkorong) kapcsold be, és add hozzá mindkét csapatot; egyéni sportágaknál, politikánál, riportnál és más eseményeknél hagyd kikapcsolva. A mez színe dönt, ha mindkét csapatban ugyanaz a szám van: válaszd a listából, kattints a **körre** (tetszőleges árnyalat), vedd fel a **pipettával** a fotóról, vagy hagyd **Automatikus** beállításon – a program magától megtanulja.
 
-**A szerkesztő elrendezése:** jobbra mindig látszik az **Előnézet** (hogyan néz ki a felirat, kit keres a program, csapatok, kulcsszavak) és a *Mentés* gomb. Felül van a **Képaláírás betöltése PM-ből** – a leggyorsabb kezdés, a sablon egyszerre kitölti a feliratot, a kulcsszavakat és az adatokat. A ritkán változó mezők (szerző beosztása, feliratíró, Title, Job ID, kategóriák, sürgősség, utasítások, további mezők, jelölőstílus és a felirat nyelve) az összecsukott **További mezők, haladó** részben vannak; a címe mellett látszik, hány van kitöltve.
+**A szerkesztő elrendezése:** felül a felirat neve, állapota (*Kész* / *Kitöltendő: N* – kattintásra megnyílik, mi hiányzik), **Képaláírás betöltése PM-ből** és *Mentés*; ez a sáv görgetéskor is látszik. Alatta a **Sablonjaim**. Az űrlapnak öt része van – egyszerre egy nyitott, a többi egysoros összefoglalót mutat:
+- **Képaláírás és kulcsszavak** – ami minden fotózáskor változik: Description/Caption, kulcsszavak, Headline és Title. A jelölők színes címkék (*Nevek*, *Dátum*, *Város*), a gombokkal a kurzorhoz szúrhatók. A szaggatott keretes rész kimarad, ha senkit sem ismer fel – jelöld ki a szöveget, és kattints az *Opcionális rész* gombra. Kézi jelölők: *Szerkesztés szövegként*.
+- **Nevek**, **Kit keressen**, **Fotóadatok**, **Haladó**.
+
+Jobbra az **Előnézet**: kép, kész felirat, adatok és ellenőrzés; *2 felismerve / Senkit* kapcsoló. Az előnézetben bármire kattintva megnyílik a szerkesztés helye.
+
+**Sablonjaim:** a szokásos feliratodat mentsd el a *+ Mentés sablonként* gombbal – legközelebb egy kattintással használhatod, és csak a feliratot és a kulcsszavakat töltöd ki. A csillagos sablon (*Alapértelmezett az új feliratokhoz*) minden új feliratnál érvényes. A sablonok csak nálad maradnak.
 
 **Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 

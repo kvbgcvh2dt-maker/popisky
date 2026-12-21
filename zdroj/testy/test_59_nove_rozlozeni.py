@@ -27,24 +27,22 @@ def stranka():
     assert not ch, ch
 
 
-def test_upravit_popisek_ukazka_vpravo_a_dalsi_pole(stranka):
+def test_upravit_popisek_ukazka_vpravo(stranka):
+    """2.3.0: ukázka vpravo, lišta s Uložit nahoře zůstává při posunu, úzké okno = jeden sloupec."""
     pg = stranka(1440)
     pg.evaluate("upravAkci()"); pg.wait_for_timeout(800)
-    nah = pg.evaluate("(()=>{const a=document.querySelector('#nahled').getBoundingClientRect(), f=document.querySelector('#aPopisek').getBoundingClientRect(); return [a.left, f.right]})()")
-    assert nah[0] > nah[1]                                   # ukázka je vpravo od formuláře
-    assert "Na snímku" in pg.inner_text("#nahled") and "Koho hledat" in pg.inner_text("#akSouhrn")
-    assert not pg.is_visible("#pJobId") and pg.is_visible("#pAutor")   # vzácná pole sbalená, běžná vidět
-    pocet = lambda: int("0" + "".join(c for c in pg.inner_text("#akViceN") if c.isdigit()))
-    n0 = pocet()
-    pg.evaluate("document.querySelector('#akVice').open=true"); pg.fill("#pJobId", "X1"); pg.wait_for_timeout(100)
-    assert pocet() == n0 + 1                                   # kolik je ve sbalené části vyplněno
-    pg.evaluate("window.scrollTo(0,99999); document.querySelector('.page.on').scrollTop=99999"); pg.wait_for_timeout(200)
-    assert pg.locator(".ak-tl .btn.pri").is_visible()          # Uložit je pořád po ruce (lepkavý sloupec)
-    assert not pg.is_visible(".ak-lista")
+    nah = pg.evaluate("(()=>{const a=document.querySelector('#nahled').getBoundingClientRect(), f=document.querySelector('#aEditor').getBoundingClientRect(); return [a.left, f.right]})()")
+    assert nah[0] > nah[1]
+    assert "Na snímku" in pg.inner_text("#nahled") and "Hledá" in pg.inner_text("#akVeta_koho")
+    pg.evaluate("akSek('pokrocile',true,true)"); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('.page.on').scrollTop=99999"); pg.wait_for_timeout(200)
+    y = pg.evaluate("document.querySelector('.ak-lista .btn.pri').getBoundingClientRect().top")
+    assert 0 <= y < 120                                         # Uložit je pořád nahoře po ruce
     pg.close()
-    uzky = stranka(1000)                                       # úzké okno: jeden sloupec + plovoucí lišta
+    uzky = stranka(1000)
     uzky.evaluate("upravAkci()"); uzky.wait_for_timeout(800)
-    assert uzky.is_visible(".ak-lista") and not uzky.is_visible(".ak-tl")
+    r = uzky.evaluate("(()=>{const a=document.querySelector('.ak-bok').getBoundingClientRect(), f=document.querySelector('.ak-form').getBoundingClientRect(); return [a.bottom, f.top]})()")
+    assert r[0] <= r[1] + 1                                     # ukázka nad formulářem
     uzky.close()
 
 
