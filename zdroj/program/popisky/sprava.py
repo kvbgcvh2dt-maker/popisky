@@ -43,8 +43,45 @@ def _cti_soupisku(klub):
     return nacti_soupisku(p) if p.exists() else []
 
 
+# ------------------------------------------------------------------ kdo klub vytvořil (jen místní přehled pro správce)
+import threading as _thr
+AUTOR_KONTEXT = _thr.local()          # synchronizace sem dá jméno kolegy, od kterého klub přišel
+
+
+def _soubor_autoru():
+    return N.MEZIPAMET / "autori_klubu.json"
+
+
+def autori_klubu():
+    try:
+        d = json.loads(_soubor_autoru().read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def zapis_autora(klub, autor=None):
+    if autor is None:
+        autor = getattr(AUTOR_KONTEXT, "jmeno", None)
+    if autor is None:
+        try:
+            from .synchronizace import nastaveni as _ns
+            autor = _ns().get("jmeno") or ""
+        except Exception:
+            autor = ""
+    d = autori_klubu()
+    d[normalizuj(klub)] = {"autor": str(autor)[:60], "kdy": time.strftime("%Y-%m-%d")}
+    try:
+        _soubor_autoru().parent.mkdir(parents=True, exist_ok=True)
+        N.zapis_atomicky(_soubor_autoru(), json.dumps(d, ensure_ascii=False))
+    except Exception:
+        pass
+
+
 def _zapis_soupisku(klub, hraci):
     SOUPISKY.mkdir(parents=True, exist_ok=True)
+    if not (SOUPISKY / f"{klub}.csv").exists():
+        zapis_autora(klub)
     hraci = sorted(hraci, key=lambda h: (int(h[0]) if str(h[0]).isdigit() else 999, h[1]))
     radky = ["cislo;jmeno;post"] + [f"{c};{j};{p}" for c, j, p in hraci]
     (SOUPISKY / f"{klub}.csv").write_text("\n".join(radky) + "\n", encoding="utf-8")
@@ -212,19 +249,41 @@ def prehled():
     from . import sporty as SP
     zkr = nacti_zkratky()
     typy, mapa = SP.nacti_typy(), SP.nacti_kluby()
+    autori = autori_klubu()
+    try:
+        from .synchronizace import sdilene_osoby
+        sd = sdilene_osoby(jen_mezipamet=True) or {}
+        sdil = {normalizuj(o["jmeno"]): [x["clen"] for x in o.get("kdo", [])] for o in sd.get("osoby", [])}
+    except Exception:
+        sdil = {}
     sport = {k: SP.sport_klubu(k, db, mapa) for k in kluby}
     return {
         "osoby": osoby,
         "skupiny": [{"nazev": k, "pocet": v, "typ": SP.typ_skupiny(k, typy),
                      "klubu": sum(1 for x in sport.values() if x[0] and normalizuj(x[0]) == normalizuj(k))}
                     for k, v in sorted(skupiny.items(), key=lambda kv: kv[0].casefold())],
-        "kluby": [{"nazev": k, "pocet": v, "zkratka": zkr.get(k, ""),
+        "kluby": [{"nazev": k, "pocet": v, "zkratka": zkr.get(k, ""), **_autor_klubu(k, db, autori, sdil),
                    "sport": sport[k][0], "sport_odhad": sport[k][1],
                    "s_tvari": sum(1 for o in osoby if o["klub"] == k and (o["fotek"] or o["nauceno"]))}
                   for k, v in sorted(kluby.items(), key=lambda kv: kv[0].casefold())],
         "strany": [{"nazev": k, "pocet": v} for k, v in sorted(strany.items(), key=lambda kv: kv[0].casefold())],
         "podobne_kluby": podobne_kluby(db.soupisky),
     }
+
+
+def _autor_klubu(k, db, autori, sdil):
+    """Kdo klub vytvořil (zaznamenáno od 2.7.5), u starších klubů odhad: kdo sdílí nejvíc jeho hráčů."""
+    a = autori.get(normalizuj(k))
+    if isinstance(a, dict) and a.get("autor"):
+        return {"autor": a["autor"], "autor_kdy": a.get("kdy", "")}
+    pocty = {}
+    for _c, j, _p in db.soupisky.get(k, []):
+        for clen in set(sdil.get(normalizuj(j), [])):
+            pocty[clen] = pocty.get(clen, 0) + 1
+    if pocty:
+        nej = sorted(pocty.items(), key=lambda kv: -kv[1])[:2]
+        return {"autor_sdili": [{"clen": c, "hracu": n} for c, n in nej]}
+    return {}
 
 
 def podobne_kluby(soupisky=None, min_shoda=0.5):
@@ -909,6 +968,13 @@ def prejmenuj_klub(stary, novy):
     tmp = SOUPISKY / f"{stary}.presun.tmp"
     src.rename(tmp)                            # i jen změna velkých písmen na macOS
     tmp.rename(SOUPISKY / f"{n}.csv")
+    au = autori_klubu()                        # autor klubu jde s ním
+    if normalizuj(stary) in au and normalizuj(stary) != normalizuj(n):
+        au[normalizuj(n)] = au.pop(normalizuj(stary))
+        try:
+            N.zapis_atomicky(_soubor_autoru(), json.dumps(au, ensure_ascii=False))
+        except Exception:
+            pass
     from .kody import nacti as nacti_kody, uloz as uloz_kody
     kd = nacti_kody()
     if stary in kd and stary != n:

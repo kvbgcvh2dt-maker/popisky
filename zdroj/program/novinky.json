@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.5",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Nová verze se ohlásí oknem: s automatickými aktualizacemi (výchozí) „Stažena nová verze – projeví se po restartu“ i s novinkami, bez nich „Je k dispozici nová verze“ s tlačítkem ke stažení.\n• Databáze: tlačítko „Označit vše“ vybere všechny zobrazené osoby (i podle filtru) – pak jim jde hromadně upravit třeba sport nebo klub.\n• Lištu „X lidí nemá fotku tváře“ jde zavřít ✕; znovu se ukáže, až lidí bez fotky přibude.\n• Karty klubů mají řádky zarovnané pod sebou; kliknutím na kartu se otevře soupiska všech lidí klubu.",
+   "en": "• A new version is announced in a window: with automatic updates (default) “New version downloaded – takes effect after restart” with what's new; without them “New version available” with a download button.\n• Database: “Select all” selects all shown people (by filter) for bulk editing.\n• The “X people have no face photo” bar can be closed ✕; it returns when more people lack a photo.\n• Club cards have aligned rows; clicking a card opens the list of all its people.",
+   "sk": "• Nová verzia sa ohlási oknom (stiahnutá / k dispozícii) aj s novinkami.\n• Databáza: tlačidlo „Označiť všetko“.\n• Lištu „X ľudí nemá fotku“ jde zavrieť ✕.\n• Karty klubov sú zarovnané; klik na kartu otvorí súpisku klubu.",
+   "hu": "• Az új verziót ablak jelzi (letöltve / elérhető) az újdonságokkal.\n• Adatbázis: „Összes kijelölése” gomb.\n• A „X embernek nincs arcfotója” sáv bezárható ✕.\n• A klubkártyák sorai egy vonalban; a kártyára kattintva megnyílik a klub kerete."
+  },
+  "spravci": {
+   "cs": "Pro správce: na kartě klubu je malým písmem, kdo klub vytvořil (zaznamenává se od této verze – i u klubů, které přijdou od kolegů při synchronizaci); u starších klubů „Hráče sdílí: …“ podle sdílené databáze.\nTechnicky: sprava.autori_klubu / zapis_autora v _zapis_soupisku (AUTOR_KONTEXT nastavuje synchronizace před sloucit), .mezipamet/autori_klubu.json, přejmenování klubu autora přenese; UI hlidejAktualizace() po startu a každých 30 min (localStorage aktOznameno, novinkyUkazane), oznacVse(), klOtevriSoupisku() po kliku na kartu klubu, skrytí dbPozor (localStorage dbPozorSkryto). Test test_85.",
+   "en": "For administrators: club cards show who created the club (recorded from this version, also for clubs received from colleagues); older clubs show who shares their players. Technical: sprava.autori_klubu, hlidejAktualizace(), oznacVse(). Test test_85.",
+   "sk": "Pre správcov: na karte klubu je, kto klub vytvoril. Test test_85.",
+   "hu": "Kezelőknek: a klubkártyán látszik, ki hozta létre. Teszt: test_85."
+  }
+ },
+ {
   "verze": "2.7.4",
   "datum": "2026-12-22",
   "poznamky": {

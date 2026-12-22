@@ -753,7 +753,12 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             try:
                 from .opravy import filtr
                 prevod, zahodit_tvar = filtr()
-                r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
+                from . import sprava as _SPR
+                _SPR.AUTOR_KONTEXT.jmeno = clen        # nové kluby od kolegy = vytvořil je on
+                try:
+                    r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
+                finally:
+                    _SPR.AUTOR_KONTEXT.jmeno = None
             except ChybaSdileni as ex:
                 hlaseni(f"{clen}: {ex}")
                 continue

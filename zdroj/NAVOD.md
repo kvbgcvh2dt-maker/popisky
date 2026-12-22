@@ -89,7 +89,7 @@ Skryté složky `.prostredi` (Python), `.nastroje` (exiftool) a `.aktualizace` (
 
 ## 4. Databáze: lidé, sporty, kluby, skupiny a strany
 
-**Lidé** jsou v **galerii tváří**: karta s fotkou, funkcí, klubem, číslem dresu a velikostí. Štítek ukazuje počet fotek, „naučeno“, nebo oranžové **bez fotky**. Vlevo je panel: rychlé filtry (*Všichni, Bez fotky, Od kolegů, Moji, Nově přidaní*), **skupiny a sporty** s počty lidí a **kolik databáze zabírá** (s odkazem *Zmenšit databázi*). Nad kartami upozornění „N lidí nemá fotku tváře“ s tlačítkem *Zobrazit je*. Klik na kartu otevře osobu; zaškrtnutím v rohu karty vybereš víc lidí pro hromadnou úpravu. Přepínač **Mřížka / Tabulka** vrátí klasickou tabulku se všemi sloupci (program si volbu pamatuje).
+**Lidé** jsou v **galerii tváří**: karta s fotkou, funkcí, klubem, číslem dresu a velikostí. Štítek ukazuje počet fotek, „naučeno“, nebo oranžové **bez fotky**. Vlevo je panel: rychlé filtry (*Všichni, Bez fotky, Od kolegů, Moji, Nově přidaní*), **skupiny a sporty** s počty lidí a **kolik databáze zabírá** (s odkazem *Zmenšit databázi*). Tlačítko **Označit vše** vybere všechny lidi podle aktuálních filtrů (třeba celý klub) a *Upravit vybrané* jim hromadně nastaví skupinu, sport nebo klub. Lištu „X lidí nemá fotku tváře“ zavřeš ✕ – vrátí se, až lidí bez fotky přibude. **Kliknutím na kartu klubu** (záložka Kluby a týmy) se otevře soupiska všech jeho lidí; správce na kartě vidí i to, kdo klub vytvořil. Nad kartami upozornění „N lidí nemá fotku tváře“ s tlačítkem *Zobrazit je*. Klik na kartu otevře osobu; zaškrtnutím v rohu karty vybereš víc lidí pro hromadnou úpravu. Přepínač **Mřížka / Tabulka** vrátí klasickou tabulku se všemi sloupci (program si volbu pamatuje).
 
 **Kluby a týmy** jsou karty: barevný pruh, počet hráčů a velikost, miniatury tváří, lišta **Pozná podle tváře X z Y** (zelená / oranžová / červená – kde chybí fotky), sport, zkratka pro PM s výsledným kódem a tlačítka *Hráči* a *Export pro PM*. Přejmenovat, sloučit a smazat je pod **⋯**, aby se nedalo kliknout omylem.
 
@@ -403,6 +403,8 @@ Hlášení se pošle přes soukromou sdílenou databázi – v aplikaci ho uvid�
 ---
 
 ## 12. Aktualizace a modely
+
+Automatické aktualizace jsou zapnuté jako výchozí. Když se nová verze stáhne, vyskočí okno *Stažena nová verze* s novinkami – projeví se po restartu (můžeš restartovat hned, nebo až budeš chtít). S vypnutou automatikou okno ohlásí *Je k dispozici nová verze* a nabídne stažení.
 
 *Nastavení → Aktualizace*
 

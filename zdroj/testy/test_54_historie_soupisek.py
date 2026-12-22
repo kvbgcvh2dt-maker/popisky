@@ -24,9 +24,11 @@ def test_historie_v_okne(monkeypatch):
         assert pg.inner_text('[data-pocet="0"]').startswith("1 hráčů s číslem + 1 další · vybráno 2 z 2")
         assert "3 kódů" in pg.inner_text("#zpSouhrn") and pg.is_visible("#zpLista")
         pg.click("#zpLista button.pri"); pg.wait_for_timeout(1200)
+        assert pg.is_visible("#dlg")                                          # 2.7.4: souhrn nahrání do databáze
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
         assert len(HS.seznam())==1
         pg.fill('input[data-ti="0"][data-oi="0"][data-k="jmeno"]', "Jan Nováček")
-        pg.click("#zpLista button.btn:not(.pri):not(.ghost)"); pg.wait_for_timeout(800)
+        pg.click("#zpLista button[data-t=zp_ulozit]"); pg.wait_for_timeout(800)
         s=HS.seznam(); assert len(s)==1 and s[0]["nahrano"] and s[0]["lidi"]==3
         pg.click("#zpLista button.ghost"); pg.wait_for_timeout(500)
         pg.click("#zpHistorie [data-o]"); pg.wait_for_timeout(1200)

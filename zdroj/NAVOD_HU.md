@@ -381,6 +381,8 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 
 ## 12. Frissítések és modellek
 
+Az automatikus frissítés alapból be van kapcsolva; letöltés után ablak mutatja az újdonságokat (újraindítás után lép életbe). Adatbázis: *Összes kijelölése*, a fotó nélküli sáv ✕-szel bezárható, a klubkártyára kattintva megnyílik a keret.
+
 *Beállítások → Frissítések*
 
 - A program figyeli az új verziókat (néhány óránként, futás közben is) és előkészíti őket; a következő indításkor lépnek életbe, vagy azonnal az *Újraindítás és befejezés* gombbal.

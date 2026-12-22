@@ -389,6 +389,8 @@ The report goes through the private shared database – in the app only administ
 
 ## 12. Updates and models
 
+Automatic updates are on by default; when a new version is downloaded a window shows what's new (it takes effect after restart). In Database: *Select all*, close the no-photo bar with ✕, click a club card to open its roster.
+
 *Settings → Updates*
 
 - The app watches for new versions (every few hours, even while running) and prepares them; they are applied at the next start, or right away with *Restart and finish*.

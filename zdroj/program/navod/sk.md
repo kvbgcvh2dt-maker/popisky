@@ -381,6 +381,8 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 
 ## 12. Aktualizácie a modely
 
+Automatické aktualizácie sú predvolene zapnuté; po stiahnutí novej verzie vyskočí okno s novinkami (prejaví sa po reštarte). V Databáze: *Označiť všetko*, lištu bez fotky zavrieš ✕, klik na kartu klubu otvorí jeho súpisku.
+
 *Nastavenia → Aktualizácie*
 
 - Program sám sleduje nové verzie (každých pár hodín, aj keď je zapnutý) a pripraví ich; vymenia sa pri ďalšom spustení, alebo hneď tlačidlom *Reštartovať a dokončiť*.

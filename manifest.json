@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.4.zip",
-  "sha256": "4926a13d0c59994ed461525f6ce7400e23ffd14b4f5f8eced006125c9523c16d",
-  "velikost": 731166,
+  "verze": "2.7.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.5.zip",
+  "sha256": "2cb322a59e948e6bc2a5a0a8d54c66f31023598d9ab2eb36e9617a55b2a50c2a",
+  "velikost": 736249,
   "poznamky": {
-   "cs": "• Ležící nebo padající hráč: program hledá číslo dresu i vedle hlavy, nejen pod ní. Když ho tam najde, navrhne hráče v Kontrole („číslo 39 vedle tváře: možná …“). Pokud číslo souhlasí s tím, koho tvář napovídá, zapíše ho rovnou.\n• Soupiska ze zápisu: „Uložit a nahrát do databáze“ už neotevírá Finder, ale ukáže souhrn, co přibylo do databáze (kluby, hráči, popisek zápasu). „Uložit soubor pro Photo Mechanic“ jen uloží soubor a ukáže ho ve Finderu. Nové tlačítko „Hotovo“ zavře soupisku a vrátí tě na začátek.",
-   "en": "• Lying or falling player: the program also looks for the jersey number next to the head, not only below it. If found, it suggests the player in Review; if it matches the face suggestion, the name is written directly.\n• Roster from match sheet: “Save and add to database” no longer opens Finder but shows a summary of what was added. “Save file for Photo Mechanic” just saves and shows the file. New “Done” button closes the roster and returns to the start.",
-   "sk": "• Ležiaci alebo padajúci hráč: program hľadá číslo dresu aj vedľa hlavy. Ak ho nájde, navrhne hráča v Kontrole; ak súhlasí s tvárou, zapíše ho rovno.\n• Súpiska zo zápisu: „Uložiť a nahrať do databázy“ ukáže súhrn namiesto Findera; nové tlačidlo „Hotovo“ zavrie súpisku.",
-   "hu": "• Fekvő vagy eső játékos: a program a mezszámot a fej mellett is keresi. Ha megtalálja, javaslatot tesz az Ellenőrzésben; ha egyezik az arccal, rögtön beírja.\n• Keret a jegyzőkönyvből: a „Mentés és feltöltés” összefoglalót mutat a Finder helyett; új „Kész” gomb bezárja a keretet."
+   "cs": "• Nová verze se ohlásí oknem: s automatickými aktualizacemi (výchozí) „Stažena nová verze – projeví se po restartu“ i s novinkami, bez nich „Je k dispozici nová verze“ s tlačítkem ke stažení.\n• Databáze: tlačítko „Označit vše“ vybere všechny zobrazené osoby (i podle filtru) – pak jim jde hromadně upravit třeba sport nebo klub.\n• Lištu „X lidí nemá fotku tváře“ jde zavřít ✕; znovu se ukáže, až lidí bez fotky přibude.\n• Karty klubů mají řádky zarovnané pod sebou; kliknutím na kartu se otevře soupiska všech lidí klubu.",
+   "en": "• A new version is announced in a window: with automatic updates (default) “New version downloaded – takes effect after restart” with what's new; without them “New version available” with a download button.\n• Database: “Select all” selects all shown people (by filter) for bulk editing.\n• The “X people have no face photo” bar can be closed ✕; it returns when more people lack a photo.\n• Club cards have aligned rows; clicking a card opens the list of all its people.",
+   "sk": "• Nová verzia sa ohlási oknom (stiahnutá / k dispozícii) aj s novinkami.\n• Databáza: tlačidlo „Označiť všetko“.\n• Lištu „X ľudí nemá fotku“ jde zavrieť ✕.\n• Karty klubov sú zarovnané; klik na kartu otvorí súpisku klubu.",
+   "hu": "• Az új verziót ablak jelzi (letöltve / elérhető) az újdonságokkal.\n• Adatbázis: „Összes kijelölése” gomb.\n• A „X embernek nincs arcfotója” sáv bezárható ✕.\n• A klubkártyák sorai egy vonalban; a kártyára kattintva megnyílik a klub kerete."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.5",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Nová verze se ohlásí oknem: s automatickými aktualizacemi (výchozí) „Stažena nová verze – projeví se po restartu“ i s novinkami, bez nich „Je k dispozici nová verze“ s tlačítkem ke stažení.\n• Databáze: tlačítko „Označit vše“ vybere všechny zobrazené osoby (i podle filtru) – pak jim jde hromadně upravit třeba sport nebo klub.\n• Lištu „X lidí nemá fotku tváře“ jde zavřít ✕; znovu se ukáže, až lidí bez fotky přibude.\n• Karty klubů mají řádky zarovnané pod sebou; kliknutím na kartu se otevře soupiska všech lidí klubu.",
+    "en": "• A new version is announced in a window: with automatic updates (default) “New version downloaded – takes effect after restart” with what's new; without them “New version available” with a download button.\n• Database: “Select all” selects all shown people (by filter) for bulk editing.\n• The “X people have no face photo” bar can be closed ✕; it returns when more people lack a photo.\n• Club cards have aligned rows; clicking a card opens the list of all its people.",
+    "sk": "• Nová verzia sa ohlási oknom (stiahnutá / k dispozícii) aj s novinkami.\n• Databáza: tlačidlo „Označiť všetko“.\n• Lištu „X ľudí nemá fotku“ jde zavrieť ✕.\n• Karty klubov sú zarovnané; klik na kartu otvorí súpisku klubu.",
+    "hu": "• Az új verziót ablak jelzi (letöltve / elérhető) az újdonságokkal.\n• Adatbázis: „Összes kijelölése” gomb.\n• A „X embernek nincs arcfotója” sáv bezárható ✕.\n• A klubkártyák sorai egy vonalban; a kártyára kattintva megnyílik a klub kerete."
+   }
+  },
   {
    "verze": "2.7.4",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "Verzia 2.0 – pripravená pre všetkých kolegov.\n• Nahlásiť problém: jedným klikom pošleš správcovi popis aj diagnostiku.\n• Filter skupín v Editácii databázy ukazuje všetky skupiny a športy.\n• Zjednotený vzhľad, bez emoji.",
     "hu": "2.0-s verzió – minden kollégának.\n• Hiba bejelentése: egy kattintással elküldöd a leírást és a diagnosztikát a kezelőnek.\n• Az Adatbázis szerkesztése minden csoportot és sportágat mutat.\n• Egységes megjelenés, emoji nélkül."
    }
-  },
-  {
-   "verze": "1.8.17",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Kontrola ukáže všechny fotky: přepínač Ke kontrole / V pořádku / Publikum / Všechny s počty. Zkontrolovat a opravit jde i fotky, které program popsal sám; Další jde po fotkách v pořadí.\n• Publikum: fotka s hodně lidmi (výchozí od 20, nastavíš v Popsat fotky) se zpracuje rychle – nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí se nehlásí a nejde do Kontroly. Štítek PUBLIKUM.",
-    "en": "• Review shows all photos: To review / OK / Crowd / All with counts – check and fix photos the app captioned by itself too.\n• Crowd: a photo with many people (from 20 by default, set in Caption photos) is processed quickly – no jersey reading, no unknown people, not sent to Review. CROWD label.",
-    "sk": "• Kontrola ukáže všetky fotky: Na kontrolu / V poriadku / Publikum / Všetky.\n• Publikum: fotka s mnohými ľuďmi (od 20) sa spracuje rýchlo, bez dresov a bez Kontroly.",
-    "hu": "• Az Ellenőrzés minden fotót mutat: Ellenőrizendő / Rendben / Közönség / Mind.\n• Közönség: sok emberes fotó (20-tól) gyorsan, mezolvasás és Ellenőrzés nélkül."
-   }
   }
  ],
- "sekvence": 1797960510,
- "podpis": "pmfR2dA/xSt6yMgVuKcEHQIb/i7TWnMFCktPAccoKiRNRwS0Ybj3njxNYVNN11HV1Ssh69rAG2kYv4hnUSmGAw=="
+ "sekvence": 1797962658,
+ "podpis": "rUl752IfuZT8Uyw4ZeDzlGHGdXwKCTsf364CLnMjzhSiO4lEosLwD7IaoYgjg9NqxabZxdnoBXt8tbCWh3FuCg=="
 }
