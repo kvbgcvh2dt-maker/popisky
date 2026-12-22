@@ -267,6 +267,7 @@ def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
             SYNC.vysledek = r
         if auto:
             SYNC.chyba = S.nacti_stav().get("chyba", "")
+        _zaloha_repa_denne()
     except S.ChybaSynchronizace as e:
         SYNC.chyba = str(e)
         SYNC.hlas("" + str(e))
@@ -279,6 +280,19 @@ def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
         SYNC.hlas("" + str(e))
     finally:
         SYNC.bezi = False
+
+
+def _zaloha_repa_denne():
+    """Hlavní správce: jednou denně po synchronizaci kopie celé sdílené databáze do Popisky/Zálohy."""
+    try:
+        from . import spravci as SP
+        from . import zaloha_repa as ZR
+        if SYNC.chyba or not SP.jsem_hlavni() or not ZR.je_cas():
+            return
+        ZR.zalohuj(SYNC.hlas)
+    except Exception as e:  # noqa: BLE001 – záloha nesmí pokazit synchronizaci
+        from . import diagnostika as DG
+        DG.zapis_vyjimku("záloha sdílené databáze", e)
 
 
 _SMYCKA = 0        # pořadí spuštěného serveru – smyčka staršího serveru (testy, restart) skončí
@@ -1238,6 +1252,12 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/misto":
                 from . import uklid
                 self._json(uklid.prehled())
+            elif u.path == "/api/zaloha_repa":
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                from . import zaloha_repa as ZR
+                from . import spravci as SP
+                self._json({"zalohy": ZR.seznam(), "hlavni": SP.jsem_hlavni(), "slozka": str(ZR.SLOZKA)})
             elif u.path == "/api/kvalita":
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
@@ -1985,6 +2005,25 @@ class Handler(BaseHTTPRequestHandler):
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
                     r["prepocet"] = True
                 self._json(r)
+            elif u.path in ("/api/zaloha_repa/ted", "/api/zaloha_repa/obnov"):
+                from . import spravci as SP
+                from . import zaloha_repa as ZR
+                from . import synchronizace as S
+                if not SP.jsem_hlavni():
+                    return self._json({"chyba": _("Tohle smí jen hlavní správce.")}, 403)
+                if SYNC.bezi:
+                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                SYNC.bezi = True
+                try:
+                    if u.path.endswith("ted"):
+                        r = ZR.zalohuj(SYNC.hlas)
+                    else:
+                        r = ZR.obnov(str(d.get("datum") or ""), SYNC.hlas)
+                except S.ChybaSynchronizace as e:
+                    return self._json({"chyba": str(e)}, 400)
+                finally:
+                    SYNC.bezi = False
+                self._json({"ok": True, **r, "zalohy": ZR.seznam()})
             elif u.path == "/api/kvalita/v_poradku":
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)

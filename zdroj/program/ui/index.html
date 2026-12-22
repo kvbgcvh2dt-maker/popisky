@@ -555,6 +555,8 @@ input[type=number]{-moz-appearance:textfield}
 .k-st{text-align:center;font-size:12.5px;color:var(--text2);margin:0 auto 6px;padding:4px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge);width:fit-content}
 .k-st.ok{color:#1f9d47;background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.35)}.k-st.w{color:#c77700;background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.4)}
 :root[data-vzhled="tmavy"] .k-st.ok{color:#4cd471}:root[data-vzhled="tmavy"] .k-st.w{color:#ffb340}
+.k-jenjm{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:9px 11px;border-radius:12px;background:rgba(120,120,128,.12);cursor:pointer;font-size:12.5px}
+.k-jenjm input{margin-top:2px}.k-jenjm small{display:block;color:var(--text3);font-size:11.5px;margin-top:2px;font-weight:400}
 .k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}.k-akce2 .btn{flex-direction:column;gap:2px;background:var(--glass2);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}.k-akce2 .btn:hover{border-color:var(--accent)}.k-akce2 .btn.dng{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.08)}.k-akce2 .btn.dng:hover{border-color:#ff453a}.k-akce2 .btn small{font-size:11px;font-weight:400;opacity:.75;color:var(--text2)}
 .hledani .k-ned-h{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;cursor:default;background:transparent}
 .k-legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
@@ -584,7 +586,7 @@ input[type=number]{-moz-appearance:textfield}
   padding:7px 14px;border-radius:999px;font-size:12px;color:var(--text2);background:var(--glass-strong);border:1px solid var(--edge);
   box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);white-space:nowrap}
 .k-akce{margin-bottom:14px;min-height:78px}
-.zp-tbl td{padding:3px 6px}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
+.zp-tbl td{padding:3px 6px}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
 .k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .k-nahledy div{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;border:1px solid var(--edge)}
@@ -1114,6 +1116,8 @@ nav a .badge.on{display:block}
         <div class="nt-blok"><div class="nt-t"><h4 data-t="dr_h"></h4></div>
           <div class="nt-c"><button class="btn sm pri" id="drBtn" onclick="drSpustit()" data-t="dr_spustit"></button><span class="hint" id="drInfo"></span></div></div>
         <div id="drNalezy" style="max-height:420px;overflow:auto;margin-top:6px"></div>
+        <div class="nt-blok"><div class="nt-t"><h4 data-t="zr_h"></h4><p class="hint" data-t="zr_hint"></p><p class="hint" id="zrInfo"></p></div>
+          <div class="nt-c"><button class="btn sm" id="zrTed" onclick="zrTed()" data-t="zr_ted"></button></div></div>
         <div class="nt-blok"><div class="nt-t"><h4 data-t="ps_h"></h4><p class="hint" data-t="ps_hint"></p></div>
           <div class="nt-c"><button class="btn sm" onclick="$('#psPem').click()" data-t="ps_btn"></button><input type="file" id="psPem" accept=".pem" style="display:none" onchange="psPem(this)"></div></div>
         <div class="nt-blok"><div class="nt-t"><h4 data-t="ps_min"></h4><p class="hint" data-t="ps_min_hint"></p></div>
@@ -1121,6 +1125,8 @@ nav a .badge.on{display:block}
         <h4 class="nt-dng-h" data-t="nt_opatrne"></h4>
         <div class="nt-blok dng"><div class="nt-t"><h4 data-t="vn_h"></h4><p class="hint" data-t="vn_hint"></p></div>
           <div class="nt-c"><input type="text" id="vnJmeno" data-tp="u_kdo_ph" style="width:220px"><button class="btn sm ghost dng" onclick="vnVycistit()" data-t="vn_btn"></button></div></div>
+        <div class="nt-blok dng" id="zrObnovaBlok"><div class="nt-t"><h4 data-t="zr_obnova_h"></h4><p class="hint" data-t="zr_obnova_hint"></p></div>
+          <div class="nt-c"><select id="zrDatum" style="width:190px"></select><button class="btn sm ghost dng" onclick="zrObnov()" data-t="zr_obnovit"></button></div></div>
         <div class="nt-blok dng"><div class="nt-t"><h4 data-t="zpr_h"></h4><p class="hint" data-t="zpr_hint"></p></div>
           <div class="nt-c"><input type="text" id="zpKdo" data-tp="zpr_kdo" style="width:160px"><span class="hint" data-t="zpr_od"></span><input type="date" id="zpOd" style="width:150px"><button class="btn sm ghost dng" onclick="zpVratit()" data-t="zpr_btn"></button></div></div>
       </div>
@@ -2478,6 +2484,27 @@ nt_opatrne:["Opatrně – změní data u všech kolegů","Careful – changes da
 zp_prohodit_vse:["Prohodit vše","Swap all","Prehodiť všetko","Mind felcserélése"],
 zp_prohodit_vse_tt:["Prohodí jméno a příjmení u všech hráčů týmu najednou (dalším kliknutím zpět)","Swaps first and last name for all players at once (click again to undo)","Prehodí meno a priezvisko pri všetkých hráčoch naraz","Minden játékosnál felcseréli a vezeték- és keresztnevet"],
 zp_prohozeno:["Prohozeno u {n} hráčů – dalším kliknutím vrátíš zpět.","Swapped for {n} players – click again to undo.","Prehodené pri {n} hráčoch – ďalším kliknutím vrátiš späť.","{n} játékosnál felcserélve – újabb kattintással visszavonható."],
+zp_dup_kod:["Kód <b>{k}</b> mají dva lidé: {j}.","Code <b>{k}</b> is used twice: {j}.","Kód <b>{k}</b> majú dvaja ľudia: {j}.","A(z) <b>{k}</b> kód kétszer szerepel: {j}."],
+zp_dup_h:["Stejný kód u dvou lidí","Same code for two people","Rovnaký kód pri dvoch ľuďoch","Azonos kód két személynél"],
+zp_dup_hint:["V Photo Mechanicu by jeden přepsal druhého. Oprav kód (nebo číslo) v červeně označeném řádku, případně řádek odškrtni.","In Photo Mechanic one would overwrite the other. Fix the code (or number) in the red row, or untick the row.","V Photo Mechanicu by jeden prepísal druhého. Oprav kód v červenom riadku alebo riadok odškrtni.","A Photo Mechanicban az egyik felülírná a másikat. Javítsd a kódot a piros sorban, vagy vedd ki a pipát."],
+k_jen_jmeno:["Jen zapsat jméno – neučit se z této tváře","Just write the name – don't learn from this face","Len zapísať meno – neučiť sa z tejto tváre","Csak a nevet írja be – ne tanuljon ebből az arcból"],
+k_jen_jmeno_h:["Pro helmu, tvář z boku nebo napůl zakrytou. Jméno bude v popisku, ale program si podle ní nebude tohoto člověka příště hledat.","For a helmet, side view or half-hidden face. The name goes into the caption, but the program won't use it to find this person next time.","Pre helmu, tvár z boku alebo napoly zakrytú. Meno bude v popise, ale program sa z nej neučí.","Sisakhoz, oldalnézethez vagy félig takart archoz. A név a feliratba kerül, de a program nem tanul belőle."],
+k_jen_jmeno_profil:["Program tu vidí tvář z boku nebo helmu, proto je zaškrtnuto – jméno se zapíše, ale neučí se z ní.","The program sees a side view or helmet here, so this is ticked – the name is written but not learned.","Program tu vidí tvár z boku alebo helmu – meno sa zapíše, ale neučí sa z nej.","Oldalnézet vagy sisak – a név beíródik, de nem tanul belőle."],
+kv_t_stejny_kod:["Stejný kód","Same code","Rovnaký kód","Azonos kód"],
+kv_stejny_kod_d:["kód {k} pro Photo Mechanic má víc lidí – v PM by jeden přepsal druhého","code {k} for Photo Mechanic belongs to more people – one would overwrite the other in PM","kód {k} pre Photo Mechanic má viac ľudí","a(z) {k} Photo Mechanic-kód több személyé"],
+zr_h:["Záloha sdílené databáze","Shared database backup","Záloha zdieľanej databázy","Közös adatbázis mentése"],
+zr_hint:["GitHub nemá historii – Mac hlavního správce si proto jednou denně po synchronizaci uloží celou sdílenou databázi do Popisky/Zálohy (posledních 7 dní; stahují se jen změněné soubory).","GitHub keeps no history – the main administrator's Mac saves the whole shared database to Popisky/Zálohy once a day (last 7 days; only changed files are downloaded).","GitHub nemá históriu – Mac hlavného správcu si raz denne uloží celú zdieľanú databázu do Popisky/Zálohy (posledných 7 dní).","A GitHub nem őriz előzményt – a fő kezelő Macje naponta elmenti a teljes közös adatbázist (utolsó 7 nap)."],
+zr_posledni:["Poslední záloha {d}: {n} souborů, {m}. Uloženo záloh: {p}.","Last backup {d}: {n} files, {m}. Backups kept: {p}.","Posledná záloha {d}: {n} súborov, {m}. Uložené zálohy: {p}.","Utolsó mentés {d}: {n} fájl, {m}. Mentések: {p}."],
+zr_zadna:["Zatím žádná záloha.","No backup yet.","Zatiaľ žiadna záloha.","Még nincs mentés."],
+zr_jen_hlavni:["Zálohu dělá a obnovuje jen hlavní správce.","Only the main administrator makes and restores backups.","Zálohu robí a obnovuje len hlavný správca.","Mentést csak a fő kezelő készít és állít vissza."],
+zr_ted:["Zálohovat teď","Back up now","Zálohovať teraz","Mentés most"],
+zr_bezi:["Zálohuji sdílenou databázi…","Backing up the shared database…","Zálohujem zdieľanú databázu…","Közös adatbázis mentése…"],
+zr_hotovo:["Záloha sdílené databáze je hotová.","Shared database backup done.","Záloha zdieľanej databázy je hotová.","A mentés kész."],
+zr_obnova_h:["Obnovit sdílenou databázi ze zálohy","Restore the shared database from a backup","Obnoviť zdieľanú databázu zo zálohy","Közös adatbázis visszaállítása"],
+zr_obnova_hint:["Vrátí na GitHub soubory, které od zálohy zmizely nebo se změnily (u všech kolegů se projeví při synchronizaci). Novější soubory navíc nemaže.","Puts back on GitHub files that disappeared or changed since the backup (colleagues get them at the next sync). Newer extra files are kept.","Vráti na GitHub súbory, ktoré od zálohy zmizli alebo sa zmenili. Novšie súbory navyše nemaže.","Visszateszi a GitHubra a mentés óta eltűnt vagy megváltozott fájlokat. Az újabb fájlokat nem törli."],
+zr_obnovit:["Obnovit","Restore","Obnoviť","Visszaállítás"],
+zr_obnova_q:["Obnovit sdílenou databázi ze zálohy {d}?","Restore the shared database from backup {d}?","Obnoviť zdieľanú databázu zo zálohy {d}?","Visszaállítod a(z) {d} mentésből?"],
+zr_obnoveno:["Obnoveno souborů: {n}.","Files restored: {n}.","Obnovené súbory: {n}.","Visszaállított fájlok: {n}."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -3509,7 +3536,7 @@ function kVyberLista(){const L=$("#kVyberLista"); if(!L)return; L.style.display=
   $("#kVyberPub").style.display=[...KVYBER].every(i=>{const f=KSEZ.find(x=>x.id===i); return f&&f.publikum&&!f.kontrola})?"none":""}
 async function kOznacPublikum(){const ids=[...KVYBER]; if(!ids.length)return;
   if(!(await dialog(`<h2>${esc(t("k_pub_q",{n:ids.length}))}</h2><p class="hint">${t("k_pub_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("k_pub_ano"),cls:"pri",v:true}])))return;
-  try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu(); sledujHromadne()}catch(e){toast(e.message)}}
+  try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu(); HROM_BEZELO=true; sledujHromadne()}catch(e){toast(e.message)}}
 /* výběr tažením myší (laso) – jako ve Finderu; s ⌘ / Shift se přidává k dosavadnímu výběru */
 (()=>{const G=document.getElementById("kFotky"); if(!G)return;
   /* laso musí viset přímo v <body>: panel s rozmazaným pozadím (backdrop-filter) by z position:fixed
@@ -3552,13 +3579,15 @@ async function kOdebrat(ids){if(!ids.length)return;
   if(co==="presunout"&&!(await dialog(`<h2>${esc(ids.length===1?t_raw("k_presun_q1"):t("k_presun_q",{n:ids.length}))}</h2><p class="hint">${t("k_presun_hint")}</p>`,
       ["|",{t:t("zrusit"),cls:"pri",v:false},{t:ids.length===1?t_raw("k_presun_ano1"):t("k_presun_ano",{n:ids.length}),cls:"red",v:true}])))co=false;
   if(!co)return; try{const r=await api("/api/kontrola/odebrat",{ids,presunout:co==="presunout"});
-    toast(t(co==="presunout"?"k_presunuto":"k_odebrano",{n:r.odebrano})); KVYBER.clear(); nactiKontrolu(); sledujHromadne()}catch(e){toast(e.message)}}
+    toast(t(co==="presunout"?"k_presunuto":"k_odebrano",{n:r.odebrano})); KVYBER.clear(); nactiKontrolu(); HROM_BEZELO=true; sledujHromadne()}catch(e){toast(e.message)}}
 /* zápis do fotek po hromadném odebrání / označení běží na pozadí (NAS) – tady je vidět průběh */
-let HROM_T=null;
+let HROM_T=null, HROM_BEZELO=false;
+/* seznam se po skončení obnoví jen tehdy, když opravdu něco běželo (jinak by zbytečně problikl) */
 function sledujHromadne(){clearTimeout(HROM_T); const krok=async()=>{let s; try{s=await api("/api/kontrola/hromadne")}catch(e){return}
   const el=$("#kHromadne"); el.style.display=s.bezi?"":"none";
-  if(s.bezi){el.textContent=t(s.co==="publikum"?"k_hrom_pub":s.co==="presunout"?"k_hrom_pres":"k_hrom_odeb",{h:s.hotovo,c:s.celkem}); HROM_T=setTimeout(krok,700); return}
-  if($("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display==="none")nactiKontrolu()};
+  if(s.bezi){HROM_BEZELO=true; el.textContent=t(s.co==="publikum"?"k_hrom_pub":s.co==="presunout"?"k_hrom_pres":"k_hrom_odeb",{h:s.hotovo,c:s.celkem}); HROM_T=setTimeout(krok,700); return}
+  if(HROM_BEZELO&&$("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display==="none")nactiKontrolu();
+  HROM_BEZELO=false};
   HROM_T=setTimeout(krok,250)}
 function kZpet(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
 function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
@@ -3659,7 +3688,11 @@ async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURI
   let sez=r.fotky.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id); const i=sez.findIndex(f=>f.id===KDET.id);
   if(KFILTR!=="kon"&&i>=0)sez=sez.slice(i+1);                     // procházení všech / OK fotek: další v pořadí
   const dal=sez.find(f=>f.id!==KDET.id&&(KFILTR!=="kon"||f.kontrola)); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
-async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>s.novy?Object.assign(o,{novy:s.novy}):o;
+async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
+  const P=o=>{if(s.novy)Object.assign(o,{novy:s.novy}); const c=$("#kJenJm"); if(c&&c.checked)o.jen_jmeno=true; return o};
+  /* tvář z boku / helma / malá: nabídnout „jen zapsat jméno“ (program se z ní nebude učit) */
+  const po=s.po||null, spatna=po&&(po[0]>0.40||po[1]<0.24);
+  const jenJm=s.tvar&&!s.ignorovat?`<label class="k-jenjm"><input type="checkbox" id="kJenJm" ${spatna?"checked":""}><span><b>${t("k_jen_jmeno")}</b><small>${spatna?t("k_jen_jmeno_profil"):t("k_jen_jmeno_h")}</small></span></label>`:"";
   const navrh=s.osoba&&!s.problem?"":(s.osoba||s.navrh);
   const kdo=s.osoba||s.navrh;
   const stav=s.ignorovat?`<div class="k-st">${esc(t_raw("k_st_ign"))}</div>`:s.osoba&&!s.problem?`<div class="k-st ok">${esc(t_raw("k_st_urcil",{o:s.osoba,z:s.zdroj||""}))}</div>`
@@ -3668,6 +3701,7 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
     ${navrh?`<button class="btn pri" id="kAno" style="width:100%;justify-content:center;margin-top:10px">${esc(t("k_ano",{o:navrh}))}</button>
       <div class="k-nahledy" id="kNahledy"></div>`:""}
     ${(kdo||!s.ignorovat)&&!s.novy?`<div class="k-akce2">${kdo?`<button type="button" class="btn ghost dng" id="kNeniOn"><span>${esc(t_raw("k_neni_on",{o:kdo}))}</span><small>${esc(t_raw("k_neni_on_h"))}</small></button>`:""}${!s.ignorovat?`<button type="button" class="btn ghost" id="kIgn"><span>${esc(t_raw("k_ignorovat"))}</span><small>${esc(t_raw("k_ignorovat_h"))}</small></button>`:""}</div>`:""}
+    ${jenJm}
     <input type="text" id="kHledat" placeholder="${t("k_najit")}" style="margin-top:12px" autocomplete="off"><div class="hledani" id="kVysl"></div>
     <details style="margin-top:12px"><summary>${t("k_nova")}</summary>
       <label class="f">${t("f_jmeno")}</label><input type="text" id="nJm" placeholder="${t("ph_jmeno")}"><div class="podobna" id="nPodobna"></div>
@@ -3790,6 +3824,8 @@ function zpKresli(){if(!ZP)return; $("#zpDalsi").style.display=""; $("#zpBok").s
   zpNahled()}
 function zpData(){return ZP.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
   lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout}))}))}
+function zpDuplicity(){const m={}; zpData().forEach(tm=>tm.lide.forEach(o=>{const k=(o.kod||"").replace(/\s+/g,"").toUpperCase(), j=(o.jmeno||"").trim();
+    if(o.zahrnout&&k&&j)(m[k]=m[k]||[]).push(j)})); Object.keys(m).forEach(k=>{if(m[k].length<2)delete m[k]}); return m}
 function zpStejne(){const p=ZP.tymy.map(tm=>(tm.predpona||"").toUpperCase()).filter(Boolean); return p.find((x,i)=>p.indexOf(x)!==i)}
 function zpPocty(tm){const lide=tm.lide.filter(o=>(o.jmeno||"").trim()), cis=lide.filter(o=>(o.cislo||"").trim()), vyb=lide.filter(o=>o.zahrnout);
   return {lide:lide.length, hracu:cis.length, ostatni:lide.length-cis.length, vybrano:vyb.length}}
@@ -3798,10 +3834,17 @@ function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne(
     if(el)el.innerHTML=t("zp_pocet",{h:`<b>${p.hracu}</b>`,o:p.ostatni,v:p.vybrano,n:p.lide})});
   const sum=ZP.tymy.map(tm=>zpPocty(tm).vybrano).reduce((a,b)=>a+b,0);
   $("#zpSouhrn").textContent=t_raw("zp_souhrn").replace("{n}",sum).replace("{t}",ZP.tymy.map(tm=>`${tm.klub||tm.nazev}: ${zpPocty(tm).vybrano}`).join(" · "));
-  $("#zpVarovani").style.display=st?"":"none"; if(st)$("#zpVarovani").textContent=t("zp_stejne",{p:st});
+  /* stejný kód (B12) u dvou lidí = chyba: v Photo Mechanicu by jeden přepsal druhého */
+  const dup=zpDuplicity(); document.querySelectorAll('#zpTymy input[data-k="kod"]').forEach(x=>{const o=ZP.tymy[+x.dataset.ti].lide[+x.dataset.oi];
+    x.classList.toggle("dup",!!(o&&o.zahrnout&&(o.jmeno||"").trim()&&dup[(ZP.tymy[+x.dataset.ti].predpona+o.suf).replace(/\s+/g,"").toUpperCase()]))});
+  const zpr=[st?t_raw("zp_stejne",{p:st}):"",...Object.entries(dup).map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))}))].filter(Boolean);
+  $("#zpVarovani").style.display=zpr.length?"":"none"; $("#zpVarovani").innerHTML=zpr.join("<br>");
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
 function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpBok").style.display="none"; $("#zpLista").style.display="none"; $(".zp-prace").classList.remove("dva"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
-async function zpUloz(nahrat){if(!ZP)return; const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
+async function zpUloz(nahrat){if(!ZP)return;
+  const dup=Object.entries(zpDuplicity()); if(dup.length){zpNahled(); const el=document.querySelector("#zpTymy input.dup"); if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+    await dialog(`<h2>${t("zp_dup_h")}</h2><p class="hint">${dup.map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))})).join("<br>")}</p><p class="hint">${t("zp_dup_hint")}</p>`,["|",{t:t("zavrit"),cls:"pri",v:true}]); return}
+  const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
   try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
       hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
@@ -3993,7 +4036,7 @@ function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r
 function ntPotvrd(text,tl){return dialog(`<h2>${esc(text)}</h2>`,["|",{t:t("zrusit"),cls:"pri",v:false},{t:tl,cls:"dng",v:true}])}
 function kresliNastroje(r){const k=$("#kartaNastroje"); if(!k)return; k.style.display=r.jsem_spravce?"":"none";
   ["#kartaStavKolegu","#kartaPrikaz"].forEach(x=>{if($(x))$(x).style.display=r.jsem_spravce?"":"none"});
-  $("#edTabNastroje").style.display=r.jsem_spravce?"":"none"; edPocty();
+  $("#edTabNastroje").style.display=r.jsem_spravce?"":"none"; edPocty(); if(r.jsem_spravce)nactiZalohyRepa();
   if(!r.jsem_spravce)return;
   let u="";
   if(r.spravci_neovereni&&r.spravci_neovereni.length)u+=`<p class="hint" style="color:#ff9f0a">${t("ps_neovereni",{j:esc(r.spravci_neovereni.join(", "))})}</p>`;
@@ -4012,12 +4055,13 @@ function edPocty(){const r=SPR||{}, n=(id,v)=>{const el=$("#edN_"+id); if(!el)re
   const kv=KV?KV.nalezy.filter(x=>x.vaha>=2).length:0;
   n("ukoly",(r.jsem_spravce?(r.navrhy||[]).length:0)+(r.hlaseni||[]).length+(r.duplicity||[]).length+kv);
   n("kolegove",r.jsem_spravce?(r.zadosti||[]).length:0); n("historie",r.prestupy_nove||0)}
-const KV_TYPY=["jmeno","stejne_cislo","bez_fotky","bez_skupiny","bez_klubu"];
+const KV_TYPY=["jmeno","stejny_kod","stejne_cislo","bez_fotky","bez_skupiny","bez_klubu"];
 async function nactiKvalitu(){$("#kvInfo").textContent=t_raw("u_hledam");
   try{KV=await api("/api/kvalita")}catch(e){$("#kvInfo").textContent="";$("#kvSeznam").innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}
   kresliKvalitu()}
 function kvPopis(x){if(x.typ==="jmeno")return t_raw("kv_jm_"+x.detail);
   if(x.typ==="stejne_cislo"){const [kl,c]=String(x.detail).split("|"); return t_raw("kv_stejne_cislo_d",{c:esc(c),k:esc(kl)})}
+  if(x.typ==="stejny_kod")return t_raw("kv_stejny_kod_d",{k:esc(x.detail)});
   if(x.typ==="bez_klubu")return t_raw("kv_bez_klubu_d",{s:esc(skupinaNazev(x.detail||""))});
   return t_raw("kv_"+x.typ+"_d")}
 function kresliKvalitu(){if(!KV)return; const pocty={}; KV.nalezy.forEach(x=>pocty[x.typ]=(pocty[x.typ]||0)+1);
@@ -4033,6 +4077,18 @@ function kresliKvalitu(){if(!KV)return; const pocty={}; KV.nalezy.forEach(x=>poc
     :`<p class="hint">${t("kv_nic")}</p>`;
   edPocty()}
 async function kvVPoradku(k){try{KV=await api("/api/kvalita/v_poradku",{klic:k}); kresliKvalitu()}catch(e){toast(e.message)}}
+/* záloha celé sdílené databáze z GitHubu (u hlavního správce jednou denně) */
+let ZR=null;
+async function nactiZalohyRepa(){try{ZR=await api("/api/zaloha_repa")}catch(e){return} kresliZalohyRepa()}
+function kresliZalohyRepa(){if(!ZR)return; const z=ZR.zalohy||[];
+  $("#zrInfo").innerHTML=(z.length?t("zr_posledni",{d:esc(z[0].datum),n:z[0].souboru,m:mb(z[0].velikost),p:z.length}):t("zr_zadna"))+(ZR.hlavni?"":" "+t("zr_jen_hlavni"));
+  $("#zrTed").style.display=ZR.hlavni?"":"none"; $("#zrObnovaBlok").style.display=ZR.hlavni&&z.length?"":"none";
+  $("#zrDatum").innerHTML=z.map(x=>`<option value="${esc(x.datum)}">${esc(x.datum)} · ${x.souboru}</option>`).join("")}
+async function zrTed(){const b=$("#zrTed"); b.disabled=true; toast(t("zr_bezi"));
+  try{ZR=Object.assign(ZR||{},await api("/api/zaloha_repa/ted",{})); kresliZalohyRepa(); toast(t("zr_hotovo"))}catch(e){toast(e.message)} finally{b.disabled=false}}
+async function zrObnov(){const d=$("#zrDatum").value; if(!d)return;
+  if(!(await dialog(`<h2>${esc(t_raw("zr_obnova_q",{d}))}</h2><p class="hint">${t("zr_obnova_hint")}</p>`,["|",{t:t("zrusit"),cls:"pri",v:false},{t:t("zr_obnovit"),cls:"red",v:true}])))return;
+  try{const r=await api("/api/zaloha_repa/obnov",{datum:d}); ZR=Object.assign(ZR||{},r); kresliZalohyRepa(); toast(t("zr_obnoveno",{n:r.obnoveno}))}catch(e){toast(e.message)}}
 let KS=[];
 function pkCile(){const c=$("#pkCil"), v=c.value; c.innerHTML=`<option value="*">${t("pk_vsichni")}</option>`+KS.map(x=>`<option value="${esc(x.jmeno)}">${esc(x.jmeno)}</option>`).join(""); if(v)c.value=v; if(!c.value)c.value="*"}
 let DR=null;

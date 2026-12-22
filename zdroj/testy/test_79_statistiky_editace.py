@@ -129,3 +129,13 @@ def test_stranky_statistiky_a_editace(monkeypatch):
             b.close()
     finally:
         srv.shutdown()
+
+
+def test_kvalita_stejny_kod_pm():
+    from popisky.kody import import_kodu
+    SPV.vytvor_klub("HC Kody", "Hokej"); SPV.vytvor_klub("HC Jine Kody", "Hokej")
+    # dva kluby se stejným písmenem kódu: K12 u dvou různých hráčů
+    import_kodu("K12\tJan Kodovy\tHC Kody\nK13\tKarel Kodovy\tHC Kody\n", "a.txt")
+    import_kodu("K12\tPetr Kodovy\tHC Jine Kody\n", "b.txt")
+    r = KV.kontrola()
+    assert any(x["typ"] == "stejny_kod" and x["detail"] == "K12" for x in r["nalezy"]), [x for x in r["nalezy"] if "Kodovy" in x["jmeno"]]

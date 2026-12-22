@@ -570,7 +570,7 @@ class Popisovac:
         r = self.rozpoznej_dres(img, box)
         return r[0], r[1], r[2]
 
-    def rozpoznej_dres(self, img, box):
+    def rozpoznej_dres(self, img, box, natocit=False):
         """Číslo dresu, případně příjmení na zádech. -> (klíč | None, číslo | None, důvod, zdroj, texty OCR)"""
         x, y, w, h = box
         H, W = img.shape[:2]
@@ -578,7 +578,9 @@ class Popisovac:
         x1, y1 = min(W, int(x + w * 1.05)), min(H, int(y + h * 0.8))
         if x1 - x0 < 8 or y1 - y0 < 8:
             return None, None, "", "", []
-        r = dresy.precti_dres(img[y0:y1, x0:x1], self.n["JISTOTA_CISLA"])
+        vyrez = img[y0:y1, x0:x1]
+        # natočené čtení jen u hráče s tváří (padá, leží) – u postavy bez tváře by přidalo jen falešná čísla
+        r = dresy.precti_dres_natocene(vyrez, self.n["JISTOTA_CISLA"]) if natocit else dresy.precti_dres(vyrez, self.n["JISTOTA_CISLA"])
         cisla, texty = r["cisla"], r["texty"][:15]
         if not cisla and not r["slova"]:
             return None, None, "", "", texty
@@ -722,7 +724,7 @@ class Popisovac:
             ck, cislo, duvod, zdroj_c = (None, None, "", "")
             # dres čteme u postav i u samotných tváří (detail, hráč v zákrytu) – oblast pod tváří
             if s["hlavni"] and cist_dresy and (s["postava"] or uroven != "jista"):
-                ck, cislo, duvod, zdroj_c, s["ocr"] = self.rozpoznej_dres(img, s["box"])
+                ck, cislo, duvod, zdroj_c, s["ocr"] = self.rozpoznej_dres(img, s["box"], natocit=s["tvar"] is not None)
                 s["cislo"] = cislo or ""
             if uroven == "jista":
                 s["osoba"], s["zdroj"], s["typ"] = fk, _("tvář"), "tvar"
@@ -736,6 +738,10 @@ class Popisovac:
             elif uroven == "mozna":
                 s["navrh"] = fk
                 s["problem"] = _("nejistá shoda: možná {a}", a=self.jmeno(fk))
+                if duvod:                                  # číslo přečtené, ale nejasné (oba týmy) – ať je to vidět
+                    s["problem"] += " · " + duvod
+                elif cislo:                                # číslo přečtené, ale nikdo ho na soupisce nemá
+                    s["problem"] += " · " + _("číslo {c} není na soupisce", c=cislo)
             elif duvod:
                 s["problem"] = duvod
             elif s["hlavni"]:
@@ -942,6 +948,7 @@ class Popisovac:
                 "typ": s.get("typ", ""), "b": norm_box(s), "tvar": s["tvar"] is not None,
                 "e": emb_kod(s["tvar"]["emb"]) if s["tvar"] is not None else None,
                 **({"pp": round(float(s["_pp"]), 3)} if s.get("_pp") is not None else {}),
+                **({"po": list(s["tvar"]["pohled"])} if s["tvar"] is not None and s["tvar"].get("pohled") else {}),
                 **({"t": s["ocr"]} if s.get("ocr") else {}),
             } for s in subjekty if s["hlavni"] or s["osoba"] or s["tvar"] is not None and s["tvar"]["box"][2] >= 0.01 * W]
 
@@ -1165,14 +1172,19 @@ def naucit(hlaseni=print):
             cache_vyrezu.clear()
             cache_vyrezu[soubor] = model.najdi(img, s_vyrezem=True) if img is not None else []
         nej = max(cache_vyrezu[soubor], key=lambda t: float(t["emb"] @ emb), default=None)
-        return nej["vyrez"] if nej is not None and float(nej["emb"] @ emb) > 0.9 else None
+        return nej if nej is not None and float(nej["emb"] @ emb) > 0.9 else None
 
     def pridej(klic, typ, emb, soubor, nauc):
         if typ == "plus" and model.je_sum(np.asarray(emb, np.float32)):
             return                       # zátylek / logo se jako tvář nenaučí
-        v = vyrez_pro(soubor, np.asarray(emb, np.float32))
-        if v is None:
+        nej = vyrez_pro(soubor, np.asarray(emb, np.float32))
+        if nej is None or nej.get("vyrez") is None:
             return                       # naučené = vždy s výřezem, aby bylo v Databázi vidět (a dalo se smazat)
+        if typ == "plus" and nej.get("pohled"):
+            from .tvare import proc_neucit
+            if proc_neucit(*nej["pohled"], sirka=2 * float(nej["box"][2])):   # obrázek je zmenšený na polovinu
+                return                   # profil / helma z boku / malá tvář: jméno ano, učit se ne
+        v = nej["vyrez"]
         vid = id_vyrezu(v)
         if not vid:
             return

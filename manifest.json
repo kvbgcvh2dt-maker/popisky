@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.2.zip",
-  "sha256": "f16778ca7ec9d1191861467f0db9527ca322e3d38582e4fcbe6119804947f681",
-  "velikost": 716609,
+  "verze": "2.7.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.3.zip",
+  "sha256": "c0607d8eb43cf9ce81719c5076fafffaa83cda401171639e506181df8f85a4fc",
+  "velikost": 727677,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu: tlačítko „⇄ Prohodit vše“ v hlavičce tabulky prohodí jméno a příjmení u celého týmu najednou. Dalším kliknutím se vše vrátí.",
-   "en": "• Roster from match sheet: the “⇄ Swap all” button in the table header swaps first and last name for the whole team at once. Click again to undo.",
-   "sk": "• Súpiska zo zápisu: tlačidlo „⇄ Prehodiť všetko“ v hlavičke tabuľky prehodí meno a priezvisko pri celom tíme naraz. Ďalším kliknutím sa všetko vráti.",
-   "hu": "• Keret a jegyzőkönyvből: a táblázat fejlécében lévő „⇄ Mind felcserélése” gomb egyszerre cseréli fel a neveket az egész csapatnál. Újabb kattintással visszavonható."
+   "cs": "• Helma nebo tvář z boku: v Kontrole jí klidně dej jméno – do popisku se zapíše, ale program se z ní neučí, takže si příště nebude plést helmy z boku s tímto hráčem. V okně „Kdo je to?“ je nové zaškrtávátko „Jen zapsat jméno – neučit se z této tváře“.\n• Číslo dresu se přečte i u padajícího nebo ležícího hráče (šikmo). U nejisté shody je vidět i přečtené číslo, které na soupisce není.\n• Soupiska ze zápisu: stejný kód (např. B12) u dvou lidí se označí červeně a soupiska se neuloží, dokud ho neopravíš.",
+   "en": "• Helmet or side view: name it in Review – the name goes into the caption, but the program doesn't learn from it. New “Just write the name – don't learn from this face” option in “Who is this?”.\n• Jersey numbers are read even for a falling or lying player (at an angle). An uncertain match also shows a read number that isn't on the roster.\n• Roster from match sheet: the same code (e.g. B12) for two people is marked red and can't be saved until fixed.",
+   "sk": "• Helma alebo tvár z boku: v Kontrole jej daj meno – zapíše sa do popisu, ale program sa z nej neučí. Nové zaškrtávatko „Len zapísať meno“.\n• Číslo dresu sa prečíta aj pri padajúcom alebo ležiacom hráčovi.\n• Súpiska zo zápisu: rovnaký kód pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží.",
+   "hu": "• Sisak vagy oldalnézet: adj nevet az Ellenőrzésben – a feliratba bekerül, de a program nem tanul belőle. Új „Csak a nevet írja be” opció.\n• A mezszám eső vagy fekvő játékosnál is beolvasódik.\n• Keret a jegyzőkönyvből: az azonos kód két személynél pirosan jelölődik, és nem menthető."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.3",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Helma nebo tvář z boku: v Kontrole jí klidně dej jméno – do popisku se zapíše, ale program se z ní neučí, takže si příště nebude plést helmy z boku s tímto hráčem. V okně „Kdo je to?“ je nové zaškrtávátko „Jen zapsat jméno – neučit se z této tváře“.\n• Číslo dresu se přečte i u padajícího nebo ležícího hráče (šikmo). U nejisté shody je vidět i přečtené číslo, které na soupisce není.\n• Soupiska ze zápisu: stejný kód (např. B12) u dvou lidí se označí červeně a soupiska se neuloží, dokud ho neopravíš.",
+    "en": "• Helmet or side view: name it in Review – the name goes into the caption, but the program doesn't learn from it. New “Just write the name – don't learn from this face” option in “Who is this?”.\n• Jersey numbers are read even for a falling or lying player (at an angle). An uncertain match also shows a read number that isn't on the roster.\n• Roster from match sheet: the same code (e.g. B12) for two people is marked red and can't be saved until fixed.",
+    "sk": "• Helma alebo tvár z boku: v Kontrole jej daj meno – zapíše sa do popisu, ale program sa z nej neučí. Nové zaškrtávatko „Len zapísať meno“.\n• Číslo dresu sa prečíta aj pri padajúcom alebo ležiacom hráčovi.\n• Súpiska zo zápisu: rovnaký kód pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží.",
+    "hu": "• Sisak vagy oldalnézet: adj nevet az Ellenőrzésben – a feliratba bekerül, de a program nem tanul belőle. Új „Csak a nevet írja be” opció.\n• A mezszám eső vagy fekvő játékosnál is beolvasódik.\n• Keret a jegyzőkönyvből: az azonos kód két személynél pirosan jelölődik, és nem menthető."
+   }
+  },
   {
    "verze": "2.7.2",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Prestup hráča: kód z Photo Mechanicu sa zmení a prestup sa prejaví u všetkých kolegov. Správcovia ho vidia v Editácii databázy.",
     "hu": "• Átigazolás: a Photo Mechanic kód az új klubé lesz, és mindenkinél érvényes. A kezelők az Adatbázis szerkesztése részben látják."
    }
-  },
-  {
-   "verze": "1.8.15",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Sporty v Databázi: nové sporty Tenis, Atletika, Para hokej, Volejbal a Plavání. Záložka Skupiny se jmenuje Skupiny a sporty – u každé skupiny vybereš druh (týmový sport, individuální sport, ostatní). Kluby jsou Kluby a týmy a každý klub patří k jednomu sportu (sloupec Sport, filtr). Výběr klubu u člověka doplní sport; u individuálních sportů je klub nepovinný a číslo dresu není potřeba. Soupiska ze zápisu se ptá na sport. Nové vzory popisků pro všech pět sportů.\n• Nový uvítací průvodce: na začátku přehled „Co všechno umí“, nový krok Sport (dresy, soupisky, zápis o utkání, Photo Mechanic) a aktuální popis Kontroly, nových lidí v Databázi a synchronizace. Prohlídka ukáže i Soupisku ze zápisu, oblíbené popisky a ⟳ synchronizace. Spustíš ho přes ? vlevo dole.\n• Návody (CZ, EN, SK, HU) přepracované: přehledová tabulka funkcí a rychlý začátek, přehledná kapitola Kontrola s klávesami, samostatný oddíl Soupiska ze zápisu, noví lidé v Databázi. Návod v aplikaci umí tabulky.",
-    "en": "• Sports in the Database: new sports Tennis, Athletics, Para ice hockey, Volleyball and Swimming. Groups & sports with a type (team / individual / other), Clubs & teams each belonging to one sport. Choosing a club fills in the sport; individual sports need no club or number. New caption templates for all five sports.\n• New welcome guide: an overview of what the app can do, a new Sport step (jerseys, rosters, match sheet, Photo Mechanic) and up-to-date Review, new people and sync. Start it with ? at the bottom left.\n• Manuals (CZ, EN, SK, HU) reworked: feature overview table and quick start, clear Review chapter with keys, Roster from match sheet section.",
-    "sk": "• Športy v Databáze: Tenis, Atletika, Para hokej, Volejbal a Plávanie. Skupiny a športy s druhom (tímový / individuálny / ostatné), Kluby a tímy patria k jednému športu. Nové vzory popisov.\n• Nový uvítací sprievodca: prehľad „Čo všetko vie“, nový krok Šport a aktuálna Kontrola, noví ľudia a synchronizácia. Spustíš ho cez ? vľavo dole.\n• Návody (CZ, EN, SK, HU) prepracované: prehľad funkcií, rýchly začiatok, Kontrola s klávesmi, Súpiska zo zápisu.",
-    "hu": "• Sportágak az Adatbázisban: Tenisz, Atlétika, Parajégkorong, Röplabda és Úszás. Csoportok és sportágak típussal, a klubok egy sportághoz tartoznak. Új feliratminták.\n• Új üdvözlő bemutató: áttekintés arról, mit tud a program, új Sport lépés, aktuális Ellenőrzés, új személyek és szinkronizálás. Indítás: ? bal lent.\n• Az útmutatók (CZ, EN, SK, HU) átdolgozva: funkcióáttekintő táblázat, gyors kezdés, Ellenőrzés billentyűkkel, Keret jegyzőkönyvből."
-   }
   }
  ],
- "sekvence": 1797947880,
- "podpis": "uIMrFTwGMC35le6Z0cEalQE+dNvWquQP6+zrUggvZNbKID9GlnfNndvNQXkaNl87bmKh7By10vYKHeMiiTcWAA=="
+ "sekvence": 1797954278,
+ "podpis": "aIGeNFU3hpCNDQUhs0eDqdgo0DeD2slrSBX9RiCkgaQ8RmTbX0R/8ez4yVqutibSyrdmRaKdamiAt1ss9mASDQ=="
 }

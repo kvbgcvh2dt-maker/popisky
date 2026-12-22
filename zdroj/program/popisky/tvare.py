@@ -159,7 +159,8 @@ class TvarovyModel:
                 overeno = overeno or ok
                 if ok:
                     f = g
-            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "overeno": overeno, "_f": f}
+            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "overeno": overeno, "_f": f,
+                 "pohled": pohled(f)}
             if not bez_otisku and self.dopln_otisk(img, t, s_vyrezem).get("emb") is None:
                 continue
             vysledek.append(t)
@@ -213,6 +214,39 @@ class TvarovyModel:
         if p is None or emb is None or len(emb) != len(self._sum_stred()):
             return False
         return float(np.asarray(emb, np.float32) @ self._sum_stred()) >= p
+
+
+# ------------------------------------------------------------------ je tvář vhodná k učení?
+# Profil, helma z boku nebo maličká tvář: jméno do popisku ano, ale jako „takhle vypadá X“ se neuloží
+# (jinak by se z hráče stal magnet na všechny helmy z boku).
+MAX_NATOCENI = 0.40        # nos mimo střed mezi očima (v násobcích vzdálenosti očí); zepředu ~0–0.2, ze 3/4 ~0.3, profil > 0.5
+MIN_OCI = 0.24             # vzdálenost očí / šířka rámečku tváře; zepředu ~0.35–0.45, z boku < 0.2
+MIN_SIRKA = 36             # px v původní fotce
+
+
+def pohled(f):
+    """(natočení, oči/šířka) z bodů YuNet (f[4:14]: pravé oko, levé oko, nos, koutky úst)."""
+    try:
+        lm = np.asarray(f[4:14], np.float32).reshape(5, 2)
+        w = max(1.0, float(f[2]))
+        d = float(np.linalg.norm(lm[1] - lm[0]))
+        if d < 1e-3:
+            return 9.0, 0.0
+        stred = (lm[0] + lm[1]) / 2
+        osa = (lm[1] - lm[0]) / d                            # směr očí (i u nakloněné hlavy)
+        natoceni = abs(float(np.dot(lm[2] - stred, osa))) / d
+        return round(natoceni, 3), round(d / w, 3)
+    except Exception:
+        return 0.0, 1.0
+
+
+def proc_neucit(natoceni=None, oci=None, sirka=None):
+    """Důvod, proč se z tváře neučit ('profil' / 'mala'), nebo ''."""
+    if natoceni is not None and (natoceni > MAX_NATOCENI or (oci is not None and oci < MIN_OCI)):
+        return "profil"
+    if sirka is not None and sirka < MIN_SIRKA:
+        return "mala"
+    return ""
 
 
 def podobnost(emb, galerie):

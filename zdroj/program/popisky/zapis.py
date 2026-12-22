@@ -636,6 +636,20 @@ def navrh(slova):
 
 
 # ------------------------------------------------------------------ 4) uložení
+def duplicitni_kody(tymy):
+    """[(kód, [jména])] – kódy, které má víc zaškrtnutých lidí (i napříč týmy: kódy v PM platí pro všechny)."""
+    kody = {}
+    for t in tymy or []:
+        for o in t.get("lide") or []:
+            if not isinstance(o, dict) or not o.get("zahrnout", True):
+                continue
+            kod = re.sub(r"\s+", "", str(o.get("kod") or ""))[:12]
+            jmeno = " ".join(str(o.get("jmeno") or "").split())[:120]
+            if kod and jmeno:
+                kody.setdefault(kod.upper(), (kod, []))[1].append(jmeno)
+    return [(k, j) for k, j in kody.values() if len(j) > 1]
+
+
 def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
     """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
     Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu."""
@@ -660,6 +674,11 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
             radky_db.append(f"{kod}\t{txt}\t{klub}")
     if not radky_pm:
         raise ValueError("Není co uložit – zaškrtni aspoň jednoho člověka.")
+    dvojice = duplicitni_kody(tymy)
+    if dvojice:                       # B12 u dvou lidí: v Photo Mechanicu by jeden přepsal druhého
+        from .i18n import _
+        k, jm = dvojice[0]
+        raise ValueError(_("Kód {k} mají {j} – každý kód smí být jen jednou. Oprav ho v tabulce.", k=k, j=", ".join(jm)))
     EXPORT.mkdir(parents=True, exist_ok=True)
     cil = EXPORT / f"{_bezpecny_nazev(' - '.join(kluby))} – code replacements.txt"
     cil.write_text("\n".join(radky_pm) + "\n", encoding="utf-8")

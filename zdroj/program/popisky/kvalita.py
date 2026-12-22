@@ -68,8 +68,10 @@ def kontrola():
         if k not in ign:
             out.append({"klic": k, "typ": typ, "jmeno": jmeno, "detail": detail, "vaha": vaha})
 
-    cisla = {}
+    cisla, kody = {}, {}
     for k, o in db.osoby.items():
+        if str(o.kod or "").strip():
+            kody.setdefault(str(o.kod).strip().upper(), []).append(o)
         duvod = _problem_jmena(o.jmeno)
         if duvod:
             pridej("jmeno", o.jmeno, duvod, 2 if duvod != "jedno_slovo" else 0)
@@ -89,5 +91,9 @@ def kontrola():
         if len(lide) > 1:
             jm = sorted(x.jmeno for x in lide)
             pridej("stejne_cislo", " · ".join(jm), f"{lide[0].klub}|{c}", 2, klic=f"stejne_cislo|{lide[0].klub}|{c}|{'|'.join(jm)}")
+    for kod, lide in kody.items():                 # kód pro Photo Mechanic (B12) smí mít jen jeden člověk
+        if len(lide) > 1:
+            jm = sorted(x.jmeno for x in lide)
+            pridej("stejny_kod", " · ".join(jm), kod, 2, klic=f"stejny_kod|{kod}|{'|'.join(jm)}")
     out.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))
     return {"nalezy": out[:400], "celkem": len(out), "skryto": len(ign)}

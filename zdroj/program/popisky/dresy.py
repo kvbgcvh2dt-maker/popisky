@@ -190,6 +190,34 @@ def precti_dres(vyrez, min_jistota=0.45):
     return r if isinstance(r, dict) else {"cisla": [], "slova": [], "texty": []}
 
 
+def otoc(vyrez, uhel):
+    """Výřez otočený o úhel (stupně, + = proti směru hodinek) na větším plátně – nic se neusekne."""
+    h, w = vyrez.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), uhel, 1.0)
+    c, s_ = abs(m[0, 0]), abs(m[0, 1])
+    nw, nh = int(h * s_ + w * c), int(h * c + w * s_)
+    m[0, 2] += nw / 2 - w / 2
+    m[1, 2] += nh / 2 - h / 2
+    return cv2.warpAffine(vyrez, m, (nw, nh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+UHLY_NAVIC = (-35, 35)     # hráč v pádu / v předklonu: číslo na dresu je šikmo – zkusí se i natočené
+
+
+def precti_dres_natocene(vyrez, min_jistota=0.45):
+    """Jako precti_dres, ale když rovně nic nenajde, zkusí výřez natočit (ležící / padající hráč)."""
+    r = precti_dres(vyrez, min_jistota)
+    if r["cisla"] or r["slova"] or not DOSTUPNE:
+        return r
+    for u in UHLY_NAVIC:
+        r2 = precti_dres(otoc(vyrez, u), min_jistota)
+        r["texty"] = (r["texty"] + r2["texty"])[:15]
+        if r2["cisla"] or r2["slova"]:
+            r2["texty"] = r["texty"]
+            return r2
+    return r
+
+
 def precti_cisla(vyrez, min_jistota=0.45):
     """OCR výřezu postavy. Vrátí [(cislo, skore)] seřazené od nejlepšího. Při chybě Vision prázdný seznam."""
     return _jiste("čísla dresů", _precti_cisla, vyrez, min_jistota)

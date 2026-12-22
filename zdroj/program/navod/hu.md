@@ -239,6 +239,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 
 - **Arc nélküli személy** (háttal, takarásban): kattints a fotón oda, ahol áll – ugyanúgy adod hozzá, mint egy arcot, és a neve balról jobbra a helyére kerül a feliratban.
 - **Közönség, szurkolók:** *Mindenki figyelmen kívül hagyása* egy kattintással.
+- **Sisak, oldalnézet:** a név bekerül a feliratba, de a program nem tanul ebből az arcból. A *Ki ez?* ablakban ilyenkor be van jelölve a *Csak a nevet írja be*.
 - **Sok közönségfotó egyszerre:** az Ellenőrzés listájában húzd át az egeret a fotókon (mint a Finderben), vagy ⌘-kattints rájuk. Alul megjelenik a *Kijelölve* sáv – a **Megjelölés közönségként** figyelmen kívül hagyja az ismeretleneket és a fotókat a *Közönség* fülre teszi; a biztosan felismert nevek maradnak. Az Esc törli a kijelölést. Az eltávolítás és a megjelölés azonnal látszik a listában; a fotókba írás a háttérben fut, a haladás jobbra lent látszik. Ha mindent el akarsz távolítani az Ellenőrzésből, válts a *Mind* fülre, és kattints *A látható fotók eltávolítása* gombra.
 - **Mennyi van hátra:** a *Vissza a listához* mellett „12 / 40 fotó van hátra” és egy folyamatjelző látszik.
 - **A fotó rendben van** mindig a jobb oszlop tetején, ugyanott van, akár egy, akár ötven ember van a képen.
@@ -292,7 +293,7 @@ Az oldalsáv **Keret jegyzőkönyvből** pontja. Akkor hasznos, ha olyan csapat 
 
 1. **Töltsd fel a jegyzőkönyv fotóját** a telefonról (JPEG, HEIC) **vagy a PDF-et** (jégkorong, labdarúgás…). A program beolvassa mindkét csapatot, a számokat, neveket és edzőket, a dátumot, a versenyt és a helyszínt.
 2. Válaszd ki a **sportágat** (Jégkorong, Labdarúgás, Röplabda…) – a klubok ehhez kerülnek, és a mérkőzés felirata ennek játékosait várja. Csapatonként állítsd be a **klubot az adatbázisban** (felajánlja a hasonló meglévőt), a **kódbetűt** (ha a klubnak már van, azt használja) és a **név utáni szöveget** (cseh feliratoknál a várost a program maga ragozza).
-3. A táblázatban bármit átírhatsz, sort kikapcsolhatsz, vagy **⇄** felcserélheted a kereszt- és vezetéknevet – egy játékosnál, vagy a fejléc *⇄ Mind felcserélése* gombjával az egész csapatnál. Minden csapatnál látod, hány mezszámos játékost és egyéb személyt olvasott ki. Jobb oldalt a kódok előnézete (`K12⇥Jan Novák z Kladna`) a sportággal, alatta az eredeti jegyzőkönyv. A mentés gombjai alul lebegnek. A meccs felirata csak akkor készül, ha bejelölöd.
+3. A táblázatban bármit átírhatsz, sort kikapcsolhatsz, vagy **⇄** felcserélheted a kereszt- és vezetéknevet – egy játékosnál, vagy a fejléc *⇄ Mind felcserélése* gombjával az egész csapatnál. Az azonos kód (B12) két személynél pirosan jelölődik, és a keret nem menthető. Minden csapatnál látod, hány mezszámos játékost és egyéb személyt olvasott ki. Jobb oldalt a kódok előnézete (`K12⇥Jan Novák z Kladna`) a sportággal, alatta az eredeti jegyzőkönyv. A mentés gombjai alul lebegnek. A meccs felirata csak akkor készül, ha bejelölöd.
 4. Mentés:
    - *Fájl mentése a Photo Mechanichez* `.txt`-t készít a Code Replacements számára (`export` mappa),
    - *Mentés és hozzáadás az adatbázishoz* a kereteket is kiegészíti, és rögtön **létrehozhatja a mérkőzés feliratát**,

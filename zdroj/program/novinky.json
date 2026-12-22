@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.3",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Helma nebo tvář z boku: v Kontrole jí klidně dej jméno – do popisku se zapíše, ale program se z ní neučí, takže si příště nebude plést helmy z boku s tímto hráčem. V okně „Kdo je to?“ je nové zaškrtávátko „Jen zapsat jméno – neučit se z této tváře“.\n• Číslo dresu se přečte i u padajícího nebo ležícího hráče (šikmo). U nejisté shody je vidět i přečtené číslo, které na soupisce není.\n• Soupiska ze zápisu: stejný kód (např. B12) u dvou lidí se označí červeně a soupiska se neuloží, dokud ho neopravíš.",
+   "en": "• Helmet or side view: name it in Review – the name goes into the caption, but the program doesn't learn from it. New “Just write the name – don't learn from this face” option in “Who is this?”.\n• Jersey numbers are read even for a falling or lying player (at an angle). An uncertain match also shows a read number that isn't on the roster.\n• Roster from match sheet: the same code (e.g. B12) for two people is marked red and can't be saved until fixed.",
+   "sk": "• Helma alebo tvár z boku: v Kontrole jej daj meno – zapíše sa do popisu, ale program sa z nej neučí. Nové zaškrtávatko „Len zapísať meno“.\n• Číslo dresu sa prečíta aj pri padajúcom alebo ležiacom hráčovi.\n• Súpiska zo zápisu: rovnaký kód pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží.",
+   "hu": "• Sisak vagy oldalnézet: adj nevet az Ellenőrzésben – a feliratba bekerül, de a program nem tanul belőle. Új „Csak a nevet írja be” opció.\n• A mezszám eső vagy fekvő játékosnál is beolvasódik.\n• Keret a jegyzőkönyvből: az azonos kód két személynél pirosan jelölődik, és nem menthető."
+  },
+  "spravci": {
+   "cs": "Pro správce: hlavní správce má novou denní zálohu celé sdílené databáze z GitHubu (Popisky/Zálohy/Sdílená databáze (GitHub), 7 dní, jen změněné soubory) a v Nástrojích obnovu ze zálohy. Kvalita databáze hlásí i stejný kód pro Photo Mechanic u dvou lidí.\nTechnicky: tvare.pohled() z bodů YuNet (natočení nosu vůči očím, oči/šířka) → subjekt „po“; kontrola.uloz neučí (reference ani naučené) při profilu, malé tváři, volbě jen_jmeno nebo u 3/4 tváře, která se nepodobá galerii (subjekt „neuceno“); stejné pravidlo v Učení. dresy.precti_dres_natocene (±35°). zapis.duplicitni_kody blokuje uložení. Nový modul zaloha_repa.py (objekty podle git sha, snímky po dnech), /api/zaloha_repa (/ted, /obnov). Testy test_81–84.",
+   "en": "For administrators: daily full backup of the shared GitHub database on the main administrator's Mac (7 days) with restore in Tools; Database quality also reports duplicate Photo Mechanic codes. Technical: face pose from YuNet landmarks gates learning in Review and Learning; rotated jersey OCR (±35°); duplicate codes block saving; new zaloha_repa.py. Tests test_81–84.",
+   "sk": "Pre správcov: denná záloha zdieľanej databázy u hlavného správcu (7 dní) s obnovou v Nástrojoch; kvalita databázy hlási aj rovnaký kód. Technicky: póza tváre z bodov YuNet, natočené čítanie dresov, zaloha_repa.py. Testy test_81–84.",
+   "hu": "Kezelőknek: napi teljes mentés a fő kezelő gépén (7 nap) visszaállítással; azonos kódok jelzése. Technikai: arcpóz a YuNet pontjaiból, elforgatott mezszám-olvasás, zaloha_repa.py. Tesztek: test_81–84."
+  }
+ },
+ {
   "verze": "2.7.2",
   "datum": "2026-12-22",
   "poznamky": {

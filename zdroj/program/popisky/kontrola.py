@@ -191,7 +191,8 @@ def detail(zid):
                      "cislo": db.osoby[s["osoba"]].cislo if s.get("osoba") in db.osoby else "",
                      "kod": db.osoby[s["osoba"]].kod if s.get("osoba") in db.osoby else "",
                      "navrh": jmeno(s.get("navrh")) if s.get("navrh") else "",
-                     "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False)})
+                     "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False),
+                     **({"po": s["po"]} if s.get("po") else {}), **({"neuceno": s["neuceno"]} if s.get("neuceno") else {})})
     m = _meta(cesta_fotky(z))
     return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
             "skupina_akce": skupina_akce(z.get("akce"), db),
@@ -427,6 +428,23 @@ def uloz(zid, prirazeni):
             gal = nacti_naucene()
         if t is not None and model is not None and model.je_sum(t["emb"]):
             t = None                     # zátylek / logo / rozmazaná hlava: jméno ano, ale jako fotka tváře se neuloží
+        # profil, helma z boku, malá tvář nebo fotografova volba „Jen zapsat jméno“: jméno do popisku ano,
+        # učit se z toho ne – jinak by se z hráče stal magnet na všechny helmy z boku
+        neucit = "rucne" if p.get("jen_jmeno") else ""
+        if not neucit and s.get("po"):                 # pohled změřený už při popisování (celá fotka)
+            from .tvare import proc_neucit
+            try:
+                neucit = proc_neucit(float(s["po"][0]), float(s["po"][1]))
+            except (TypeError, ValueError, IndexError):
+                neucit = ""
+        if t is not None:
+            neucit = neucit or _proc_neucit(t, klic, model, db, gal)
+            if neucit:
+                t = None
+        if neucit:
+            s["neuceno"] = neucit
+        else:
+            s.pop("neuceno", None)
         if t is not None:
             x, y, w, h = vyrez_px(s)
             o = db.osoba(jmeno)
@@ -533,6 +551,33 @@ def hotovo_zbytek_ignorovat(zid, vse=False):
     r = uloz(zid, pr)
     r["potvrzeno"] = any(p["co"] == "potvrdit" for p in pr)
     return r
+
+
+def _proc_neucit(t, klic, model, db, gal):
+    """Proč se z této tváře neučit: 'profil' / 'mala' / 'neshoda' (ze 3/4 a nepodobá se jeho fotkám), nebo ''."""
+    from .tvare import pohled, proc_neucit, podobnost
+    try:
+        n, o = t.get("pohled") or pohled(t["_f"])
+    except Exception:
+        return ""
+    duvod = proc_neucit(n, o, float(t["box"][2]))
+    if duvod or n <= 0.2 or model is None:
+        return duvod
+    try:
+        casti = []
+        ref, _p = db.reference_embeddingy(model, lambda *_a: None)
+        if klic in ref and len(ref[klic]):
+            casti.append(np.asarray(ref[klic], np.float32))
+        plus = (gal.get(klic) or {}).get("plus") or []
+        if plus:
+            casti.append(np.stack([np.asarray(x, np.float32) for x in plus]))
+        if casti:
+            g = np.concatenate(casti)
+            if len(g) >= 2 and podobnost(np.asarray(t["emb"], np.float32), g) < float(model.prahy.get("MOZNA_SHODA", 0.38)):
+                return "neshoda"
+    except Exception:
+        return ""
+    return ""
 
 
 def oznac_publikum(ids):
