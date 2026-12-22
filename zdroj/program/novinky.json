@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.6.5",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Odebrat z kontroly a Označit jako publikum fungují hned i u desítek fotek: fotky zmizí ze seznamu okamžitě a zápis do souborů běží na pozadí (vpravo dole je vidět průběh). Dřív se u fotek na NASu zdálo, že tlačítko nic nedělá.\n• Do fotek „V pořádku“ se při odebrání už nic nezapisuje – nemají štítek KONTROLA, takže je to výrazně rychlejší.\n• Seznam Kontroly se načítá rychleji, hlavně když jsou fotky na síťovém disku.",
+   "en": "• Remove from review and Mark as crowd now respond immediately even for dozens of photos: photos disappear from the list at once and writing to the files runs in the background (progress at bottom right).\n• Photos marked OK are no longer rewritten when removed – they have no KONTROLA tag, so it is much faster.\n• The Review list loads faster, especially with photos on a network drive.",
+   "sk": "• Odobrať z kontroly a Označiť ako publikum fungujú hneď aj pri desiatkach fotiek: fotky zmiznú zo zoznamu okamžite a zápis do súborov beží na pozadí (vpravo dole je vidieť priebeh).\n• Do fotiek „V poriadku“ sa pri odobratí už nič nezapisuje, takže je to oveľa rýchlejšie.\n• Zoznam Kontroly sa načítava rýchlejšie, hlavne pri fotkách na sieťovom disku.",
+   "hu": "• Az Eltávolítás az ellenőrzésből és a Megjelölés közönségként azonnal működik tucatnyi fotónál is: a fotók rögtön eltűnnek a listából, a fájlokba írás a háttérben fut (jobbra lent látszik a haladás).\n• A „Rendben” fotókba eltávolításkor már nem ír semmit, így sokkal gyorsabb.\n• Az Ellenőrzés listája gyorsabban töltődik, főleg hálózati meghajtón lévő fotóknál."
+  },
+  "spravci": {
+   "cs": "Technicky: POST /api/kontrola/odebrat a /publikum jen označí záznamy (z[\"ceka\"] = odebrat|presunout|publikum) a vrátí se hned; kontrola.zpracuj_cekajici() je dokončí ve vlákně (zámek, vlákna se střídají), stav GET /api/kontrola/hromadne, po startu serveru se rozdělané dokončí. seznam/nacti čekající odebrání skrývají, prepocet je přeskočí. _odeber_jeden zapisuje jen když ke_kontrole(z). Seznam: jeden průchod záznamy (akce_se_zaznamy z hotového seznamu), existence fotek se ověřuje nejvýš jednou za 20 s (_je_soubor). Test test_78.",
+   "en": "Technical: bulk remove/crowd endpoints only flag records (ceka) and return; kontrola.zpracuj_cekajici() finishes them in a background thread (resumed on server start), status at GET /api/kontrola/hromadne. No rewrite of photos without the KONTROLA tag. Review list: one pass over records, file existence cached for 20 s. Test test_78.",
+   "sk": "Technicky: hromadné odobratie/publikum len označí záznamy (ceka), dokončí ich vlákno na pozadí (aj po reštarte), stav GET /api/kontrola/hromadne. Fotky bez štítku KONTROLA sa neprepisujú. Test test_78.",
+   "hu": "Technikai: a tömeges műveletek csak megjelölik a rekordokat (ceka), egy háttérszál fejezi be őket (újraindítás után is), állapot: GET /api/kontrola/hromadne. KONTROLA címke nélküli fotókat nem ír újra. Teszt: test_78."
+  }
+ },
+ {
   "verze": "2.6.4",
   "datum": "2026-12-22",
   "poznamky": {

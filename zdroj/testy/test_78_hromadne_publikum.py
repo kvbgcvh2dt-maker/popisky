@@ -70,7 +70,8 @@ def test_hromadne_publikum_tazenim_mysi():
             assert pg.is_hidden("#kDetail")                      # tažení fotku neotevře
             assert len(pg.query_selector_all("#kFotky .it.sel")) == 3
             pg.click("#kVyberPub"); pg.wait_for_timeout(300)
-            pg.click("#dlg .btn.pri"); pg.wait_for_timeout(4000)
+            pg.click("#dlg .btn.pri"); pg.wait_for_timeout(500)
+            K.pockej_na_hromadne(); pg.wait_for_timeout(1500)
             assert pg.evaluate("KVYBER.size") == 0
             b.close()
     finally:
@@ -110,3 +111,43 @@ def test_rozpoznavac_otevrene_fotky_se_pouzije_znovu_a_obnovi_po_zmene():
     # Kontrola teď Bidena na otevřené fotce pozná
     assert K.prehodnot(z["id"])
     assert len(K.vysledek_ze_zaznamu(K.nacti(z["id"]))["jmena"]) == 2
+
+
+def test_odebrani_na_pozadi_a_bez_zbytecneho_zapisu():
+    """2.6.5 – odebrání z Kontroly: fotky zmizí ze seznamu hned, zápis běží na pozadí; do fotek
+    „V pořádku“ (bez štítku KONTROLA) se vůbec nezapisuje (NAS); rozdělaná práce se dokončí po restartu."""
+    import cv2, time
+    osoba("Barack Obama", "Politici", DATA / "obama.jpg")
+    a = akce("Sal3", popisek="[[Na snímku %JMENA%.]]", format_jmena="{jmeno}", skupiny=["vše"])
+    p = Popisovac(a, hlaseni=lambda *_: None, na_miste=True)
+    ids = []
+    for i, f in enumerate(["obama.jpg", "two_people.jpg", "biden.jpg"]):
+        cv2.imwrite(str(N.VSTUP / f"o{i}.jpg"), cv2.imread(str(DATA / f)))
+        ids.append(p.zpracuj(N.VSTUP / f"o{i}.jpg", znovu=True)["id"])
+    p.zavri()
+    ok = [i for i in ids if not K.ke_kontrole(K.nacti(i))]
+    kon = [i for i in ids if K.ke_kontrole(K.nacti(i))]
+    assert ok and kon
+    cesty = {i: K.cesta_fotky(K.nacti(i)) for i in ids}
+    mt = {i: cesty[i].stat().st_mtime_ns for i in ids}
+    # odebrání naplánované: v seznamu ani v detailu hned nejsou
+    K._naplanuj(ids, "odebrat")
+    assert not [x for x in K.seznam() if x["id"] in ids]
+    try:
+        K.nacti(ids[0]); assert False
+    except K.ChybaKontroly:
+        pass
+    # „restart“: rozdělanou práci dokončí spuštění na pozadí
+    K.spust_hromadne(); K.pockej_na_hromadne()
+    assert not any(K._zaznam_cesta(i).exists() for i in ids)
+    assert all(cesty[i].stat().st_mtime_ns == mt[i] for i in ok)      # fotky bez štítku: žádný zápis
+    slovo = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
+    et = ExifTool()
+    try:
+        for i in ids:
+            m = et.precti(cesty[i]); sl = m.get("Keywords") or []
+            sl = [sl] if isinstance(sl, str) else sl
+            assert slovo not in sl, (i, sl)
+    finally:
+        et.zavri()
+    assert K.HROMADNE["bezi"] is False and K.HROMADNE["hotovo"] == len(ids)

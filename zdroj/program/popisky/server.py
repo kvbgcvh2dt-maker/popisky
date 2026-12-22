@@ -1077,7 +1077,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"hlaseni": HL.moje()})
             elif u.path == "/api/kontrola/seznam":
                 from . import kontrola as K
-                self._json({"fotky": K.seznam(q.get("akce") or None, q.get("jen") == "1"), "akce": K.akce_se_zaznamy()})
+                vse = K.seznam(limit=100000)          # jeden průchod záznamy (dřív dva)
+                fot = K.seznam(q.get("akce")) if q.get("akce") else vse
+                if q.get("jen") == "1":
+                    fot = [x for x in fot if x["kontrola"]]
+                self._json({"fotky": fot[:3000], "akce": K.akce_se_zaznamy(vse)})
+            elif u.path == "/api/kontrola/hromadne":
+                from . import kontrola as K
+                self._json(dict(K.HROMADNE))
             elif u.path == "/api/kontrola/detail":
                 from . import kontrola as K
                 try:
@@ -1958,14 +1965,12 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/kontrola/publikum":
                 from . import kontrola as K
                 ids = [str(i) for i in (d.get("ids") or [])][:2000]
-                n = K.oznac_publikum(ids)
-                with ULOHA.zamek:
-                    ULOHA.vysledky = K.obnov_vysledky(ULOHA.vysledky)
+                n = K.naplanuj_publikum(ids)
                 self._json({"ok": True, "oznaceno": n})
             elif u.path == "/api/kontrola/odebrat":
                 from . import kontrola as K
                 ids = [str(i) for i in (d.get("ids") or [])][:5000]
-                n = K.odebrat(ids, presunout=bool(d.get("presunout")))
+                n = K.naplanuj_odebrat(ids, presunout=bool(d.get("presunout")))
                 with ULOHA.zamek:
                     ULOHA.vysledky = [v for v in ULOHA.vysledky if v.get("id") not in set(ids)]
                 self._json({"ok": True, "odebrano": n})
@@ -2114,6 +2119,16 @@ def _dopln_vzory(jazyk=None):
 
 def spust_server(port=0):
     N.vytvor_slozky()
+    try:                                  # hromadné odebrání / publikum rozdělané při minulém zavření
+        from . import kontrola as _K
+
+        def _po_hromadne():
+            with ULOHA.zamek:
+                ULOHA.vysledky = _K.obnov_vysledky(ULOHA.vysledky)
+        _K.PO_HROMADNE[0] = _po_hromadne
+        _K.spust_hromadne()
+    except Exception:
+        traceback.print_exc()
     _zaloz_skupiny()
     _dopln_vzory()
     from . import diagnostika as DG

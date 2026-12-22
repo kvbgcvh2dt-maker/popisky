@@ -698,6 +698,7 @@ nav a .badge.on{display:block}
     <!-- KONTROLA -->
     <section class="page" id="p-kontrola">
       <div class="k-prepocet" id="kPrepocet" style="display:none"></div>
+      <div class="k-prepocet" id="kHromadne" style="display:none;bottom:58px"></div>
       <div id="kSeznam">
         <h1 data-t="nav_kontrola"></h1>
         <p class="sub" data-t="k_sub"></p>
@@ -2333,6 +2334,9 @@ k_pub_hint:["Neznámí lidé na nich se budou ignorovat a štítek KONTROLA zmiz
 k_pub_ano:["Označit jako publikum","Mark as crowd","Označiť ako publikum","Megjelölés"],
 k_pub_hotovo:["Označeno jako publikum: {n}","Marked as crowd: {n}","Označené ako publikum: {n}","Közönségként megjelölve: {n}"],
 k_pub_bezi:["Označuji fotky…","Marking photos…","Označujem fotky…","Fotók megjelölése…"],
+k_hrom_odeb:["Odebírám štítek KONTROLA z fotek… {h}/{c}","Removing the KONTROLA tag from photos… {h}/{c}","Odoberám štítok KONTROLA z fotiek… {h}/{c}","KONTROLA címke eltávolítása… {h}/{c}"],
+k_hrom_pres:["Přesouvám fotky do Ke smazání… {h}/{c}","Moving photos to the delete folder… {h}/{c}","Presúvam fotky do Na zmazanie… {h}/{c}","Fotók áthelyezése a törlendők közé… {h}/{c}"],
+k_hrom_pub:["Zapisuji publikum do fotek… {h}/{c}","Writing crowd to photos… {h}/{c}","Zapisujem publikum do fotiek… {h}/{c}","Közönség írása a fotókba… {h}/{c}"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2478,7 +2482,7 @@ let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, 
 function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
 function ukaz(p){document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"&&$("#kDetail").style.display==="none")nactiKontrolu();}
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"){if($("#kDetail").style.display==="none")nactiKontrolu(); sledujHromadne()}}
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")upravAkci();else ukaz(a.dataset.p)});
 
 // --- dialogy
@@ -3362,8 +3366,7 @@ function kVyberLista(){const L=$("#kVyberLista"); if(!L)return; L.style.display=
   $("#kVyberPub").style.display=[...KVYBER].every(i=>{const f=KSEZ.find(x=>x.id===i); return f&&f.publikum&&!f.kontrola})?"none":""}
 async function kOznacPublikum(){const ids=[...KVYBER]; if(!ids.length)return;
   if(!(await dialog(`<h2>${esc(t("k_pub_q",{n:ids.length}))}</h2><p class="hint">${t("k_pub_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("k_pub_ano"),cls:"pri",v:true}])))return;
-  toast(t("k_pub_bezi"));
-  try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu()}catch(e){toast(e.message)}}
+  try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu(); sledujHromadne()}catch(e){toast(e.message)}}
 /* výběr tažením myší (laso) – jako ve Finderu; s ⌘ / Shift se přidává k dosavadnímu výběru */
 (()=>{const G=document.getElementById("kFotky"); if(!G)return;
   /* laso musí viset přímo v <body>: panel s rozmazaným pozadím (backdrop-filter) by z position:fixed
@@ -3406,7 +3409,14 @@ async function kOdebrat(ids){if(!ids.length)return;
   if(co==="presunout"&&!(await dialog(`<h2>${esc(ids.length===1?t_raw("k_presun_q1"):t("k_presun_q",{n:ids.length}))}</h2><p class="hint">${t("k_presun_hint")}</p>`,
       ["|",{t:t("zrusit"),cls:"pri",v:false},{t:ids.length===1?t_raw("k_presun_ano1"):t("k_presun_ano",{n:ids.length}),cls:"red",v:true}])))co=false;
   if(!co)return; try{const r=await api("/api/kontrola/odebrat",{ids,presunout:co==="presunout"});
-    toast(t(co==="presunout"?"k_presunuto":"k_odebrano",{n:r.odebrano})); nactiKontrolu()}catch(e){toast(e.message)}}
+    toast(t(co==="presunout"?"k_presunuto":"k_odebrano",{n:r.odebrano})); KVYBER.clear(); nactiKontrolu(); sledujHromadne()}catch(e){toast(e.message)}}
+/* zápis do fotek po hromadném odebrání / označení běží na pozadí (NAS) – tady je vidět průběh */
+let HROM_T=null;
+function sledujHromadne(){clearTimeout(HROM_T); const krok=async()=>{let s; try{s=await api("/api/kontrola/hromadne")}catch(e){return}
+  const el=$("#kHromadne"); el.style.display=s.bezi?"":"none";
+  if(s.bezi){el.textContent=t(s.co==="publikum"?"k_hrom_pub":s.co==="presunout"?"k_hrom_pres":"k_hrom_odeb",{h:s.hotovo,c:s.celkem}); HROM_T=setTimeout(krok,700); return}
+  if($("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display==="none")nactiKontrolu()};
+  HROM_T=setTimeout(krok,250)}
 function kZpet(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
 function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
   const cx=(b[0]+b[2]/2)*W, cy=(b[1]+b[3]/2)*H, strana=Math.max(b[2]*W,b[3]*H)*(1+2*pad), k=S/strana;

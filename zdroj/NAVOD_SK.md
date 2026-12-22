@@ -239,7 +239,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 
 - **Človek bez tváre** (chrbtom, v zákryte): klikni do fotky na miesto, kde je – pridáš ho rovnako ako tvár a meno sa zapíše do popisu na správne miesto zľava doprava.
 - **Publikum, fanúšikovia:** *Ignorovať všetkých ľudí na fotke* jedným klikom.
-- **Viac fotiek publika naraz:** v zozname Kontroly prejdi myšou so stlačeným tlačidlom cez fotky (ako vo Finderi) alebo na ne klikaj so stlačeným ⌘. Dole sa objaví lišta *Vybraté* – tlačidlo **Označiť ako publikum** pri nich ignoruje neznámych ľudí a presunie ich medzi *Publikum*; isto spoznané mená zostanú. Esc výber zruší.
+- **Viac fotiek publika naraz:** v zozname Kontroly prejdi myšou so stlačeným tlačidlom cez fotky (ako vo Finderi) alebo na ne klikaj so stlačeným ⌘. Dole sa objaví lišta *Vybraté* – tlačidlo **Označiť ako publikum** pri nich ignoruje neznámych ľudí a presunie ich medzi *Publikum*; isto spoznané mená zostanú. Esc výber zruší. Odobratie aj označenie sa v zozname prejaví hneď; zápis do fotiek beží na pozadí a vpravo dole je vidieť jeho priebeh. Ak chceš z Kontroly odobrať úplne všetko, prepni na *Všetky* a klikni na *Odobrať zobrazené z kontroly*.
 - **Koľko zostáva:** hore vedľa *Späť na zoznam* je „Na kontrolu zostáva 12 z 40 fotiek“ s ukazovateľom priebehu.
 - **Fotka je v poriadku** je vždy hore v pravom stĺpci, na rovnakom mieste, či je na fotke jeden človek alebo päťdesiat.
 - **Odobrať z Kontroly:** ✕ na karte → hlavné tlačidlo **Odobrať z Kontroly** fotky len vyradí zo zoznamu – zostanú vo svojom priečinku. Len pre fotky, ktoré naozaj nechceš, je vľavo voľba *Presunúť fotky preč z priečinka…* – presunie originály do *Popisky/Ke smazání* a vždy sa ešte raz opýta. Program sám žiadnu fotku nemaže.

@@ -33,6 +33,8 @@ def nacti(zid):
     if not p.exists():
         raise ChybaKontroly(_("Záznam fotky nebyl nalezen."))
     z = json.loads(p.read_text(encoding="utf-8"))
+    if z.get("ceka") in ("odebrat", "presunout"):
+        raise ChybaKontroly(_("Záznam fotky nebyl nalezen."))
     z["id"] = p.stem
     from .zpracovani import _velke_tvare_hlavni
     _velke_tvare_hlavni(z.get("subjekty", []))      # záznamy ze starších verzí: velký pojmenovaný obličej = v popisku
@@ -78,6 +80,24 @@ def _zaznamy_s_cache():
         _CACHE_SEZNAMU.pop(k, None)
 
 
+_EXISTUJE = {}               # cesta fotky -> (čas ověření, existuje)
+
+
+def _je_soubor(f):
+    """Existuje fotka? Na NASu je každý dotaz po síti – seznam Kontroly (stovky fotek) se obnovuje často."""
+    import time
+    k = str(f)
+    c = _EXISTUJE.get(k)
+    ted = time.monotonic()
+    if c and ted - c[0] < 20:
+        return c[1]
+    ano = f.is_file()
+    _EXISTUJE[k] = (ted, ano)
+    if len(_EXISTUJE) > 20000:
+        _EXISTUJE.clear()
+    return ano
+
+
 def seznam(akce=None, jen_kontrola=False, limit=3000):
     db = Databaze()
     out = []
@@ -86,9 +106,9 @@ def seznam(akce=None, jen_kontrola=False, limit=3000):
     for p, z in list(_zaznamy_s_cache()):
         if akce and z.get("akce") != akce and akce not in (z.get("akce_vse") or []):
             continue
-        if "subjekty" not in z or not cesta_fotky(z).is_file():
+        if "subjekty" not in z or z.get("ceka") in ("odebrat", "presunout") or not _je_soubor(cesta_fotky(z)):
             continue
-        k = ke_kontrole(z)
+        k = ke_kontrole(z) and z.get("ceka") != "publikum"
         if jen_kontrola and not k:
             continue
         jm = [db.osoby[s["osoba"]].jmeno if s.get("osoba") in db.osoby else s.get("osoba")
@@ -100,9 +120,9 @@ def seznam(akce=None, jen_kontrola=False, limit=3000):
     return out[:limit]
 
 
-def akce_se_zaznamy():
+def akce_se_zaznamy(hotovy=None):
     vys = {}
-    for x in seznam(limit=100000):
+    for x in (hotovy if hotovy is not None else seznam(limit=100000)):
         a = vys.setdefault(x["akce"], {"akce": x["akce"], "fotek": 0, "ke_kontrole": 0})
         a["fotek"] += 1
         a["ke_kontrole"] += int(x["kontrola"])
@@ -522,6 +542,7 @@ def oznac_publikum(ids):
                        if not s.get("ignorovat") and (not s.get("osoba") or s.get("problem"))])
             z = nacti(zid)
             z["publikum"] = True
+            z.pop("ceka", None)
             _uloz(z)
             n += 1
         except ChybaKontroly:
@@ -722,7 +743,7 @@ def prepocitej_akci(akce_nazev, krome=None):
                 z = json.loads(p.read_text(encoding="utf-8"))
             except Exception:
                 continue
-            if z.get("akce") != akce_nazev or p.stem == krome or not ke_kontrole(z):
+            if z.get("akce") != akce_nazev or p.stem == krome or not ke_kontrole(z) or z.get("ceka"):
                 continue
             foto = cesta_fotky(z)
             if foto.is_file():
@@ -770,14 +791,32 @@ def prepocitej_akci(akce_nazev, krome=None):
 KE_SMAZANI = N.KOREN / "Ke smazání"
 
 
+def _odeber_jeden(p, z, presunout, et_box):
+    """Jedna fotka: štítek KONTROLA pryč (jen když ho fotka má – zápis do 20MB fotky na NASu trvá),
+    nebo přesun do „Ke smazání“. Pak se zapomene záznam."""
+    import shutil
+    foto = cesta_fotky(z)
+    if foto.is_file():
+        if presunout:
+            KE_SMAZANI.mkdir(parents=True, exist_ok=True)
+            cil = KE_SMAZANI / foto.name
+            i = 2
+            while cil.exists():
+                cil = KE_SMAZANI / f"{foto.stem}-{i}{foto.suffix}"
+                i += 1
+            shutil.move(str(foto), str(cil))
+        elif ke_kontrole(z):                 # fotka „V pořádku“ / Publikum štítek KONTROLA nemá – nic se nezapisuje
+            from .metadata import ExifTool
+            et_box[0] = et_box[0] or ExifTool()
+            et_box[0].zapis(foto, odebrat_slova=[N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]])
+    p.unlink(missing_ok=True)
+
+
 def odebrat(ids, presunout=False):
-    """Odebere fotky ze seznamu ke kontrole a zapomene jejich záznam.
+    """Odebere fotky ze seznamu ke kontrole a zapomene jejich záznam (hned, v tomto vlákně).
     presunout=True: fotky přesune do složky „Ke smazání“ (smaže je až uživatel sám);
     jinak z nich jen smaže štítek KONTROLA. Program sám fotky nikdy nemaže. Vrací počet odebraných."""
-    from .metadata import ExifTool
-    import shutil
-    kontrola = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
-    et = None
+    et_box = [None]
     n = 0
     try:
         for zid in ids:
@@ -788,25 +827,119 @@ def odebrat(ids, presunout=False):
             if not p.exists():
                 continue
             try:
-                z = json.loads(p.read_text(encoding="utf-8"))
-                foto = cesta_fotky(z)
-                if foto.is_file():
-                    if presunout:
-                        KE_SMAZANI.mkdir(parents=True, exist_ok=True)
-                        cil = KE_SMAZANI / foto.name
-                        i = 2
-                        while cil.exists():
-                            cil = KE_SMAZANI / f"{foto.stem}-{i}{foto.suffix}"
-                            i += 1
-                        shutil.move(str(foto), str(cil))
-                    else:
-                        et = et or ExifTool()
-                        et.zapis(foto, odebrat_slova=[kontrola])
+                _odeber_jeden(p, json.loads(p.read_text(encoding="utf-8")), presunout, et_box)
             except Exception:
                 continue
-            p.unlink(missing_ok=True)
             n += 1
     finally:
-        if et:
-            et.zavri()
+        if et_box[0]:
+            et_box[0].zavri()
     return n
+
+
+# ------------------------------------------------------------------ hromadné akce na pozadí
+# Odebrání a „Označit jako publikum“ u desítek fotek: fotky ze seznamu zmizí / přesunou se HNED
+# (záznam dostane „ceka“), zápis do souborů (na NASu i sekundy na fotku) běží na pozadí s průběhem.
+# Když se program mezitím zavře, při dalším spuštění se rozdělaná práce dokončí.
+HROMADNE = {"bezi": False, "co": "", "celkem": 0, "hotovo": 0, "id": 0}
+_HROMADNE_ZAMEK = threading.Lock()
+PO_HROMADNE = [None]          # server: obnoví výsledky v okně Popsat fotky
+
+
+def _naplanuj(ids, co):
+    n = 0
+    for zid in ids:
+        zid = str(zid)
+        if not zid.isalnum():
+            continue
+        p = _zaznam_cesta(zid)
+        if not p.exists():
+            continue
+        try:
+            z = nacti(zid)
+        except Exception:
+            continue
+        z["ceka"] = co
+        if co == "publikum":
+            z["publikum"] = True
+        _uloz(z)
+        n += 1
+    return n
+
+
+def naplanuj_odebrat(ids, presunout=False):
+    n = _naplanuj(ids, "presunout" if presunout else "odebrat")
+    spust_hromadne()
+    return n
+
+
+def naplanuj_publikum(ids):
+    n = _naplanuj(ids, "publikum")
+    spust_hromadne()
+    return n
+
+
+def _cekajici():
+    out = []
+    for p, z in list(_zaznamy_s_cache()):
+        if z.get("ceka") in ("odebrat", "presunout", "publikum"):
+            out.append((p, z.get("ceka")))
+    return out
+
+
+def zpracuj_cekajici():
+    """Dokončí naplánované hromadné akce (běží ve vlákně na pozadí; vlákna se střídají, nikdy dvě najednou)."""
+    _HROMADNE_ZAMEK.acquire()
+    et_box = [None]
+    HROMADNE.update(celkem=0, hotovo=0, id=HROMADNE["id"] + 1)
+    try:
+        while True:
+            prace = _cekajici()
+            if not prace:
+                break
+            HROMADNE.update(bezi=True, co=prace[0][1], celkem=HROMADNE["hotovo"] + len(prace))
+            for p, co in prace:
+                HROMADNE["co"] = co
+                try:
+                    z = json.loads(p.read_text(encoding="utf-8"))
+                    if z.get("ceka") != co:
+                        pass
+                    elif co in ("odebrat", "presunout"):
+                        _odeber_jeden(p, z, co == "presunout", et_box)
+                    else:
+                        oznac_publikum([p.stem])
+                except FileNotFoundError:
+                    pass
+                except Exception as e:
+                    print("hromadne:", e)
+                    try:                                  # vadná fotka nesmí smyčku točit pořád dokola
+                        z = json.loads(p.read_text(encoding="utf-8"))
+                        z.pop("ceka", None)
+                        z["id"] = p.stem
+                        _uloz(z)
+                    except Exception:
+                        pass
+                HROMADNE["hotovo"] += 1
+    finally:
+        HROMADNE["bezi"] = False
+        try:
+            if PO_HROMADNE[0]:
+                PO_HROMADNE[0]()
+        except Exception:
+            pass
+        if et_box[0]:
+            et_box[0].zavri()
+        _HROMADNE_ZAMEK.release()
+
+
+def spust_hromadne():
+    # když už vlákno běží, nové počká na jeho konec a vyzvedne, co mezitím přibylo (nic se neztratí)
+    threading.Thread(target=zpracuj_cekajici, daemon=True).start()
+
+
+def pockej_na_hromadne(limit=120):
+    import time
+    konec = time.time() + limit
+    time.sleep(0.05)
+    while (_HROMADNE_ZAMEK.locked() or _cekajici()) and time.time() < konec:
+        time.sleep(0.05)

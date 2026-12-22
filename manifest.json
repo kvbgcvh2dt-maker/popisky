@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.6.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.4.zip",
-  "sha256": "ee4ea620fe4433357753f7d9ff6fd872e96f99f29bcc7e94de6cf1142c6c64e0",
-  "velikost": 696246,
+  "verze": "2.6.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.5.zip",
+  "sha256": "e920a2306b19a30dfa2fc05551d5f2169b3cb3b356d58663e53d847ad146f102",
+  "velikost": 699733,
   "poznamky": {
-   "cs": "• Výběr fotek tažením myši v Kontrole je teď přesný: obdélník je přesně pod myší i při posouvání seznamu a táhnout můžeš začít i z okraje vedle první fotky.",
-   "en": "• Selecting photos by dragging in Review is now precise: the rectangle follows the mouse exactly, also while scrolling, and you can start dragging from the margin next to the first photo.",
-   "sk": "• Výber fotiek ťahaním myši v Kontrole je teraz presný: obdĺžnik je presne pod myšou aj pri posúvaní zoznamu a ťahať môžeš začať aj z okraja vedľa prvej fotky.",
-   "hu": "• A fotók egérhúzásos kijelölése az Ellenőrzésben most pontos: a téglalap pontosan követi az egeret görgetéskor is, és a húzást az első fotó melletti margóról is kezdheted."
+   "cs": "• Odebrat z kontroly a Označit jako publikum fungují hned i u desítek fotek: fotky zmizí ze seznamu okamžitě a zápis do souborů běží na pozadí (vpravo dole je vidět průběh). Dřív se u fotek na NASu zdálo, že tlačítko nic nedělá.\n• Do fotek „V pořádku“ se při odebrání už nic nezapisuje – nemají štítek KONTROLA, takže je to výrazně rychlejší.\n• Seznam Kontroly se načítá rychleji, hlavně když jsou fotky na síťovém disku.",
+   "en": "• Remove from review and Mark as crowd now respond immediately even for dozens of photos: photos disappear from the list at once and writing to the files runs in the background (progress at bottom right).\n• Photos marked OK are no longer rewritten when removed – they have no KONTROLA tag, so it is much faster.\n• The Review list loads faster, especially with photos on a network drive.",
+   "sk": "• Odobrať z kontroly a Označiť ako publikum fungujú hneď aj pri desiatkach fotiek: fotky zmiznú zo zoznamu okamžite a zápis do súborov beží na pozadí (vpravo dole je vidieť priebeh).\n• Do fotiek „V poriadku“ sa pri odobratí už nič nezapisuje, takže je to oveľa rýchlejšie.\n• Zoznam Kontroly sa načítava rýchlejšie, hlavne pri fotkách na sieťovom disku.",
+   "hu": "• Az Eltávolítás az ellenőrzésből és a Megjelölés közönségként azonnal működik tucatnyi fotónál is: a fotók rögtön eltűnnek a listából, a fájlokba írás a háttérben fut (jobbra lent látszik a haladás).\n• A „Rendben” fotókba eltávolításkor már nem ír semmit, így sokkal gyorsabb.\n• Az Ellenőrzés listája gyorsabban töltődik, főleg hálózati meghajtón lévő fotóknál."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.6.5",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Odebrat z kontroly a Označit jako publikum fungují hned i u desítek fotek: fotky zmizí ze seznamu okamžitě a zápis do souborů běží na pozadí (vpravo dole je vidět průběh). Dřív se u fotek na NASu zdálo, že tlačítko nic nedělá.\n• Do fotek „V pořádku“ se při odebrání už nic nezapisuje – nemají štítek KONTROLA, takže je to výrazně rychlejší.\n• Seznam Kontroly se načítá rychleji, hlavně když jsou fotky na síťovém disku.",
+    "en": "• Remove from review and Mark as crowd now respond immediately even for dozens of photos: photos disappear from the list at once and writing to the files runs in the background (progress at bottom right).\n• Photos marked OK are no longer rewritten when removed – they have no KONTROLA tag, so it is much faster.\n• The Review list loads faster, especially with photos on a network drive.",
+    "sk": "• Odobrať z kontroly a Označiť ako publikum fungujú hneď aj pri desiatkach fotiek: fotky zmiznú zo zoznamu okamžite a zápis do súborov beží na pozadí (vpravo dole je vidieť priebeh).\n• Do fotiek „V poriadku“ sa pri odobratí už nič nezapisuje, takže je to oveľa rýchlejšie.\n• Zoznam Kontroly sa načítava rýchlejšie, hlavne pri fotkách na sieťovom disku.",
+    "hu": "• Az Eltávolítás az ellenőrzésből és a Megjelölés közönségként azonnal működik tucatnyi fotónál is: a fotók rögtön eltűnnek a listából, a fájlokba írás a háttérben fut (jobbra lent látszik a haladás).\n• A „Rendben” fotókba eltávolításkor már nem ír semmit, így sokkal gyorsabb.\n• Az Ellenőrzés listája gyorsabban töltődik, főleg hálózati meghajtón lévő fotóknál."
+   }
+  },
   {
    "verze": "2.6.4",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
     "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
    }
-  },
-  {
-   "verze": "1.8.11",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Opraveno: velký obličej poznaný podle tváře (třeba trenér na tiskovce) byl v Kontrole zeleně, ale do fotky se nezapsal („nikdo nerozpoznán“). Teď se zapíše – i u fotek popsaných dřív, stačí je otevřít a dát Fotka je v pořádku, nebo znovu Popsat.\n• Kontrola: napíšeš celé jméno, které databáze nezná, a Enterem ho přidáš jako nového člověka i s fotkou tváře – bez formuláře.",
-    "en": "• Fixed: a large recognised face was green in Review but not written into the photo.\n• Review: type a full new name and press Enter to add the person with the face photo.",
-    "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
-    "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
-   }
   }
  ],
- "sekvence": 1797941319,
- "podpis": "dy0/Qf4AX89QXCp5DODSn0m93teMvAMazcdVATXVO+dufk7SmAWDCmQpJMzUqZSmkCp6xMZgclHLAaYc+jxTDw=="
+ "sekvence": 1797943201,
+ "podpis": "U/iDkpiHjAAjJEKAzAPiFk2dOpuNShsU19khgutSU9XC7C1NLefmd7P3pBIym9azFRkiungUD4DxG0mbpJy+Dw=="
 }
