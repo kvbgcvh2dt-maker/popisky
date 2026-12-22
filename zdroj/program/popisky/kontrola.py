@@ -274,7 +274,7 @@ def uloz_slova(zid, slova):
 
 def _meta(p):
     from .metadata import sdileny
-    et = sdileny()
+    et = sdileny(cteni=True)
     try:
         return et.precti(p)
     finally:
@@ -504,6 +504,31 @@ def hotovo_zbytek_ignorovat(zid, vse=False):
     return r
 
 
+def oznac_publikum(ids):
+    """Hromadně: vybrané fotky jsou publikum (sál, tribuna). Neznámí a nejistí lidé se ignorují,
+    štítek KONTROLA zmizí a fotka se přesune mezi Publikum. Jistě poznaná jména zůstanou;
+    nic se neučí (ani „to není on“). Vrací počet označených fotek."""
+    n = 0
+    for zid in ids:
+        zid = str(zid)
+        if not zid.isalnum() or not _zaznam_cesta(zid).exists():
+            continue
+        try:
+            z = nacti(zid)
+            if z.get("chybi_funkce"):
+                z["funkce_ok"] = True
+                _uloz(z)
+            uloz(zid, [{"i": i, "co": "ignorovat"} for i, s in enumerate(z.get("subjekty", []))
+                       if not s.get("ignorovat") and (not s.get("osoba") or s.get("problem"))])
+            z = nacti(zid)
+            z["publikum"] = True
+            _uloz(z)
+            n += 1
+        except ChybaKontroly:
+            continue
+    return n
+
+
 def prehodnot(zid):
     """Otevřená fotka se porovná znovu s aktuální databází: tváře, které program při popisování neznal
     nebo si nebyl jistý, mezitím mohly dostat fotky v Kontrole (i z jiných snímků stejné série) nebo naučené tváře.
@@ -518,16 +543,51 @@ def prehodnot(zid):
     foto = cesta_fotky(z)
     if not foto or not foto.is_file():
         return False
+    with _ROZPOZNAVAC["zamek"]:
+        r = _rozpoznavac(z, Popisovac, TvarovyModel)
+        return _prehodnot_s(z, foto, r, kandidati, emb_dekod, Popisovac)
+
+
+# Rozpoznávač pro „otevřenou fotku“ se nesestavuje pokaždé znovu (načtení modelu a galerie stovek lidí
+# zdržovalo otevření fotky): použije se znovu, dokud se nezmění databáze, naučené tváře, nastavení ani akce.
+import threading as _thr
+_ROZPOZNAVAC = {"zamek": _thr.Lock(), "klic": None, "r": None}
+
+
+def _stopa_mtime(p):
+    try:
+        st = p.stat()
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
+def _rozpoznavac(z, Popisovac, TvarovyModel):
+    from .databaze import galerie_soubor
+    db = Databaze()
+    akce = _akce_zaznamu(z)
+    klic = (str(N.KOREN), str(galerie_soubor()), z.get("akce", ""), _stopa_mtime(N.AKCE / f"{z.get('akce', '')}.txt"),
+            tuple(sorted((k, o.skupina, o.klub, tuple(sorted(str(f) for f in o.reference)),
+                          _stopa_mtime(o.reference[0].parent) if o.reference else None) for k, o in db.osoby.items())),
+            _stopa_mtime(galerie_soubor()), _stopa_mtime(N.NASTAVENI_SOUBOR),
+            tuple(akce.skupiny), tuple(t for t, _b in akce.tymy))
+    if _ROZPOZNAVAC["klic"] == klic and _ROZPOZNAVAC["r"] is not None:
+        return _ROZPOZNAVAC["r"]
     r = Popisovac.__new__(Popisovac)               # jen rozpoznávání, bez ExifToolu a zápisu
-    r.db, r.model = Databaze(), TvarovyModel()
+    r.db = db
+    r.model = _ROZPOZNAVAC["r"].model if _ROZPOZNAVAC["r"] is not None else TvarovyModel()
     r.n = N.nacti_nastaveni()
     explicitni = N.nastaveni_explicitni()
     for k, v in r.model.prahy.items():
         if k not in explicitni:
             r.n[k] = v
-    akce = _akce_zaznamu(z)
     r.akce, r.tymy = akce, [(k, None) for k in dict.fromkeys(r.db.najdi_klub(t) for t, _b in akce.tymy) if k]
     r._sestav_galerii(akce, {k for k, _b in r.tymy}, hlaseni=lambda *_: None)
+    _ROZPOZNAVAC.update(klic=klic, r=r)
+    return r
+
+
+def _prehodnot_s(z, foto, r, kandidati, emb_dekod, Popisovac):
     na_fotce = {s.get("osoba") for s in z["subjekty"] if s.get("osoba")}
     zmena = False
     for s in kandidati:

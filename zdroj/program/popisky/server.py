@@ -833,6 +833,7 @@ def sirka_obrazku(p):
 
 
 _DEKODOVANI = threading.Semaphore(2)
+_DEKODOVANI_VELKE = threading.Semaphore(2)   # otevřená fotka (1600 px) nečeká ve frontě za náhledy seznamu
 
 
 def _nahled_z_obrazu(img, v=360):
@@ -965,7 +966,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         b = _NAHLEDY.get(klic)
         if b is None:
-            with _DEKODOVANI:              # nejvýš 2 náhledy najednou – nesmí brát CPU popisování fotek
+            with (_DEKODOVANI_VELKE if velikost >= 1000 else _DEKODOVANI):   # nejvýš 2 najednou – nesmí brát CPU popisování fotek
                 b = _NAHLEDY.get(klic) or _vyrob_nahled(p, st, velikost)
             if b is None:
                 return self._json({"chyba": "nelze načíst"}, 404)
@@ -1954,6 +1955,13 @@ class Handler(BaseHTTPRequestHandler):
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
                     r["prepocet"] = True
                 self._json(r)
+            elif u.path == "/api/kontrola/publikum":
+                from . import kontrola as K
+                ids = [str(i) for i in (d.get("ids") or [])][:2000]
+                n = K.oznac_publikum(ids)
+                with ULOHA.zamek:
+                    ULOHA.vysledky = K.obnov_vysledky(ULOHA.vysledky)
+                self._json({"ok": True, "oznaceno": n})
             elif u.path == "/api/kontrola/odebrat":
                 from . import kontrola as K
                 ids = [str(i) for i in (d.get("ids") or [])][:5000]

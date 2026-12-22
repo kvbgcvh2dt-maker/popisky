@@ -247,6 +247,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
 
 - **Člověk bez tváře** (zády, v zákrytu): klikni do fotky na místo, kde je – přidáš ho stejně jako tvář a jméno se zapíše do popisku na správné místo zleva doprava.
 - **Publikum, fanoušci:** *Ignorovat všechny lidi na fotce* jedním klikem.
+- **Víc fotek publika najednou:** v seznamu Kontroly přejeď myší se stisknutým tlačítkem přes fotky (jako ve Finderu) nebo na ně klikej se stisknutým ⌘. Dole se objeví lišta *Vybráno* – tlačítko **Označit jako publikum** u nich ignoruje neznámé lidi a přesune je mezi *Publikum*; jistě poznaná jména zůstanou. Esc výběr zruší.
 - **Kolik zbývá:** nahoře vedle *Zpět na seznam* je „Ke kontrole zbývá 12 z 40 fotek“ s ukazatelem průběhu (v režimu V pořádku / Všechny pořadí fotky). Po každé opravě se číslo hned sníží.
 - **Fotka je v pořádku** je vždy nahoře v pravém sloupci, na stejném místě, ať je na fotce jeden člověk nebo padesát.
 - **Odebrat z Kontroly:** ✕ na kartě (nebo *Odebrat zobrazené z kontroly*) → hlavní tlačítko **Odebrat z Kontroly** fotky jen vyřadí ze seznamu – zůstanou ve své složce a nic se s nimi nestane. Jen pro fotky, které opravdu nechceš (rozmazané, prázdné), je vlevo nenápadná volba *Přesunout fotky pryč ze složky…* – přesune originály do *Popisky/Ke smazání* a vždy se ještě jednou zeptá. Program sám žádnou fotku nemaže.

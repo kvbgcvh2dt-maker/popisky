@@ -289,13 +289,16 @@ class _SdilenyExifTool(ExifTool):
         pass                                     # zůstává běžet; při konci programu skončí sám (zavřený stdin)
 
 
-_SDILENY = {"et": None}
+_SDILENY = {"et": None, "cteni": None}
 _SDILENY_ZAMEK = threading.Lock()
 
 
-def sdileny():
+def sdileny(cteni=False):
+    """cteni=True: zvláštní exiftool jen pro čtení – otevření fotky v Kontrole nečeká, až se na pozadí
+    dopíše jiná fotka (zápis do 45Mpx JPEGu na externím disku trvá i sekundy)."""
+    k = "cteni" if cteni else "et"
     with _SDILENY_ZAMEK:
-        et = _SDILENY["et"]
+        et = _SDILENY[k]
         if et is None or et.p.poll() is not None:
-            et = _SDILENY["et"] = _SdilenyExifTool()
+            et = _SDILENY[k] = _SdilenyExifTool()
         return et

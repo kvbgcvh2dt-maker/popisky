@@ -626,6 +626,20 @@ class Popisovac:
         except (TypeError, ValueError):
             return 20
 
+    PUBLIKUM_ODSTUP = 1.6          # … a zároveň aspoň 1,6× větší než 4. největší tvář (hlediště v perspektivě má víc velkých tváří vpředu)
+
+    @classmethod
+    def je_publikum(cls, sirky):
+        """Hodně tváří: je to publikum, nebo hráč / řečník v popředí před plnou tribunou?
+        Hlavní osoby vyčnívají – jedna až tři tváře výrazně větší než všechny ostatní. V hledišti
+        focném zepředu nebo šikmo jsou ale tváře v první řadě taky velké (perspektiva): tam jsou
+        velké hned čtyři a víc, takže to zůstane publikum."""
+        s = sorted(sirky)
+        if not s:
+            return False
+        vycniva = s[-1] >= cls.PUBLIKUM_DOMINANTNI * s[len(s) // 2] and s[-1] >= cls.PUBLIKUM_ODSTUP * s[-min(4, len(s))]
+        return not vycniva
+
     def _publikum(self, img, tvare):
         """Fotka publika (fanoušci, sál): žádné dresy ani neznámé osoby, nic ke kontrole.
         Jméno dostane jen výrazná tvář v popředí, kterou program pozná jistě."""
@@ -655,8 +669,7 @@ class Popisovac:
         if lim and len(tvare) >= lim:
             # publikum = hodně tváří podobné velikosti; hráč / řečník v popředí před plnou tribunou
             # (tvář výrazně větší než ostatní) se popisuje normálně – včetně čísel dresů
-            sirky = sorted(t["box"][2] for t in tvare)
-            if sirky[-1] < self.PUBLIKUM_DOMINANTNI * sirky[len(sirky) // 2]:
+            if self.je_publikum([t["box"][2] for t in tvare]):
                 self.posledni_publikum = True
                 return self._publikum(img, tvare)
         dav = len(tvare) >= self.DAV

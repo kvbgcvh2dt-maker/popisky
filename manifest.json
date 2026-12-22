@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.6.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.2.zip",
-  "sha256": "b680ac146a9dcd921ff48a95b4832c88a8f4bff1abc560e90745c5f6059e3c1a",
-  "velikost": 689892,
+  "verze": "2.6.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.3.zip",
+  "sha256": "fae9f30a598f26997ebe24f0d7d7baa5ab7d99647f407042602f18d9526733ce",
+  "velikost": 695290,
   "poznamky": {
-   "cs": "• Výškové fotky se v Kontrole a ve výsledcích ukazují celé (dřív se ořízly na šířku).\n• Jméno u tváře na kraji fotky už nepřeteče mimo fotku; jména lidí vedle sebe se nepřekrývají.",
-   "en": "• Portrait photos are shown whole in Review and results (previously cropped).\n• Names next to faces at the edge of the photo no longer overflow; names of people side by side don't overlap.",
-   "sk": "• Fotky na výšku sa v Kontrole a vo výsledkoch zobrazujú celé.\n• Meno pri tvári na okraji fotky už nepretečie; mená ľudí vedľa seba sa neprekrývajú.",
-   "hu": "• Az álló fotók teljes egészükben látszanak az Ellenőrzésben és az eredményekben.\n• A fotó szélén lévő arcok nevei már nem lógnak ki és nem fedik egymást."
+   "cs": "• Kontrola: víc fotek vybereš tažením myší (jako ve Finderu) nebo ⌘-klikem a jedním tlačítkem je označíš jako publikum.\n• Fotky hlediště focené zepředu nebo šikmo program pozná jako publikum (dřív je kvůli velkým tvářím v první řadě posílal do Kontroly).\n• Otevření fotky v Kontrole je rychlejší, i když program na pozadí zrovna hledá na dalších fotkách.",
+   "en": "• Review: select several photos by dragging the mouse (like in Finder) or ⌘-clicking and mark them as crowd with one button.\n• Audience photos taken from the front or at an angle are now recognised as crowd (big faces in the front row used to send them to Review).\n• Opening a photo in Review is faster, even while the program searches other photos in the background.",
+   "sk": "• Kontrola: viac fotiek vyberieš ťahaním myšou (ako vo Finderi) alebo ⌘-klikom a jedným tlačidlom ich označíš ako publikum.\n• Fotky hľadiska fotené spredu alebo šikmo program spozná ako publikum.\n• Otvorenie fotky v Kontrole je rýchlejšie, aj keď program na pozadí hľadá na ďalších fotkách.",
+   "hu": "• Ellenőrzés: több fotót egérhúzással (mint a Finderben) vagy ⌘-kattintással jelölhetsz ki, és egy gombbal közönségnek jelölheted.\n• Az elölről vagy ferdén fotózott nézőtér közönségként ismerődik fel.\n• A fotó megnyitása az Ellenőrzésben gyorsabb, akkor is, ha a program a háttérben más fotókon keres."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.6.3",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Kontrola: víc fotek vybereš tažením myší (jako ve Finderu) nebo ⌘-klikem a jedním tlačítkem je označíš jako publikum.\n• Fotky hlediště focené zepředu nebo šikmo program pozná jako publikum (dřív je kvůli velkým tvářím v první řadě posílal do Kontroly).\n• Otevření fotky v Kontrole je rychlejší, i když program na pozadí zrovna hledá na dalších fotkách.",
+    "en": "• Review: select several photos by dragging the mouse (like in Finder) or ⌘-clicking and mark them as crowd with one button.\n• Audience photos taken from the front or at an angle are now recognised as crowd (big faces in the front row used to send them to Review).\n• Opening a photo in Review is faster, even while the program searches other photos in the background.",
+    "sk": "• Kontrola: viac fotiek vyberieš ťahaním myšou (ako vo Finderi) alebo ⌘-klikom a jedným tlačidlom ich označíš ako publikum.\n• Fotky hľadiska fotené spredu alebo šikmo program spozná ako publikum.\n• Otvorenie fotky v Kontrole je rýchlejšie, aj keď program na pozadí hľadá na ďalších fotkách.",
+    "hu": "• Ellenőrzés: több fotót egérhúzással (mint a Finderben) vagy ⌘-kattintással jelölhetsz ki, és egy gombbal közönségnek jelölheted.\n• Az elölről vagy ferdén fotózott nézőtér közönségként ismerődik fel.\n• A fotó megnyitása az Ellenőrzésben gyorsabb, akkor is, ha a program a háttérben más fotókon keres."
+   }
+  },
   {
    "verze": "2.6.2",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
     "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
    }
-  },
-  {
-   "verze": "1.8.9",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Kontrola: „Hledám na dalších fotkách…“ je malý štítek vpravo dole – okno a fotka se už neposouvají nahoru a dolů.",
-    "en": "• Review: “Checking other photos…” is a small badge at the bottom right – the window no longer jumps.",
-    "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
-    "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
-   }
   }
  ],
- "sekvence": 1797927471,
- "podpis": "7XNLaMBd0uI43o3MDNfV6+AsoR8R9v8Z4XMC4PkUITP8UL2n2Rjs5FFFOOun5iFvGMTmiIPVptXWPes2quYYDA=="
+ "sekvence": 1797930858,
+ "podpis": "hWHyoX3QqnrO/oQL3ghdN9WQc+4UiiF+xWwnfgLBwSYVRt4LTFWrbs1oHXk+w9Xmy1g2bMjLmycfs1g9WUJsDg=="
 }

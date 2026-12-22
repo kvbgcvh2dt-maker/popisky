@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.6.3",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Kontrola: víc fotek vybereš tažením myší (jako ve Finderu) nebo ⌘-klikem a jedním tlačítkem je označíš jako publikum.\n• Fotky hlediště focené zepředu nebo šikmo program pozná jako publikum (dřív je kvůli velkým tvářím v první řadě posílal do Kontroly).\n• Otevření fotky v Kontrole je rychlejší, i když program na pozadí zrovna hledá na dalších fotkách.",
+   "en": "• Review: select several photos by dragging the mouse (like in Finder) or ⌘-clicking and mark them as crowd with one button.\n• Audience photos taken from the front or at an angle are now recognised as crowd (big faces in the front row used to send them to Review).\n• Opening a photo in Review is faster, even while the program searches other photos in the background.",
+   "sk": "• Kontrola: viac fotiek vyberieš ťahaním myšou (ako vo Finderi) alebo ⌘-klikom a jedným tlačidlom ich označíš ako publikum.\n• Fotky hľadiska fotené spredu alebo šikmo program spozná ako publikum.\n• Otvorenie fotky v Kontrole je rýchlejšie, aj keď program na pozadí hľadá na ďalších fotkách.",
+   "hu": "• Ellenőrzés: több fotót egérhúzással (mint a Finderben) vagy ⌘-kattintással jelölhetsz ki, és egy gombbal közönségnek jelölheted.\n• Az elölről vagy ferdén fotózott nézőtér közönségként ismerődik fel.\n• A fotó megnyitása az Ellenőrzésben gyorsabb, akkor is, ha a program a háttérben más fotókon keres."
+  },
+  "spravci": {
+   "cs": "Technicky: Popisovac.je_publikum() – hlavní osoba musí být ≥2× medián a zároveň ≥1,6× čtvrtá největší tvář (velké tváře první řady hlediště už publikum nezruší). kontrola.oznac_publikum + POST /api/kontrola/publikum: neznámé a nejisté tváře se ignorují, jistá jména zůstanou, nic se neučí. Výkon: náhledy nejvýš 3 souběžně, zvláštní semafor pro obrázek 1600 px, čtení metadat vlastním exiftoolem (nečeká na zápis na pozadí), rozpoznávač otevřené fotky se znovu používá, dokud se nezmění databáze, naučené, nastavení nebo akce. Test test_78.",
+   "en": "Technical: Popisovac.je_publikum() – the main person must be ≥2× the median and ≥1.6× the 4th largest face. kontrola.oznac_publikum + POST /api/kontrola/publikum (unknown/uncertain faces ignored, certain names kept, nothing learned). Performance: max 3 concurrent thumbnails, separate semaphore for 1600 px images, separate read-only exiftool, cached recogniser for opened photos (invalidated by database, learned faces, settings or event changes). Test test_78.",
+   "sk": "Technicky: Popisovac.je_publikum() – hlavná osoba musí byť ≥2× medián a ≥1,6× štvrtá najväčšia tvár. kontrola.oznac_publikum + POST /api/kontrola/publikum. Výkon: náhľady najviac 3 súčasne, samostatný semafor pre 1600 px, samostatný exiftool na čítanie, rozpoznávač otvorenej fotky sa používa znova. Test test_78.",
+   "hu": "Technikai: Popisovac.je_publikum() – a fő személy ≥2× a medián és ≥1,6× a 4. legnagyobb arc. kontrola.oznac_publikum + POST /api/kontrola/publikum. Teljesítmény: max. 3 egyidejű bélyegkép, külön szemafor az 1600 px-es képhez, külön olvasó exiftool, gyorsítótárazott felismerő. Teszt: test_78."
+  }
+ },
+ {
   "verze": "2.6.2",
   "datum": "2026-12-22",
   "poznamky": {
@@ -7,6 +23,12 @@
    "en": "• Portrait photos are shown whole in Review and results (previously cropped).\n• Names next to faces at the edge of the photo no longer overflow; names of people side by side don't overlap.",
    "sk": "• Fotky na výšku sa v Kontrole a vo výsledkoch zobrazujú celé.\n• Meno pri tvári na okraji fotky už nepretečie; mená ľudí vedľa seba sa neprekrývajú.",
    "hu": "• Az álló fotók teljes egészükben látszanak az Ellenőrzésben és az eredményekben.\n• A fotó szélén lévő arcok nevei már nem lógnak ki és nem fedik egymást."
+  },
+  "spravci": {
+   "cs": "Technicky: .it .img background-size contain; kUmistiStitky() posouvá štítky .ram span dovnitř #kFoto, překrývající se štítek pod rámeček nebo o řádek níž (i při změně velikosti okna). Test test_77.",
+   "en": "Technical: .it .img background-size contain; kUmistiStitky() keeps .ram span labels inside #kFoto and moves overlapping labels below. Test test_77.",
+   "sk": "Technicky: .it .img background-size contain; kUmistiStitky() drží štítky vnútri #kFoto. Test test_77.",
+   "hu": "Technikai: .it .img background-size contain; kUmistiStitky() a címkéket a #kFoto-n belül tartja. Teszt: test_77."
   }
  },
  {

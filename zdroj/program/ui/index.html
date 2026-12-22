@@ -344,6 +344,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(48,177,88,.85);color:#fff}
 .it .img .b.w{background:rgba(255,159,10,.92)}
 .it .tx{padding:10px 12px 12px}
+#kFotky{user-select:none;-webkit-user-select:none;position:relative}
+#kFotky .it.sel{outline:3px solid var(--accent,#0a84ff);outline-offset:-3px;box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+#kFotky .it.sel .img::after{content:"";position:absolute;inset:0;background:rgba(10,132,255,.18)}
+#kLaso{position:fixed;border:1.5px solid #0a84ff;background:rgba(10,132,255,.14);border-radius:4px;pointer-events:none;z-index:50;display:none}
+#kVyberLista{position:sticky;bottom:0;z-index:20;display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:14px;
+  background:var(--glass-strong);border:1px solid var(--edge);box-shadow:0 8px 28px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .it .fn{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .nm{font-size:12.5px;margin-top:3px}
 .it .pr{font-size:11.5px;color:#c46f00;margin-top:4px}
@@ -703,7 +709,13 @@ nav a .badge.on{display:block}
           <button class="btn sm ghost" id="btnKOdebratVse" onclick="kOdebrat(KSEZ.map(f=>f.id))" data-t="k_odebrat_vse"></button>
           <button class="btn sm ghost" onclick="api('/api/otevrit',{co:'ke_smazani'})" data-t="k_otevrit_smazani"></button>
         </div>
+        <small class="hint" style="display:block;margin-top:10px" data-t="k_vyber_tip"></small>
         <div class="res" id="kFotky"></div>
+        <div id="kVyberLista"><b id="kVyberN"></b><div style="flex:1"></div>
+          <button class="btn sm ghost" onclick="kVyberZrus()" data-t="k_vyber_zrusit"></button>
+          <button class="btn sm ghost" onclick="kOdebrat([...KVYBER])" data-t="k_vyber_odebrat"></button>
+          <button class="btn sm pri" id="kVyberPub" onclick="kOznacPublikum()" data-t="k_vyber_pub"></button></div>
+        <div id="kLaso"></div>
       </div>
       <div id="kDetail" style="display:none">
         <div class="row" style="margin-bottom:12px">
@@ -2311,6 +2323,16 @@ ak_sab_opravdu:["Opravdu smazat?","Really delete?","Naozaj zmazať?","Biztosan t
 ks_zadni:["Zatím žádný kolega neposlal stav (stav posílá verze 2.6 a novější při synchronizaci).","No colleague has sent a status yet (version 2.6 and newer sends it when syncing).","Zatiaľ žiadny kolega neposlal stav (stav posiela verzia 2.6 a novšia pri synchronizácii).","Még egy kolléga sem küldött állapotot (a 2.6-os és újabb verzió küldi szinkronizáláskor)."],
 k_nedavne:["Z této akce a nedávno určení", "From this event and recently identified", "Z tejto akcie a nedávno určení", "Ebből az eseményből és nemrég azonosítottak"],
 k_vsichni:["Všichni v databázi", "Everyone in the database", "Všetci v databáze", "Mindenki az adatbázisban"],
+k_vyber_tip:["Víc fotek vybereš tažením myší přes ně (jako ve Finderu) nebo kliknutím se stisknutým ⌘. Esc výběr zruší.","Select several photos by dragging the mouse across them (like in Finder) or by ⌘-clicking. Esc clears the selection.","Viac fotiek vyberieš ťahaním myšou cez ne (ako vo Finderi) alebo kliknutím so stlačeným ⌘. Esc výber zruší.","Több fotót az egérrel áthúzva (mint a Finderben) vagy ⌘-kattintással jelölhetsz ki. Az Esc törli a kijelölést."],
+k_vyber_odebrat:["Odebrat z kontroly","Remove from review","Odobrať z kontroly","Eltávolítás az ellenőrzésből"],
+k_vybrano:["Vybráno: {n}","Selected: {n}","Vybraté: {n}","Kijelölve: {n}"],
+k_vyber_zrusit:["Zrušit výběr","Clear selection","Zrušiť výber","Kijelölés törlése"],
+k_vyber_pub:["Označit jako publikum","Mark as crowd","Označiť ako publikum","Megjelölés közönségként"],
+k_pub_q:["Označit {n} fotek jako publikum?","Mark {n} photos as crowd?","Označiť {n} fotiek ako publikum?","{n} fotót közönségként jelölsz meg?"],
+k_pub_hint:["Neznámí lidé na nich se budou ignorovat a štítek KONTROLA zmizí. Jména, která program poznal jistě, zůstanou. Fotky najdeš v záložce Publikum.","Unknown people will be ignored and the KONTROLA tag removed. Names recognised with certainty stay. You'll find the photos under Crowd.","Neznámi ľudia na nich sa budú ignorovať a štítok KONTROLA zmizne. Mená, ktoré program spoznal isto, zostanú. Fotky nájdeš v záložke Publikum.","Az ismeretlen személyeket figyelmen kívül hagyja, a KONTROLA címke lekerül. A biztosan felismert nevek maradnak. A fotók a Közönség fülön lesznek."],
+k_pub_ano:["Označit jako publikum","Mark as crowd","Označiť ako publikum","Megjelölés"],
+k_pub_hotovo:["Označeno jako publikum: {n}","Marked as crowd: {n}","Označené ako publikum: {n}","Közönségként megjelölve: {n}"],
+k_pub_bezi:["Označuji fotky…","Marking photos…","Označujem fotky…","Fotók megjelölése…"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2437,7 +2459,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TOKEN=(document.querySelector('meta[name="popisky-token"]')||{}).content||"";
 /* náhledy se načítají, až když jsou vidět (tisíce fotek v Kontrole by jinak dekódovaly všechny najednou) */
-const LAZY_IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target; el.style.backgroundImage=`url('${el.dataset.bg}')`; LAZY_IO.unobserve(el)}}),{rootMargin:"600px"}):null;
+/* Náhledy se načítají nejvýš po 3 najednou: okno má k programu jen pár spojení – kdyby je všechna držely
+   náhledy (velké fotky se dekódují), čekalo by kliknutí na tlačítko nebo otevření fotky, až se dotáhnou.
+   Náhled, který mezitím odjel z obrazovky, se přeskočí (načte se, až se k němu zase doroluje). */
+const LAZY_FRONTA=new Set(); let LAZY_BEZI=0; const LAZY_MAX=3;
+function lazyDalsi(){while(LAZY_BEZI<LAZY_MAX&&LAZY_FRONTA.size){const el=LAZY_FRONTA.values().next().value; LAZY_FRONTA.delete(el);
+  if(!el.isConnected)continue; LAZY_BEZI++; const im=new Image(), u=el.dataset.bg;
+  const hotovo=()=>{LAZY_BEZI--; el.style.backgroundImage=`url('${u}')`; lazyDalsi()};
+  im.onload=hotovo; im.onerror=hotovo; im.src=u;}}
+const LAZY_IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;
+  if(e.isIntersecting){LAZY_IO.unobserve(el); LAZY_FRONTA.add(el)}});
+  lazyDalsi()},{rootMargin:"600px"}):null;
 function lazyBg(root){(root.matches&&root.matches("[data-bg]")?[root]:[...root.querySelectorAll("[data-bg]")]).forEach(el=>{if(LAZY_IO)LAZY_IO.observe(el); else el.style.backgroundImage=`url('${el.dataset.bg}')`})}
 try{if(location.search.indexOf("k=")>=0)history.replaceState(null,"","/")}catch(e){}
 const api=async(u,data)=>{const r=await fetch(u,data===undefined?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Popisky-Token":TOKEN},body:JSON.stringify(data)});
@@ -3298,7 +3330,7 @@ async function importDb(inp){const f=inp.files[0];inp.value="";if(!f)return; toa
 // =================================================================== KONTROLA
 let KSEZ=[], KDET=null, KOSOBY=null;
 let KFILTR="kon";
-document.querySelectorAll("#kFiltr a").forEach(x=>x.onclick=()=>{KFILTR=x.dataset.f; nactiKontrolu()});
+document.querySelectorAll("#kFiltr a").forEach(x=>x.onclick=()=>{KFILTR=x.dataset.f; if(typeof kVyberZrus==="function")kVyberZrus(); nactiKontrolu()});
 const kVeFiltru=(f,m)=>m==="vse"||(m==="kon"?f.kontrola:m==="pub"?(!f.kontrola&&f.publikum):(!f.kontrola&&!f.publikum));
 async function nactiKontrolu(){const a=$("#kAkce").value||"";
   const r0=await api(`/api/kontrola/seznam?akce=${encodeURIComponent(a)}&jen=0`);
@@ -3316,8 +3348,49 @@ async function nactiKontrolu(){const a=$("#kAkce").value||"";
       <div class="tx"><div class="fn">${esc(f.soubor)}</div><div class="nm">${f.jmena.map(j=>`<span class="tag g">${esc(j)}</span>`).join("")||`<span class="hint">${t("nikdo")}</span>`}</div>
       ${f.kontrola?`<div class="pr">${souhrnProblemu(f.duvody)}</div>`:""}</div>`;
     d.querySelector(".odeb").onclick=e=>{e.stopPropagation(); kOdebrat([f.id])};
-    d.onclick=()=>kOtevri(f.id); $("#kFotky").appendChild(d); lazyBg(d);});
+    d.dataset.id=f.id; if(KVYBER.has(f.id))d.classList.add("sel");
+    d.onclick=e=>{if(KLASO_KLIK){KLASO_KLIK=false;return}
+      if(e.metaKey||e.ctrlKey||e.shiftKey||KVYBER.size){kVyberPrepni(f.id,d);return} kOtevri(f.id)};
+    $("#kFotky").appendChild(d); lazyBg(d);});
+  const ids=new Set(r.fotky.map(f=>f.id)); [...KVYBER].forEach(i=>{if(!ids.has(i))KVYBER.delete(i)}); kVyberLista();
   $("#btnKOdebratVse").style.display=r.fotky.length?"":"none";}
+let KVYBER=new Set(), KLASO_KLIK=false;
+function kVyberPrepni(id,d){if(KVYBER.has(id))KVYBER.delete(id); else KVYBER.add(id); d.classList.toggle("sel",KVYBER.has(id)); kVyberLista()}
+function kVyberZrus(){KVYBER.clear(); document.querySelectorAll("#kFotky .it.sel").forEach(x=>x.classList.remove("sel")); kVyberLista()}
+function kVyberLista(){const L=$("#kVyberLista"); if(!L)return; L.style.display=KVYBER.size?"flex":"none";
+  $("#kVyberN").textContent=t("k_vybrano",{n:KVYBER.size});
+  $("#kVyberPub").style.display=[...KVYBER].every(i=>{const f=KSEZ.find(x=>x.id===i); return f&&f.publikum&&!f.kontrola})?"none":""}
+async function kOznacPublikum(){const ids=[...KVYBER]; if(!ids.length)return;
+  if(!(await dialog(`<h2>${esc(t("k_pub_q",{n:ids.length}))}</h2><p class="hint">${t("k_pub_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("k_pub_ano"),cls:"pri",v:true}])))return;
+  toast(t("k_pub_bezi"));
+  try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu()}catch(e){toast(e.message)}}
+/* výběr tažením myší (laso) – jako ve Finderu; s ⌘ / Shift se přidává k dosavadnímu výběru */
+(()=>{const G=document.getElementById("kFotky"); if(!G)return;
+  let st=null;
+  const sc=()=>G.closest("main")||document.scrollingElement;
+  const kresli=(cx,cy)=>{const S=sc(); const y0=st.y-S.scrollTop;
+    const L=Math.min(st.x,cx), R=Math.max(st.x,cx), T=Math.min(y0,cy), B=Math.max(y0,cy);
+    Object.assign($("#kLaso").style,{display:"block",left:L+"px",top:T+"px",width:(R-L)+"px",height:(B-T)+"px"});
+    G.querySelectorAll(".it").forEach(d=>{const r=d.getBoundingClientRect(), id=d.dataset.id; if(!id)return;
+      const v=r.left<R&&r.right>L&&r.top<B&&r.bottom>T; const ma=v||st.puvodni.has(id);
+      if(ma)KVYBER.add(id); else KVYBER.delete(id); d.classList.toggle("sel",ma)}); kVyberLista()};
+  let pos=null, auto=null;
+  const pohyb=e=>{if(!st)return; pos=[e.clientX,e.clientY];
+    if(!st.tahne&&Math.hypot(e.clientX-st.x,e.clientY-(st.y-sc().scrollTop))<6)return;
+    st.tahne=true; kresli(e.clientX,e.clientY)};
+  const konec=()=>{if(!st)return; if(st.tahne)KLASO_KLIK=true; setTimeout(()=>{KLASO_KLIK=false},0);
+    st=null; clearInterval(auto); $("#kLaso").style.display="none";
+    document.removeEventListener("mousemove",pohyb); document.removeEventListener("mouseup",konec)};
+  G.addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("button"))return;
+    const S=sc(); st={x:e.clientX,y:e.clientY+S.scrollTop,tahne:false,puvodni:new Set(e.metaKey||e.ctrlKey||e.shiftKey?KVYBER:[])};
+    if(!(e.metaKey||e.ctrlKey||e.shiftKey))st.puvodni.clear();
+    e.preventDefault(); pos=[e.clientX,e.clientY];
+    document.addEventListener("mousemove",pohyb); document.addEventListener("mouseup",konec);
+    /* u okraje okna se seznam sám posouvá, výběr pokračuje */
+    clearInterval(auto); auto=setInterval(()=>{if(!st||!st.tahne||!pos)return; const S=sc(), R=S.getBoundingClientRect();
+      const d=pos[1]>R.bottom-40?18:pos[1]<R.top+40?-18:0; if(d){S.scrollTop+=d; kresli(pos[0],pos[1])}},30)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&KVYBER.size&&$("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display==="none"&&!$("#ovl").classList.contains("on"))kVyberZrus()});
+})();
 async function kOdebrat(ids){if(!ids.length)return;
   // hlavní (a jediná zvýrazněná) volba fotky nechá, kde jsou; přesun originálů pryč ze složky je stranou a s dalším potvrzením
   let co=await dialog(`<h2>${esc(ids.length===1?t_raw("k_odebrat_q1"):t("k_odebrat_q",{n:ids.length}))}</h2><p class="hint">${t("k_odebrat_hint")}</p>`,
