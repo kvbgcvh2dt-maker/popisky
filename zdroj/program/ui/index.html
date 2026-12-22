@@ -339,7 +339,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 /* výsledky */
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
 .it{border-radius:16px;overflow:hidden;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:0 4px 16px rgba(0,0,0,.07);animation:in .3s ease}
-.it{content-visibility:auto;contain-intrinsic-size:auto 320px}.it .img{aspect-ratio:3/2;background:rgba(120,120,128,.15) center/cover no-repeat;position:relative}
+.it{content-visibility:auto;contain-intrinsic-size:auto 320px}.it .img{aspect-ratio:3/2;background:rgba(0,0,0,.35) center/contain no-repeat;position:relative}
 .it .img .b{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(48,177,88,.85);color:#fff}
 .it .img .b.w{background:rgba(255,159,10,.92)}
@@ -3356,12 +3356,29 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
   d.subjekty.forEach(s=>{const r=document.createElement("div");r.className="ram "+kStav(s);
     const g=0.12; Object.assign(r.style,{left:(s.b[0]-s.b[2]*g)*100+"%",top:(s.b[1]-s.b[3]*g)*100+"%",width:s.b[2]*(1+2*g)*100+"%",height:s.b[3]*(1+2*g)*100+"%"});
     r.innerHTML=`<span${s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
+  kUmistiStitky();
   const serazene=[...d.subjekty].sort((a,b)=>a.b[0]-b.b[0]).filter(s=>s.hlavni||s.osoba||s.navrh);
   $("#kTvare").innerHTML=serazene.map(s=>`<div class="r" data-i="${s.i}"><div class="mini-tvar ${kStav(s)}" style="${vyrezStyl(s.b)}"></div>
     <div style="flex:1;min-width:0"><b>${esc(kStitek(s))}</b>${s.problem?`<br><span class="hint" style="color:#c46f00">${esc(s.problem)}</span>`:s.zdroj?`<br><span class="hint">${esc(s.zdroj)}</span>`:""}</div><span class="k-zm">${esc(t_raw("k_zmenit"))}</span></div>`).join("")||`<span class="hint">${t("nikdo")}</span>`;
   $("#kTvare").querySelectorAll(".r").forEach(r=>r.onclick=()=>kTvar(d.subjekty.find(s=>s.i===+r.dataset.i)));
   $("#kPopisek").textContent=d.popisek||"—"; kKresliSlova();}
 // klíčová slova fotky (Keywords): × odebere, nové se přidá; zapsaná fotka se upraví hned, načtená až při „Popsat fotky“
+/* štítek se jménem u tváře na kraji fotky nesmí přetéct ven: posune se dovnitř fotky */
+function kUmistiStitky(){const F=$("#kFoto"); if(!F)return; const R=F.getBoundingClientRect(); if(!R.width)return;
+  const posun=sp=>{sp.style.marginLeft="0px"; const r=sp.getBoundingClientRect();
+    let dx=0; if(r.left<R.left+4)dx=R.left+4-r.left; else if(r.right>R.right-4)dx=R.right-4-r.right;
+    if(dx)sp.style.marginLeft=dx+"px";};
+  const sp=[...F.querySelectorAll(".ram span")]; sp.forEach(posun);
+  /* dva štítky přes sebe (lidé vedle sebe): ten vpravo půjde pod rámeček */
+  const kriz=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(); return x.left<y.right+2&&y.left<x.right+2&&x.top<y.bottom&&y.top<x.bottom};
+  sp.sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);
+  for(let i=1;i<sp.length;i++)for(let j=0;j<i;j++)if(kriz(sp[j],sp[i])){
+    const r=sp[i].getBoundingClientRect(), dole=sp[i].style.top==="100%", ram=sp[i].parentElement.getBoundingClientRect();
+    /* nahoře: pod rámeček (když se tam vejde), jinak o řádek níž pod sousední štítek */
+    if(!dole&&ram.bottom+r.height+8<R.bottom)Object.assign(sp[i].style,{bottom:"auto",top:"100%",transform:"translate(-50%,5px)"});
+    else Object.assign(sp[i].style,{bottom:"auto",top:"100%",transform:`translate(-50%,${Math.round(r.height+9)}px)`});
+    posun(sp[i]); break;}}
+window.addEventListener("resize",()=>{if(KDET&&$("#kDetail")&&$("#kDetail").style.display!=="none")kUmistiStitky()});
 function kKresliSlova(){const d=KDET, el=$("#kSlova"); if(!el||!d)return; const sl=d.slova||[];
   el.innerHTML=sl.length?sl.map(x=>`<span class="k-slovo">${esc(x)}<button type="button" title="${esc(t_raw("smazat"))}" data-s="${esc(x)}">&#215;</button></span>`).join(""):`<span class="hint">${esc(t_raw("k_slova_zadna"))}</span>`;
   el.querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>kSlovaUloz(sl.filter(x=>x!==b.dataset.s)));

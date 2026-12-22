@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.6.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.1.zip",
-  "sha256": "69240e49f2ad7b140efa464556060b1df3c3a477d872e9c921d0ceaf28a1f281",
-  "velikost": 688970,
+  "verze": "2.6.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.2.zip",
+  "sha256": "b680ac146a9dcd921ff48a95b4832c88a8f4bff1abc560e90745c5f6059e3c1a",
+  "velikost": 689892,
   "poznamky": {
-   "cs": "• Kontrola, okno „Kdo je to?“: nahoře jsou lidé z této akce a ti, které jsi nedávno určil – stačí kliknout, nemusíš psát jméno znovu.",
-   "en": "• Review, “Who is it?”: people from this event and those you recently identified are at the top – just click, no need to type the name again.",
-   "sk": "• Kontrola, okno „Kto je to?“: hore sú ľudia z tejto akcie a nedávno určení – stačí kliknúť.",
-   "hu": "• Ellenőrzés, „Ki ez?”: felül az esemény szereplői és a nemrég azonosítottak – elég rákattintani."
+   "cs": "• Výškové fotky se v Kontrole a ve výsledcích ukazují celé (dřív se ořízly na šířku).\n• Jméno u tváře na kraji fotky už nepřeteče mimo fotku; jména lidí vedle sebe se nepřekrývají.",
+   "en": "• Portrait photos are shown whole in Review and results (previously cropped).\n• Names next to faces at the edge of the photo no longer overflow; names of people side by side don't overlap.",
+   "sk": "• Fotky na výšku sa v Kontrole a vo výsledkoch zobrazujú celé.\n• Meno pri tvári na okraji fotky už nepretečie; mená ľudí vedľa seba sa neprekrývajú.",
+   "hu": "• Az álló fotók teljes egészükben látszanak az Ellenőrzésben és az eredményekben.\n• A fotó szélén lévő arcok nevei már nem lógnak ki és nem fedik egymást."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.6.2",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Výškové fotky se v Kontrole a ve výsledcích ukazují celé (dřív se ořízly na šířku).\n• Jméno u tváře na kraji fotky už nepřeteče mimo fotku; jména lidí vedle sebe se nepřekrývají.",
+    "en": "• Portrait photos are shown whole in Review and results (previously cropped).\n• Names next to faces at the edge of the photo no longer overflow; names of people side by side don't overlap.",
+    "sk": "• Fotky na výšku sa v Kontrole a vo výsledkoch zobrazujú celé.\n• Meno pri tvári na okraji fotky už nepretečie; mená ľudí vedľa seba sa neprekrývajú.",
+    "hu": "• Az álló fotók teljes egészükben látszanak az Ellenőrzésben és az eredményekben.\n• A fotó szélén lévő arcok nevei már nem lógnak ki és nem fedik egymást."
+   }
+  },
   {
    "verze": "2.6.1",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Kontrola: „Hľadám na ďalších fotkách…“ je malý štítok vpravo dole – okno sa už neposúva.",
     "hu": "• Ellenőrzés: a „Többi fotó ellenőrzése…” kis címke jobb alul – az ablak már nem ugrál."
    }
-  },
-  {
-   "verze": "1.8.8",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Kontrola: tlačítko „Fotka je v pořádku“ je vždy nahoře vpravo na stejném místě, ať je na fotce kolik chce lidí.\n• U hráčů je za jménem kód z Photo Mechanicu – na fotce, v seznamu tváří, v nabídce i ve výsledcích (Dominik Hrachovina (V49)).\n• Databáze: tlačítko „✕ Zrušit filtry“ vrátí hledání a všechny filtry na začátek.",
-    "en": "• Review: the “Photo is OK” button always stays at the top right.\n• Players show their Photo Mechanic code after the name (V49).\n• Database: “✕ Clear filters”.",
-    "sk": "• Kontrola: tlačidlo „Fotka je v poriadku“ je vždy hore vpravo.\n• Za menom hráča je kód z Photo Mechanicu.\n• Databáza: „✕ Zrušiť filtre“.",
-    "hu": "• Ellenőrzés: a „Fotó rendben” gomb mindig jobb felül van.\n• A játékos neve után a Photo Mechanic kód.\n• Adatbázis: „✕ Szűrők törlése”."
-   }
   }
  ],
- "sekvence": 1797921915,
- "podpis": "sIimjlvDeiF4xyViol7cCNV9kWr+V/o21VbcN19lQZbgreSTgXQs1lUXWsW9JHi47FbzYgkUULcFbLVkLYP5Cg=="
+ "sekvence": 1797927471,
+ "podpis": "7XNLaMBd0uI43o3MDNfV6+AsoR8R9v8Z4XMC4PkUITP8UL2n2Rjs5FFFOOun5iFvGMTmiIPVptXWPes2quYYDA=="
 }

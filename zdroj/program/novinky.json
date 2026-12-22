@@ -1,5 +1,15 @@
 [
  {
+  "verze": "2.6.2",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Výškové fotky se v Kontrole a ve výsledcích ukazují celé (dřív se ořízly na šířku).\n• Jméno u tváře na kraji fotky už nepřeteče mimo fotku; jména lidí vedle sebe se nepřekrývají.",
+   "en": "• Portrait photos are shown whole in Review and results (previously cropped).\n• Names next to faces at the edge of the photo no longer overflow; names of people side by side don't overlap.",
+   "sk": "• Fotky na výšku sa v Kontrole a vo výsledkoch zobrazujú celé.\n• Meno pri tvári na okraji fotky už nepretečie; mená ľudí vedľa seba sa neprekrývajú.",
+   "hu": "• Az álló fotók teljes egészükben látszanak az Ellenőrzésben és az eredményekben.\n• A fotó szélén lévő arcok nevei már nem lógnak ki és nem fedik egymást."
+  }
+ },
+ {
   "verze": "2.6.1",
   "datum": "2026-12-22",
   "poznamky": {
