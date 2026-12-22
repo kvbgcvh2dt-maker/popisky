@@ -262,6 +262,12 @@ def zkontroluj(vynutit=False):
 
 
 # ------------------------------------------------------------------ instalace
+def aktivovat_doporuceny(pol):
+    """Doporučený model se sám použije jen u toho, kdo si model nikdy sám nevybral
+    (kdo v Nastavení klikl „Použít“ u jiného modelu, tomu se nic nepřepne)."""
+    return bool(pol.get("doporuceny")) and not str(N.nacti_nastaveni().get(M.KLIC_NASTAVENI[pol["typ"]], "") or "")
+
+
 def instaluj_model(pol, zaklad_url, aktivovat=None, hlaseni=None):
     with tempfile.TemporaryDirectory() as tmp:
         z = stahni(_absolutni(pol["url"], zaklad_url), pol["sha256"], Path(tmp) / "model.zip")
@@ -292,7 +298,7 @@ def instaluj_model(pol, zaklad_url, aktivovat=None, hlaseni=None):
             shutil.rmtree(cil)
         docasny.rename(cil)
     if aktivovat is None:
-        aktivovat = bool(pol.get("doporuceny"))
+        aktivovat = aktivovat_doporuceny(pol)
     if aktivovat:
         N.nastav_hodnotu(M.KLIC_NASTAVENI[pol["typ"]], pol["id"])
         if pol["typ"] == "tvare":
@@ -340,6 +346,8 @@ def nainstaluj_vse(hlaseni=None, jen_kontrola=False):
         # ostatní se jen nabídnou v Nastavení (nikdo nemusí stahovat desítky MB, které nechce)
         if not (pol.get("doporuceny") or pol.get("id") in nainstalovane):
             continue
+        if pol.get("id") not in nainstalovane and not M.podporovany({k: v for k, v in pol.items() if k != "test_otisk"}):
+            continue                     # starší OpenCV: doporučený model tu nepoběží – zůstává dosavadní
         try:
             souhrn["modely"].append(instaluj_model(pol, m_url, hlaseni=hlaseni))
         except ChybaAktualizace as e:

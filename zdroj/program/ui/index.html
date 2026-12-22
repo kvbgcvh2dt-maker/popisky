@@ -2773,6 +2773,8 @@ async function novaAkce(){await nactiStav($("#selAkce").value); await nactiSablo
   const z=m.zastupce||"Popis akce"; if($("#aPopisek").value.includes(z))setTimeout(()=>edVyber(z),50)}
 const jeHex=v=>/^#[0-9a-f]{6}$/i.test(v||"");
 function pridejTym(x={}){const d=document.createElement("div");d.className="team";
+  /* „HC Vítkovice ridera“ z dřívějška = klub „HC Vítkovice Ridera“ (jiná velikost písmen / diakritika) – žádná dvojitá položka */
+  if(x.klub&&!STAV.kluby.includes(x.klub)){const kan=STAV.kluby.find(k=>bezDiakr(k).replace(/\s+/g," ").trim()===bezDiakr(x.klub).replace(/\s+/g," ").trim()); if(kan)x={...x,klub:kan}}
   const kluby=STAV.kluby.includes(x.klub)||!x.klub?STAV.kluby:[x.klub,...STAV.kluby];
   const b0=x.barva===undefined?"":x.barva;
   d.innerHTML=`<select class="tk">${kluby.map(k=>`<option ${k===x.klub?"selected":""}>${esc(k)}</option>`).join("")||`<option value="">${t("no_klub")}</option>`}</select>

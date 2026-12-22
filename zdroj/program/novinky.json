@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.1",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Přesnější rozpoznávání tváří EdgeFace je nově doporučené: kdo si model sám nevybral, tomu se po aktualizaci samo stáhne a začne používat. První popisování pak chvíli trvá déle (naučené tváře se přepočítají).\n• Opraveno: tým uložený v popisku pod starším zápisem názvu (např. „ridera“ / „Ridera“) se v seznamu klubů ukazoval dvakrát.",
+   "en": "• The more accurate EdgeFace face recognition is now recommended: anyone who never picked a model gets it downloaded and switched on after the update. The first captioning then takes a little longer (learned faces are recalculated).\n• Fixed: a team saved in a caption under an older spelling of the club name appeared twice in the club list.",
+   "sk": "• Presnejšie rozpoznávanie tvárí EdgeFace je nově odporúčané: kto si model sám nevybral, tomu sa po aktualizácii samo stiahne a začne používať.\n• Opravené: tím uložený v popise pod starším zápisom názvu sa v zozname klubov ukazoval dvakrát.",
+   "hu": "• A pontosabb EdgeFace arcfelismerés mostantól ajánlott: aki nem választott modellt, annak frissítés után letöltődik és bekapcsol.\n• Javítva: a régebbi írásmóddal mentett csapat kétszer szerepelt a klublistában."
+  },
+  "spravci": {
+   "cs": "Technicky: manifest má u edgeface-base doporuceny=true (vydat_aktualizaci.py --doporuc ID). aktualizace.aktivovat_doporuceny(): doporučený model se aktivuje jen při prázdném MODEL_TVARI (nikdy nevybráno); nepodporovaný doporučený model (OpenCV < 5) se při automatické instalaci tiše přeskočí. _akce_dict a pridejTym převádí tým na klub z databáze (najdi_klub / bez diakritiky a velikosti písmen). Test test_80.",
+   "en": "Technical: edgeface-base marked recommended in the manifest (--doporuc). Recommended model activates only when MODEL_TVARI is empty; unsupported recommended model is skipped silently. Team names in captions are mapped to the database club. Test test_80.",
+   "sk": "Technicky: edgeface-base odporúčaný (--doporuc), aktivuje sa len pri prázdnom MODEL_TVARI; tímy v popise sa mapujú na klub z databázy. Test test_80.",
+   "hu": "Technikai: edgeface-base ajánlott (--doporuc), csak üres MODEL_TVARI esetén aktiválódik; a csapatnevek az adatbázis klubjára képződnek le. Teszt: test_80."
+  }
+ },
+ {
   "verze": "2.7.0",
   "datum": "2026-12-22",
   "poznamky": {

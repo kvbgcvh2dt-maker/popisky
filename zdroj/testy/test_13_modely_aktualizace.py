@@ -184,8 +184,13 @@ def test_model_pro_novejsi_program_se_nenainstaluje(vydavatel):
     manifest = vydavatel(modely=[model_slozka(vydavatel.tmp / "zdroj", engine="budouci-engine")])
     N.nastav_hodnotu("AKTUALIZACE_URL", str(manifest))
     s = A.nainstaluj_vse()
-    assert any("novější verzi programu" in c for c in s["posledni_instalace"]["chyby"])
+    # 2.7.1: doporučený model, který tu nepoběží, se tiše přeskočí (žádná opakovaná chyba při každé kontrole)
+    assert not s["posledni_instalace"]["chyby"] and not s["posledni_instalace"]["modely"]
     assert M.aktivni_id("tvare") == "sface-2021dec"
+    # ruční stažení z Nastavení ale řekne proč
+    import pytest
+    with pytest.raises(A.ChybaAktualizace, match="novější verzi programu"):
+        A.stahni_model(s["nabidka"][0]["id"])
 
 
 def test_jen_https(monkeypatch):

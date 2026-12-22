@@ -388,7 +388,7 @@ A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szi
 - *Felismerő modellek:* az arcmodell cseréje – a program mindent újraszámol, és vissza lehet váltani.
 - **Új modellek:** ha jobb felismerő modell jelenik meg, a frissítéssel együtt érkezik (aláírva). Az új modellt először csak **felkínálja** (Beállítások → Felismerő modellek), hogy a kezelő kipróbálhassa. Ha beválik, **ajánlottként** jelenik meg – akkor mindenkinél magától letöltődik.
 - *Felismerő modellek:* felül látszik, hogy a modellek naprakészek-e és mikor volt az utolsó ellenőrzés; az *Új modellek keresése* gombbal azonnal ellenőrizheted. Egy letöltött modell újabb verzióját a *Frissítés* gomb telepíti. Minden letöltött modellt a program ellenőrző számítással vizsgál meg; ha hibásan számolna (pl. régebbi OpenCV), nem használja.
-  - **EdgeFace Base** (2.0.9-től): pontosabb arcfelismerés profilból és más szögből – 95% a CPLFW teszten (SFace 88%). OpenCV 5 kell.
+  - **EdgeFace Base** (2.0.9-től): pontosabb arcfelismerés profilból és más szögből – 95% a CPLFW teszten (SFace 88%). OpenCV 5 kell. 2.7.1-től ajánlott – aki sosem választott modellt, annak frissítés után automatikusan letöltődik és bekapcsol.
 
 ---
 

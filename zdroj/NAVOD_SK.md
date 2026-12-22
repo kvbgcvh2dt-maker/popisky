@@ -386,7 +386,7 @@ Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchro
 - **Preskočené verzie nevadia** – každá aktualizácia obsahuje celý program. Po spustení uvidíš **čo je nové** vo všetkých preskočených verziách (história: *Nastavenia → Sprievodca → Čo je nové*).
 - Keď nová verzia nenabehne, spúšťač sám vráti predchádzajúcu. Tvoje dáta sa aktualizáciou nikdy nemenia.
 - *Modely rozpoznávania:* hore vidno, či sú modely aktuálne a kedy sa to naposledy kontrolovalo; tlačidlom *Skontrolovať nové modely* to overíš hneď. Novšiu verziu stiahnutého modelu nainštaluješ tlačidlom *Aktualizovať*. Nové modely sa ponúkajú s tlačidlom *Stiahnuť a použiť*; samy sa stiahnu len odporúčané. Po prepnutí sa naučené tváre prepočítajú a k starému modelu sa dá kedykoľvek vrátiť. Každý stiahnutý model program najprv overí kontrolným výpočtom.
-  - **EdgeFace Base** (od 2.0.9): presnejšie rozpoznávanie tvárí z profilu a z iného uhla – 95 % oproti 88 % (SFace). Potrebuje OpenCV 5.
+  - **EdgeFace Base** (od 2.0.9): presnejšie rozpoznávanie tvárí z profilu a z iného uhla – 95 % oproti 88 % (SFace). Potrebuje OpenCV 5. Od 2.7.1 je doporučený – kto si model sám nevybral, tomu sa po aktualizácii sám stiahne a začne používať.
 - **Nové modely:** keď vyjde lepší model rozpoznávania, príde s aktualizáciou (podpísaný ako program). Nový model sa najprv len **ponúkne** (Nastavenia → Modely rozpoznávania), aby ho správca vyskúšal na vlastných fotkách. Keď sa osvedčí, vydá sa ako **odporúčaný** – potom ho aplikácia u všetkých stiahne sama.
 
 ---

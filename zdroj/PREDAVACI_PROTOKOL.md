@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.7.0)
+# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.7.1)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.7.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.7.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -138,6 +138,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.6.4: laso výběru přesně pod myší (#kLaso v <body>, backdrop-filter na <main> posouval position:fixed); tažení lze začít i z okraje <main>. test_78 rozšířen.
 - 2.6.5: hromadné odebrání / publikum na pozadí (z["ceka"], kontrola.zpracuj_cekajici, GET /api/kontrola/hromadne, dokončení po startu); bez zápisu do fotek bez štítku KONTROLA; seznam Kontroly jeden průchod + cache existence fotek 20 s (NAS). Test test_78.
 - 2.7.0: přepracované Statistiky (úspěšnost + trend + ušetřený čas, Lidé, Akce, Tým se sparkline) a Editace databáze (záložky, Kvalita databáze). Nová počitadla tvari_nejiste/tvari_rucne/omylu, moduly rozbor.py a kvalita.py, /api/kvalita. Test test_79.
+- 2.7.1: EdgeFace Base doporučený model (manifest doporuceny, vydat_aktualizaci.py --doporuc edgeface-base; aktivuje se jen bez vlastní volby MODEL_TVARI). Tým v popisku pod starším zápisem názvu = klub z databáze (_akce_dict, pridejTym). Test test_80.
 
 ## Správa z mobilu – jak to funguje
 

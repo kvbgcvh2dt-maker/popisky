@@ -130,6 +130,13 @@ def prikaz_vydat(a):
         for x in m.get("modely", []):
             if x["id"] in nove:
                 x["url"] = zaklad + Path(x["url"]).name
+    for mid in getattr(a, "doporuc", None) or []:       # doporučený model bez nového balíčku
+        typ = next((x["typ"] for x in m.get("modely", []) if x.get("id") == mid), None)
+        if not typ:
+            raise SystemExit(f"Model {mid} v manifestu není.")
+        for x in m.get("modely", []):
+            if x.get("typ") == typ:
+                x["doporuceny"] = x.get("id") == mid
     m["vydano"] = time.strftime("%Y-%m-%d")
     m["sekvence"] = int(time.time())          # klient odmítne starší manifest (ochrana proti vrácení)
     mp.write_text(json.dumps(podepis(m, a.klic), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -140,7 +147,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("klic"); k.add_argument("--soukromy", required=True); k.set_defaults(f=prikaz_klic)
     v = sub.add_parser("vydat"); v.add_argument("--klic", required=True); v.add_argument("--vystup", required=True)
-    v.add_argument("--program"); v.add_argument("--model", action="append"); v.add_argument("--doporuceny", action="store_true")
+    v.add_argument("--program"); v.add_argument("--model", action="append"); v.add_argument("--doporuceny", action="store_true"); v.add_argument("--doporuc", action="append")
     v.add_argument("--poznamky", default=""); v.add_argument("--poznamky-soubor", dest="poznamky_soubor")
     v.add_argument("--github", help="ucet/repozitar")
     v.set_defaults(f=prikaz_vydat)

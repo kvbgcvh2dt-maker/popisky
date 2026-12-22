@@ -9,7 +9,7 @@
    "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/model-edgeface-base-2024.1.zip",
    "sha256": "5a2d0b838ef6b49a1444e4d84cb1bdf82a9699bcdd944f7a9c2dbe9a21fad079",
    "velikost": 67707960,
-   "doporuceny": false,
+   "doporuceny": true,
    "nazev": "EdgeFace Base (Idiap)",
    "popis": {
     "cs": "Rozpoznávání tváří – přesnější model (vítěz IJCB 2023 Efficient Face Recognition)",
@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.0.zip",
-  "sha256": "ee10e10c03081e961ae35cc69471835f3eac4e3b90e02bec42d3dd7696c376f5",
-  "velikost": 713833,
+  "verze": "2.7.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.1.zip",
+  "sha256": "085ee8ab7193d98ef75666cf66edef9c0f4cf843b4c8435aadd3f8876d86f654",
+  "velikost": 715485,
   "poznamky": {
-   "cs": "• Program si nově počítá, jak dobře poznává: kolik fotek popsal bez Kontroly, kolik tváří poznal sám a kolikrát se spletl. Správci to uvidí v přepracovaných Statistikách.\n• Pro správce: Statistiky ukazují úspěšnost rozpoznání s grafem, nejčastěji focené lidi, koho program plete, komu chybí fotky, akce a přehled týmu. Editace databáze je rozdělená do záložek (Úkoly, Osoby, Kolegové, Historie, Nástroje) a má novou Kontrolu kvality databáze.",
-   "en": "• The program now tracks how well it recognises: photos captioned without review, faces recognised on their own and mistakes. Administrators see it in the redesigned Statistics.\n• For administrators: Statistics show recognition success with a chart, most photographed people, who gets mixed up, who needs photos, events and a team overview. Database editing is split into tabs and has a new Database quality check.",
-   "sk": "• Program si nově počíta, ako dobre spoznáva: fotky bez Kontroly, tváre spoznané samo a omyly. Správcovia to uvidia v prepracovaných Štatistikách.\n• Pre správcov: Štatistiky s úspešnosťou rozpoznania, ľuďmi, akciami a tímom; Editácia databázy v záložkách s novou kontrolou kvality databázy.",
-   "hu": "• A program mostantól számolja, mennyire jól ismer fel: ellenőrzés nélküli fotók, magától felismert arcok és tévedések. A kezelők az átdolgozott Statisztikában látják.\n• Kezelőknek: Statisztika felismerési sikerességgel, személyekkel, eseményekkel és csapattal; az Adatbázis szerkesztése fülekre bontva, új minőség-ellenőrzéssel."
+   "cs": "• Přesnější rozpoznávání tváří EdgeFace je nově doporučené: kdo si model sám nevybral, tomu se po aktualizaci samo stáhne a začne používat. První popisování pak chvíli trvá déle (naučené tváře se přepočítají).\n• Opraveno: tým uložený v popisku pod starším zápisem názvu (např. „ridera“ / „Ridera“) se v seznamu klubů ukazoval dvakrát.",
+   "en": "• The more accurate EdgeFace face recognition is now recommended: anyone who never picked a model gets it downloaded and switched on after the update. The first captioning then takes a little longer (learned faces are recalculated).\n• Fixed: a team saved in a caption under an older spelling of the club name appeared twice in the club list.",
+   "sk": "• Presnejšie rozpoznávanie tvárí EdgeFace je nově odporúčané: kto si model sám nevybral, tomu sa po aktualizácii samo stiahne a začne používať.\n• Opravené: tím uložený v popise pod starším zápisom názvu sa v zozname klubov ukazoval dvakrát.",
+   "hu": "• A pontosabb EdgeFace arcfelismerés mostantól ajánlott: aki nem választott modellt, annak frissítés után letöltődik és bekapcsol.\n• Javítva: a régebbi írásmóddal mentett csapat kétszer szerepelt a klublistában."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.1",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Přesnější rozpoznávání tváří EdgeFace je nově doporučené: kdo si model sám nevybral, tomu se po aktualizaci samo stáhne a začne používat. První popisování pak chvíli trvá déle (naučené tváře se přepočítají).\n• Opraveno: tým uložený v popisku pod starším zápisem názvu (např. „ridera“ / „Ridera“) se v seznamu klubů ukazoval dvakrát.",
+    "en": "• The more accurate EdgeFace face recognition is now recommended: anyone who never picked a model gets it downloaded and switched on after the update. The first captioning then takes a little longer (learned faces are recalculated).\n• Fixed: a team saved in a caption under an older spelling of the club name appeared twice in the club list.",
+    "sk": "• Presnejšie rozpoznávanie tvárí EdgeFace je nově odporúčané: kto si model sám nevybral, tomu sa po aktualizácii samo stiahne a začne používať.\n• Opravené: tím uložený v popise pod starším zápisom názvu sa v zozname klubov ukazoval dvakrát.",
+    "hu": "• A pontosabb EdgeFace arcfelismerés mostantól ajánlott: aki nem választott modellt, annak frissítés után letöltődik és bekapcsol.\n• Javítva: a régebbi írásmóddal mentett csapat kétszer szerepelt a klublistában."
+   }
+  },
   {
    "verze": "2.7.0",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
     "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
    }
-  },
-  {
-   "verze": "1.8.13",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Synchronizace je vidět: v levém panelu se při běhu točí ⟳ „Synchronizuji…“ s modrým pruhem, po dokončení krátce zeleně „✓ Synchronizováno právě teď“.",
-    "en": "• Sync is visible: a spinning ⟳ “Syncing…” in the sidebar, then a green “✓ Synced just now”.",
-    "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
-    "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
-   }
   }
  ],
- "sekvence": 1797945754,
- "podpis": "CUa2urrpNx90cbTVUw0EVZT6VZyFmiOncOOXdNxZZICTHyzJ5xwOclL/AcB3pI/PA5qTsgr75R/oM6UketJ5AQ=="
+ "sekvence": 1797946686,
+ "podpis": "g/DBVjaHEnRJGrsEOYNw/IBj275Tm56zOqniI6V9YgxlHmYlscjJMmDbMXLIEnNLokCmZijacos0wtmEqN8xCA=="
 }

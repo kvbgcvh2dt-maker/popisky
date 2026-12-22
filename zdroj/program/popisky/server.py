@@ -793,8 +793,15 @@ def _databaze():
 
 
 def _akce_dict(a: N.Akce):
+    # tým uložený pod starším zápisem názvu (jiná velikost písmen, bez diakritiky) = klub, jak je teď v databázi
+    try:
+        from .databaze import Databaze
+        db = Databaze() if a.tymy else None
+        tymy = [(db.najdi_klub(k) or k, b) for k, b in a.tymy] if db else []
+    except Exception:
+        tymy = list(a.tymy)
     return {"nazev": a.nazev, "popisek": a.popisek, "format_jmena": a.format_jmena, "zleva": a.zleva, "spojka": a.spojka,
-            "skupiny": a.skupiny, "tymy": [{"klub": k, "barva": b} for k, b in a.tymy],
+            "skupiny": a.skupiny, "tymy": [{"klub": k, "barva": b} for k, b in tymy],
             "klicova_slova": a.klicova_slova, "prepsat_popisek": a.prepsat_popisek, "pole": a.pole(),
             "jazyk": a.jazyk, "dalsi": a.dalsi, "dresy": bool(a.dresy or a.tymy)}
 
