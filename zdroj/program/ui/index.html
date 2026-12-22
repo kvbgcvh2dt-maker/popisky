@@ -586,7 +586,7 @@ input[type=number]{-moz-appearance:textfield}
   padding:7px 14px;border-radius:999px;font-size:12px;color:var(--text2);background:var(--glass-strong);border:1px solid var(--edge);
   box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);white-space:nowrap}
 .k-akce{margin-bottom:14px;min-height:78px}
-.zp-tbl td{padding:3px 6px}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
+.zp-tbl td{padding:3px 6px}.zp-souhrn{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.7}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
 .k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .k-nahledy div{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;border:1px solid var(--edge)}
@@ -1215,7 +1215,8 @@ nav a .badge.on{display:block}
       <div class="row lista-ulozit zp-lista" id="zpLista" style="display:none">
         <button class="btn ghost" onclick="zpZrusit()" data-t="zp_zrusit"></button>
         <button class="btn" onclick="zpUloz(false)" data-t="zp_ulozit"></button>
-        <button class="btn pri" onclick="zpUloz(true)" data-t="zp_ulozit_db"></button></div>
+        <button class="btn pri" onclick="zpUloz(true)" data-t="zp_ulozit_db"></button>
+        <button class="btn" onclick="zpHotovo()" data-t="zp_hotovo"></button></div>
       <div class="card" id="zpHistorieKarta"><h3 data-t="zp_hist_h"></h3>
         <div class="row" id="zpHistNastroje" style="display:none;margin-bottom:6px"><input type="text" id="zpHistHledat" data-tp="zp_hist_hledat" oninput="zpHistKresli()" style="max-width:320px"></div>
         <div id="zpHistorie"></div>
@@ -2505,6 +2506,16 @@ zr_obnova_hint:["Vrátí na GitHub soubory, které od zálohy zmizely nebo se zm
 zr_obnovit:["Obnovit","Restore","Obnoviť","Visszaállítás"],
 zr_obnova_q:["Obnovit sdílenou databázi ze zálohy {d}?","Restore the shared database from backup {d}?","Obnoviť zdieľanú databázu zo zálohy {d}?","Visszaállítod a(z) {d} mentésből?"],
 zr_obnoveno:["Obnoveno souborů: {n}.","Files restored: {n}.","Obnovené súbory: {n}.","Visszaállított fájlok: {n}."],
+zp_hotovo:["Hotovo","Done","Hotovo","Kész"],
+zp_hotovo_neulozeno:["Soupiska má neuložené změny. Zavřít ji i tak?","The roster has unsaved changes. Close it anyway?","Súpiska má neuložené zmeny. Zavrieť ju aj tak?","A keret nem mentett változásokat tartalmaz. Bezárod?"],
+zp_hotovo_zavrit:["Zavřít bez uložení","Close without saving","Zavrieť bez uloženia","Bezárás mentés nélkül"],
+zp_nahrano_h:["Nahráno do databáze","Added to the database","Nahrané do databázy","Hozzáadva az adatbázishoz"],
+zp_nahrano_klub:["{n} hráčů, kódy {p}…","{n} players, codes {p}…","{n} hráčov, kódy {p}…","{n} játékos, kódok {p}…"],
+zp_nahrano_spojeno:["spojeno s existujícím klubem","merged with an existing club","spojené s existujúcim klubom","meglévő klubbal összevonva"],
+zp_nahrano_bez:["{n} bez čísla","{n} without number","{n} bez čísla","{n} szám nélkül"],
+zp_nahrano_akce:["Vytvořen popisek zápasu „{a}“ – je vybraný v Popsat fotky.","Match caption “{a}” created – selected in Caption photos.","Vytvorený popis zápasu „{a}“.","Létrehozva: „{a}” felirat."],
+zp_nahrano_soubor:["Soubor pro Photo Mechanic je uložený taky: {f}","The Photo Mechanic file is saved too: {f}","Súbor pre Photo Mechanic je uložený tiež: {f}","A Photo Mechanic-fájl is elmentve: {f}"],
+zp_ukazat_soubor:["Ukázat soubor ve Finderu","Show file in Finder","Ukázať súbor vo Finderi","Fájl megjelenítése"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -3849,7 +3860,18 @@ async function zpUloz(nahrat){if(!ZP)return;
       hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
     if(r.hid)ZP.hid=r.hid; ZP_ZMENA=false; zpHistorie();
-    toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); if(nahrat){await nactiStav(r.akce||$("#selAkce").value); nactiDb()}}catch(e){toast(e.message)}}
+    if(!nahrat){toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); return}
+    await nactiStav(r.akce||$("#selAkce").value); nactiDb();
+    /* souhrn: co přibylo do databáze (Finder se tu neotvírá – to dělá „Uložit soubor pro Photo Mechanic“) */
+    const im=(r.import||[]).map(k=>`<li><b>${esc(k.klub)}</b> – ${t_raw("zp_nahrano_klub",{n:k.hracu,p:esc(k.predpona||"")})}${k.spojeno?" · "+t_raw("zp_nahrano_spojeno"):""}${k.bez_cisla?" · "+t_raw("zp_nahrano_bez",{n:k.bez_cisla}):""}</li>`).join("");
+    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}<p class="hint">${t_raw("zp_nahrano_soubor",{f:esc(r.nazev)})}</p>`,
+      [{t:t("zp_ukazat_soubor"),v:"soubor"},"|",{t:t("zp_hotovo"),cls:"pri",v:"hotovo"}]);
+    if(v==="soubor")api("/api/otevrit",{co:"soubor_zapisu",soubor:r.nazev});
+    if(v==="hotovo")zpHotovo(true)}catch(e){toast(e.message)}}
+/* Hotovo: zavře rozpracovanou soupisku a vrátí se na začátek stránky (nahrání zápisu, historie) */
+async function zpHotovo(bezDotazu){if(!ZP)return;
+  if(!bezDotazu&&ZP_ZMENA&&!(await potvrd(t("zp_hotovo_neulozeno"),"",t("zp_hotovo_zavrit"),"red")))return;
+  zpZrusit(); const m=document.querySelector("main"); if(m)m.scrollTo({top:0,behavior:"smooth"})}
 
 async function zpHistorie(){try{ZP_HIST=(await api("/api/zapis/historie")).historie||[]}catch(e){ZP_HIST=[]} zpHistKresli()}
 function zpHistKresli(){const box=$("#zpHistorie"); if(!box)return; $("#zpHistNastroje").style.display=ZP_HIST.length>6?"":"none";

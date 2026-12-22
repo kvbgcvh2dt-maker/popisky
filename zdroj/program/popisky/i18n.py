@@ -124,6 +124,8 @@ _T = {
     'Soubor {c} v záloze je poškozený.': ('File {c} in the backup is damaged.', 'Súbor {c} v zálohe je poškodený.', 'A(z) {c} fájl a mentésben sérült.'),
     'Vracím do sdílené databáze {n} souborů ze zálohy {d}…': ('Restoring {n} files to the shared database from backup {d}…', 'Vraciam do zdieľanej databázy {n} súborov zo zálohy {d}…', '{n} fájl visszaállítása a(z) {d} mentésből…'),
     'Tohle smí jen hlavní správce.': ('Only the main administrator can do this.', 'Toto smie len hlavný správca.', 'Ezt csak a fő kezelő teheti meg.'),
+    'tvář + číslo {c}': ('face + number {c}', 'tvár + číslo {c}', 'arc + {c}-es szám'),
+    'číslo {c} vedle tváře: možná {a}': ('number {c} next to the face: maybe {a}', 'číslo {c} vedľa tváre: možno {a}', '{c}-es szám az arc mellett: talán {a}'),
     'Napiš zprávu.': ('Write a message.', 'Napíš správu.', 'Írj üzenetet.'),
     'Hlášení nenalezeno.': ('Report not found.', 'Hlásenie nenájdené.', 'A bejelentés nem található.'),
     'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),

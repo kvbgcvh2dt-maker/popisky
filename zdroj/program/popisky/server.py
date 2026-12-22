@@ -1392,6 +1392,12 @@ class Handler(BaseHTTPRequestHandler):
                     cil = (N.HOTOVO / str(d["akce"])).resolve()
                     if cil.parent != N.HOTOVO.resolve():
                         cil = None
+                if d.get("co") == "soubor_zapisu":            # uložený soubor pro PM ze Soupisky ze zápisu – ukázat ve Finderu
+                    from .pm import EXPORT
+                    f = (EXPORT / Path(str(d.get("soubor") or "")).name).resolve()
+                    if f.parent == EXPORT.resolve() and f.is_file():
+                        _ukaz_soubor(f)
+                    return self._json({"ok": True})
                 if d.get("cesta"):
                     cil = Path(str(d["cesta"])).expanduser()
                     # otevírají se jen složky (ne programy, .app ani skripty)
@@ -1546,7 +1552,7 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:  # noqa: BLE001 – historie nesmí zkazit uložení soupisky
                     from . import diagnostika as DG
                     DG.zapis_vyjimku("historie soupisek", e)
-                if d.get("ukazat", True):
+                if d.get("ukazat", True) and not d.get("nahrat"):     # „nahrát do databáze“ Finder neotvírá – ukáže souhrn
                     _ukaz_soubor(Path(r["soubor"]))
                 self._json(r)
             elif u.path == "/api/zapis/historie_smaz":

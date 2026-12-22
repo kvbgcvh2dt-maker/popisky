@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.4",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Ležící nebo padající hráč: program hledá číslo dresu i vedle hlavy, nejen pod ní. Když ho tam najde, navrhne hráče v Kontrole („číslo 39 vedle tváře: možná …“). Pokud číslo souhlasí s tím, koho tvář napovídá, zapíše ho rovnou.\n• Soupiska ze zápisu: „Uložit a nahrát do databáze“ už neotevírá Finder, ale ukáže souhrn, co přibylo do databáze (kluby, hráči, popisek zápasu). „Uložit soubor pro Photo Mechanic“ jen uloží soubor a ukáže ho ve Finderu. Nové tlačítko „Hotovo“ zavře soupisku a vrátí tě na začátek.",
+   "en": "• Lying or falling player: the program also looks for the jersey number next to the head, not only below it. If found, it suggests the player in Review; if it matches the face suggestion, the name is written directly.\n• Roster from match sheet: “Save and add to database” no longer opens Finder but shows a summary of what was added. “Save file for Photo Mechanic” just saves and shows the file. New “Done” button closes the roster and returns to the start.",
+   "sk": "• Ležiaci alebo padajúci hráč: program hľadá číslo dresu aj vedľa hlavy. Ak ho nájde, navrhne hráča v Kontrole; ak súhlasí s tvárou, zapíše ho rovno.\n• Súpiska zo zápisu: „Uložiť a nahrať do databázy“ ukáže súhrn namiesto Findera; nové tlačidlo „Hotovo“ zavrie súpisku.",
+   "hu": "• Fekvő vagy eső játékos: a program a mezszámot a fej mellett is keresi. Ha megtalálja, javaslatot tesz az Ellenőrzésben; ha egyezik az arccal, rögtön beírja.\n• Keret a jegyzőkönyvből: a „Mentés és feltöltés” összefoglalót mutat a Finder helyett; új „Kész” gomb bezárja a keretet."
+  },
+  "spravci": {
+   "cs": "Technicky: postava na šířku (w > 1,2·h) přijme tvář v celé své výšce; když pod tváří číslo není, čte se okolí tváře (Popisovac._okoli_tvare: 2,5× šířky vlevo, 3,5× vpravo, −0,5 až +3× výšky; nečte se, je-li v okolí jiná tvář). Číslo vedle tváře = jen návrh ke Kontrole, jistě jen při shodě s nejistou tváří. Soupiska ze zápisu: /api/zapis/uloz s nahrat neotvírá Finder (souhrn v UI z r.import), /api/otevrit co=soubor_zapisu, zpHotovo(). Testy test_81, test_83.",
+   "en": "Technical: landscape body boxes accept the face at any height; if no number is found below the face, the face surroundings are read (skipped when another face is nearby). A number next to the face is only a suggestion unless it matches the uncertain face. Test test_83.",
+   "sk": "Technicky: postava na šírku prijme tvár v celej výške; okolie tváre sa číta, ak pod ňou číslo nie je (nie pri susednej tvári). Test test_83.",
+   "hu": "Technikai: fekvő testkeret az arcot teljes magasságban elfogadja; az arc környéke is olvasható (szomszéd arc esetén nem). Teszt: test_83."
+  }
+ },
+ {
   "verze": "2.7.3",
   "datum": "2026-12-22",
   "poznamky": {

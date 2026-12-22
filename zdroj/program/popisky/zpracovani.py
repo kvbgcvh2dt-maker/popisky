@@ -570,12 +570,16 @@ class Popisovac:
         r = self.rozpoznej_dres(img, box)
         return r[0], r[1], r[2]
 
-    def rozpoznej_dres(self, img, box, natocit=False):
-        """Číslo dresu, případně příjmení na zádech. -> (klíč | None, číslo | None, důvod, zdroj, texty OCR)"""
+    def rozpoznej_dres(self, img, box, natocit=False, cely=False):
+        """Číslo dresu, případně příjmení na zádech. -> (klíč | None, číslo | None, důvod, zdroj, texty OCR)
+        cely=True: čte se celý zadaný rámeček (okolí tváře), ne jen horní část postavy."""
         x, y, w, h = box
         H, W = img.shape[:2]
-        x0, y0 = max(0, int(x - w * 0.05)), max(0, int(y))
-        x1, y1 = min(W, int(x + w * 1.05)), min(H, int(y + h * 0.8))
+        if cely:
+            x0, y0, x1, y1 = max(0, int(x)), max(0, int(y)), min(W, int(x + w)), min(H, int(y + h))
+        else:
+            x0, y0 = max(0, int(x - w * 0.05)), max(0, int(y))
+            x1, y1 = min(W, int(x + w * 1.05)), min(H, int(y + h * 0.8))
         if x1 - x0 < 8 or y1 - y0 < 8:
             return None, None, "", "", []
         vyrez = img[y0:y1, x0:x1]
@@ -614,6 +618,21 @@ class Popisovac:
         if nejasne:
             return None, nejasne, _("číslo {c} mají oba týmy, nepoznal jsem barvu dresu", c=nejasne), "", texty
         return None, (cisla[0][0] if cisla else None), "", "", texty
+
+    @staticmethod
+    def _okoli_tvare(t, jine, W, H):
+        """Oblast kolem tváře pro číslo ležícího / padajícího hráče (vlevo, vpravo i pod hlavou).
+        Když v ní je jiná tvář, nečte se nic – číslo by mohlo patřit sousedovi."""
+        tx, ty, tw, th = t
+        x0, y0 = max(0.0, tx - 2.5 * tw), max(0.0, ty - 0.5 * th)
+        x1, y1 = min(float(W), tx + 3.5 * tw), min(float(H), ty + 3.0 * th)
+        if x1 - x0 < 8 or y1 - y0 < 8:
+            return None
+        for jx, jy, jw, jh in jine:
+            cx, cy = jx + jw / 2, jy + jh / 2
+            if x0 <= cx <= x1 and y0 <= cy <= y1:
+                return None
+        return (x0, y0, x1 - x0, y1 - y0)
 
     MALA_TVAR = 70          # px (v obrázku pro rozpoznání): menší tváře se rozpoznávají přísněji
     DAV = 12                # od kolika tváří je to dav (fanoušci) – přísnější rozpoznání
@@ -690,7 +709,8 @@ class Popisovac:
             nej, nej_d = None, None
             for s in subjekty:
                 x, y, w, h = s["box"]
-                if s["postava"] and s["tvar"] is None and x <= cx <= x + w and y <= cy <= y + h * 0.45:
+                lezi = w > h * 1.2                  # postava na šířku = hráč leží / padá: hlava je na boku, ne nahoře
+                if s["postava"] and s["tvar"] is None and x <= cx <= x + w and y <= cy <= y + h * (1.0 if lezi else 0.45):
                     d = abs(cx - (x + w / 2)) / max(w, 1)
                     if nej is None or d < nej_d:
                         nej, nej_d = s, d
@@ -726,6 +746,25 @@ class Popisovac:
             if s["hlavni"] and cist_dresy and (s["postava"] or uroven != "jista"):
                 ck, cislo, duvod, zdroj_c, s["ocr"] = self.rozpoznej_dres(img, s["box"], natocit=s["tvar"] is not None)
                 s["cislo"] = cislo or ""
+                if not ck and not cislo and s["tvar"] is not None:
+                    okoli = self._okoli_tvare(s["tvar"]["box"], [x["tvar"]["box"] for x in subjekty if x is not s and x["tvar"] is not None], W, H)
+                    if okoli:
+                        ck2, c2, _d2, _z2, o2 = self.rozpoznej_dres(img, okoli, natocit=True, cely=True)
+                        s["ocr"] = (s["ocr"] + o2)[:15]
+                        if ck2:
+                            s["_vedle"] = (ck2, c2)
+            vedle = s.pop("_vedle", None)
+            if vedle and uroven != "jista":
+                ck2, c2 = vedle
+                s["cislo"] = c2
+                if uroven == "mozna" and fk == ck2:
+                    # tvář napovídá X a číslo vedle hlavy patří X → shodují se, je to on
+                    ck, cislo, zdroj_c = ck2, c2, _("tvář + číslo {c}", c=c2)
+                else:
+                    # číslo vedle hlavy může patřit i sousedovi – jen návrh ke Kontrole
+                    fk, uroven = ck2, "mozna_cislo"
+                    s["navrh"] = ck2
+                    s["problem"] = _("číslo {c} vedle tváře: možná {a}", c=c2, a=self.jmeno(ck2))
             if uroven == "jista":
                 s["osoba"], s["zdroj"], s["typ"] = fk, _("tvář"), "tvar"
                 o = self.db.osoby.get(fk)
@@ -733,6 +772,8 @@ class Popisovac:
                     self.uc_barvu(o.klub, dresy.barva_dresu(img, s["box"]))   # poznaný podle tváře
                 if ck and ck != fk:
                     s["problem"] = _("tvář = {a}, ale číslo {c} = {b}", a=self.jmeno(fk), c=cislo, b=self.jmeno(ck))
+            elif uroven == "mozna_cislo":
+                pass                                       # návrh z čísla vedle tváře je už nastavený výš
             elif ck:
                 s["osoba"], s["zdroj"], s["typ"] = ck, zdroj_c or _("číslo {c}", c=cislo), "cislo"
             elif uroven == "mozna":

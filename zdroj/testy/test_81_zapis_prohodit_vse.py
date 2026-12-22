@@ -74,3 +74,45 @@ def test_stejny_kod_v_tabulce_cervene_a_ulozeni_zastavi():
             b.close()
     finally:
         srv.shutdown()
+
+
+def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch):
+    """2.7.4 – „Uložit soubor pro PM“ uloží soubor a ukáže ho ve Finderu (do databáze nic);
+    „Uložit a nahrát do databáze“ nahraje hráče do databáze a ukáže souhrn (Finder neotvírá);
+    „Hotovo“ zavře soupisku a vrátí se na začátek."""
+    from playwright.sync_api import sync_playwright
+    from popisky.databaze import Databaze
+    for k, v in [("PRUVODCE_HOTOVO", "ano"), ("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())]:
+        N.nastav_hodnotu(k, v)
+    ukazano = []
+    monkeypatch.setattr(server, "_ukaz_soubor", lambda c: ukazano.append(c.name))
+    srv, port = server.spust_server(0)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 900})
+            chyby = []; pg.on("pageerror", lambda e: chyby.append(str(e)))
+            pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(800)
+            pg.click('nav a[data-p="zapis"]'); pg.wait_for_timeout(300)
+            pg.evaluate("""()=>{ZP={kluby:[],info:{},tymy:[{tym:"B",nazev:"HC Test",klub:"HC Testlit",predpona:"L",pripona:"z Testlitu",lide:[
+                {cislo:"42",jmeno:"Matej Tomek",post:"brankář",suf:"42",zahrnout:true},{cislo:"30",jmeno:"Pavel Cajan",post:"",suf:"30",zahrnout:true}]}]};
+                zpKresli(); $("#zpLista").style.display=""}""")
+            # 1) jen soubor pro PM
+            pg.evaluate("()=>{zpUloz(false)}"); pg.wait_for_timeout(800)
+            assert len(ukazano) == 1 and "code replacements" in ukazano[0]
+            assert not Databaze().najdi_klub("HC Testlit")                       # do databáze nic
+            # 2) nahrát do databáze: souhrn, Finder se neotevře
+            pg.evaluate("()=>{zpUloz(true)}"); pg.wait_for_timeout(1200)
+            assert len(ukazano) == 1
+            assert pg.is_visible("#dlg") and "HC Testlit" in pg.inner_text("#dlg") and "2" in pg.inner_text("#dlg")
+            db = Databaze()
+            assert db.najdi_klub("HC Testlit") and {c for c, _j, _p in db.soupisky[db.najdi_klub("HC Testlit")]} == {"42", "30"}
+            # „Ukázat soubor ve Finderu“ v souhrnu
+            pg.click("#dlg .btn:not(.pri)"); pg.wait_for_timeout(400)
+            assert len(ukazano) == 2
+            # 3) Hotovo zavře soupisku
+            pg.evaluate("()=>{zpHotovo()}"); pg.wait_for_timeout(300)
+            assert pg.evaluate("ZP") is None and pg.is_hidden("#zpLista")
+            assert not chyby, chyby
+            b.close()
+    finally:
+        srv.shutdown()

@@ -239,6 +239,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 
 - **Človek bez tváre** (chrbtom, v zákryte): klikni do fotky na miesto, kde je – pridáš ho rovnako ako tvár a meno sa zapíše do popisu na správne miesto zľava doprava.
 - **Publikum, fanúšikovia:** *Ignorovať všetkých ľudí na fotke* jedným klikom.
+- **Ležiaci / padajúci hráč:** program hľadá číslo dresu aj vedľa hlavy a navrhne hráča v Kontrole.
 - **Helma, tvár z boku:** meno zapíš, do popisu sa dostane, ale program sa z takej tváre neučí (inak by si každú helmu z boku plietol). V okne *Kto je to?* je potom zaškrtnuté *Len zapísať meno*.
 - **Viac fotiek publika naraz:** v zozname Kontroly prejdi myšou so stlačeným tlačidlom cez fotky (ako vo Finderi) alebo na ne klikaj so stlačeným ⌘. Dole sa objaví lišta *Vybraté* – tlačidlo **Označiť ako publikum** pri nich ignoruje neznámych ľudí a presunie ich medzi *Publikum*; isto spoznané mená zostanú. Esc výber zruší. Odobratie aj označenie sa v zozname prejaví hneď; zápis do fotiek beží na pozadí a vpravo dole je vidieť jeho priebeh. Ak chceš z Kontroly odobrať úplne všetko, prepni na *Všetky* a klikni na *Odobrať zobrazené z kontroly*.
 - **Koľko zostáva:** hore vedľa *Späť na zoznam* je „Na kontrolu zostáva 12 z 40 fotiek“ s ukazovateľom priebehu.
@@ -293,7 +294,7 @@ Položka **Súpiska zo zápisu** v bočnom paneli. Hodí sa, keď na zápas prí
 
 1. **Nahraj fotku zápisu** z telefónu (JPEG, HEIC) **alebo PDF** (hokej, futbal…). Program prečíta oba tímy, čísla, mená aj trénerov, dátum, súťaž a miesto.
 2. Vyber **šport** (Hokej, Futbal, Volejbal, Para hokej…) – kluby sa k nemu zaradia a popis zápasu bude čakať jeho hráčov. Pri každom tíme nastav **klub v databáze** (ponúkne podobný, ktorý už máš), **písmeno kódu** (keď ho klub už má, použije sa) a **text za menom** (*z Kladna* – po česky program mesto vyskloňuje sám).
-3. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. Rovnaký kód (B12) pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom a pod ním pôvodný zápis. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
+3. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. *Uložiť a nahrať do databázy* ukáže súhrn, *Hotovo* zavrie súpisku. Rovnaký kód (B12) pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom a pod ním pôvodný zápis. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
 4. Ulož:
    - *Uložiť súbor pre Photo Mechanic* vytvorí `.txt` pre Code Replacements (priečinok `export`),
    - *Uložiť a nahrať do databázy* zároveň doplní súpisky a môže rovno **založiť popis zápasu**,

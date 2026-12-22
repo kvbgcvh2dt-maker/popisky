@@ -40,7 +40,7 @@ def test_dres_a_tvar_stejny_clovek_dvakrat(monkeypatch):
         p.tymy = [("Klub", None)]
         monkeypatch.setattr(dresy, "DOSTUPNE", True)
         monkeypatch.setattr(dresy, "najdi_postavy", lambda img: [])
-        monkeypatch.setattr(p, "rozpoznej_dres", lambda img, box: ("barack obama", "17", "", "číslo 17", []))
+        monkeypatch.setattr(p, "rozpoznej_dres", lambda img, box, **k: ("barack obama", "17", "", "číslo 17", []))
         f = _kop(DATA / "two_people.jpg", "h.jpg", 2)
         v = p.zpracuj(f, znovu=True)
     finally:

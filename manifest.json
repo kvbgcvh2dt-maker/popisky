@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.3.zip",
-  "sha256": "c0607d8eb43cf9ce81719c5076fafffaa83cda401171639e506181df8f85a4fc",
-  "velikost": 727677,
+  "verze": "2.7.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.4.zip",
+  "sha256": "4926a13d0c59994ed461525f6ce7400e23ffd14b4f5f8eced006125c9523c16d",
+  "velikost": 731166,
   "poznamky": {
-   "cs": "• Helma nebo tvář z boku: v Kontrole jí klidně dej jméno – do popisku se zapíše, ale program se z ní neučí, takže si příště nebude plést helmy z boku s tímto hráčem. V okně „Kdo je to?“ je nové zaškrtávátko „Jen zapsat jméno – neučit se z této tváře“.\n• Číslo dresu se přečte i u padajícího nebo ležícího hráče (šikmo). U nejisté shody je vidět i přečtené číslo, které na soupisce není.\n• Soupiska ze zápisu: stejný kód (např. B12) u dvou lidí se označí červeně a soupiska se neuloží, dokud ho neopravíš.",
-   "en": "• Helmet or side view: name it in Review – the name goes into the caption, but the program doesn't learn from it. New “Just write the name – don't learn from this face” option in “Who is this?”.\n• Jersey numbers are read even for a falling or lying player (at an angle). An uncertain match also shows a read number that isn't on the roster.\n• Roster from match sheet: the same code (e.g. B12) for two people is marked red and can't be saved until fixed.",
-   "sk": "• Helma alebo tvár z boku: v Kontrole jej daj meno – zapíše sa do popisu, ale program sa z nej neučí. Nové zaškrtávatko „Len zapísať meno“.\n• Číslo dresu sa prečíta aj pri padajúcom alebo ležiacom hráčovi.\n• Súpiska zo zápisu: rovnaký kód pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží.",
-   "hu": "• Sisak vagy oldalnézet: adj nevet az Ellenőrzésben – a feliratba bekerül, de a program nem tanul belőle. Új „Csak a nevet írja be” opció.\n• A mezszám eső vagy fekvő játékosnál is beolvasódik.\n• Keret a jegyzőkönyvből: az azonos kód két személynél pirosan jelölődik, és nem menthető."
+   "cs": "• Ležící nebo padající hráč: program hledá číslo dresu i vedle hlavy, nejen pod ní. Když ho tam najde, navrhne hráče v Kontrole („číslo 39 vedle tváře: možná …“). Pokud číslo souhlasí s tím, koho tvář napovídá, zapíše ho rovnou.\n• Soupiska ze zápisu: „Uložit a nahrát do databáze“ už neotevírá Finder, ale ukáže souhrn, co přibylo do databáze (kluby, hráči, popisek zápasu). „Uložit soubor pro Photo Mechanic“ jen uloží soubor a ukáže ho ve Finderu. Nové tlačítko „Hotovo“ zavře soupisku a vrátí tě na začátek.",
+   "en": "• Lying or falling player: the program also looks for the jersey number next to the head, not only below it. If found, it suggests the player in Review; if it matches the face suggestion, the name is written directly.\n• Roster from match sheet: “Save and add to database” no longer opens Finder but shows a summary of what was added. “Save file for Photo Mechanic” just saves and shows the file. New “Done” button closes the roster and returns to the start.",
+   "sk": "• Ležiaci alebo padajúci hráč: program hľadá číslo dresu aj vedľa hlavy. Ak ho nájde, navrhne hráča v Kontrole; ak súhlasí s tvárou, zapíše ho rovno.\n• Súpiska zo zápisu: „Uložiť a nahrať do databázy“ ukáže súhrn namiesto Findera; nové tlačidlo „Hotovo“ zavrie súpisku.",
+   "hu": "• Fekvő vagy eső játékos: a program a mezszámot a fej mellett is keresi. Ha megtalálja, javaslatot tesz az Ellenőrzésben; ha egyezik az arccal, rögtön beírja.\n• Keret a jegyzőkönyvből: a „Mentés és feltöltés” összefoglalót mutat a Finder helyett; új „Kész” gomb bezárja a keretet."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.4",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Ležící nebo padající hráč: program hledá číslo dresu i vedle hlavy, nejen pod ní. Když ho tam najde, navrhne hráče v Kontrole („číslo 39 vedle tváře: možná …“). Pokud číslo souhlasí s tím, koho tvář napovídá, zapíše ho rovnou.\n• Soupiska ze zápisu: „Uložit a nahrát do databáze“ už neotevírá Finder, ale ukáže souhrn, co přibylo do databáze (kluby, hráči, popisek zápasu). „Uložit soubor pro Photo Mechanic“ jen uloží soubor a ukáže ho ve Finderu. Nové tlačítko „Hotovo“ zavře soupisku a vrátí tě na začátek.",
+    "en": "• Lying or falling player: the program also looks for the jersey number next to the head, not only below it. If found, it suggests the player in Review; if it matches the face suggestion, the name is written directly.\n• Roster from match sheet: “Save and add to database” no longer opens Finder but shows a summary of what was added. “Save file for Photo Mechanic” just saves and shows the file. New “Done” button closes the roster and returns to the start.",
+    "sk": "• Ležiaci alebo padajúci hráč: program hľadá číslo dresu aj vedľa hlavy. Ak ho nájde, navrhne hráča v Kontrole; ak súhlasí s tvárou, zapíše ho rovno.\n• Súpiska zo zápisu: „Uložiť a nahrať do databázy“ ukáže súhrn namiesto Findera; nové tlačidlo „Hotovo“ zavrie súpisku.",
+    "hu": "• Fekvő vagy eső játékos: a program a mezszámot a fej mellett is keresi. Ha megtalálja, javaslatot tesz az Ellenőrzésben; ha egyezik az arccal, rögtön beírja.\n• Keret a jegyzőkönyvből: a „Mentés és feltöltés” összefoglalót mutat a Finder helyett; új „Kész” gomb bezárja a keretet."
+   }
+  },
   {
    "verze": "2.7.3",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Kontrola ukáže všetky fotky: Na kontrolu / V poriadku / Publikum / Všetky.\n• Publikum: fotka s mnohými ľuďmi (od 20) sa spracuje rýchlo, bez dresov a bez Kontroly.",
     "hu": "• Az Ellenőrzés minden fotót mutat: Ellenőrizendő / Rendben / Közönség / Mind.\n• Közönség: sok emberes fotó (20-tól) gyorsan, mezolvasás és Ellenőrzés nélkül."
    }
-  },
-  {
-   "verze": "1.8.16",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Přestup hráče do jiného klubu: kód z Photo Mechanicu se změní na kód nového klubu a přestup se rovnou projeví u všech kolegů (smí ho udělat kdokoli). Správci ho vidí v Editaci databáze → Přestupy hráčů a můžou ho vrátit.",
-    "en": "• Player transfers: the Photo Mechanic code changes to the new club's and the transfer applies for all colleagues (anyone may do it). Administrators see it in Database editing → Player transfers and can undo it.",
-    "sk": "• Prestup hráča: kód z Photo Mechanicu sa zmení a prestup sa prejaví u všetkých kolegov. Správcovia ho vidia v Editácii databázy.",
-    "hu": "• Átigazolás: a Photo Mechanic kód az új klubé lesz, és mindenkinél érvényes. A kezelők az Adatbázis szerkesztése részben látják."
-   }
   }
  ],
- "sekvence": 1797954278,
- "podpis": "aIGeNFU3hpCNDQUhs0eDqdgo0DeD2slrSBX9RiCkgaQ8RmTbX0R/8ez4yVqutibSyrdmRaKdamiAt1ss9mASDQ=="
+ "sekvence": 1797960510,
+ "podpis": "pmfR2dA/xSt6yMgVuKcEHQIb/i7TWnMFCktPAccoKiRNRwS0Ybj3njxNYVNN11HV1Ssh69rAG2kYv4hnUSmGAw=="
 }
