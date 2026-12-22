@@ -1,5 +1,18 @@
 [
  {
+  "verze": "2.7.6",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Nová ikona programu.\n• Gesto „zpět“ na Magic Mouse / trackpadu (i ⌘[ a ⌘]) vrací mezi stránkami a z otevřené fotky v Kontrole zpět do seznamu.\n• Správci: Editace databáze → Úkoly → „Podezřelé fotky tváří“ – najde zátylky, helmy zezadu, tváře z boku a fotky, které se nepodobají ostatním fotkám osoby; jde je smazat nebo označit „Je to v pořádku“.",
+   "en": "• New program icon.\n• The “back” gesture on Magic Mouse / trackpad (and ⌘[ / ⌘]) goes back between pages and from an open photo in Review to the list.\n• Admins: Database editing → To do → “Suspicious face photos” finds backs of heads, helmets, side views and photos unlike the person's other photos.",
+   "sk": "• Nová ikona programu.\n• Gesto „späť“ na Magic Mouse / trackpade (aj ⌘[ a ⌘]).\n• Správcovia: Úlohy → „Podozrivé fotky tvárí“ (zátylky, helmy, tváre z boku, nepodobné fotky).",
+   "hu": "• Új programikon.\n• „Vissza” gesztus Magic Mouse-on / trackpaden (és ⌘[ / ⌘]).\n• Adminok: Teendők → „Gyanús arcfotók” (tarkók, sisakok, oldalnézetek, eltérő fotók)."
+  },
+  "spravci": {
+   "cs": "• Gesta: app.zapni_gesta – WKWebView setAllowsBackForwardNavigationGestures_(True) po načtení; UI vede historii (histZapis/pushState, popstate → ukaz/kOtevri/kZpetVnitrni), první krok replaceState úvodní stránky.\n• Ikona: program/ikona.png (+ zdroj ikona.svg); app.obnov_ikonu po aktualizaci přegeneruje Popisky.app/Contents/Resources/Popisky.icns (sips + iconutil), značka .aktualizace/ikona.sha; nové logo v okně a ikona správy z mobilu.\n• podezrele.py: důvody bez_tvare, sum (je_sum), profil (proc_neucit), neshoda (medián podobnosti k ostatním otiskům osoby < MOZNA_SHODA, min. 2 další); mezipaměť .mezipamet/podezrele_cache.npz, v pořádku v podezrele_v_poradku.json. API /api/podezrele, /proverit, /v_poradku (jen správce); mazání přes /api/sprava smaz_fotku (korekce smazat_tvar) / zapomen_vyrez. Test test_86."
+  }
+ },
+ {
   "verze": "2.7.5",
   "datum": "2026-12-22",
   "poznamky": {

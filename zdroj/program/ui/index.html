@@ -53,7 +53,8 @@ nav{width:224px;flex:none;border-radius:24px;padding:18px 12px;display:flex;flex
 .logo{display:flex;align-items:center;gap:10px;padding:2px 10px 18px}
 .logo b{font-size:17px;letter-spacing:-.2px}
 .logo .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(145deg,#4facfe,#6a5cff);box-shadow:0 4px 14px rgba(80,100,255,.4), inset 0 1px 0 rgba(255,255,255,.5)}
+  background:linear-gradient(145deg,#3a3f47,#0d0f12);box-shadow:0 4px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18);position:relative}
+.logo .ic::after{content:"";position:absolute;left:24%;right:24%;bottom:13%;height:2.5px;border-radius:2px;background:#ffcc00}
 nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;color:var(--text);cursor:default;font-weight:500;transition:background .15s}
 nav a:hover{background:var(--hover)}
 nav a.on{background:var(--sel);color:var(--accent)}
@@ -439,6 +440,12 @@ input[type=date]{color-scheme:light dark}
 .kv-r:last-child{border-bottom:0}.kv-r .t b{font-weight:600}.kv-r .t small{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
 .kv-r .c{display:flex;gap:6px}
 .kv-zn{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--text3)}.kv-zn.v2{background:#ff9f0a}.kv-zn.v1{background:var(--accent)}
+.pz-mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:560px;overflow:auto;margin-top:8px}
+.pz{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;padding:9px;border-radius:14px;background:rgba(120,120,128,.10);border:1px solid var(--edge2)}
+.pz img{width:72px;height:72px;border-radius:10px;object-fit:cover;grid-row:span 2;background:#222}
+.pz-t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz-t small{display:block;color:var(--text3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-d{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}.pz-d .tag{font-size:10.5px}
+.pz-a{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}.pz-a .btn{padding:3px 8px;font-size:11.5px}
 .st-hlava{gap:10px;align-items:center;margin-bottom:12px}.st-hlava .seg{margin:0}
 .st-usp .stat b{font-size:26px}.st-usp .stat.dobre b{color:#30b158}.st-usp .stat.pozor b{color:#ff9f0a}
 .st-graf{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
@@ -641,7 +648,7 @@ nav a .badge.on{display:block}
 <div class="bg"><i></i><i></i><i></i><i></i></div>
 <div class="app">
   <nav class="glass">
-    <div class="logo"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg></div><b>Popisky</b></div>
+    <div class="logo"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5Q4 4 5.5 4H8M16 4h2.5Q20 4 20 5.5V8M20 16v2.5q0 1.5-1.5 1.5H16M8 20H5.5Q4 20 4 18.5V16"/><circle cx="12" cy="10" r="2.4" fill="#fff" stroke="none"/><path d="M7.6 17.2a4.4 4 0 0 1 8.8 0z" fill="#fff" stroke="none"/></svg></div><b>Popisky</b></div>
     <a data-p="popsat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg><span data-t="nav_popsat"></span></a>
     <a data-p="kontrola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="10" cy="11" r="2.6"/><path d="M5.5 18c.8-2.3 2.5-3.5 4.5-3.5s3.7 1.2 4.5 3.5"/><path d="M15.5 9.5l1.5 1.5 3-3"/></svg><span data-t="nav_kontrola"></span><i class="badge" id="badgeKon"></i></a>
     <a data-p="akce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16"/></svg><span data-t="nav_akce"></span></a>
@@ -1081,6 +1088,9 @@ nav a .badge.on{display:block}
           <div class="row" style="gap:10px;margin-bottom:10px"><div class="seg" id="hlTaby"><a data-h="otevrena" class="on"></a><a data-h="historie"></a></div>
             <input type="text" id="hlHledat" data-tp="hledat" style="max-width:240px;display:none" oninput="kresliHlaseni(SPR)"></div>
           <div id="spHlaseni" style="max-height:480px;overflow:auto"></div></div>
+        <div class="card" id="kartaPodezrele"><h3 data-t="pz_h"></h3><p class="hint" style="margin-top:0" data-t="pz_hint"></p>
+          <div class="toolbar"><button class="btn sm pri" id="pzBtn" onclick="pzProverit()" data-t="pz_proverit"></button><div class="seg" id="pzFiltr"></div><div style="flex:1"></div><span class="hint" id="pzInfo"></span></div>
+          <div class="pz-mriz" id="pzSeznam"></div></div>
         <div class="card" id="kartaKvalita"><h3 data-t="kv_h"></h3><p class="hint" style="margin-top:0" data-t="kv_hint"></p>
           <div class="toolbar"><div class="seg" id="kvFiltr"></div><div style="flex:1"></div><span class="hint" id="kvInfo"></span>
             <button class="btn sm" onclick="nactiKvalitu()" data-t="obnovit"></button></div>
@@ -1308,7 +1318,7 @@ nav a .badge.on{display:block}
       <div class="card" id="kartaOApp">
         <h3 data-t="h_oapp"></h3>
         <div class="row" style="align-items:flex-start;gap:16px">
-          <div class="logo" style="padding:0"><div class="ic" style="width:52px;height:52px;border-radius:15px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg></div></div>
+          <div class="logo" style="padding:0"><div class="ic" style="width:52px;height:52px;border-radius:15px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5Q4 4 5.5 4H8M16 4h2.5Q20 4 20 5.5V8M20 16v2.5q0 1.5-1.5 1.5H16M8 20H5.5Q4 20 4 18.5V16"/><circle cx="12" cy="10" r="2.4" fill="#fff" stroke="none"/><path d="M7.6 17.2a4.4 4 0 0 1 8.8 0z" fill="#fff" stroke="none"/></svg></div></div>
           <div style="flex:1;min-width:240px">
             <b style="font-size:15px" id="oappVerze">Popisky</b>
             <p class="hint" style="margin:4px 0 0" data-t="oapp_popis"></p>
@@ -2535,6 +2545,22 @@ akt_okno_nova_t:["Automatické aktualizace máš vypnuté. Můžeš ji stáhnout
 akt_pozdeji:["Později","Later","Neskôr","Később"],
 akt_restart_ted:["Restartovat teď","Restart now","Reštartovať teraz","Újraindítás most"],
 akt_stahnout:["Stáhnout a nainstalovat","Download and install","Stiahnuť a nainštalovať","Letöltés és telepítés"],
+pz_h:["Podezřelé fotky tváří","Suspicious face photos","Podozrivé fotky tvárí","Gyanús arcfotók"],
+pz_hint:["Fotky v databázi, ze kterých by si program mohl udělat „magnet“ na špatné popisky: zátylky, helmy zezadu, tváře z boku a fotky, které se nepodobají ostatním fotkám téhož člověka. Nic se nemaže samo – smaž (jde do koše a smazání se rozešle kolegům), nebo označ „Je to v pořádku“.","Photos that could make the program a “magnet” for wrong captions: backs of heads, helmets, side views and photos unlike the person's other photos. Nothing is deleted automatically.","Fotky, z ktorých by si program mohol urobiť „magnet“ na zlé popisy: zátylky, helmy, tváre z boku a fotky nepodobné ostatným. Nič sa nemaže samo.","Fotók, amelyek „mágnessé” tehetnék a programot: tarkók, sisakok, oldalnézetek és eltérő fotók. Semmi sem törlődik magától."],
+pz_proverit:["Prověřit fotky tváří","Check face photos","Preveriť fotky tvárí","Arcfotók ellenőrzése"],
+pz_bezi:["Prověřuji… {h}/{c}","Checking… {h}/{c}","Preverujem… {h}/{c}","Ellenőrzés… {h}/{c}"],
+pz_hotovo:["Podezřelých: {n} z {c} fotek","Suspicious: {n} of {c} photos","Podozrivých: {n} z {c}","Gyanús: {n} / {c}"],
+pz_zatim:["Klikni na „Prověřit fotky tváří“ – projde všechny fotky tváří i naučené tváře (napoprvé chvíli trvá).","Click “Check face photos” – it goes through all face photos and learned faces.","Klikni na „Preveriť fotky tvárí“.","Kattints az „Arcfotók ellenőrzése” gombra."],
+pz_nic:["Žádná podezřelá fotka.","No suspicious photo.","Žiadna podozrivá fotka.","Nincs gyanús fotó."],
+pz_fotka:["fotka tváře","face photo","fotka tváre","arcfotó"],
+pz_nauceno:["naučená tvář","learned face","naučená tvár","tanult arc"],
+pz_d_bez_tvare:["Bez tváře (zátylek?)","No face (back of head?)","Bez tváre (zátylok?)","Nincs arc (tarkó?)"],
+pz_d_sum:["Zátylek / logo","Back of head / logo","Zátylok / logo","Tarkó / logó"],
+pz_d_neshoda:["Nepodobá se ostatním","Unlike the others","Nepodobá sa ostatným","Eltér a többitől"],
+pz_d_profil:["Z boku / malá","Side view / small","Z boku / malá","Oldalról / kicsi"],
+pz_smazat:["Smazat fotku","Delete photo","Zmazať fotku","Fotó törlése"],
+pz_zapomenout:["Zapomenout","Forget","Zabudnúť","Elfelejtés"],
+pz_smazano:["Smazáno u: {j}","Deleted for: {j}","Zmazané pri: {j}","Törölve: {j}"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2679,8 +2705,25 @@ const api=async(u,data)=>{const r=await fetch(u,data===undefined?{credentials:"s
 let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, t0=0, BEZI=false, ok=0, kon=0, DB=null;
 function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
+/* Historie pro gesto „zpět“ (Magic Mouse / trackpad přejetím, ⌘[ a ⌘]): každá stránka a otevřená fotka
+   v Kontrole je krok v historii okna; přejetí zpět se vrátí o krok (stránku, z detailu fotky do seznamu). */
+let HIST_TICHO=false, HIST_AKT=null;
+function histZapis(st,nahrad){if(HIST_TICHO)return; const k=JSON.stringify(st); if(k===HIST_AKT)return; const prvni=HIST_AKT===null; HIST_AKT=k;
+  try{(prvni||nahrad)?history.replaceState(st,""):history.pushState(st,"")}catch(e){}}
+function aktStranka(){const el=document.querySelector(".page.on"); return el?el.id.slice(2):""}
+setTimeout(()=>{if(HIST_AKT===null)histZapis({p:aktStranka()})},0);     /* první krok historie = úvodní stránka */
+window.addEventListener("popstate",e=>{const st=e.state||{}; HIST_AKT=JSON.stringify(st); HIST_TICHO=true;
+  try{if($("#ovl").classList.contains("on")&&typeof zavriDlg==="function")zavriDlg();
+    if(st.p&&st.p!==aktStranka())ukaz(st.p);
+    if(st.p==="kontrola"){const det=$("#kDetail")&&$("#kDetail").style.display!=="none";
+      if(st.foto){if(!det||!KDET||KDET.id!==st.foto)kOtevri(st.foto)} else if(det)kZpetVnitrni()}}
+  finally{HIST_TICHO=false}});
+document.addEventListener("keydown",e=>{if(!e.metaKey||e.altKey||e.ctrlKey)return; const t=e.target;
+  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(e.key==="["){e.preventDefault();history.back()} else if(e.key==="]"){e.preventDefault();history.forward()}});
 function ukaz(p){document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil();if(ED_TAB==="ukoly")nactiKvalitu()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"){if($("#kDetail").style.display==="none")nactiKontrolu(); sledujHromadne()}}
+  histZapis({p});
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil();if(ED_TAB==="ukoly"){nactiKvalitu();nactiPodezrele()}} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"){if($("#kDetail").style.display==="none")nactiKontrolu(); sledujHromadne()}}
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")upravAkci();else ukaz(a.dataset.p)});
 
 // --- dialogy
@@ -3638,7 +3681,8 @@ function sledujHromadne(){clearTimeout(HROM_T); const krok=async()=>{let s; try{
   if(HROM_BEZELO&&$("#p-kontrola").classList.contains("on")&&$("#kDetail").style.display==="none")nactiKontrolu();
   HROM_BEZELO=false};
   HROM_T=setTimeout(krok,250)}
-function kZpet(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
+function kZpet(){if(!HIST_TICHO&&history.state&&history.state.foto){history.back();return} kZpetVnitrni()}
+function kZpetVnitrni(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
 function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
   const cx=(b[0]+b[2]/2)*W, cy=(b[1]+b[3]/2)*H, strana=Math.max(b[2]*W,b[3]*H)*(1+2*pad), k=S/strana;
   return `background-image:url('/api/kontrola/obrazek?id=${KDET.id}&v=1600');background-size:${W*k}px ${H*k}px;background-position:${S/2-cx*k}px ${S/2-cy*k}px`}
@@ -3647,7 +3691,7 @@ function kZnacka(kod,cislo){return kod?` (${kod})`:cislo?` (${cislo})`:""}
 function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(s.kod,s.cislo):s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
 function kDalsiPopisky(){document.querySelectorAll('[onclick="kDalsi()"]').forEach(b=>{b.textContent=t_raw(KFILTR==="kon"?"k_dalsi":"k_dalsi_foto")})}
 async function kOtevri(id){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
-  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled();}
+  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
 async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`)}catch(e){return}
   if(!KDET)return; const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
   let txt;
@@ -4135,7 +4179,7 @@ let ED_TAB="ukoly", KV=null, KV_F="*";
 document.querySelectorAll("#edTaby a").forEach(a=>a.onclick=()=>edTab(a.dataset.e));
 function edTab(e){ED_TAB=e; document.querySelectorAll("#edTaby a").forEach(x=>x.classList.toggle("on",x.dataset.e===e));
   document.querySelectorAll("#p-editace .ed-pane").forEach(x=>x.classList.toggle("on",x.dataset.pane===e));
-  if(e==="ukoly"&&!KV)nactiKvalitu()}
+  if(e==="ukoly"&&!KV)nactiKvalitu(); if(e==="ukoly"&&!PZ)nactiPodezrele()}
 function edPocty(){const r=SPR||{}, n=(id,v)=>{const el=$("#edN_"+id); if(!el)return; el.textContent=v>99?"99+":v; el.classList.toggle("on",v>0)};
   const kv=KV?KV.nalezy.filter(x=>x.vaha>=2).length:0;
   n("ukoly",(r.jsem_spravce?(r.navrhy||[]).length:0)+(r.hlaseni||[]).length+(r.duplicity||[]).length+kv);
@@ -4174,6 +4218,31 @@ async function zrTed(){const b=$("#zrTed"); b.disabled=true; toast(t("zr_bezi"))
 async function zrObnov(){const d=$("#zrDatum").value; if(!d)return;
   if(!(await dialog(`<h2>${esc(t_raw("zr_obnova_q",{d}))}</h2><p class="hint">${t("zr_obnova_hint")}</p>`,["|",{t:t("zrusit"),cls:"pri",v:false},{t:t("zr_obnovit"),cls:"red",v:true}])))return;
   try{const r=await api("/api/zaloha_repa/obnov",{datum:d}); ZR=Object.assign(ZR||{},r); kresliZalohyRepa(); toast(t("zr_obnoveno",{n:r.obnoveno}))}catch(e){toast(e.message)}}
+/* Podezřelé fotky tváří: zátylky, helmy, profily a fotky, které se nepodobají ostatním fotkám člověka */
+let PZ=null, PZ_F="*", PZ_T=null;
+async function nactiPodezrele(){try{PZ=await api("/api/podezrele")}catch(e){return} kresliPodezrele(); if(PZ.bezi){clearTimeout(PZ_T); PZ_T=setTimeout(nactiPodezrele,800)}}
+async function pzProverit(){try{PZ=await api("/api/podezrele/proverit",{})}catch(e){toast(e.message);return} kresliPodezrele(); clearTimeout(PZ_T); PZ_T=setTimeout(nactiPodezrele,500)}
+const PZ_DUVODY=["bez_tvare","sum","neshoda","profil"];
+function kresliPodezrele(){if(!PZ)return; const b=$("#pzBtn"); b.disabled=!!PZ.bezi;
+  $("#pzInfo").textContent=PZ.bezi?t_raw("pz_bezi",{h:PZ.hotovo,c:PZ.celkem}):PZ.chyba?PZ.chyba:PZ.cas?t_raw("pz_hotovo",{n:(PZ.nalezy||[]).length,c:PZ.celkem}):"";
+  const l=PZ.nalezy||[]; const pocty={}; l.forEach(x=>x.duvody.forEach(d=>pocty[d]=(pocty[d]||0)+1));
+  if(PZ_F!=="*"&&!pocty[PZ_F])PZ_F="*";
+  $("#pzFiltr").innerHTML=l.length?`<a data-f="*" class="${PZ_F==="*"?"on":""}">${t("kv_vse",{n:l.length})}</a>`+PZ_DUVODY.filter(d=>pocty[d]).map(d=>`<a data-f="${d}" class="${PZ_F===d?"on":""}">${t("pz_d_"+d)} (${pocty[d]})</a>`).join(""):"";
+  document.querySelectorAll("#pzFiltr a").forEach(a=>a.onclick=()=>{PZ_F=a.dataset.f; kresliPodezrele()});
+  const zobr=l.filter(x=>PZ_F==="*"||x.duvody.includes(PZ_F)).slice(0,300);
+  $("#pzSeznam").innerHTML=!PZ.cas&&!PZ.bezi?`<p class="hint">${t("pz_zatim")}</p>`:!zobr.length&&!PZ.bezi?`<p class="hint">${t("pz_nic")}</p>`:zobr.map(x=>{
+    const src=x.typ==="foto"?`/api/foto?jmeno=${encodeURIComponent(x.jmeno)}&soubor=${encodeURIComponent(x.soubor)}`:`/api/vyrez?jmeno=${encodeURIComponent(x.jmeno)}&typ=plus&id=${encodeURIComponent(x.id)}`;
+    return `<div class="pz" data-k="${esc(x.klic)}"><img loading="lazy" alt="" src="${src}"><div class="pz-t"><b title="${esc(x.jmeno)}">${esc(x.jmeno)}</b>
+      <small>${esc(t_raw(x.typ==="foto"?"pz_fotka":"pz_nauceno"))}${x.klub?" · "+esc(x.klub):""}</small>
+      <div class="pz-d">${x.duvody.map(d=>`<span class="tag ${d==="profil"?"":"w"}">${t("pz_d_"+d)}</span>`).join(" ")}</div></div>
+      <div class="pz-a"><button class="btn sm ghost dng" data-a="smaz">${t(x.typ==="foto"?"pz_smazat":"pz_zapomenout")}</button><button class="btn sm ghost" data-a="ok">${t("kv_v_poradku")}</button><button class="btn sm ghost" data-a="os">${t("kv_upravit")}</button></div></div>`}).join("");
+  $("#pzSeznam").querySelectorAll(".pz").forEach(el=>{const x=l.find(y=>y.klic===el.dataset.k); if(!x)return;
+    el.querySelectorAll("button[data-a]").forEach(bb=>bb.onclick=async()=>{const a=bb.dataset.a;
+      try{if(a==="os"){stNaOsobu(x.jmeno);return}
+        if(a==="ok")PZ=await api("/api/podezrele/v_poradku",{klic:x.klic});
+        if(a==="smaz"){if(x.typ==="foto")await api("/api/sprava",{op:"smaz_fotku",jmeno:x.jmeno,soubor:x.soubor}); else await api("/api/sprava",{op:"zapomen_vyrez",jmeno:x.jmeno,typ:"plus",id:x.id});
+          PZ.nalezy=(PZ.nalezy||[]).filter(y=>y.klic!==x.klic); toast(t("pz_smazano",{j:x.jmeno}))}
+        kresliPodezrele()}catch(e){toast(e.message)}})})}
 let KS=[];
 function pkCile(){const c=$("#pkCil"), v=c.value; c.innerHTML=`<option value="*">${t("pk_vsichni")}</option>`+KS.map(x=>`<option value="${esc(x.jmeno)}">${esc(x.jmeno)}</option>`).join(""); if(v)c.value=v; if(!c.value)c.value="*"}
 let DR=null;

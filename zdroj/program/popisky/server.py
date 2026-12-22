@@ -1258,6 +1258,11 @@ class Handler(BaseHTTPRequestHandler):
                 from . import zaloha_repa as ZR
                 from . import spravci as SP
                 self._json({"zalohy": ZR.seznam(), "hlavni": SP.jsem_hlavni(), "slozka": str(ZR.SLOZKA)})
+            elif u.path == "/api/podezrele":
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                from . import podezrele as PZ
+                self._json(dict(PZ.STAV))
             elif u.path == "/api/kvalita":
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
@@ -2030,6 +2035,15 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     SYNC.bezi = False
                 self._json({"ok": True, **r, "zalohy": ZR.seznam()})
+            elif u.path in ("/api/podezrele/proverit", "/api/podezrele/v_poradku"):
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                from . import podezrele as PZ
+                if u.path.endswith("proverit"):
+                    PZ.spust()
+                else:
+                    PZ.oznac_v_poradku(str(d.get("klic") or ""))
+                self._json(dict(PZ.STAV))
             elif u.path == "/api/kvalita/v_poradku":
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)

@@ -101,6 +101,72 @@ def hlidej_okno(w):
         pass
 
 
+def obnov_ikonu():
+    """Nová ikona přijde s aktualizací jako program/ikona.png, ale Popisky.app má svou kopii (Popisky.icns),
+    kterou dělá jen instalace. Když se ikona změní, přegeneruje ji (sips + iconutil) a dá Finderu/Docku vědět."""
+    import hashlib
+    import subprocess
+    import tempfile
+    png = PROGRAM / "ikona.png"
+    app = PROGRAM.parent / "Popisky.app"
+    icns = app / "Contents" / "Resources" / "Popisky.icns"
+    znacka = PROGRAM.parent / ".aktualizace" / "ikona.sha"
+    try:
+        if not png.exists() or not icns.parent.exists():
+            return
+        h = hashlib.sha256(png.read_bytes()).hexdigest()
+        if icns.exists() and znacka.exists() and znacka.read_text().strip() == h:
+            return
+        with tempfile.TemporaryDirectory() as td:
+            sada = Path(td) / "Popisky.iconset"
+            sada.mkdir()
+            for v in (16, 32, 128, 256, 512):
+                for nas, jm in ((1, f"icon_{v}x{v}.png"), (2, f"icon_{v}x{v}@2x.png")):
+                    subprocess.run(["sips", "-z", str(v * nas), str(v * nas), str(png), "--out", str(sada / jm)],
+                                   capture_output=True, timeout=60, check=True)
+            subprocess.run(["iconutil", "-c", "icns", str(sada), "-o", str(icns)], capture_output=True, timeout=60, check=True)
+        subprocess.run(["touch", str(app)], capture_output=True, timeout=10)        # Finder si ikonu načte znovu
+        try:
+            from AppKit import NSImage, NSWorkspace
+            NSWorkspace.sharedWorkspace().noteFileSystemChanged_(str(app))
+            obr = NSImage.alloc().initWithContentsOfFile_(str(icns))
+            if obr is not None:
+                from PyObjCTools import AppHelper
+                from AppKit import NSApplication
+                AppHelper.callAfter(lambda: NSApplication.sharedApplication().setApplicationIconImage_(obr))
+        except Exception:
+            pass
+        znacka.parent.mkdir(parents=True, exist_ok=True)
+        znacka.write_text(h)
+    except Exception:
+        pass                           # ikona je kosmetika – program kvůli ní nikdy nespadne
+
+
+def zapni_gesta(w):
+    """Gesto „zpět / vpřed“ přejetím (Magic Mouse, trackpad) jako v Safari: WKWebView ho umí, jen ho
+    pywebview nezapíná. Okno si vede historii stránek (history.pushState), přejetí zpět se vrátí o krok."""
+    def po_nacteni():
+        try:
+            from webview.platforms.cocoa import BrowserView
+            from PyObjCTools import AppHelper
+            bv = BrowserView.instances.get(w.uid)
+            if bv is None:
+                return
+
+            def nastav():
+                try:
+                    bv.webview.setAllowsBackForwardNavigationGestures_(True)
+                except Exception:
+                    pass
+            AppHelper.callAfter(nastav)
+        except Exception:
+            pass                       # jiný systém / starší pywebview – program funguje i bez gest
+    try:
+        w.events.loaded += po_nacteni
+    except Exception:
+        pass
+
+
 def main():
     srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
     url = f"http://127.0.0.1:{port}/?k={SRV.SPUSTECI_KLIC}"
@@ -115,6 +181,9 @@ def main():
                                   background_color="#E9EEF6")
         OKNO["window"] = w
         hlidej_okno(w)
+        if sys.platform == "darwin":
+            zapni_gesta(w)
+            threading.Thread(target=obnov_ikonu, daemon=True).start()
         webview.start()
         SRV.sdileni_pri_zavreni()          # okno zavřené → nahrát poslední změny pro kolegy
     else:

@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.5.zip",
-  "sha256": "2cb322a59e948e6bc2a5a0a8d54c66f31023598d9ab2eb36e9617a55b2a50c2a",
-  "velikost": 736249,
+  "verze": "2.7.6",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.6.zip",
+  "sha256": "0e5157667211129a62ebe5415d94e0326e3303a3b60647888a3831775f6d693f",
+  "velikost": 896459,
   "poznamky": {
-   "cs": "• Nová verze se ohlásí oknem: s automatickými aktualizacemi (výchozí) „Stažena nová verze – projeví se po restartu“ i s novinkami, bez nich „Je k dispozici nová verze“ s tlačítkem ke stažení.\n• Databáze: tlačítko „Označit vše“ vybere všechny zobrazené osoby (i podle filtru) – pak jim jde hromadně upravit třeba sport nebo klub.\n• Lištu „X lidí nemá fotku tváře“ jde zavřít ✕; znovu se ukáže, až lidí bez fotky přibude.\n• Karty klubů mají řádky zarovnané pod sebou; kliknutím na kartu se otevře soupiska všech lidí klubu.",
-   "en": "• A new version is announced in a window: with automatic updates (default) “New version downloaded – takes effect after restart” with what's new; without them “New version available” with a download button.\n• Database: “Select all” selects all shown people (by filter) for bulk editing.\n• The “X people have no face photo” bar can be closed ✕; it returns when more people lack a photo.\n• Club cards have aligned rows; clicking a card opens the list of all its people.",
-   "sk": "• Nová verzia sa ohlási oknom (stiahnutá / k dispozícii) aj s novinkami.\n• Databáza: tlačidlo „Označiť všetko“.\n• Lištu „X ľudí nemá fotku“ jde zavrieť ✕.\n• Karty klubov sú zarovnané; klik na kartu otvorí súpisku klubu.",
-   "hu": "• Az új verziót ablak jelzi (letöltve / elérhető) az újdonságokkal.\n• Adatbázis: „Összes kijelölése” gomb.\n• A „X embernek nincs arcfotója” sáv bezárható ✕.\n• A klubkártyák sorai egy vonalban; a kártyára kattintva megnyílik a klub kerete."
+   "cs": "• Nová ikona programu.\n• Gesto „zpět“ na Magic Mouse / trackpadu (i ⌘[ a ⌘]) vrací mezi stránkami a z otevřené fotky v Kontrole zpět do seznamu.\n• Správci: Editace databáze → Úkoly → „Podezřelé fotky tváří“ – najde zátylky, helmy zezadu, tváře z boku a fotky, které se nepodobají ostatním fotkám osoby; jde je smazat nebo označit „Je to v pořádku“.",
+   "en": "• New program icon.\n• The “back” gesture on Magic Mouse / trackpad (and ⌘[ / ⌘]) goes back between pages and from an open photo in Review to the list.\n• Admins: Database editing → To do → “Suspicious face photos” finds backs of heads, helmets, side views and photos unlike the person's other photos.",
+   "sk": "• Nová ikona programu.\n• Gesto „späť“ na Magic Mouse / trackpade (aj ⌘[ a ⌘]).\n• Správcovia: Úlohy → „Podozrivé fotky tvárí“ (zátylky, helmy, tváre z boku, nepodobné fotky).",
+   "hu": "• Új programikon.\n• „Vissza” gesztus Magic Mouse-on / trackpaden (és ⌘[ / ⌘]).\n• Adminok: Teendők → „Gyanús arcfotók” (tarkók, sisakok, oldalnézetek, eltérő fotók)."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.6",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Nová ikona programu.\n• Gesto „zpět“ na Magic Mouse / trackpadu (i ⌘[ a ⌘]) vrací mezi stránkami a z otevřené fotky v Kontrole zpět do seznamu.\n• Správci: Editace databáze → Úkoly → „Podezřelé fotky tváří“ – najde zátylky, helmy zezadu, tváře z boku a fotky, které se nepodobají ostatním fotkám osoby; jde je smazat nebo označit „Je to v pořádku“.",
+    "en": "• New program icon.\n• The “back” gesture on Magic Mouse / trackpad (and ⌘[ / ⌘]) goes back between pages and from an open photo in Review to the list.\n• Admins: Database editing → To do → “Suspicious face photos” finds backs of heads, helmets, side views and photos unlike the person's other photos.",
+    "sk": "• Nová ikona programu.\n• Gesto „späť“ na Magic Mouse / trackpade (aj ⌘[ a ⌘]).\n• Správcovia: Úlohy → „Podozrivé fotky tvárí“ (zátylky, helmy, tváre z boku, nepodobné fotky).",
+    "hu": "• Új programikon.\n• „Vissza” gesztus Magic Mouse-on / trackpaden (és ⌘[ / ⌘]).\n• Adminok: Teendők → „Gyanús arcfotók” (tarkók, sisakok, oldalnézetek, eltérő fotók)."
+   }
+  },
   {
    "verze": "2.7.5",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
     "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
    }
-  },
-  {
-   "verze": "2.0.0",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "Verze 2.0 – připravená pro všechny kolegy.\n• Nahlásit problém: v Nastavení (a odkazem vlevo dole) napíšeš, co se stalo, a jedním klikem pošleš správci popis i diagnostiku přes soukromou sdílenou databázi. Správci je vidí v Editaci databáze → Hlášení problémů (Stáhnout / Vyřízeno).\n• Editace databáze: filtr skupin u osob ve sdílené databázi ukazuje všechny skupiny a sporty (i s počty) v jazyce programu.\n• Vzhled: sjednocená pole (číslo, heslo), dvousloupcová pole ve sdílení, zarovnání a mezery; po přepnutí jazyka se přeloží i texty skládané programem. V programu už nejsou emoji.\n• Kontrola: tlačítko Další ukazuje „Další fotka“, když procházíš všechny nebo OK fotky.\n• Návody a průvodce doplněné o hlášení problémů.",
-    "en": "Version 2.0 – ready for all colleagues.\n• Report a problem: in Settings (and via the link at the bottom left) describe what happened and send the description and diagnostics to the administrator in one click via the private shared database. Administrators see them in Database editing → Problem reports.\n• Database editing: the group filter of shared people shows all groups and sports in the app language.\n• Design: consistent fields, alignment and spacing; texts built by the app are translated after switching language. No more emoji in the app.\n• Manuals and guide updated.",
-    "sk": "Verzia 2.0 – pripravená pre všetkých kolegov.\n• Nahlásiť problém: jedným klikom pošleš správcovi popis aj diagnostiku.\n• Filter skupín v Editácii databázy ukazuje všetky skupiny a športy.\n• Zjednotený vzhľad, bez emoji.",
-    "hu": "2.0-s verzió – minden kollégának.\n• Hiba bejelentése: egy kattintással elküldöd a leírást és a diagnosztikát a kezelőnek.\n• Az Adatbázis szerkesztése minden csoportot és sportágat mutat.\n• Egységes megjelenés, emoji nélkül."
-   }
   }
  ],
- "sekvence": 1797962658,
- "podpis": "rUl752IfuZT8Uyw4ZeDzlGHGdXwKCTsf364CLnMjzhSiO4lEosLwD7IaoYgjg9NqxabZxdnoBXt8tbCWh3FuCg=="
+ "sekvence": 1797966443,
+ "podpis": "v/67MN2m4CSMUXzMZsPb4+yjXX8O3oMb8VP3XJadjhjgrCmnzFejlwTsjxrPS1ww8RAmguKoy0sABux3ukl0DA=="
 }

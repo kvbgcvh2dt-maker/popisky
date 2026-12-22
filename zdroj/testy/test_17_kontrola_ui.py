@@ -25,7 +25,7 @@ def test_kontrola_v_okne(adresa):
         pg.goto(adresa); pg.wait_for_timeout(800)
         assert pg.get_attribute("#badgeKon", "class").endswith("on")          # tečka u Kontroly
         pg.click("nav a[data-p=kontrola]"); pg.wait_for_selector("#kFotky .it")
-        assert "KONTROLA" in pg.inner_text("#kFotky")
+        pg.wait_for_function("document.querySelector('#kFotky').innerText.includes('KONTROLA')", timeout=5000)   # seznam se může jednou překreslit
         pg.click("#kFotky .it"); pg.wait_for_selector("#kFoto .ram.p")
         assert pg.locator("#kFoto .ram").count() == 2 and "Barack Obama" in pg.inner_text("#kTvare")
         pg.click("#kFoto .ram.p"); pg.wait_for_selector("#kHledat")

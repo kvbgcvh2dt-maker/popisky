@@ -224,6 +224,9 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Zpět přejetím (2.7.6):** gesto přejetí zpět / vpřed na Magic Mouse nebo trackpadu (případně ⌘[ a ⌘]) funguje jako v Safari – vrací mezi stránkami programu a z otevřené fotky v Kontrole zpět do seznamu.
+
+
 Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nahoře přepínáš **Ke kontrole / V pořádku / Publikum / Všechny** (s počty) – zkontrolovat a opravit tak můžeš i fotky, které program popsal sám; *Další* pak jde po fotkách v pořadí. Klikni na fotku – uvidíš rámečky kolem lidí: **zelený** = poznaný, **oranžový** = rozhodni, **čárkovaný** = pozadí.
 
 **Určit, kdo to je**
@@ -362,6 +365,7 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
   - **Tým:** kolegové s verzí (*aktuální / starší*), mini grafem za 12 týdnů, popsanými fotkami a úspěšností. Dál sdílená databáze podle skupin a tvoje využití. Počítají se jen čísla a jména osob z databáze – žádné fotky ani popisky.
 - **Editace databáze** (2.7.0) má záložky: **Úkoly** (návrhy ke schválení, možné duplicity, hlášení problémů a *Kvalita databáze*; oranžové číslo = co čeká), **Osoby** (osoby ve sdílené databázi – kdo je sdílí, kolik fotek přidal, jestli je i u tebe), **Kolegové** (správci, správa z mobilu, stav kolegů, příkaz na dálku), **Historie** (historie oprav, přestupy hráčů) a **Nástroje**.
 - **Kvalita databáze:** podezřelá jména (CAPS, číslice, dvojitá mezera, jen jedno slovo…), osoby bez fotky tváře, bez skupiny, hráči týmového sportu bez klubu a dva hráči se stejným číslem ve stejném klubu (číslo dresu pak neurčí, kdo to je). *Upravit* otevře osobu v Databázi, *Je to v pořádku* nález skryje.
+- **Podezřelé fotky tváří** (2.7.6, Úkoly): tlačítko *Prověřit fotky tváří* projde fotky tváří i naučené tváře všech lidí a ukáže ty, které by mohly přitahovat špatné popisky – *bez tváře* (zátylek, helma zezadu), *zátylek / logo*, *z boku / malá* a *nepodobá se ostatním* (fotka vypadá jako jiný člověk než ostatní fotky téže osoby). *Smazat fotku* ji přesune do koše a smazání se rozešle kolegům (u naučené tváře *Zapomenout*), *Je to v pořádku* nález skryje, *Upravit* otevře osobu. Nic se nemaže samo.
 
 Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez práv ji nemůže podvrhnout, i když má přístup ke GitHubu.
 - **Záloha sdílené databáze** (2.7.3): GitHub si historii nepamatuje, proto Mac hlavního správce jednou denně po synchronizaci uloží celou sdílenou databázi do `Popisky/Zálohy/Sdílená databáze (GitHub)` (posledních 7 dní, stahují se jen změněné soubory). V *Editaci databáze → Nástroje* je přehled záloh, *Zálohovat teď* a v červeném bloku *Obnovit sdílenou databázi ze zálohy* – vrátí soubory, které zmizely nebo se změnily; novější soubory navíc nemaže.

@@ -216,6 +216,9 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 
 ## 7. Kontrola
 
+**Späť potiahnutím (2.7.6):** gesto späť / vpred na Magic Mouse alebo trackpade (aj ⌘[ a ⌘]) funguje ako v Safari.
+
+
 Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). Hore prepínaš **Na kontrolu / V poriadku / Publikum / Všetky** – skontrolovať a opraviť tak môžeš aj fotky, ktoré program popísal sám. Klikni na fotku – uvidíš rámčeky okolo ľudí: **zelený** = spoznaný, **oranžový** = rozhodni, **čiarkovaný** = pozadie.
 
 **Určiť, kto to je**
@@ -347,6 +350,7 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - **Prestupy hráčov:** prestup môže urobiť ktokoľvek a prejaví sa u všetkých. Správcovia ho vidia v *Editácii databázy → Prestupy hráčov*; nové sú zvýraznené, kým nedáš *Beriem na vedomie*. Omyl vrátiš tlačidlom *Vrátiť*.
 - **Štatistiky** (2.7.0): *Ako dobre program spoznáva* (fotky bez Kontroly, tváre spoznané samo, omyly, ušetrený čas, graf za 12 týždňov), *Ľudia* (najčastejšie na fotkách, koho program pletie, komu chýbajú fotky – *Doplniť*), *Akcie* a *Tím* (verzia, mini graf, úspešnosť). Počítajú sa len čísla a mená osôb – žiadne fotky ani popisy.
 - **Editácia databázy** (2.7.0) má záložky *Úlohy* (návrhy, duplicity, hlásenia, *Kvalita databázy*), *Osoby*, *Kolegovia*, *História* a *Nástroje*. Kvalita databázy nájde podozrivé mená, osoby bez fotky tváre alebo bez skupiny, hráčov bez klubu a rovnaké číslo dvoch hráčov v klube.
+- **Podozrivé fotky tvárí** (2.7.6, Úlohy): *Preveriť fotky tvárí* ukáže fotky bez tváre (zátylok, helma), z boku a fotky nepodobné ostatným fotkám osoby. *Zmazať fotku* ju presunie do koša (zmazanie sa rozošle kolegom), *Je to v poriadku* nález skryje. Nič sa nemaže samo.
 - **Osoby v zdieľanej databáze** (v Editácii databázy): všetci ľudia, ktorých kolegovia zdieľajú, kto ich zdieľa a či je osoba aj u teba; s hľadaním a filtrom skupín.
 
 Každá oprava je **digitálne podpísaná** kľúčom správcu – kolega bez práv ju nemôže podvrhnúť, aj keď má prístup ku GitHubu.

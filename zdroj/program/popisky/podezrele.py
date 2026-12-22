@@ -1,0 +1,170 @@
+"""Podezřelé fotky tváří (2.7.6) – pro správce v Editaci databáze.
+
+Prověří fotky tváří v databázi (vlastní i od kolegů) a naučené tváře a najde ty, které mohou dělat
+z člověka „magnet“ na špatné popisky:
+  - bez_tvare  – na fotce program žádnou tvář nenajde (zátylek, helma zezadu, záda)
+  - sum        – otisk vypadá jako zátylek / logo / rozmazaná plocha
+  - profil     – tvář z boku (helma z profilu) nebo maličká
+  - neshoda    – nepodobá se ostatním fotkám téhož člověka (jiný člověk, helma, maska)
+Výsledek je jen seznam – nic se nemaže samo. Správce fotku smaže (jde do koše) nebo označí „v pořádku“.
+"""
+import json
+import threading
+import time
+
+import cv2
+import numpy as np
+
+from . import nastaveni as N
+
+CACHE = N.MEZIPAMET / "podezrele_cache.npz"
+V_PORADKU = N.MEZIPAMET / "podezrele_v_poradku.json"
+STAV = {"bezi": False, "hotovo": 0, "celkem": 0, "nalezy": None, "cas": 0, "chyba": ""}
+_ZAMEK = threading.Lock()
+
+
+def _v_poradku():
+    try:
+        d = json.loads(V_PORADKU.read_text(encoding="utf-8"))
+        return set(d) if isinstance(d, list) else set()
+    except Exception:
+        return set()
+
+
+def oznac_v_poradku(klic):
+    s = _v_poradku()
+    s.add(str(klic)[:300])
+    V_PORADKU.parent.mkdir(parents=True, exist_ok=True)
+    N.zapis_atomicky(V_PORADKU, json.dumps(sorted(s)[-5000:], ensure_ascii=False))
+    if STAV["nalezy"] is not None:
+        STAV["nalezy"] = [x for x in STAV["nalezy"] if x["klic"] != klic]
+
+
+def _nacti_cache():
+    try:
+        d = np.load(CACHE, allow_pickle=False)
+        meta = json.loads(str(d["meta"]))
+        return {k: dict(v, emb=(d["e"][v["i"]] if v.get("i", -1) >= 0 else None)) for k, v in meta.items()}
+    except Exception:
+        return {}
+
+
+def _uloz_cache(c):
+    meta, embs = {}, []
+    for k, v in c.items():
+        m = {kk: vv for kk, vv in v.items() if kk != "emb"}
+        if v.get("emb") is not None:
+            m["i"] = len(embs)
+            embs.append(np.asarray(v["emb"], np.float16).ravel())
+        else:
+            m["i"] = -1
+        meta[k] = m
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_name("podezrele_cache.tmp.npz")
+    np.savez_compressed(tmp, meta=np.array(json.dumps(meta)), e=np.stack(embs) if embs else np.zeros((0, 1), np.float16))
+    tmp.replace(CACHE)
+
+
+def _rozbor_fotky(model, f):
+    img = cv2.imread(str(f), cv2.IMREAD_COLOR)
+    if img is None:
+        return {"pocet": 0, "emb": None}
+    tv = model.najdi(img, max_strana=1600)
+    if not tv:
+        return {"pocet": 0, "emb": None}
+    t = max(tv, key=lambda x: x["box"][2] * x["box"][3])
+    return {"pocet": len(tv), "emb": np.asarray(t["emb"], np.float32), "po": list(t.get("pohled") or (0, 1)),
+            "w": float(t["box"][2])}
+
+
+def proverit(hlaseni=lambda *_a: None):
+    """Projde fotky tváří i naučené tváře. Vrací seznam nálezů (nejzávažnější první)."""
+    from .databaze import Databaze, vyrezy_osoby
+    from .tvare import TvarovyModel, proc_neucit
+    db = Databaze()
+    model = TvarovyModel()
+    cache, nova = _nacti_cache(), {}
+    prace = []
+    for k, o in db.osoby.items():
+        for f in o.reference:
+            prace.append((k, o, "foto", f))
+        for f in vyrezy_osoby(k, "plus"):
+            prace.append((k, o, "nauceno", f))
+    STAV.update(celkem=len(prace), hotovo=0)
+    zaznamy = []
+    for k, o, typ, f in prace:
+        try:
+            st = f.stat()
+        except OSError:
+            continue
+        ck = f"{model.id}|{typ}|{f}|{st.st_mtime_ns}|{st.st_size}"
+        z = cache.get(ck)
+        if z is None:
+            if typ == "foto":
+                z = _rozbor_fotky(model, f)
+            else:
+                v = cv2.imread(str(f), cv2.IMREAD_COLOR)
+                e = model.otisk_vyrezu(v) if v is not None else None
+                z = {"pocet": 1 if e is not None else 0, "emb": None if e is None else np.asarray(e, np.float32)}
+        nova[ck] = z
+        zaznamy.append((k, o, typ, f, z))
+        STAV["hotovo"] += 1
+    _uloz_cache(nova)
+
+    prah = float(model.prahy.get("MOZNA_SHODA", 0.38))
+    po_osobach = {}
+    for i, (k, o, typ, f, z) in enumerate(zaznamy):
+        if z.get("emb") is not None:
+            po_osobach.setdefault(k, []).append((i, np.asarray(z["emb"], np.float32)))
+    ign = _v_poradku()
+    nalezy = []
+    for i, (k, o, typ, f, z) in enumerate(zaznamy):
+        duvody = []
+        emb = z.get("emb")
+        if not z.get("pocet") or emb is None:
+            duvody.append("bez_tvare")
+        else:
+            emb = np.asarray(emb, np.float32)
+            if model.je_sum(emb):
+                duvody.append("sum")
+            if typ == "foto" and z.get("po") and proc_neucit(float(z["po"][0]), float(z["po"][1]), z.get("w")):
+                duvody.append("profil")
+            ostatni = [e for j, e in po_osobach.get(k, []) if j != i]
+            if len(ostatni) >= 2:
+                g = np.stack(ostatni)
+                g = g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+                p = float(np.median(g @ (emb / (np.linalg.norm(emb) + 1e-9))))
+                if p < prah:
+                    duvody.append("neshoda")
+                z["podobnost"] = round(p, 3)
+        if not duvody:
+            continue
+        klic = f"{typ}|{k}|{f.name}"
+        if klic in ign:
+            continue
+        vaha = 3 if "bez_tvare" in duvody or "sum" in duvody else 2 if "neshoda" in duvody else 1
+        nalezy.append({"klic": klic, "typ": typ, "jmeno": o.jmeno, "skupina": o.skupina or "", "klub": o.klub or "",
+                       "soubor": f.name, "id": f.stem if typ == "nauceno" else "", "duvody": duvody, "vaha": vaha,
+                       "podobnost": z.get("podobnost"), "fotek": len(o.reference)})
+    nalezy.sort(key=lambda x: (-x["vaha"], x["jmeno"].casefold()))
+    return nalezy
+
+
+def spust():
+    if not _ZAMEK.acquire(blocking=False):
+        return False
+
+    def beh():
+        STAV.update(bezi=True, chyba="")
+        try:
+            STAV["nalezy"] = proverit()
+            STAV["cas"] = time.time()
+        except Exception as e:  # noqa: BLE001
+            STAV["chyba"] = str(e)
+            from . import diagnostika as DG
+            DG.zapis_vyjimku("podezřelé fotky tváří", e)
+        finally:
+            STAV["bezi"] = False
+            _ZAMEK.release()
+    threading.Thread(target=beh, daemon=True).start()
+    return True

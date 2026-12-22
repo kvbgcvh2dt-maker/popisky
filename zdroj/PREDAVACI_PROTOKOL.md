@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.7.5)
+# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.7.6)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.7.5 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.7.6 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -143,6 +143,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.7.3: pojistka učení (tvare.pohled/proc_neucit, subjekt „po“ a „neuceno“, volba jen_jmeno v Kdo je to?, i v Učení); dresy.precti_dres_natocene ±35° a číslo mimo soupisku u nejisté shody; zapis.duplicitni_kody + červené kódy v Soupisce ze zápisu; kvalita stejny_kod; zaloha_repa.py – denní záloha celé sdílené databáze u hlavního správce + obnova. Testy test_81–84.
 - 2.7.4: číslo dresu vedle hlavy ležícího hráče (Popisovac._okoli_tvare, návrh „číslo X vedle tváře“), postava na šířku přijme tvář v celé výšce. Soupiska ze zápisu: nahrání do databáze ukáže souhrn místo Finderu, tlačítko Hotovo (zpHotovo). Testy test_81, test_83.
 - 2.7.5: okno o nové verzi (hlidejAktualizace), Označit vše v Databázi, skrytí lišty bez fotky, zarovnané karty klubů + autor klubu pro správce (sprava.autori_klubu, AUTOR_KONTEXT při synchronizaci). Test test_85.
+- 2.7.6: gesto zpět (app.zapni_gesta + historie histZapis/popstate, ⌘[ ⌘]), nová ikona (ikona.svg/png, app.obnov_ikonu přegeneruje .icns po aktualizaci), Podezřelé fotky tváří pro správce (podezrele.py, /api/podezrele). Test test_86.
 
 ## Správa z mobilu – jak to funguje
 

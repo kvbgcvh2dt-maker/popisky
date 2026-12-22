@@ -221,6 +221,9 @@ How the app decides: sure face → the name is written; jersey number on a roste
 
 ## 7. Review
 
+**Swipe back (2.7.6):** the swipe back / forward gesture on a Magic Mouse or trackpad (or ⌘[ and ⌘]) works as in Safari – between pages and from an open photo in Review back to the list.
+
+
 Photos the app wasn't sure about (red dot at **Review**). At the top switch **To review / OK / Crowd / All** (with counts) – so you can check and fix photos the app captioned by itself too; *Next* then goes through the photos in order. Click a photo – you see frames around people: **green** = recognised, **orange** = you decide, **dashed** = background.
 
 **Say who it is**
@@ -353,6 +356,7 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **Player transfers:** anyone can transfer a player and it applies for everyone at once. Administrators see it in *Database editing → Player transfers* (who, when, from where to where); new transfers by colleagues are highlighted and a dot shows at *Database editing* until you click *Got it*. Undo a mistaken transfer with *Undo* – the player returns to the original club for everyone.
 - **Statistics** (2.7.0): *How well the program recognises* (photos without review, faces recognised on their own, mistakes, time saved, 12-week chart), *People* (most photographed, who gets mixed up, who needs more photos – *Add photos*), *Events* and *Team* (version, mini chart, success rate). Only numbers and names of people are counted – no photos or captions.
 - **Database editing** (2.7.0) has tabs *To do* (proposals, duplicates, reports, *Database quality*), *People*, *Colleagues*, *History* and *Tools*. Database quality finds suspicious names, people without a face photo or group, players without a club and two players with the same number at one club.
+- **Suspicious face photos** (2.7.6, To do): *Check face photos* goes through face photos and learned faces and shows those that could attract wrong captions – no face (back of head, helmet), back of head / logo, side view / small, unlike the person's other photos. *Delete photo* moves it to the bin and the deletion reaches colleagues; *It's fine* hides it. Nothing is deleted automatically.
 - **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos they added and whether the person is also in your database; with search and a group filter.
 
 Every fix is **digitally signed** with the administrator key – a colleague without rights cannot forge it, even with access to GitHub.
