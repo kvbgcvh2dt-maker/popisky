@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.6",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.6.zip",
-  "sha256": "0e5157667211129a62ebe5415d94e0326e3303a3b60647888a3831775f6d693f",
-  "velikost": 896459,
+  "verze": "2.7.7",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.7.zip",
+  "sha256": "ea21a55062bda2c6221f2821633ca446538825ef2222c072ca63ab2a57be1e12",
+  "velikost": 897423,
   "poznamky": {
-   "cs": "• Nová ikona programu.\n• Gesto „zpět“ na Magic Mouse / trackpadu (i ⌘[ a ⌘]) vrací mezi stránkami a z otevřené fotky v Kontrole zpět do seznamu.\n• Správci: Editace databáze → Úkoly → „Podezřelé fotky tváří“ – najde zátylky, helmy zezadu, tváře z boku a fotky, které se nepodobají ostatním fotkám osoby; jde je smazat nebo označit „Je to v pořádku“.",
-   "en": "• New program icon.\n• The “back” gesture on Magic Mouse / trackpad (and ⌘[ / ⌘]) goes back between pages and from an open photo in Review to the list.\n• Admins: Database editing → To do → “Suspicious face photos” finds backs of heads, helmets, side views and photos unlike the person's other photos.",
-   "sk": "• Nová ikona programu.\n• Gesto „späť“ na Magic Mouse / trackpade (aj ⌘[ a ⌘]).\n• Správcovia: Úlohy → „Podozrivé fotky tvárí“ (zátylky, helmy, tváre z boku, nepodobné fotky).",
-   "hu": "• Új programikon.\n• „Vissza” gesztus Magic Mouse-on / trackpaden (és ⌘[ / ⌘]).\n• Adminok: Teendők → „Gyanús arcfotók” (tarkók, sisakok, oldalnézetek, eltérő fotók)."
+   "cs": "• Oprava: po změně zkratky klubu pro PM (např. L → C) se kódy hráčů změní hned a Kvalita databáze už nehlásí „Stejný kód“. Do Photo Mechanicu pak nahraj nový Export pro PM.",
+   "en": "• Fix: after changing a club's PM letter (e.g. L → C) player codes change immediately and Database quality no longer reports “Same code”. Load a new Export for PM into Photo Mechanic.",
+   "sk": "• Oprava: po zmene skratky klubu pre PM sa kódy hráčov zmenia hneď a Kvalita databázy už nehlási „Rovnaký kód“.",
+   "hu": "• Javítás: a klub PM-betűjének módosítása után a játékoskódok azonnal változnak, és az Adatbázis minősége már nem jelez „Azonos kódot”."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.7",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Oprava: po změně zkratky klubu pro PM (např. L → C) se kódy hráčů změní hned a Kvalita databáze už nehlásí „Stejný kód“. Do Photo Mechanicu pak nahraj nový Export pro PM.",
+    "en": "• Fix: after changing a club's PM letter (e.g. L → C) player codes change immediately and Database quality no longer reports “Same code”. Load a new Export for PM into Photo Mechanic.",
+    "sk": "• Oprava: po zmene skratky klubu pre PM sa kódy hráčov zmenia hneď a Kvalita databázy už nehlási „Rovnaký kód“.",
+    "hu": "• Javítás: a klub PM-betűjének módosítása után a játékoskódok azonnal változnak, és az Adatbázis minősége már nem jelez „Azonos kódot”."
+   }
+  },
   {
    "verze": "2.7.6",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
     "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
    }
-  },
-  {
-   "verze": "2.0.1",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Sdílení pro 10–20 kolegů najednou: souběžný zápis dvou lidí už nic neztratí (program zápis ověří a zopakuje, chybějící data, přestupy a opravy sám pošle znovu). Změny z práce se nahrávají nejvýš jednou za 5 minut a bez stahování dat kolegů, ta se stahují podle plánu a jen když se změnila. Méně požadavků na GitHub; při jeho omezení program chvíli počká.",
-    "en": "• Sharing for 10–20 colleagues at once: two people writing at the same time no longer lose anything (the write is verified and repeated, missing data, transfers and fixes are re-sent). Changes are uploaded at most every 5 minutes; colleagues' data are downloaded on schedule and only when changed. Fewer GitHub requests; the app waits when GitHub limits them.",
-    "sk": "• Zdieľanie pre 10–20 kolegov naraz: súbežný zápis už nič nestratí, zmeny sa nahrávajú najviac raz za 5 minút, menej požiadaviek na GitHub.",
-    "hu": "• Megosztás 10–20 kollégának egyszerre: az egyidejű írás nem veszít adatot, a változások legfeljebb 5 percenként töltődnek fel, kevesebb GitHub-kérés."
-   }
   }
  ],
- "sekvence": 1797966443,
- "podpis": "v/67MN2m4CSMUXzMZsPb4+yjXX8O3oMb8VP3XJadjhjgrCmnzFejlwTsjxrPS1ww8RAmguKoy0sABux3ukl0DA=="
+ "sekvence": 1797968450,
+ "podpis": "fJ36u/cxxAg+8oipeNn+W13wSWFnNsXSEQnV2EbxpE/4FfVLJNmkCePz8Bs5RJHUi9P+4iZxC9bpoWO7Ob3SBQ=="
 }

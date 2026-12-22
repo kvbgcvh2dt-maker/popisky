@@ -336,7 +336,10 @@ class Databaze:
                     if not o.klub:
                         o.klub, o.cislo = klub, z.get("cislo", "")
                     if z.get("kod"):
-                        o.kod = z["kod"]
+                        # hráč s číslem: kód = aktuální zkratka klubu + číslo (stejně jako export pro PM),
+                        # takže změna zkratky (L → C) platí hned; uložený kód z PM jen pro lidi bez čísla
+                        from .kody import kod_osoby
+                        o.kod = kod_osoby(klub, z, zkr)
                     o.pm = z.get("pm", "") or o.pm
                     post = z.get("post", "")
                     if post and not o.popisy.get("cs"):

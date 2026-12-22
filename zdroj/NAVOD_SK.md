@@ -350,6 +350,7 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - **Prestupy hráčov:** prestup môže urobiť ktokoľvek a prejaví sa u všetkých. Správcovia ho vidia v *Editácii databázy → Prestupy hráčov*; nové sú zvýraznené, kým nedáš *Beriem na vedomie*. Omyl vrátiš tlačidlom *Vrátiť*.
 - **Štatistiky** (2.7.0): *Ako dobre program spoznáva* (fotky bez Kontroly, tváre spoznané samo, omyly, ušetrený čas, graf za 12 týždňov), *Ľudia* (najčastejšie na fotkách, koho program pletie, komu chýbajú fotky – *Doplniť*), *Akcie* a *Tím* (verzia, mini graf, úspešnosť). Počítajú sa len čísla a mená osôb – žiadne fotky ani popisy.
 - **Editácia databázy** (2.7.0) má záložky *Úlohy* (návrhy, duplicity, hlásenia, *Kvalita databázy*), *Osoby*, *Kolegovia*, *História* a *Nástroje*. Kvalita databázy nájde podozrivé mená, osoby bez fotky tváre alebo bez skupiny, hráčov bez klubu a rovnaké číslo dvoch hráčov v klube.
+- **Skratka pre PM** (2.7.7): zmena skratky klubu (napr. L → C) zmení kódy hráčov hneď (C17); do Photo Mechanicu potom nahraj nový *Export pre PM*.
 - **Podozrivé fotky tvárí** (2.7.6, Úlohy): *Preveriť fotky tvárí* ukáže fotky bez tváre (zátylok, helma), z boku a fotky nepodobné ostatným fotkám osoby. *Zmazať fotku* ju presunie do koša (zmazanie sa rozošle kolegom), *Je to v poriadku* nález skryje. Nič sa nemaže samo.
 - **Osoby v zdieľanej databáze** (v Editácii databázy): všetci ľudia, ktorých kolegovia zdieľajú, kto ich zdieľa a či je osoba aj u teba; s hľadaním a filtrom skupín.
 

@@ -309,13 +309,14 @@ def najdi_v_textu(text, db, kluby=None):
                 break
     # kódy: =V12=, \V12\, #V12# nebo samostatné V12
     kody = {}
+    from .pm import nacti_zkratky
+    _zkr = nacti_zkratky()
     for klub, zaz in nacti().items():
         if kluby and klub not in kluby:
             continue
         for o in zaz.get("osoby", []):
-            if o.get("kod"):
-                kody[o["kod"].casefold()] = normalizuj(o["jmeno"])
-    from .pm import nacti_zkratky
+            if kod_osoby(klub, o, _zkr):
+                kody[kod_osoby(klub, o, _zkr).casefold()] = normalizuj(o["jmeno"])
     for klub, pred in nacti_zkratky().items():
         if (kluby and klub not in kluby) or not pred:
             continue
@@ -327,8 +328,9 @@ def najdi_v_textu(text, db, kluby=None):
         if kluby and klub not in kluby:
             continue
         for o in zaz.get("osoby", []):
-            if o.get("kod") and kody.get(o["kod"].casefold()) not in (None, normalizuj(o["jmeno"])):
-                sporne.add(o["kod"].casefold())
+            ko = kod_osoby(klub, o, _zkr)
+            if ko and kody.get(ko.casefold()) not in (None, normalizuj(o["jmeno"])):
+                sporne.add(ko.casefold())
     for klub, pred in nacti_zkratky().items():
         if (kluby and klub not in kluby) or not pred:
             continue
@@ -351,3 +353,13 @@ def najdi_v_textu(text, db, kluby=None):
         if k not in vysledek:
             vysledek.append(k)
     return vysledek
+
+
+def kod_osoby(klub, o, zkratky):
+    """Platný kód pro PM: hráč s číslem = aktuální zkratka klubu + číslo (po změně zkratky L → C platí hned),
+    jinak kód uložený z Photo Mechanicu (trenéři, lidé bez čísla)."""
+    pred = str((zkratky or {}).get(klub) or "").strip()
+    cislo = str(o.get("cislo") or "").strip()
+    if pred and cislo:
+        return f"{pred}{cislo}"
+    return str(o.get("kod") or "")
