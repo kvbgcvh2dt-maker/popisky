@@ -343,7 +343,8 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 - **Lehetséges duplikátumok:** ugyanaz a személy különbözően írva („Andrej Babis“ / „Babiš Andrej“); fotóval rendelkezőknél a program az arcokat is összeveti.
 - **Javítások története:** ki, mit és mikor; a kezelő visszavonhatja a javítást.
 - **Átigazolások:** bárki végezheti, mindenkinél azonnal érvényes. A kezelők az *Adatbázis szerkesztése → Átigazolások* részben látják; az újak kiemelve, amíg a *Tudomásul vettem* gombra nem kattintasz. Tévedést a *Visszavonás* gombbal javíthatsz.
-- **Statisztika:** fent az aktuális állapot – személyek a közös és a saját adatbázisban, kollégák (és ki használ régebbi verziót), ellenőrzésre váró fotók, méret a GitHubon, utolsó szinkronizálás. Lent használat hetente / havonta / összesen, grafikon, csoportok és kollégák táblázata. Csak számok és az adatbázisbeli nevek számítanak – fotók és feliratok nem.
+- **Statisztika** (2.7.0): *Mennyire jól ismer fel a program* (fotók ellenőrzés nélkül, magától felismert arcok, tévedések, megtakarított idő, 12 hetes grafikon), *Személyek* (leggyakrabban, kit kever össze, kevés fotó – *Kiegészítés*), *Események* és *Csapat* (verzió, mini grafikon, sikeresség). Csak számok és nevek – fotók és feliratok nem.
+- **Adatbázis szerkesztése** (2.7.0) fülei: *Teendők* (javaslatok, duplikátumok, bejelentések, *Adatbázis minősége*), *Személyek*, *Kollégák*, *Előzmények*, *Eszközök*. Az adatbázis minősége gyanús neveket, arcfotó vagy csoport nélküli személyeket, klub nélküli játékosokat és azonos mezszámokat keres.
 - **Személyek a közös adatbázisban** (Adatbázis szerkesztése): mindenki, akit a kollégák megosztanak, ki osztja meg és hány fotóval, és megvan-e nálad is; kereséssel és csoportszűrővel.
 
 Minden javítás **digitálisan aláírt** a kezelő kulcsával – jogosultság nélküli kolléga nem hamisíthatja, még GitHub-hozzáféréssel sem.

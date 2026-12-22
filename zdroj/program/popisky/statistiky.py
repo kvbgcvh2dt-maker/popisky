@@ -16,7 +16,10 @@ from . import nastaveni as N
 SOUBOR = N.KOREN / ".aktualizace" / "statistiky.json"
 INTERVAL_NAHRANI = 3 * 3600
 POCITADLA = ("spusteni", "fotek_nacteno", "fotek_popsano", "tvari_poznano", "ke_kontrole", "rozhodnuti",
-             "nauceno", "synchronizaci", "nahrano_b", "stazeno_b", "oprav", "navrhu")
+             "nauceno", "synchronizaci", "nahrano_b", "stazeno_b", "oprav", "navrhu",
+             # 2.7.0 – úspěšnost: nejisté / neznámé tváře při popisování, tváře určené v Kontrole ručně,
+             # omyly (program napsal jméno, fotograf ho v Kontrole opravil nebo odebral)
+             "tvari_nejiste", "tvari_rucne", "omylu")
 _ZAMEK = threading.Lock()
 _CEKA = {}                 # dávkování zápisu (počítadla z přenosu dat přibývají po stovkách)
 _POSLEDNI_ZAPIS = [0.0]
@@ -91,6 +94,24 @@ def pricti(**kw):
             # přenos dat se zapisuje dávkově, ostatní hned
             if set(kw) - {"nahrano_b", "stazeno_b"} or time.time() - _POSLEDNI_ZAPIS[0] > 30:
                 _zapis_cekajici()
+    except Exception:
+        pass
+
+
+def zapis_omyl(klic):
+    """Program u osoby napsal špatné jméno (jen místně – pro „koho program plete“ ve Statistikách)."""
+    try:
+        with _ZAMEK:
+            d = nacti()
+            o = d.setdefault("omyly_osob", {})
+            z = o.get(klic) if isinstance(o.get(klic), dict) else {"n": 0}
+            z["n"] = int(z.get("n", 0)) + 1
+            z["posledni"] = time.strftime("%Y-%m-%d")
+            o[klic] = z
+            if len(o) > 500:                       # nejstarší pryč
+                for k in sorted(o, key=lambda k: o[k].get("posledni", ""))[:len(o) - 500]:
+                    o.pop(k, None)
+            _uloz(d)
     except Exception:
         pass
 

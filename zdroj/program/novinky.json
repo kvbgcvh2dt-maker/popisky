@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.0",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Program si nově počítá, jak dobře poznává: kolik fotek popsal bez Kontroly, kolik tváří poznal sám a kolikrát se spletl. Správci to uvidí v přepracovaných Statistikách.\n• Pro správce: Statistiky ukazují úspěšnost rozpoznání s grafem, nejčastěji focené lidi, koho program plete, komu chybí fotky, akce a přehled týmu. Editace databáze je rozdělená do záložek (Úkoly, Osoby, Kolegové, Historie, Nástroje) a má novou Kontrolu kvality databáze.",
+   "en": "• The program now tracks how well it recognises: photos captioned without review, faces recognised on their own and mistakes. Administrators see it in the redesigned Statistics.\n• For administrators: Statistics show recognition success with a chart, most photographed people, who gets mixed up, who needs photos, events and a team overview. Database editing is split into tabs and has a new Database quality check.",
+   "sk": "• Program si nově počíta, ako dobre spoznáva: fotky bez Kontroly, tváre spoznané samo a omyly. Správcovia to uvidia v prepracovaných Štatistikách.\n• Pre správcov: Štatistiky s úspešnosťou rozpoznania, ľuďmi, akciami a tímom; Editácia databázy v záložkách s novou kontrolou kvality databázy.",
+   "hu": "• A program mostantól számolja, mennyire jól ismer fel: ellenőrzés nélküli fotók, magától felismert arcok és tévedések. A kezelők az átdolgozott Statisztikában látják.\n• Kezelőknek: Statisztika felismerési sikerességgel, személyekkel, eseményekkel és csapattal; az Adatbázis szerkesztése fülekre bontva, új minőség-ellenőrzéssel."
+  },
+  "spravci": {
+   "cs": "Technicky: nová počitadla v statistiky.POCITADLA (tvari_nejiste při popisování; tvari_rucne a omylu v kontrola.uloz – omyl = jméno napsané programem, které fotograf změnil nebo odebral), sdílí se v statistiky/<jméno>.json; omyly po osobách jen místně (omyly_osob). Nový modul rozbor.py (lidé/akce/slabá galerie z místních záznamů, vše 3 období najednou v /api/statistiky → rozbor, obdobi). Nový kvalita.py + GET /api/kvalita a POST /api/kvalita/v_poradku (skryté nálezy v .mezipamet/kvalita_v_poradku.json). Editace: záložky .ed-pane (ID karet beze změny), počty edPocty(); Stav kolegů a Příkaz jsou v záložce Kolegové, nebezpečné nástroje v červeném bloku. Test test_79.",
+   "en": "Technical: new counters (tvari_nejiste, tvari_rucne, omylu) shared in team statistics; per-person mistakes kept locally. New rozbor.py (people/events/weak gallery, all periods in /api/statistiky) and kvalita.py (GET /api/kvalita, POST /api/kvalita/v_poradku). Editing page split into tabs with unchanged card IDs. Test test_79.",
+   "sk": "Technicky: nové počítadlá (tvari_nejiste, tvari_rucne, omylu), moduly rozbor.py a kvalita.py (/api/kvalita), Editácia v záložkách. Test test_79.",
+   "hu": "Technikai: új számlálók (tvari_nejiste, tvari_rucne, omylu), rozbor.py és kvalita.py (/api/kvalita), fülekre bontott szerkesztés. Teszt: test_79."
+  }
+ },
+ {
   "verze": "2.6.5",
   "datum": "2026-12-22",
   "poznamky": {

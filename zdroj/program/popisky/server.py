@@ -1231,6 +1231,11 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/misto":
                 from . import uklid
                 self._json(uklid.prehled())
+            elif u.path == "/api/kvalita":
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                from . import kvalita as KV
+                self._json(KV.kontrola())
             elif u.path in ("/api/statistiky", "/api/sdilene_osoby"):
                 from . import synchronizace as S
                 from . import statistiky as ST
@@ -1245,7 +1250,18 @@ class Handler(BaseHTTPRequestHandler):
                 except S.ChybaSynchronizace as e:
                     tym, sdilene, chyba = None, None, str(e)
                 ST.uloz_ted()
-                self._json({"tym": tym, "chyba": chyba, "ja": ST.nacti(), "mistni": _mistni_souhrn(),
+                try:
+                    from . import rozbor as RZ
+                    rozbor = RZ.rozbor()
+                except Exception:
+                    traceback.print_exc()
+                    rozbor = None
+                ja = ST.nacti()
+                ja.pop("omyly_osob", None)
+                import datetime as _dt
+                obdobi = {"tyden": ST._tyden(), "mesic": ST._mesic(),
+                          "tydny": [ST._tyden(_dt.date.today() - _dt.timedelta(weeks=i)) for i in range(11, -1, -1)]}
+                self._json({"tym": tym, "chyba": chyba, "ja": ja, "mistni": _mistni_souhrn(), "rozbor": rozbor, "obdobi": obdobi,
                             "sdilene": {k: sdilene[k] for k in ("celkem", "skupiny", "bez_seznamu")} if sdilene else None})
             elif u.path == "/api/nahled":
                 if q.get("cesta"):
@@ -1962,6 +1978,12 @@ class Handler(BaseHTTPRequestHandler):
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
                     r["prepocet"] = True
                 self._json(r)
+            elif u.path == "/api/kvalita/v_poradku":
+                if not _jsem_spravce():
+                    return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
+                from . import kvalita as KV
+                KV.v_poradku(str(d.get("klic") or ""))
+                self._json({"ok": True, **KV.kontrola()})
             elif u.path == "/api/kontrola/publikum":
                 from . import kontrola as K
                 ids = [str(i) for i in (d.get("ids") or [])][:2000]

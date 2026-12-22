@@ -341,6 +341,7 @@ def uloz(zid, prirazeni):
             return None
         return max(tv, key=lambda t: t["box"][2] * t["box"][3])
 
+    omyly, rucne_urceno = [], [0]
     for p in prirazeni:
         i = int(p.get("i", -1))
         novy = p.get("novy")
@@ -364,9 +365,12 @@ def uloz(zid, prirazeni):
         s = z["subjekty"][i]
         co = p.get("co")
         puvodni = s.get("osoba")
+        auto = bool(puvodni) and not s.get("rucne")          # jméno napsal program sám
         if co == "ignorovat":
             s.update(osoba=None, hlavni=False, problem="", ignorovat=True, rucne=True)
             continue
+        if co == "odebrat" and auto:
+            omyly.append(puvodni)
         if co == "odebrat":
             # „To není on“: program se poučí – tuhle tvář už k tomu člověku nepřiřadí (jinak se z něj stane „magnet“)
             spatne = puvodni or s.get("navrh")
@@ -407,6 +411,10 @@ def uloz(zid, prirazeni):
             raise ChybaKontroly(_("Neplatná tvář."))
         klic = normalizuj(jmeno)
         _zapamatuj_nedavne(klic, z.get("akce", ""))
+        if auto and puvodni != klic:
+            omyly.append(puvodni)
+        if not (auto and puvodni == klic):
+            rucne_urceno[0] += 1
         if puvodni and puvodni != klic and s.get("rucne"):
             _zrus_referenci_kontroly(db, puvodni, z["id"], i)     # fotograf opravil své vlastní určení
             db = Databaze()
@@ -452,7 +460,10 @@ def uloz(zid, prirazeni):
 
     uloz_naucene(gal)
     from .statistiky import pricti
-    pricti(rozhodnuti=len(prirazeni))
+    pricti(rozhodnuti=len(prirazeni), tvari_rucne=rucne_urceno[0], omylu=len(omyly))
+    from .statistiky import zapis_omyl
+    for k in omyly:
+        zapis_omyl(k)
     _prepis_fotku(z, foto)
     z["nauceno"] = [s["osoba"] for s in sorted(z["subjekty"], key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
     z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")] \

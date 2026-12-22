@@ -343,7 +343,8 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - **Možné duplicity:** ten istý človek zapísaný rôzne („Andrej Babis“ / „Babiš Andrej“); pri ľuďoch s fotkami program porovná aj tváre.
 - **História opráv:** kto, čo a kedy; správca môže opravu vrátiť.
 - **Prestupy hráčov:** prestup môže urobiť ktokoľvek a prejaví sa u všetkých. Správcovia ho vidia v *Editácii databázy → Prestupy hráčov*; nové sú zvýraznené, kým nedáš *Beriem na vedomie*. Omyl vrátiš tlačidlom *Vrátiť*.
-- **Štatistiky:** hore aktuálny stav – osoby v zdieľanej databáze aj u teba, kolegovia (a kto má staršiu verziu), fotky na kontrolu, veľkosť na GitHube, posledná synchronizácia. Nižšie využitie za týždeň / mesiac / celkom, graf, skupiny a tabuľka kolegov. Počítajú sa len čísla a mená osôb z databázy – žiadne fotky ani popisy.
+- **Štatistiky** (2.7.0): *Ako dobre program spoznáva* (fotky bez Kontroly, tváre spoznané samo, omyly, ušetrený čas, graf za 12 týždňov), *Ľudia* (najčastejšie na fotkách, koho program pletie, komu chýbajú fotky – *Doplniť*), *Akcie* a *Tím* (verzia, mini graf, úspešnosť). Počítajú sa len čísla a mená osôb – žiadne fotky ani popisy.
+- **Editácia databázy** (2.7.0) má záložky *Úlohy* (návrhy, duplicity, hlásenia, *Kvalita databázy*), *Osoby*, *Kolegovia*, *História* a *Nástroje*. Kvalita databázy nájde podozrivé mená, osoby bez fotky tváre alebo bez skupiny, hráčov bez klubu a rovnaké číslo dvoch hráčov v klube.
 - **Osoby v zdieľanej databáze** (v Editácii databázy): všetci ľudia, ktorých kolegovia zdieľajú, kto ich zdieľa a či je osoba aj u teba; s hľadaním a filtrom skupín.
 
 Každá oprava je **digitálne podpísaná** kľúčom správcu – kolega bez práv ju nemôže podvrhnúť, aj keď má prístup ku GitHubu.

@@ -187,6 +187,7 @@ def test_okno_udaje_databaze_statistiky(monkeypatch):
             assert "Eva" in pg.inner_text("#stUziv") and "Politici" in pg.inner_text("#stSkupiny")
             # editace databáze – osoby na GitHubu
             pg.click('nav a[data-p="editace"]'); pg.wait_for_timeout(900)
+            pg.click('#edTaby a[data-e="osoby"]'); pg.wait_for_timeout(200)          # 2.7.0: osoby mají vlastní záložku
             t = pg.inner_text("#soSeznam")
             assert "Andrej Babiš" in t and "Milan Baroš" in t and "Stary" in t
             pg.fill("#soHledat", "babis"); pg.wait_for_timeout(200)

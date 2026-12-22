@@ -1079,7 +1079,8 @@ class Popisovac:
             self._prehled(vysledek)
         from .statistiky import pricti
         pricti(**{"fotek_nacteno" if nanecisto else "fotek_popsano": 1}, tvari_poznano=len(klice),
-               ke_kontrole=1 if problemy else 0)
+               ke_kontrole=1 if problemy else 0,
+               tvari_nejiste=sum(1 for s in hlavni if s.get("problem") and not s.get("osoba")))
         return vysledek
 
     def _prehled(self, v):

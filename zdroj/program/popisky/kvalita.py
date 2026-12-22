@@ -1,0 +1,93 @@
+"""Kontrola kvality databáze (2.7.0) – pro záložku Úkoly v Editaci databáze.
+
+Hledá v databázi osob (vlastní i sdílené od kolegů) to, co zhoršuje popisky nebo rozpoznávání:
+podezřelá jména (překlep, CAPS, číslice, nesmysl), osoby bez skupiny, osoby bez jediné fotky tváře,
+hráče týmového sportu bez klubu a dva hráče se stejným číslem ve stejném klubu (čtení dresů je pak
+nejednoznačné). Nález, který správce označí „Je to v pořádku“, se už neukazuje (místně).
+"""
+import json
+import re
+
+from . import nastaveni as N
+
+SOUBOR_IGNOR = N.MEZIPAMET / "kvalita_v_poradku.json"
+_POVOLENE = re.compile(r"^[^\W\d_]+(?:[ \-'.’]+[^\W\d_]+)*\.?$", re.UNICODE)
+
+
+def _ignor():
+    try:
+        d = json.loads(SOUBOR_IGNOR.read_text(encoding="utf-8"))
+        return set(d) if isinstance(d, list) else set()
+    except Exception:
+        return set()
+
+
+def v_poradku(klic):
+    s = _ignor()
+    s.add(str(klic)[:200])
+    SOUBOR_IGNOR.parent.mkdir(parents=True, exist_ok=True)
+    N.zapis_atomicky(SOUBOR_IGNOR, json.dumps(sorted(s)[-3000:], ensure_ascii=False))
+
+
+def _problem_jmena(j):
+    """Krátký důvod, proč jméno vypadá podezřele, nebo ''."""
+    if j != " ".join(j.split()):
+        return "mezery"
+    if len(j) > 45:
+        return "dlouhe"
+    if re.search(r"\d", j):
+        return "cislice"
+    if re.search(r"(.)\1{3,}", j, re.IGNORECASE):
+        return "opakovani"
+    pismena = [c for c in j if c.isalpha()]
+    if len(pismena) >= 4 and j.upper() == j:
+        return "velka"
+    if pismena and j.lower() == j:
+        return "mala"
+    if not _POVOLENE.match(j):
+        return "znaky"
+    if " " not in j and "-" not in j:
+        return "jedno_slovo"
+    return ""
+
+
+def kontrola():
+    """Seznam nálezů [{"klic", "typ", "jmeno", "detail", "vaha"}], seřazený od nejzávažnějších."""
+    from .databaze import Databaze, nacti_naucene
+    from . import sporty as SPT
+    db = Databaze()
+    try:
+        nau = nacti_naucene()
+    except Exception:
+        nau = {}
+    ign = _ignor()
+    out = []
+
+    def pridej(typ, jmeno, detail="", vaha=1, klic=None):
+        k = klic or f"{typ}|{jmeno}"
+        if k not in ign:
+            out.append({"klic": k, "typ": typ, "jmeno": jmeno, "detail": detail, "vaha": vaha})
+
+    cisla = {}
+    for k, o in db.osoby.items():
+        duvod = _problem_jmena(o.jmeno)
+        if duvod:
+            pridej("jmeno", o.jmeno, duvod, 2 if duvod != "jedno_slovo" else 0)
+        if not (o.skupina or "").strip():
+            pridej("bez_skupiny", o.jmeno, "", 1)
+        if not o.reference and not ((nau.get(k) or {}).get("plus")):
+            pridej("bez_fotky", o.jmeno, "", 2)
+        try:
+            tymovy = SPT.typ_skupiny(o.skupina) == SPT.TYM
+        except Exception:
+            tymovy = False
+        if tymovy and not (o.klub or "").strip():
+            pridej("bez_klubu", o.jmeno, o.skupina, 1)
+        if tymovy and (o.klub or "").strip() and str(o.cislo or "").strip():
+            cisla.setdefault((N.normalizuj(o.klub), str(o.cislo).strip()), []).append(o)
+    for (_kl, c), lide in cisla.items():
+        if len(lide) > 1:
+            jm = sorted(x.jmeno for x in lide)
+            pridej("stejne_cislo", " · ".join(jm), f"{lide[0].klub}|{c}", 2, klic=f"stejne_cislo|{lide[0].klub}|{c}|{'|'.join(jm)}")
+    out.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))
+    return {"nalezy": out[:400], "celkem": len(out), "skryto": len(ign)}

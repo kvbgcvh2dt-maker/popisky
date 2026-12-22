@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.6.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.5.zip",
-  "sha256": "e920a2306b19a30dfa2fc05551d5f2169b3cb3b356d58663e53d847ad146f102",
-  "velikost": 699733,
+  "verze": "2.7.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.0.zip",
+  "sha256": "ee10e10c03081e961ae35cc69471835f3eac4e3b90e02bec42d3dd7696c376f5",
+  "velikost": 713833,
   "poznamky": {
-   "cs": "• Odebrat z kontroly a Označit jako publikum fungují hned i u desítek fotek: fotky zmizí ze seznamu okamžitě a zápis do souborů běží na pozadí (vpravo dole je vidět průběh). Dřív se u fotek na NASu zdálo, že tlačítko nic nedělá.\n• Do fotek „V pořádku“ se při odebrání už nic nezapisuje – nemají štítek KONTROLA, takže je to výrazně rychlejší.\n• Seznam Kontroly se načítá rychleji, hlavně když jsou fotky na síťovém disku.",
-   "en": "• Remove from review and Mark as crowd now respond immediately even for dozens of photos: photos disappear from the list at once and writing to the files runs in the background (progress at bottom right).\n• Photos marked OK are no longer rewritten when removed – they have no KONTROLA tag, so it is much faster.\n• The Review list loads faster, especially with photos on a network drive.",
-   "sk": "• Odobrať z kontroly a Označiť ako publikum fungujú hneď aj pri desiatkach fotiek: fotky zmiznú zo zoznamu okamžite a zápis do súborov beží na pozadí (vpravo dole je vidieť priebeh).\n• Do fotiek „V poriadku“ sa pri odobratí už nič nezapisuje, takže je to oveľa rýchlejšie.\n• Zoznam Kontroly sa načítava rýchlejšie, hlavne pri fotkách na sieťovom disku.",
-   "hu": "• Az Eltávolítás az ellenőrzésből és a Megjelölés közönségként azonnal működik tucatnyi fotónál is: a fotók rögtön eltűnnek a listából, a fájlokba írás a háttérben fut (jobbra lent látszik a haladás).\n• A „Rendben” fotókba eltávolításkor már nem ír semmit, így sokkal gyorsabb.\n• Az Ellenőrzés listája gyorsabban töltődik, főleg hálózati meghajtón lévő fotóknál."
+   "cs": "• Program si nově počítá, jak dobře poznává: kolik fotek popsal bez Kontroly, kolik tváří poznal sám a kolikrát se spletl. Správci to uvidí v přepracovaných Statistikách.\n• Pro správce: Statistiky ukazují úspěšnost rozpoznání s grafem, nejčastěji focené lidi, koho program plete, komu chybí fotky, akce a přehled týmu. Editace databáze je rozdělená do záložek (Úkoly, Osoby, Kolegové, Historie, Nástroje) a má novou Kontrolu kvality databáze.",
+   "en": "• The program now tracks how well it recognises: photos captioned without review, faces recognised on their own and mistakes. Administrators see it in the redesigned Statistics.\n• For administrators: Statistics show recognition success with a chart, most photographed people, who gets mixed up, who needs photos, events and a team overview. Database editing is split into tabs and has a new Database quality check.",
+   "sk": "• Program si nově počíta, ako dobre spoznáva: fotky bez Kontroly, tváre spoznané samo a omyly. Správcovia to uvidia v prepracovaných Štatistikách.\n• Pre správcov: Štatistiky s úspešnosťou rozpoznania, ľuďmi, akciami a tímom; Editácia databázy v záložkách s novou kontrolou kvality databázy.",
+   "hu": "• A program mostantól számolja, mennyire jól ismer fel: ellenőrzés nélküli fotók, magától felismert arcok és tévedések. A kezelők az átdolgozott Statisztikában látják.\n• Kezelőknek: Statisztika felismerési sikerességgel, személyekkel, eseményekkel és csapattal; az Adatbázis szerkesztése fülekre bontva, új minőség-ellenőrzéssel."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.0",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Program si nově počítá, jak dobře poznává: kolik fotek popsal bez Kontroly, kolik tváří poznal sám a kolikrát se spletl. Správci to uvidí v přepracovaných Statistikách.\n• Pro správce: Statistiky ukazují úspěšnost rozpoznání s grafem, nejčastěji focené lidi, koho program plete, komu chybí fotky, akce a přehled týmu. Editace databáze je rozdělená do záložek (Úkoly, Osoby, Kolegové, Historie, Nástroje) a má novou Kontrolu kvality databáze.",
+    "en": "• The program now tracks how well it recognises: photos captioned without review, faces recognised on their own and mistakes. Administrators see it in the redesigned Statistics.\n• For administrators: Statistics show recognition success with a chart, most photographed people, who gets mixed up, who needs photos, events and a team overview. Database editing is split into tabs and has a new Database quality check.",
+    "sk": "• Program si nově počíta, ako dobre spoznáva: fotky bez Kontroly, tváre spoznané samo a omyly. Správcovia to uvidia v prepracovaných Štatistikách.\n• Pre správcov: Štatistiky s úspešnosťou rozpoznania, ľuďmi, akciami a tímom; Editácia databázy v záložkách s novou kontrolou kvality databázy.",
+    "hu": "• A program mostantól számolja, mennyire jól ismer fel: ellenőrzés nélküli fotók, magától felismert arcok és tévedések. A kezelők az átdolgozott Statisztikában látják.\n• Kezelőknek: Statisztika felismerési sikerességgel, személyekkel, eseményekkel és csapattal; az Adatbázis szerkesztése fülekre bontva, új minőség-ellenőrzéssel."
+   }
+  },
   {
    "verze": "2.6.5",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Synchronizácia je vidieť: točiace sa ⟳ „Synchronizujem…“, potom zelené „✓“.",
     "hu": "• Látható szinkronizálás: forgó ⟳ „Szinkronizálás…”, utána zöld „✓”."
    }
-  },
-  {
-   "verze": "1.8.12",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Popsat fotky: po „Načíst a rozpoznat“ tlačítko „✕ Zrušit – nic nezapisovat“ – zahodí načtené výsledky, do fotek se nic nezapíše.\n• Potvrzovací okna mají správný text tlačítka (ne vždy „Smazat“).",
-    "en": "• Caption photos: after “Load and recognise”, “✕ Cancel – write nothing” discards the results.",
-    "sk": "• Popísať fotky: po „Načítať a rozpoznať“ tlačidlo „✕ Zrušiť – nič nezapisovať“.",
-    "hu": "• Fotók feliratozása: „✕ Mégse – semmit sem ír” a beolvasás után."
-   }
   }
  ],
- "sekvence": 1797943201,
- "podpis": "U/iDkpiHjAAjJEKAzAPiFk2dOpuNShsU19khgutSU9XC7C1NLefmd7P3pBIym9azFRkiungUD4DxG0mbpJy+Dw=="
+ "sekvence": 1797945754,
+ "podpis": "CUa2urrpNx90cbTVUw0EVZT6VZyFmiOncOOXdNxZZICTHyzJ5xwOclL/AcB3pI/PA5qTsgr75R/oM6UketJ5AQ=="
 }
