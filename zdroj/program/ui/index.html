@@ -517,6 +517,7 @@ input[type=number]{-moz-appearance:textfield}
 .k-st.ok{color:#1f9d47;background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.35)}.k-st.w{color:#c77700;background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.4)}
 :root[data-vzhled="tmavy"] .k-st.ok{color:#4cd471}:root[data-vzhled="tmavy"] .k-st.w{color:#ffb340}
 .k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}.k-akce2 .btn{flex-direction:column;gap:2px;background:var(--glass2);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}.k-akce2 .btn:hover{border-color:var(--accent)}.k-akce2 .btn.dng{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.08)}.k-akce2 .btn.dng:hover{border-color:#ff453a}.k-akce2 .btn small{font-size:11px;font-weight:400;opacity:.75;color:var(--text2)}
+.hledani .k-ned-h{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;cursor:default;background:transparent}
 .k-legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
 .k-legenda span{display:inline-flex;align-items:center;gap:6px}.k-legenda b{font-weight:500}
 .k-legenda i{width:14px;height:10px;border-radius:3px;border:2px solid #30d158}.k-legenda i.o{border-color:#ff9f0a}.k-legenda i.s{border-color:rgba(160,160,160,.8);border-style:dashed}
@@ -2308,6 +2309,8 @@ sp_muj_otisk:["Otisk tvého klíče: {o}. Správce ho uvidí u žádosti – ov�
 sp_t_vycistit:["Vyčištění naučených tváří {a}","Learned faces of {a} cleared","Vyčistenie naučených tvárí {a}","{a} tanult arcainak törlése"],
 ak_sab_opravdu:["Opravdu smazat?","Really delete?","Naozaj zmazať?","Biztosan törlöd?"],
 ks_zadni:["Zatím žádný kolega neposlal stav (stav posílá verze 2.6 a novější při synchronizaci).","No colleague has sent a status yet (version 2.6 and newer sends it when syncing).","Zatiaľ žiadny kolega neposlal stav (stav posiela verzia 2.6 a novšia pri synchronizácii).","Még egy kolléga sem küldött állapotot (a 2.6-os és újabb verzió küldi szinkronizáláskor)."],
+k_nedavne:["Z této akce a nedávno určení", "From this event and recently identified", "Z tejto akcie a nedávno určení", "Ebből az eseményből és nemrég azonosítottak"],
+k_vsichni:["Všichni v databázi", "Everyone in the database", "Všetci v databáze", "Mindenki az adatbázisban"],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -3438,8 +3441,12 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p; const P=o=>
   const kresli=()=>{const q=hl.value.trim().toLowerCase();
     const qq=bezDiakr(q), os=p.osoby.filter(o=>!q||bezDiakr([o.jmeno,o.popis,o.strana,o.klub,o.kod].join(" ")).includes(qq))
       .sort((a,b)=>((b.kod||"").toLowerCase()===q)-((a.kod||"").toLowerCase()===q)).slice(0,40);
-    vys.innerHTML=os.map(o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.kod||o.cislo?` <b class="muted">${esc(kZnacka(o.kod,o.cislo))}</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`).join("")
-      ||(q.split(/\s+/).length<2?`<div class="hint">${t("nic_nenalezeno")}</div>`:"");
+    const radek=o=>`<div data-j="${esc(o.jmeno)}"><b>${esc(o.jmeno)}</b>${o.kod||o.cislo?` <b class="muted">${esc(kZnacka(o.kod,o.cislo))}</b>`:""} <span class="hint">${esc([o.kod,o.popis,o.strana,o.klub&&(o.klub+(o.cislo?" #"+o.cislo:""))].filter(Boolean).join(" · "))}</span></div>`;
+    /* bez hledání nahoře lidé z této akce a nedávno určení – v jedné akci se jména opakují, stačí kliknout */
+    const ned=!q?(KDET.nedavne||[]).map(j=>p.osoby.find(o=>o.jmeno===j)).filter(Boolean):[];
+    const zbytek=ned.length?os.filter(o=>!ned.includes(o)):os;
+    vys.innerHTML=(ned.length?`<div class="k-ned-h">${esc(t_raw("k_nedavne"))}</div>`+ned.map(radek).join("")+`<div class="k-ned-h">${esc(t_raw("k_vsichni"))}</div>`:"")
+      +(zbytek.map(radek).join("")||(q.split(/\s+/).length<2&&!ned.length?`<div class="hint">${t("nic_nenalezeno")}</div>`:""));
     // napsané celé jméno, které v databázi není -> jedním klikem (nebo Enterem) nový člověk i s fotkou tváře
     const cele=hl.value.trim().replace(/\s+/g," ");
     const sk=K_SK||KDET.skupina_akce||"";

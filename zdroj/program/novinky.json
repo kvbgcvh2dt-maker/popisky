@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.6.1",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Kontrola, okno „Kdo je to?“: nahoře jsou lidé z této akce a ti, které jsi nedávno určil – stačí kliknout, nemusíš psát jméno znovu.",
+   "en": "• Review, “Who is it?”: people from this event and those you recently identified are at the top – just click, no need to type the name again.",
+   "sk": "• Kontrola, okno „Kto je to?“: hore sú ľudia z tejto akcie a nedávno určení – stačí kliknúť.",
+   "hu": "• Ellenőrzés, „Ki ez?”: felül az esemény szereplői és a nemrég azonosítottak – elég rákattintani."
+  },
+  "spravci": {
+   "cs": "Technicky: nedávno určená jména se ukládají jen místně (.mezipamet/nedavne_jmena.json, max. 60), nesdílí se s kolegy.",
+   "en": "Technical: recently identified names are stored locally only (.mezipamet/nedavne_jmena.json), not shared.",
+   "sk": "Technicky: nedávne mená sa ukladajú len lokálne, nezdieľajú sa.",
+   "hu": "Technikai: a nemrég azonosított nevek csak helyben tárolódnak, nem osztódnak meg."
+  }
+ },
+ {
   "verze": "2.6.0",
   "datum": "2026-12-22",
   "poznamky": {

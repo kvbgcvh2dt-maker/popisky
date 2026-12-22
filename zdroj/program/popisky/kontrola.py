@@ -176,7 +176,53 @@ def detail(zid):
     return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
             "skupina_akce": skupina_akce(z.get("akce"), db),
             "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj,
-            "slova": slova_fotky(z, m), "nanecisto": bool(z.get("nanecisto"))}
+            "slova": slova_fotky(z, m), "nanecisto": bool(z.get("nanecisto")),
+            "nedavne": nedavne(z.get("akce", ""), {s.get("osoba") for s in z.get("subjekty", []) if s.get("osoba")}, db)}
+
+
+def _nedavne_soubor():
+    return N.MEZIPAMET / "nedavne_jmena.json"
+
+
+def _zapamatuj_nedavne(klic, akce):
+    """Lidé, které fotograf v Kontrole naposledy určil – v okně „Kdo je to?“ jsou nahoře (v jedné akci se opakují)."""
+    import time
+    try:
+        d = json.loads(_nedavne_soubor().read_text(encoding="utf-8"))
+        d = d if isinstance(d, list) else []
+    except (OSError, ValueError):
+        d = []
+    d = [x for x in d if isinstance(x, dict) and not (x.get("k") == klic and x.get("a") == akce)]
+    d.insert(0, {"k": klic, "a": akce, "t": time.time()})
+    try:
+        N.zapis_atomicky(_nedavne_soubor(), json.dumps(d[:60], ensure_ascii=False))
+    except OSError:
+        pass
+
+
+def nedavne(akce, vynechat=(), db=None, pocet=8):
+    """Jména pro rychlý výběr: nedávno ručně určení v této akci, pak lidé z jiných fotek této akce,
+    pak nedávno určení jinde. Bez lidí, kteří už na fotce jsou."""
+    db = db or Databaze()
+    try:
+        d = json.loads(_nedavne_soubor().read_text(encoding="utf-8"))
+        d = d if isinstance(d, list) else []
+    except (OSError, ValueError):
+        d = []
+    poradi = [x.get("k") for x in d if isinstance(x, dict) and x.get("a") == akce]
+    if akce and ZAZNAMY.exists():
+        zaz = sorted(((_CACHE_SEZNAMU.get(str(p), (0,))[0], z) for p, z in list(_zaznamy_s_cache())
+                      if z.get("akce") == akce), key=lambda x: -x[0])[:300]
+        for _t, z in zaz:
+            poradi += [s.get("osoba") for s in z.get("subjekty", []) if s.get("osoba") and s.get("hlavni")]
+    poradi += [x.get("k") for x in d if isinstance(x, dict) and x.get("a") != akce]
+    out = []
+    for k in dict.fromkeys(poradi):
+        if k and k not in vynechat and k in db.osoby:
+            out.append(db.osoby[k].jmeno)
+            if len(out) >= pocet:
+                break
+    return out
 
 
 def _akce_zaznamu(z):
@@ -340,6 +386,7 @@ def uloz(zid, prirazeni):
         else:
             raise ChybaKontroly(_("Neplatná tvář."))
         klic = normalizuj(jmeno)
+        _zapamatuj_nedavne(klic, z.get("akce", ""))
         if puvodni and puvodni != klic and s.get("rucne"):
             _zrus_referenci_kontroly(db, puvodni, z["id"], i)     # fotograf opravil své vlastní určení
             db = Databaze()
