@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.1.zip",
-  "sha256": "085ee8ab7193d98ef75666cf66edef9c0f4cf843b4c8435aadd3f8876d86f654",
-  "velikost": 715485,
+  "verze": "2.7.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.2.zip",
+  "sha256": "f16778ca7ec9d1191861467f0db9527ca322e3d38582e4fcbe6119804947f681",
+  "velikost": 716609,
   "poznamky": {
-   "cs": "• Přesnější rozpoznávání tváří EdgeFace je nově doporučené: kdo si model sám nevybral, tomu se po aktualizaci samo stáhne a začne používat. První popisování pak chvíli trvá déle (naučené tváře se přepočítají).\n• Opraveno: tým uložený v popisku pod starším zápisem názvu (např. „ridera“ / „Ridera“) se v seznamu klubů ukazoval dvakrát.",
-   "en": "• The more accurate EdgeFace face recognition is now recommended: anyone who never picked a model gets it downloaded and switched on after the update. The first captioning then takes a little longer (learned faces are recalculated).\n• Fixed: a team saved in a caption under an older spelling of the club name appeared twice in the club list.",
-   "sk": "• Presnejšie rozpoznávanie tvárí EdgeFace je nově odporúčané: kto si model sám nevybral, tomu sa po aktualizácii samo stiahne a začne používať.\n• Opravené: tím uložený v popise pod starším zápisom názvu sa v zozname klubov ukazoval dvakrát.",
-   "hu": "• A pontosabb EdgeFace arcfelismerés mostantól ajánlott: aki nem választott modellt, annak frissítés után letöltődik és bekapcsol.\n• Javítva: a régebbi írásmóddal mentett csapat kétszer szerepelt a klublistában."
+   "cs": "• Soupiska ze zápisu: tlačítko „⇄ Prohodit vše“ v hlavičce tabulky prohodí jméno a příjmení u celého týmu najednou. Dalším kliknutím se vše vrátí.",
+   "en": "• Roster from match sheet: the “⇄ Swap all” button in the table header swaps first and last name for the whole team at once. Click again to undo.",
+   "sk": "• Súpiska zo zápisu: tlačidlo „⇄ Prehodiť všetko“ v hlavičke tabuľky prehodí meno a priezvisko pri celom tíme naraz. Ďalším kliknutím sa všetko vráti.",
+   "hu": "• Keret a jegyzőkönyvből: a táblázat fejlécében lévő „⇄ Mind felcserélése” gomb egyszerre cseréli fel a neveket az egész csapatnál. Újabb kattintással visszavonható."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.2",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu: tlačítko „⇄ Prohodit vše“ v hlavičce tabulky prohodí jméno a příjmení u celého týmu najednou. Dalším kliknutím se vše vrátí.",
+    "en": "• Roster from match sheet: the “⇄ Swap all” button in the table header swaps first and last name for the whole team at once. Click again to undo.",
+    "sk": "• Súpiska zo zápisu: tlačidlo „⇄ Prehodiť všetko“ v hlavičke tabuľky prehodí meno a priezvisko pri celom tíme naraz. Ďalším kliknutím sa všetko vráti.",
+    "hu": "• Keret a jegyzőkönyvből: a táblázat fejlécében lévő „⇄ Mind felcserélése” gomb egyszerre cseréli fel a neveket az egész csapatnál. Újabb kattintással visszavonható."
+   }
+  },
   {
    "verze": "2.7.1",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Športy v Databáze: Tenis, Atletika, Para hokej, Volejbal a Plávanie. Skupiny a športy s druhom (tímový / individuálny / ostatné), Kluby a tímy patria k jednému športu. Nové vzory popisov.\n• Nový uvítací sprievodca: prehľad „Čo všetko vie“, nový krok Šport a aktuálna Kontrola, noví ľudia a synchronizácia. Spustíš ho cez ? vľavo dole.\n• Návody (CZ, EN, SK, HU) prepracované: prehľad funkcií, rýchly začiatok, Kontrola s klávesmi, Súpiska zo zápisu.",
     "hu": "• Sportágak az Adatbázisban: Tenisz, Atlétika, Parajégkorong, Röplabda és Úszás. Csoportok és sportágak típussal, a klubok egy sportághoz tartoznak. Új feliratminták.\n• Új üdvözlő bemutató: áttekintés arról, mit tud a program, új Sport lépés, aktuális Ellenőrzés, új személyek és szinkronizálás. Indítás: ? bal lent.\n• Az útmutatók (CZ, EN, SK, HU) átdolgozva: funkcióáttekintő táblázat, gyors kezdés, Ellenőrzés billentyűkkel, Keret jegyzőkönyvből."
    }
-  },
-  {
-   "verze": "1.8.14",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Nový člověk přidaný v Kontrole dostane skupinu podle popisku (hokej → Hokej) a v Databázi je nahoře oranžově jako NOVÝ · doplň – s datem, popiskem a fotkou, kde vznikl. Po úpravě (nebo ✓) se zařadí mezi ostatní; u Databáze v bočním panelu svítí tečka, dokud nějaký čeká.",
-    "en": "• People added in Review get the group from the caption and appear at the top of the Database in orange as NEW until you complete them.",
-    "sk": "• Nový človek z Kontroly dostane skupinu podľa popisu a v Databáze je hore oranžovo ako NOVÝ.",
-    "hu": "• Az Ellenőrzésben felvett új személy csoportot kap a felirat szerint, és az Adatbázis tetején ÚJ jelöléssel látszik."
-   }
   }
  ],
- "sekvence": 1797946686,
- "podpis": "g/DBVjaHEnRJGrsEOYNw/IBj275Tm56zOqniI6V9YgxlHmYlscjJMmDbMXLIEnNLokCmZijacos0wtmEqN8xCA=="
+ "sekvence": 1797947880,
+ "podpis": "uIMrFTwGMC35le6Z0cEalQE+dNvWquQP6+zrUggvZNbKID9GlnfNndvNQXkaNl87bmKh7By10vYKHeMiiTcWAA=="
 }

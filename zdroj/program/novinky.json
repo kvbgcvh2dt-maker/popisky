@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.7.2",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu: tlačítko „⇄ Prohodit vše“ v hlavičce tabulky prohodí jméno a příjmení u celého týmu najednou. Dalším kliknutím se vše vrátí.",
+   "en": "• Roster from match sheet: the “⇄ Swap all” button in the table header swaps first and last name for the whole team at once. Click again to undo.",
+   "sk": "• Súpiska zo zápisu: tlačidlo „⇄ Prehodiť všetko“ v hlavičke tabuľky prehodí meno a priezvisko pri celom tíme naraz. Ďalším kliknutím sa všetko vráti.",
+   "hu": "• Keret a jegyzőkönyvből: a táblázat fejlécében lévő „⇄ Mind felcserélése” gomb egyszerre cseréli fel a neveket az egész csapatnál. Újabb kattintással visszavonható."
+  },
+  "spravci": {
+   "cs": "Technicky: zpKresli – [data-swapvse] prohodí jména u všech řádků týmu (tm.prohozeno určuje směr, takže i víceslovná jména jdou přesně zpět); prohození u řádku nově nastaví ZP_ZMENA. Test test_81.",
+   "en": "Technical: zpKresli – [data-swapvse] swaps names for all rows of a team (tm.prohozeno sets the direction for an exact undo). Test test_81.",
+   "sk": "Technicky: [data-swapvse] v zpKresli, tm.prohozeno pre presný návrat. Test test_81.",
+   "hu": "Technikai: [data-swapvse] a zpKresli-ben, tm.prohozeno a pontos visszavonáshoz. Teszt: test_81."
+  }
+ },
+ {
   "verze": "2.7.1",
   "datum": "2026-12-22",
   "poznamky": {

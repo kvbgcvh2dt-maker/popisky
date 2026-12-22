@@ -292,7 +292,7 @@ Položka **Súpiska zo zápisu** v bočnom paneli. Hodí sa, keď na zápas prí
 
 1. **Nahraj fotku zápisu** z telefónu (JPEG, HEIC) **alebo PDF** (hokej, futbal…). Program prečíta oba tímy, čísla, mená aj trénerov, dátum, súťaž a miesto.
 2. Vyber **šport** (Hokej, Futbal, Volejbal, Para hokej…) – kluby sa k nemu zaradia a popis zápasu bude čakať jeho hráčov. Pri každom tíme nastav **klub v databáze** (ponúkne podobný, ktorý už máš), **písmeno kódu** (keď ho klub už má, použije sa) a **text za menom** (*z Kladna* – po česky program mesto vyskloňuje sám).
-3. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom a pod ním pôvodný zápis. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
+3. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom a pod ním pôvodný zápis. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
 4. Ulož:
    - *Uložiť súbor pre Photo Mechanic* vytvorí `.txt` pre Code Replacements (priečinok `export`),
    - *Uložiť a nahrať do databázy* zároveň doplní súpisky a môže rovno **založiť popis zápasu**,
