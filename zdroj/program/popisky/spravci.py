@@ -154,8 +154,49 @@ def podpis_plati(obj):
 
 
 # ------------------------------------------------------------------ seznam správců
+# Každý záznam správce nese CERTIFIKÁT: podpis toho, kdo ho přidal („pridal“ = jeho veřejný klíč).
+# Řetěz hlavní klíč → hlavní správce → další správci se tak dá ověřit z jediného souboru spravci.json
+# (nový kolega nebo kolega, který byl dlouho offline, nepotřebuje znát předchozí verze seznamu).
+# Odebraní správci jsou v „byvali“ s časem odebrání: jejich dřívější opravy zůstávají platné,
+# nové (podepsané po odebrání) ne.
+def _cert_data(e):
+    return kanon({"jmeno": str(e.get("jmeno", "")), "klic": e.get("klic"), "hlavni": bool(e.get("hlavni")),
+                  "pridal": e.get("pridal"), "pridan": str(e.get("pridan", ""))})
+
+
+def _s_certifikatem(e, klic: Ed25519PrivateKey):
+    e = {k: v for k, v in e.items() if k not in ("pridal", "cert")}
+    e["pridal"] = _b64(klic.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw))
+    e["cert"] = _b64(klic.sign(_cert_data(e)))
+    return e
+
+
+def _cert_plati(e):
+    return (isinstance(e, dict) and isinstance(e.get("pridal"), str) and isinstance(e.get("cert"), str)
+            and over_podpis(e["pridal"], _cert_data(e), e["cert"]))
+
+
+def _retez(obj, koreny, vyloucit=()):
+    """Klíče správců ze seznamu obj, které jdou certifikáty dovést ke kořenům (hlavní klíč / klíče, kterým už věřím)."""
+    koreny = set(koreny)
+    over = set()
+    zaznamy = [e for e in obj.get("spravci", []) if isinstance(e, dict) and e.get("klic") not in vyloucit]
+    zmena = True
+    while zmena:
+        zmena = False
+        for e in zaznamy:
+            if e["klic"] in over or not _cert_plati(e):
+                continue
+            if e["pridal"] in koreny or e["pridal"] in over:
+                if e.get("hlavni") and e["pridal"] != hlavni_verejny():
+                    continue                       # hlavního správce smí ustanovit jen hlavní klíč
+                over.add(e["klic"])
+                zmena = True
+    return over
+
+
 def seznam():
-    """Poslední přijatý seznam: {"verze": n, "spravci": [{"jmeno","klic","hlavni"}], ...}"""
+    """Poslední přijatý seznam: {"verze": n, "spravci": [{"jmeno","klic","hlavni","pridal","cert"}], "byvali": […]}"""
     try:
         d = json.loads(LOKALNI.read_text(encoding="utf-8"))
         if isinstance(d.get("spravci"), list):
@@ -174,6 +215,100 @@ def duveryhodne_klice():
     return out
 
 
+def byvali():
+    """{klíč: {"jmeno", "odebran"}} – odebraní správci (jejich dřívější opravy platí dál)."""
+    out = {}
+    aktivni = duveryhodne_klice()
+    for s in seznam().get("byvali", []) or []:
+        if isinstance(s, dict) and isinstance(s.get("klic"), str) and s["klic"] not in aktivni:
+            out[s["klic"]] = {"jmeno": str(s.get("jmeno", ""))[:60], "odebran": str(s.get("odebran", ""))[:19],
+                              "pridan": str(s.get("pridan", ""))[:19]}
+    return out
+
+
+def _o_chvili(kdy, minut):
+    try:
+        return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.mktime(time.strptime(kdy[:19], "%Y-%m-%dT%H:%M:%S")) + minut * 60))
+    except (ValueError, OverflowError, TypeError):
+        return ""
+
+
+def klic_plati(klic, kdy=""):
+    """Smí klíč podepsat opravu s časem kdy? Hlavní klíč vždy; správce od chvíle, kdy byl přidán
+    (podpis z doby, kdy správcem ještě nebyl, neplatí – rezerva jeden den na rozdíl hodin mezi počítači),
+    odebraný správce jen do chvíle odebrání (jeho dřívější opravy zůstávají platné)."""
+    if klic == hlavni_verejny():
+        return True
+    kdy = kdy if isinstance(kdy, str) else ""
+    for s in seznam().get("spravci", []):
+        if isinstance(s, dict) and s.get("klic") == klic:
+            od = _o_chvili(str(s.get("pridan", "")), -1440) if s.get("pridan") else ""
+            if not od or (kdy and kdy >= od):
+                return True
+    # dřívější období (odebraný správce, nebo znovu přidaný – jeho opravy z prvního období platí dál)
+    for od, do in obdobi(klic):
+        od = _o_chvili(od, -1440) if od else ""
+        if kdy and do and kdy <= do and (not od or kdy >= od):
+            return True
+    return False
+
+
+OBDOBI = N.KOREN / ".aktualizace" / "spravci_obdobi.json"
+
+
+def _obdobi_seznamu(obj):
+    out = []
+    for b in (obj or {}).get("byvali", []) or []:
+        if isinstance(b, dict) and isinstance(b.get("klic"), str) and b.get("odebran"):
+            out.append((b["klic"], str(b.get("pridan", ""))[:19], str(b["odebran"])[:19]))
+    for b in (obj or {}).get("obdobi", []) or []:
+        if isinstance(b, dict) and isinstance(b.get("klic"), str) and b.get("do"):
+            out.append((b["klic"], str(b.get("od", ""))[:19], str(b["do"])[:19]))
+    return out
+
+
+def _nacti_obdobi():
+    try:
+        d = json.loads(OBDOBI.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def obdobi(klic):
+    """Všechna známá dřívější období správce [(od, do)] – ze seznamu i zapamatovaná z dřívějších seznamů."""
+    out = {(od, do) for k, od, do in _obdobi_seznamu(seznam()) if k == klic}
+    out |= {tuple(x) for x in _nacti_obdobi().get(klic, []) if isinstance(x, list) and len(x) == 2}
+    return sorted(out)
+
+
+def _zapamatuj_obdobi(*seznamy):
+    d = _nacti_obdobi()
+    zmena = False
+    for obj in seznamy:
+        for k, od, do in _obdobi_seznamu(obj):
+            v = d.setdefault(k, [])
+            if [od, do] not in v:
+                v.append([od, do])
+                zmena = True
+    if zmena:
+        N.zapis_atomicky(OBDOBI, json.dumps(d, ensure_ascii=False))
+
+
+def jmeno_klice(klic):
+    return duveryhodne_klice().get(klic) or (byvali().get(klic) or {}).get("jmeno") or "?"
+
+
+def otisk_klice(klic):
+    """Krátký otisk veřejného klíče (pro kontrolu žádosti: správce i žadatel vidí stejné znaky)."""
+    import hashlib
+    try:
+        h = hashlib.sha256(base64.b64decode(klic)).hexdigest()[:12].upper()
+    except Exception:
+        return ""
+    return " ".join(h[i:i + 4] for i in range(0, 12, 4))
+
+
 def jsem_spravce():
     m = muj_verejny()
     return bool(m) and m in duveryhodne_klice()
@@ -184,52 +319,92 @@ def jsem_hlavni():
     return bool(m) and any(s.get("klic") == m and s.get("hlavni") for s in seznam().get("spravci", []))
 
 
-def prijmi(obj, i_stejnou=False):
-    """Ověří seznam správců z repozitáře; když je platný a novější, uloží ho. Vrací True/False.
-    i_stejnou: přijmout i stejné číslo verze (střet dvou současných změn – vyhraje ta v repozitáři)."""
-    if not podpis_plati(obj) or not isinstance(obj.get("spravci"), list):
+def _struktura_ok(obj):
+    if not isinstance(obj.get("spravci"), list) or not isinstance(obj.get("byvali", []), list):
         return False
-    try:
-        verze = int(obj.get("verze", 0))
-    except (TypeError, ValueError):
-        return False
-    ted = seznam()
-    if verze < int(ted.get("verze", 0)) or (verze == int(ted.get("verze", 0)) and not i_stejnou):
-        return False
-    if obj.get("podpis") == ted.get("podpis"):
-        return False
-    podepsal = obj["klic"]
-    if podepsal != hlavni_verejny():
-        duvera = {s["klic"] for s in ted.get("spravci", []) if isinstance(s, dict) and s.get("klic")}
-        if podepsal not in duvera:
-            return False
-        # hlavní správce smí změnit jen hlavní klíč
-        hlavni_ted = {s["klic"] for s in ted.get("spravci", []) if s.get("hlavni")}
-        hlavni_nove = {s.get("klic") for s in obj["spravci"] if isinstance(s, dict) and s.get("hlavni")}
-        if hlavni_ted != hlavni_nove:
-            return False
-    for s in obj["spravci"]:
+    for s in list(obj["spravci"]) + list(obj.get("byvali", [])):
         if not isinstance(s, dict) or not isinstance(s.get("klic"), str) or not isinstance(s.get("jmeno", ""), str):
             return False
         try:
             _verejny_z_b64(s["klic"])
         except Exception:
             return False
-    LOKALNI.parent.mkdir(parents=True, exist_ok=True)
-    LOKALNI.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
     return True
 
 
-def _novy_seznam(spravci, klic=None):
-    obj = podepis({"verze": int(seznam().get("verze", 0)) + 1, "spravci": spravci,
-                   "kdy": time.strftime("%Y-%m-%d %H:%M")}, klic)
+def over_seznam(obj, i_stejnou=False):
+    """Prošel by seznam správců ověřením (podpis, novější verze, důvěra v podepisujícího)? Nic neukládá."""
+    if not isinstance(obj, dict) or not podpis_plati(obj) or not _struktura_ok(obj):
+        return False
+    try:
+        verze = int(obj.get("verze", 0))
+    except (TypeError, ValueError):
+        return False
+    ted = seznam()
+    tv = int(ted.get("verze", 0) or 0)
+    if verze < tv or (verze == tv and not i_stejnou):
+        return False
+    if obj.get("podpis") == ted.get("podpis"):
+        return False
+    root = hlavni_verejny()
+    podepsal = obj["klic"]
+    if podepsal == root:
+        return True
+    mistni = {s["klic"] for s in ted.get("spravci", []) if isinstance(s, dict) and s.get("klic")}
+    odebrani = {s.get("klic") for s in ted.get("byvali", []) or [] if isinstance(s, dict)} - mistni
+    odebrani |= {s.get("klic") for s in obj.get("byvali", []) or [] if isinstance(s, dict)}
+    hlavni_ted = {s["klic"] for s in ted.get("spravci", []) if isinstance(s, dict) and s.get("hlavni")}
+    hlavni_nove = {s.get("klic") for s in obj["spravci"] if isinstance(s, dict) and s.get("hlavni")}
+    if podepsal in mistni:
+        # správce, kterému už věřím: hlavního správce měnit nesmí
+        return hlavni_ted == hlavni_nove
+    # podepsal někdo, koho zatím neznám (jsem nový / dlouho offline): musí jít ověřit řetězem certifikátů
+    over = _retez(obj, {root} | (mistni - odebrani), vyloucit=odebrani)
+    if podepsal not in over:
+        return False
+    if tv and not hlavni_ted <= hlavni_nove:
+        return False                               # hlavního správce odebrat nejde
+    return all(k in over or k in hlavni_ted for k in hlavni_nove)
+
+
+def prijmi(obj, i_stejnou=False):
+    """Ověří seznam správců z repozitáře; když je platný a novější, uloží ho. Vrací True/False.
+    i_stejnou: přijmout i stejné číslo verze (střet dvou současných změn – vyhraje ta v repozitáři)."""
+    if not over_seznam(obj, i_stejnou):
+        return False
+    _zapamatuj_obdobi(seznam(), obj)          # období odebraných správců platí dál, i když je nový seznam nezná
+    N.zapis_atomicky(LOKALNI, json.dumps(obj, ensure_ascii=False, indent=1))
+    return True
+
+
+def nelze_overit(obj=None):
+    """Záznamy správců, které nový kolega neověří (chybí certifikát – seznam ze starší verze programu)."""
+    obj = obj or seznam()
+    if not obj.get("spravci"):
+        return []
+    if obj.get("klic") == hlavni_verejny():
+        return []
+    over = _retez(obj, {hlavni_verejny()})
+    return [s.get("jmeno", "?") for s in obj["spravci"] if isinstance(s, dict) and s.get("klic") not in over]
+
+
+def _novy_seznam(spravci, klic=None, byvali_=None, **navic):
+    ted = seznam()
+    obj = {"verze": int(ted.get("verze", 0)) + 1, "spravci": spravci,
+           "byvali": byvali_ if byvali_ is not None else list(ted.get("byvali", []) or []),
+           "kdy": time.strftime("%Y-%m-%d %H:%M")}
+    if ted.get("min_verze"):
+        obj["min_verze"] = ted["min_verze"]
+    if ted.get("obdobi"):
+        obj["obdobi"] = list(ted["obdobi"])[-200:]
+    obj.update(navic)
+    obj = podepis(obj, klic)
     if not prijmi(obj):
         raise ChybaSpravcu(_("Seznam správců se nepodařilo podepsat."))
     return obj
 
 
-def zalozit_hlavniho(pem_bytes, jmeno):
-    """Hlavní správce se jednou ověří soukromým klíčem aktualizací (.pem). Klíč se nikam neukládá."""
+def _nacti_root(pem_bytes):
     try:
         root = serialization.load_pem_private_key(pem_bytes, password=None)
     except Exception:
@@ -239,11 +414,48 @@ def zalozit_hlavniho(pem_bytes, jmeno):
     pub = _b64(root.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw))
     if pub != hlavni_verejny():
         raise ChybaSpravcu(_("Tohle není hlavní klíč Popisky."))
+    return root
+
+
+def zalozit_hlavniho(pem_bytes, jmeno):
+    """Hlavní správce se jednou ověří soukromým klíčem aktualizací (.pem). Klíč se nikam neukládá.
+    Hlavní klíč zároveň potvrdí (certifikuje) všechny dosavadní správce."""
+    root = _nacti_root(pem_bytes)
     muj = muj_verejny(vytvorit=True)
     jmeno = " ".join(str(jmeno or "").split())[:60] or _("Hlavní správce")
-    spravci = [s for s in seznam().get("spravci", []) if s.get("klic") != muj]
-    spravci.insert(0, {"jmeno": jmeno, "klic": muj, "hlavni": True})
-    return _novy_seznam(spravci, klic=root)
+    spravci = [_s_certifikatem(s, root) for s in seznam().get("spravci", []) if s.get("klic") != muj]
+    puv = next((s for s in seznam().get("spravci", []) if s.get("klic") == muj), {})
+    spravci.insert(0, _s_certifikatem({"jmeno": jmeno, "klic": muj, "hlavni": True,
+                                       # dosavadní správce (i bez data přidání) si nechá své – jeho dřívější opravy platí dál
+                                       "pridan": puv.get("pridan", "") if puv else time.strftime("%Y-%m-%dT%H:%M:%S")},
+                                      root))
+    byv = [s for s in seznam().get("byvali", []) or [] if isinstance(s, dict) and s.get("klic") != muj]
+    return _novy_seznam(spravci, klic=root, byvali_=byv)
+
+
+def prepodepsat(pem_bytes, min_verze=None):
+    """Nástroj hlavního správce: celý seznam podepíše a všechny správce certifikuje hlavním klíčem
+    (po přechodu ze starší verze, kdy seznam certifikáty neměl; nebo po souběžných změnách).
+    min_verze: nejnižší verze programu, kterou mají kolegové mít (jen upozornění)."""
+    root = _nacti_root(pem_bytes)
+    ted = seznam()
+    if not ted.get("spravci"):
+        raise ChybaSpravcu(_("Seznam správců je prázdný."))
+    spravci = [_s_certifikatem(s, root) for s in ted["spravci"] if isinstance(s, dict) and s.get("klic")]
+    navic = {}
+    if min_verze is not None:
+        navic["min_verze"] = str(min_verze).strip()[:20]
+    return _novy_seznam(spravci, klic=root, **navic)
+
+
+def nastav_min_verze(verze):
+    """Správce nastaví nejnižší doporučenou verzi programu (kolegům se starší verzí se zobrazí upozornění)."""
+    if not jsem_spravce():
+        raise ChybaSpravcu(_("Tohle smí jen správce."))
+    v = str(verze or "").strip()[:20]
+    if v and not all(c.isdigit() or c == "." for c in v):
+        raise ChybaSpravcu(_("Neplatná verze."))
+    return _novy_seznam(list(seznam().get("spravci", [])), min_verze=v)
 
 
 def pridat(jmeno, klic):
@@ -254,8 +466,13 @@ def pridat(jmeno, klic):
     except Exception:
         raise ChybaSpravcu(_("Neplatný klíč žádosti."))
     spravci = [s for s in seznam().get("spravci", []) if s.get("klic") != klic]
-    spravci.append({"jmeno": " ".join(str(jmeno).split())[:60], "klic": klic, "hlavni": False})
-    return _novy_seznam(spravci)
+    spravci.append(_s_certifikatem({"jmeno": " ".join(str(jmeno).split())[:60], "klic": klic, "hlavni": False,
+                                    "pridan": time.strftime("%Y-%m-%dT%H:%M:%S")}, muj_klic()))
+    byv = [s for s in seznam().get("byvali", []) or [] if isinstance(s, dict) and s.get("klic") != klic]
+    # znovu přidaný správce: jeho dřívější období zůstane v seznamu (opravy z té doby platí dál i pro nové kolegy)
+    driv = [{"klic": klic, "od": od, "do": do} for k, od, do in _obdobi_seznamu(seznam()) if k == klic]
+    navic = {"obdobi": (list(seznam().get("obdobi", []) or []) + driv)[-200:]} if driv else {}
+    return _novy_seznam(spravci, byvali_=byv, **navic)
 
 
 def odebrat(klic):
@@ -264,7 +481,12 @@ def odebrat(klic):
     spravci = seznam().get("spravci", [])
     if any(s.get("klic") == klic and s.get("hlavni") for s in spravci):
         raise ChybaSpravcu(_("Hlavního správce odebrat nejde."))
-    return _novy_seznam([s for s in spravci if s.get("klic") != klic])
+    puv = next((s for s in spravci if s.get("klic") == klic), None)
+    byv = [s for s in seznam().get("byvali", []) or [] if isinstance(s, dict) and s.get("klic") != klic]
+    if puv:
+        byv.append({"jmeno": puv.get("jmeno", ""), "klic": klic, "pridan": str(puv.get("pridan", "")),
+                    "odebran": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    return _novy_seznam([s for s in spravci if s.get("klic") != klic], byvali_=byv[-200:])
 
 
 def zadost(jmeno):

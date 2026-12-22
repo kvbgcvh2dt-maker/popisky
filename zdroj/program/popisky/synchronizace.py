@@ -275,6 +275,9 @@ def _hlava(repo, vetev):
 
 def _strom(repo, strom_sha):
     t = _pozadavek("GET", f"{_repo_cesta(repo)}/git/trees/{strom_sha}?recursive=1")
+    if t.get("truncated"):
+        # GitHub vrátil jen část stromu – s neúplným seznamem souborů by samooprava i nahrávání dělaly chyby
+        raise ChybaSynchronizace(_("Sdílená databáze má příliš mnoho souborů – GitHub nevrátil celý seznam. Napiš správci."))
     return {e["path"]: e for e in t.get("tree", []) if e.get("type") == "blob"}
 
 
@@ -370,6 +373,11 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     soubory = _strom(repo, strom_sha)
 
     def maly_json(e):
+        try:
+            if int(e.get("size") or 0) > MAX_MALY:      # velikost je ve stromu – obří soubor se vůbec nestahuje
+                raise ValueError
+        except (TypeError, ValueError):
+            raise ValueError
         raw = _maly_blob(repo, e["sha"])
         if len(raw) > MAX_MALY:
             raise ValueError
@@ -378,43 +386,29 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
             raise ValueError
         return d
 
-    # seznam správců (platí jen podepsaný a novější)
-    if SP.SOUBOR_REPO in soubory:
-        try:
-            vzdaleny = maly_json(soubory[SP.SOUBOR_REPO])
-            with STAV_ZAMEK:
-                cekam = nacti_stav().get("k_odeslani", {}).get(SP.SOUBOR_REPO)
-            if cekam:
-                muj = json.loads(cekam)
-                if int(vzdaleny.get("verze", 0)) >= int(muj.get("verze", 0)) and vzdaleny.get("podpis") != muj.get("podpis"):
-                    # jiný správce mezitím změnil seznam – platí jeho verze, moji změnu je třeba zopakovat
-                    with STAV_ZAMEK:
-                        st = nacti_stav()
-                        st.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
-                        _uloz_stav(st)
-                    if SP.prijmi(vzdaleny, i_stejnou=True):
-                        hlaseni(_("Seznam správců mezitím změnil jiný správce – svou změnu zopakuj."))
-            elif SP.prijmi(vzdaleny):
-                hlaseni(_("Seznam správců aktualizován."))
-        except Exception:
-            pass
+    # seznam správců (platí jen podepsaný a novější; podpis se ověří DŘÍV, než se porovnají verze)
+    _sprava_spravci(soubory, maly_json, hlaseni, repo)
     with STAV_ZAMEK:
         s = nacti_stav()
-        znama = set(s.get("opravy", {})) | set(s.get("opravy_neplatne", []))
-    # opravy – stahují se jen nové (id je v názvu souboru)
+        znama = set(s.get("opravy", {}))
+        spatne = set(s.get("opravy_neplatne", []))
+        if s.get("znam_typy") != list(O.TYPY) or s.get("neplatne_seznam") != int(SP.seznam().get("verze", 0) or 0):
+            spatne = set()                             # změnil se seznam správců / verze programu → zkusit znovu
+    # opravy – stahují se jen nové (id je v názvu souboru); neplatné se poznají podle obsahu (sha)
     nove = []
     for cesta, e in soubory.items():
         if cesta.startswith("opravy/") and cesta.endswith(".json"):
             oid = cesta.rsplit("-", 1)[-1][:-5]
-            if oid in znama:
+            if oid in znama or e.get("sha") in spatne:
                 continue
             try:
-                nove.append(maly_json(e))
+                nove.append((maly_json(e), e.get("sha")))
             except Exception:
                 continue
     if nove:
         with STAV_ZAMEK:
-            O.zpracuj_z_repa(nove, hlaseni)
+            if O.zpracuj_z_repa(nove, hlaseni):
+                O.konvergence()                        # souběžná přejmenování téže osoby se sejdou u jednoho jména
     # přestupy hráčů – smí kdokoli, platí nejnovější (stahují se jen nové, id je v názvu souboru)
     from . import prestupy as PR
     with STAV_ZAMEK:
@@ -431,7 +425,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     PR.proved_vse()
     # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
     from . import mobil as M
-    navrhy, zadosti = {}, {}
+    navrhy, zadosti, vyrizene = {}, {}, set()
     ja_spravce = SP.jsem_spravce()
     for cesta, e in soubory.items():
         try:
@@ -455,8 +449,13 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
             elif cesta.startswith("zadosti/") and cesta.endswith(".json"):
                 d = maly_json(e)
                 SP._verejny_z_b64(d.get("klic", ""))
-                zadosti[str(d.get("jmeno", ""))[:60]] = {"jmeno": str(d.get("jmeno", ""))[:60], "klic": d["klic"],
-                                                         "kdy": str(d.get("kdy", ""))[:20]}
+                jm = " ".join(str(d.get("jmeno", "")).split())[:60]
+                zadosti[d["klic"]] = {"jmeno": jm, "klic": d["klic"], "kdy": str(d.get("kdy", ""))[:20],
+                                      "otisk": SP.otisk_klice(d["klic"]), "cesta": cesta}
+            elif cesta.startswith("vyrizene/") and cesta.endswith(".json"):
+                d = maly_json(e)
+                if SP.podpis_plati(d) and SP.klic_plati(d.get("klic"), d.get("kdy", "")) and isinstance(d.get("id"), str):
+                    vyrizene.add(d["id"])
         except Exception:
             continue
     try:
@@ -464,39 +463,33 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         HL.prijmi(soubory, maly_json)
     except Exception:
         pass
-    # samooprava: opravy a přestupy, které v repozitáři chybí (souběžný zápis kolegy je mohl přepsat),
-    # pošle znovu kdokoli, kdo je zná – nic se tak neztratí
-    with STAV_ZAMEK:
-        s = nacti_stav()
-        fr = s.setdefault("k_odeslani", {})
-        doplneno = 0
-        for d in list(s.get("prestupy", {}).values()):
-            c = PR.cesta(d)
-            if PR.platny(d) and c not in soubory and c not in fr:
-                fr[c] = json.dumps(d, ensure_ascii=False); doplneno += 1
-        for o in list(s.get("opravy", {}).values()):
-            if isinstance(o, dict) and o.get("kdy") and o.get("id"):
-                c = O.cesta_opravy(o)
-                if c not in soubory and c not in fr:
-                    fr[c] = json.dumps(o, ensure_ascii=False); doplneno += 1
-        if doplneno:
-            _uloz_stav(s)
+    # samooprava: opravy a přestupy, které v repozitáři chybí nebo jsou přepsané jiným obsahem (souběžný zápis
+    # kolegy, podvrh se stejným názvem), pošle znovu kdokoli, kdo je zná – nic se tak neztratí
+    _samooprava(soubory, maly_json)
     with STAV_ZAMEK:
         s = nacti_stav()
         s["navrhy"] = navrhy
-        s["zadosti"] = {k: v for k, v in zadosti.items() if v["klic"] not in SP.duveryhodne_klice()}
-        fronta = s.get("k_odeslani", {})
-        # moje návrhy, které už v repozitáři nejsou (schválené / zamítnuté) a nečekají na odeslání, zapomenout
-        for nid in list(s.get("moje_navrhy", {})):
-            if nid not in navrhy and f"navrhy/{nid}.json" not in fronta:
-                s["moje_navrhy"].pop(nid)
+        s["zadosti"] = _zadosti_pro_okno(zadosti)
+        fronta = s.setdefault("k_odeslani", {})
+        _moje_navrhy(s, navrhy, vyrizene, fronta)
         _uloz_stav(s)
+        fronta = dict(s.get("k_odeslani", {}))
+    try:                                                # příkazy správce na dálku (jednou, podepsané)
+        from . import doktor as DK
+        DK.proved_prikazy(soubory, maly_json, hlaseni)
+    except Exception as ex:                             # příkaz nesmí zastavit synchronizaci
+        hlaseni(_("Příkaz správce se nepodařilo provést: {e}", e=ex))
     # odeslání čekajících oprav, návrhů, žádostí a seznamu správců
     if fronta:
         obsah = {k: (v.encode("utf-8") if isinstance(v, str) else None) for k, v in fronta.items()}
         if SP.SOUBOR_REPO in obsah and obsah[SP.SOUBOR_REPO] is None:
             obsah.pop(SP.SOUBOR_REPO)
         zapis_do_repa(repo, vetev, obsah, f"Popisky: opravy a správa – {nas['jmeno']}")
+        if SP.SOUBOR_REPO in obsah:
+            with STAV_ZAMEK:
+                st = nacti_stav()
+                st["spravci_repo"] = repo
+                _uloz_stav(st)
         with STAV_ZAMEK:
             s = nacti_stav()
             for k in obsah:
@@ -504,6 +497,163 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                     s["k_odeslani"].pop(k, None)
             _uloz_stav(s)
         hlaseni(_("Odesláno oprav a návrhů: {n}", n=len(obsah)))
+
+
+def _sprava_spravci(soubory, maly_json, hlaseni, repo=""):
+    from . import spravci as SP
+
+    def svazat():                                     # uložený seznam správců patří k tomuto repozitáři
+        with STAV_ZAMEK:
+            st = nacti_stav()
+            if st.get("spravci_repo") != repo:
+                st["spravci_repo"] = repo
+                _uloz_stav(st)
+    if SP.SOUBOR_REPO not in soubory:
+        return
+    try:
+        vzdaleny = maly_json(soubory[SP.SOUBOR_REPO])
+    except Exception:
+        return
+    with STAV_ZAMEK:
+        cekam = nacti_stav().get("k_odeslani", {}).get(SP.SOUBOR_REPO)
+    platny = SP.podpis_plati(vzdaleny)
+    if cekam:
+        try:
+            muj = json.loads(cekam)
+            mv = int(muj.get("verze", 0))
+            vv = int(vzdaleny.get("verze", 0)) if platny else -1
+        except (TypeError, ValueError):
+            return
+        # jen PLATNĚ podepsaný seznam od důvěryhodného správce může přebít mou čekající změnu
+        if vv >= mv and vzdaleny.get("podpis") != muj.get("podpis") and SP.over_seznam(vzdaleny, i_stejnou=True):
+            with STAV_ZAMEK:
+                st = nacti_stav()
+                st.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
+                _uloz_stav(st)
+            if SP.prijmi(vzdaleny, i_stejnou=True):
+                hlaseni(_("Seznam správců mezitím změnil jiný správce – svou změnu zopakuj."))
+        return
+    if SP.prijmi(vzdaleny):
+        svazat()
+        hlaseni(_("Seznam správců aktualizován."))
+        return
+    if vzdaleny.get("podpis") and vzdaleny.get("podpis") == SP.seznam().get("podpis"):
+        svazat()
+        return
+    if nacti_stav().get("spravci_repo") != repo:
+        return                                        # můj seznam patří k jinému repozitáři – nic nenahrávat
+    # návrat seznamu na starší verzi (nebo nepodepsaný / neplatný soubor): pošlu znovu svůj platný seznam
+    mistni = SP.seznam()
+    try:
+        vv = int(vzdaleny.get("verze", 0)) if platny else -1
+    except (TypeError, ValueError):
+        vv = -1
+    if mistni.get("podpis") and SP.podpis_plati(mistni) and vzdaleny.get("podpis") != mistni.get("podpis") \
+            and vv < int(mistni.get("verze", 0) or 0):
+        with STAV_ZAMEK:
+            st = nacti_stav()
+            st.setdefault("k_odeslani", {})[SP.SOUBOR_REPO] = json.dumps(mistni, ensure_ascii=False)
+            st["spravci_navrat"] = {"kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "v_repu": vv,
+                                    "mistni": int(mistni.get("verze", 0) or 0)}
+            _uloz_stav(st)
+        hlaseni(_("Seznam správců ve sdílené databázi byl starší nebo neplatný – obnovuji platnou verzi."))
+
+
+def _zadosti_pro_okno(zadosti):
+    """Žádosti o správcovství: klíč = jméno (při shodě jmen jméno + otisk klíče) a upozornění,
+    když stejné jméno žádá s jiným klíčem nebo patří správci s jiným klíčem."""
+    from . import spravci as SP
+    duvera = SP.duveryhodne_klice()
+    zbyva = [z for z in zadosti.values() if z["klic"] not in duvera]
+    jmena_spravcu = {N.normalizuj(v): k for k, v in duvera.items()}
+    pocet = {}
+    for z in zbyva:
+        pocet[N.normalizuj(z["jmeno"])] = pocet.get(N.normalizuj(z["jmeno"]), 0) + 1
+    out = {}
+    for z in sorted(zbyva, key=lambda z: z["kdy"]):
+        kj = N.normalizuj(z["jmeno"])
+        z = dict(z)
+        z["varovani"] = pocet[kj] > 1 or (kj in jmena_spravcu and jmena_spravcu[kj] != z["klic"])
+        out[f"{z['jmeno']} [{z['otisk']}]" if pocet[kj] > 1 else z["jmeno"]] = z
+    return out
+
+
+def _moje_navrhy(s, navrhy, vyrizene, fronta):
+    """Moje návrhy: vyřízené (schválené / zamítnuté) zapomenout, ZTRACENÉ (v repozitáři chybí a vyřízení
+    nikde není – přepsal je souběžný zápis) poslat znovu."""
+    opravy = list(s.get("opravy", {}).values())
+    schvalene = {o.get("navrh_id") for o in opravy if isinstance(o, dict) and o.get("navrh_id")}
+    hranice = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 14 * 86400))
+    for nid, n in list(s.get("moje_navrhy", {}).items()):
+        if nid in navrhy or f"navrhy/{nid}.json" in fronta:
+            continue
+        stejna = any(isinstance(o, dict) and o.get("typ") == n.get("typ") and o.get("data") == n.get("data")
+                     and str(o.get("kdy", "")) >= str(n.get("kdy", "")) for o in opravy)
+        znovu = s.setdefault("navrhy_znovu", {})
+        # ztracený návrh se pošle znovu nejvýš jednou: když zmizí podruhé, smazal ho nejspíš správce se starší
+        # verzí programu (ta vyřízení neeviduje) – pak se zapomene, jinak by se posílal donekonečna
+        if nid in vyrizene or nid in schvalene or stejna or str(n.get("kdy", "")) < hranice or znovu.get(nid, 0) >= 1:
+            s["moje_navrhy"].pop(nid)
+            znovu.pop(nid, None)
+        else:
+            fronta[f"navrhy/{nid}.json"] = json.dumps(n, ensure_ascii=False)
+            znovu[nid] = znovu.get(nid, 0) + 1
+
+
+MAX_OVERENI = 40               # nejvýš tolik souborů se při jedné synchronizaci stáhne kvůli kontrole obsahu
+
+
+def _git_sha(data: bytes):
+    """sha, které má soubor s tímto obsahem v gitu (GitHub ho vrací ve stromu) – ověření bez stahování."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def _samooprava(soubory, maly_json):
+    """Opravy a přestupy, které v repozitáři chybějí nebo mají jiný obsah, zařadí k nahrání.
+    - chybějící soubor → poslat znovu (bez stahování),
+    - existující: obsah se ověří porovnáním git sha (bez stahování); jen když nesedí (jiný zápis JSON),
+      stáhne se – nejvýš MAX_OVERENI za synchronizaci (po přechodu ze starší verze se ověřování rozloží),
+    - chyba sítě při stahování = nic nepřepisovat (zkusí se příště)."""
+    from . import opravy as O
+    from . import prestupy as PR
+    with STAV_ZAMEK:
+        s = nacti_stav()
+        fr = s.setdefault("k_odeslani", {})
+        overene = s.setdefault("overene_soubory", {})
+        doplneno, stazeno = 0, 0
+        polozky = [(PR.cesta(d), {k: v for k, v in d.items() if k != "prijato"})       # „prijato“ je jen moje evidence
+                   for d in s.get("prestupy", {}).values() if PR.platny(d)]
+        polozky += [(O.cesta_opravy(o), o) for o in s.get("opravy", {}).values()
+                    if isinstance(o, dict) and o.get("kdy") and o.get("id")]
+        for c, d in polozky:
+            if c in fr:
+                continue
+            e = soubory.get(c)
+            if e is not None:
+                if overene.get(c) == e.get("sha") or e.get("sha") in (
+                        _git_sha(json.dumps(d, ensure_ascii=False).encode("utf-8")),
+                        _git_sha(json.dumps(d, ensure_ascii=False, indent=1).encode("utf-8"))):
+                    overene[c] = e.get("sha")
+                    continue
+                if stazeno >= MAX_OVERENI:
+                    continue                           # zbytek se ověří při dalších synchronizacích
+                stazeno += 1
+                try:
+                    obsah = maly_json(e)
+                except ValueError:
+                    obsah = None                       # poškozený / obří / ne-JSON soubor = přepsaný
+                except Exception:
+                    continue                           # výpadek sítě, limit GitHubu – nic nepřepisovat
+                if obsah == d:
+                    overene[c] = e.get("sha")
+                    continue
+            fr[c] = json.dumps(d, ensure_ascii=False)
+            doplneno += 1
+        for c in list(overene):
+            if c not in soubory:
+                overene.pop(c)
+        _uloz_stav(s)
+    return doplneno
 
 
 def _pauza(minut):
@@ -531,6 +681,13 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     repo, vetev = p["repo"], p["vetev"]
     with STAV_ZAMEK:
         stav = nacti_stav()
+        if stav.get("repo") and stav.get("repo") != repo:
+            # jiný repozitář: seznam správců z toho minulého sem nepatří (nesmí se sem nahrát ani v něm platit)
+            from . import spravci as SP
+            if SP.LOKALNI.exists():
+                SP.LOKALNI.replace(SP.LOKALNI.with_name("spravci-predchozi-repozitar.json"))
+            stav.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
+            stav.pop("spravci_repo", None)
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
             for k in ("stazeno", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha"):
                 stav.pop(k, None)
@@ -581,8 +738,8 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
                 for c in casti:
                     nazev = Path(str(c.get("nazev", ""))).name
                     e2 = soubory.get(f"{SLOZKA}/{clen}/{nazev}")
-                    if not e2:
-                        ok = False
+                    if not e2 or (e2.get("size") is not None and int(e2["size"]) != int(c.get("velikost", -1) or -1)):
+                        ok = False                     # chybí, nebo má jinou velikost, než slibuje info.json
                         break
                     data = _blob(repo, e2["sha"])
                     if hashlib.sha256(data).hexdigest() != c.get("sha256"):
@@ -610,6 +767,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     if souhrn["stazeno_od"]:
         from . import opravy as O
         O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
+        O.konvergence()                                # … nebo osobu pod starým jménem (souběžné přejmenování)
         from . import prestupy as PR
         PR.proved_vse()                                # … i hráče ve starém klubu (kolega přestup ještě nemá)
     cizi &= _soubory_db()                               # smazané soubory už nesledovat
@@ -658,6 +816,13 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     stav["posledni"] = time.time()
     stav["chyba"] = ""
     _uloz_sync_cast(stav)
+    try:                                               # stav pro správce (verze, přijaté/odmítnuté opravy…)
+        from . import doktor as DK
+        DK.zapis_stav(repo, vetev, nas["jmeno"], souhrn)
+    except ChybaSynchronizace:
+        pass
+    except Exception:
+        pass
     # ---------- 3) statistiky využití (jen počty) – nejvýš jednou za pár hodin
     from . import statistiky as ST
     ST.pricti(synchronizaci=1)
@@ -899,7 +1064,9 @@ def automaticky(hlaseni=lambda *_a: None, vynutit=False, jen_nahrat=False):
     try:
         return synchronizovat(hlaseni, jen_nahrat=jen_nahrat)
     except ChybaSynchronizace as e:
-        s = nacti_stav()
-        s["chyba"] = str(e)
-        _uloz_stav(s)
+        with STAV_ZAMEK:
+            s = nacti_stav()
+            s["chyba"] = str(e)
+            s["posledni_chyba"] = {"text": str(e)[:300], "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            _uloz_stav(s)
         return None

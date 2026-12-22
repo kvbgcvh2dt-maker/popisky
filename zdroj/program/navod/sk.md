@@ -346,6 +346,8 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - **Osoby v zdieľanej databáze** (v Editácii databázy): všetci ľudia, ktorých kolegovia zdieľajú, kto ich zdieľa a či je osoba aj u teba; s hľadaním a filtrom skupín.
 
 Každá oprava je **digitálne podpísaná** kľúčom správcu – kolega bez práv ju nemôže podvrhnúť, aj keď má prístup ku GitHubu.
+- **Nástroje správcu** (*Editácia databázy → Nástroje správcu*, 2.6.0): **Skontrolovať (Doktor)** zdieľanú databázu s nápravou jedným tlačidlom, **stav kolegov**, **príkazy na diaľku**, **vyčistenie naučených tvárí osoby u všetkých**, **vrátenie prestupov od kolegu**, **prepodpísanie zoznamu správcov hlavným kľúčom (.pem)** a **najnižšia verzia programu**. Po aktualizácii raz prepodpíš a spusti *Skontrolovať*.
+- **Zlúčenie osôb je nevratné.** Pri žiadosti o správcovstvo porovnaj otlačok kľúča s kolegom.
 
 ---
 

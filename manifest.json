@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.5.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.5.5.zip",
-  "sha256": "4cbc121cc2a186ebb72e342485665e2e33f52465f08d4f8a4d84668ef9281c6e",
-  "velikost": 647588,
+  "verze": "2.6.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.0.zip",
+  "sha256": "7b82d734da2adf303ed0395e309f670c3f780cea8f491a07d0986368982519be",
+  "velikost": 687694,
   "poznamky": {
-   "cs": "• Stejné fotky podruhé (kopie v jiné složce, přejmenované, s upraveným popiskem, i znovu uložený export): všechna rozhodnutí z Kontroly platí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Fotka znovu do Kontroly nejde.\n• Oprava v Kontrole se zapíše do všech kopií téže fotky.\n• Učení z oprav v Photo Mechanicu: jména se hledají přesně (Novák ≠ Nováková), i v jiném jazyce a v Person Shown; prohozená jména ani jen načtené fotky už nenaučí špatnou tvář; další oprava vrátí dřívější naučení.\n• Kontrola: změna vlastního určení odstraní cizí tvář u omylem určeného člověka; jeden člověk jen jednou na fotce; osoba v pozadí se nepřesune do popisku.\n• Přejmenování a sloučení osob přenese i titulní fotku a jména z popisků (i s diakritikou).\n• Zapomenutá naučená tvář se nevrátí od kolegů.\n• Popisek: „Na snímku .“ už nezůstane, klub se nezdvojí, tentýž člověk podle tváře i dresu jde ke kontrole.\n• Kopie do „hotovo“: jiná fotka se stejným názvem dostane vlastní jméno (nepřeskočí se).",
-   "en": "• The same photos again (copy in another folder, renamed, edited caption, even a re-saved export): every Review decision still applies. The photo doesn't go back to Review.\n• A Review correction is written to all copies of the photo.\n• Learning from Photo Mechanic corrections: exact name matching, other languages and Person Shown; swapped names and load-only photos no longer teach a wrong face; a later correction undoes earlier learning.\n• Review: changing your own identification removes the foreign face; one person only once per photo; background people stay out of the caption.\n• Renaming and merging people keeps the cover photo and caption names.\n• A forgotten learned face doesn't come back from colleagues.\n• Caption fixes; copies to “hotovo”: a different photo with the same name gets its own name.",
-   "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
-   "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
+   "cs": "• Přesnější rozpoznávání: lépe pozná lidi na portrétech z velkých fotek, malé tváře v davu i nakloněné hlavy.\n• Rychlejší popisování: fotky publika až 3× rychleji, kopie už popsané složky 5× rychleji; Kontrola s tisíci fotkami se načítá plynule.\n• Když se do fotky nepodaří zapsat (karta zamčená proti zápisu, poškozený soubor), program to ohlásí a fotku nebude tvářit jako hotovou; na vadných fotkách už nezamrzne.\n• Dlouhá klíčová slova a popisky se do IPTC zapíšou podle normy (agentury je přijmou).\n• Nahlásit problém: fotky se přikládají jen když zaškrtneš (hlášení vidí i kolegové se sdílením).",
+   "en": "• More accurate recognition: better on portraits from large photos, small faces in crowds and tilted heads.\n• Faster captioning: audience photos up to 3× faster, copies of an already captioned folder 5× faster; Review with thousands of photos loads smoothly.\n• If writing to a photo fails (write-protected card, damaged file), the app reports it instead of marking the photo as done, and no longer freezes on bad files.\n• Long keywords and captions are written to IPTC within the standard limits.\n• Report a problem: photos are attached only if you tick the box (colleagues with sharing can see reports).",
+   "sk": "• Presnejšie rozpoznávanie: portréty z veľkých fotiek, malé tváre v dave aj naklonené hlavy.\n• Rýchlejšie popisovanie: fotky publika až 3×, kópie popísanej zložky 5× rýchlejšie; Kontrola s tisíckami fotiek plynule.\n• Neúspešný zápis do fotky program ohlási a na chybných fotkách nezamrzne.\n• Dlhé kľúčové slová a popisy sa do IPTC zapíšu podľa normy.\n• Nahlásiť problém: fotky sa prikladajú len keď zaškrtneš.",
+   "hu": "• Pontosabb felismerés: nagy fotók portréi, kis arcok tömegben, döntött fejek.\n• Gyorsabb feliratozás: közönségfotók akár 3×, már feliratozott mappa másolata 5× gyorsabb; az Ellenőrzés több ezer fotóval is gördülékeny.\n• Sikertelen írásnál a program jelez és hibás fájlokon nem fagy le.\n• A hosszú kulcsszavak és feliratok szabványosan kerülnek az IPTC-be.\n• Hiba bejelentése: fotó csak bejelölés esetén kerül csatolásra."
   }
  },
- "vydano": "2026-12-21",
+ "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.6.0",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Přesnější rozpoznávání: lépe pozná lidi na portrétech z velkých fotek, malé tváře v davu i nakloněné hlavy.\n• Rychlejší popisování: fotky publika až 3× rychleji, kopie už popsané složky 5× rychleji; Kontrola s tisíci fotkami se načítá plynule.\n• Když se do fotky nepodaří zapsat (karta zamčená proti zápisu, poškozený soubor), program to ohlásí a fotku nebude tvářit jako hotovou; na vadných fotkách už nezamrzne.\n• Dlouhá klíčová slova a popisky se do IPTC zapíšou podle normy (agentury je přijmou).\n• Nahlásit problém: fotky se přikládají jen když zaškrtneš (hlášení vidí i kolegové se sdílením).",
+    "en": "• More accurate recognition: better on portraits from large photos, small faces in crowds and tilted heads.\n• Faster captioning: audience photos up to 3× faster, copies of an already captioned folder 5× faster; Review with thousands of photos loads smoothly.\n• If writing to a photo fails (write-protected card, damaged file), the app reports it instead of marking the photo as done, and no longer freezes on bad files.\n• Long keywords and captions are written to IPTC within the standard limits.\n• Report a problem: photos are attached only if you tick the box (colleagues with sharing can see reports).",
+    "sk": "• Presnejšie rozpoznávanie: portréty z veľkých fotiek, malé tváre v dave aj naklonené hlavy.\n• Rýchlejšie popisovanie: fotky publika až 3×, kópie popísanej zložky 5× rýchlejšie; Kontrola s tisíckami fotiek plynule.\n• Neúspešný zápis do fotky program ohlási a na chybných fotkách nezamrzne.\n• Dlhé kľúčové slová a popisy sa do IPTC zapíšu podľa normy.\n• Nahlásiť problém: fotky sa prikladajú len keď zaškrtneš.",
+    "hu": "• Pontosabb felismerés: nagy fotók portréi, kis arcok tömegben, döntött fejek.\n• Gyorsabb feliratozás: közönségfotók akár 3×, már feliratozott mappa másolata 5× gyorsabb; az Ellenőrzés több ezer fotóval is gördülékeny.\n• Sikertelen írásnál a program jelez és hibás fájlokon nem fagy le.\n• A hosszú kulcsszavak és feliratok szabványosan kerülnek az IPTC-be.\n• Hiba bejelentése: fotó csak bejelölés esetén kerül csatolásra."
+   }
+  },
   {
    "verze": "2.5.5",
    "datum": "2026-12-21",
@@ -432,17 +442,8 @@
     "sk": "• Nové: Súpiska zo zápisu – kódy pre Photo Mechanic z fotky alebo PDF.\n• Kontrola: fotky navrhnutej osoby, čísla za menami.\n• Obľúbené popisy ☆.",
     "hu": "• Új: Keret jegyzőkönyvből – Photo Mechanic kódok fotóból vagy PDF-ből.\n• Ellenőrzés: a javasolt személy fotói, mezszámok.\n• Kedvenc feliratok ☆."
    }
-  },
-  {
-   "verze": "1.8.6",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Složka s fotkami: po spuštění je předvybraná naposledy použitá složka, jinak Plocha. Výběr složky se otevírá tam. „Otevřít ve Finderu“ otevře vybranou složku.",
-    "en": "• Photo folder: the last used folder is preselected, otherwise the Desktop.",
-    "sk": "• Priečinok s fotkami: predvolený je naposledy použitý, inak Plocha.",
-    "hu": "• Fotómappa: az utoljára használt, különben az Íróasztal."
-   }
   }
  ],
- "podpis": "48sAdUqSh799gGwhblVKSfckfU1F/+t/NjTQakTGR6WkTQ0TTU4a69pOFFsoyAXRZONHlqhgW6FmpN6GxQDfDw=="
+ "sekvence": 1797900215,
+ "podpis": "8f8CpdbKQZHpl0ECSWDZ1YeuZYbH4ZKrG2HBEr0Kk6W0x0zRiPPSLNSKE4OSZ04BssUK263n5BFntsQcx8AFBA=="
 }

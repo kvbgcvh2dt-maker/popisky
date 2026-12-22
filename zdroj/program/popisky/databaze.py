@@ -179,6 +179,7 @@ def sluc_info(moje, cizi):
     return nove, rozdily
 
 
+from .modely import ZAROVNANI as _ZAROVNANI  # noqa: E402
 _VYBRANO_Z_VICE = {}      # klíč fotky -> vybraný otisk (aby se nedetekovalo pořád znovu)
 
 
@@ -216,7 +217,8 @@ def pocty_tvari(slozka: Path) -> dict:
                 st = f.stat()
                 aktualni[f"{f}|{st.st_mtime_ns}|{st.st_size}"] = f.name
         for klic, pocet, _i in meta:
-            zbytek = str(klic).split("|", 1)[-1]
+            casti = str(klic).split("|")
+            zbytek = "|".join(casti[2:] if len(casti) > 1 and casti[1][:1] == "z" and casti[1][1:].isdigit() else casti[1:])
             if zbytek in aktualni:
                 vysledek[aktualni[zbytek]] = max(int(pocet), vysledek.get(aktualni[zbytek], 0))
     except Exception:
@@ -393,7 +395,7 @@ class Databaze:
                 if not f.exists():
                     continue
                 st = f.stat()
-                klic = f"{model.id}|{f}|{st.st_mtime_ns}|{st.st_size}"
+                klic = f"{model.id}|z{_ZAROVNANI}|{f}|{st.st_mtime_ns}|{st.st_size}"
                 if klic in cache:
                     zaznam = cache[klic]
                 else:
@@ -416,7 +418,7 @@ class Databaze:
                             f = kompakt.zmensi(f, img=img, tvare=tv)
                             o.reference[i] = f
                             st = f.stat()
-                            klic = f"{model.id}|{f}|{st.st_mtime_ns}|{st.st_size}"
+                            klic = f"{model.id}|z{_ZAROVNANI}|{f}|{st.st_mtime_ns}|{st.st_size}"
                         except OSError:
                             pass
                 nova[klic] = zaznam
@@ -484,6 +486,16 @@ def nacti_naucene(model_id=None):
                 g[k] = {"jmeno": z.get("jmeno", k),
                         "plus": [e.astype(np.float32) for e in pole.get(f"p{z['i']}", [])],
                         "minus": [e.astype(np.float32) for e in pole.get(f"m{z['i']}", [])]}
+            # otisky jiné délky (jiný model, poškozená nebo podvržená data) by shodily rozpoznávání –
+            # platí jen ty s délkou, kterou má většina (a jen konečná čísla)
+            from collections import Counter
+            delky = Counter(e.shape[0] for z in g.values() for t in ("plus", "minus") for e in z[t]
+                            if getattr(e, "ndim", 0) == 1)
+            if delky:
+                d = delky.most_common(1)[0][0]
+                for z in g.values():
+                    for t in ("plus", "minus"):
+                        z[t] = [e for e in z[t] if getattr(e, "ndim", 0) == 1 and e.shape[0] == d and np.all(np.isfinite(e))]
             return g
         except Exception:
             pass

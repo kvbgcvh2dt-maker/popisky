@@ -286,7 +286,8 @@ def vyrez_jpeg(zid, i, strana=128):
     if klic in _CACHE_VYREZU:
         return _CACHE_VYREZU[klic]
     # dekódovat jen v takovém rozlišení, aby tvář měla aspoň ~strana px (u 45 Mpx fotky šetří čas i paměť)
-    sirka = _sirka_jpeg(f)
+    from .kompakt import rozmery
+    sirka = rozmery(f)[0] or _sirka_jpeg(f)          # hlavička i za velkým EXIF (Z8 má náhledy v APP)
     redukce = cv2.IMREAD_REDUCED_COLOR_4
     if sirka:
         for faktor, r in ((8, cv2.IMREAD_REDUCED_COLOR_8), (4, cv2.IMREAD_REDUCED_COLOR_4), (2, cv2.IMREAD_REDUCED_COLOR_2)):

@@ -152,7 +152,7 @@ def nacti_stav():
 
 def uloz_stav(s):
     STAV.parent.mkdir(parents=True, exist_ok=True)
-    STAV.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    N.zapis_atomicky(STAV, json.dumps(s, ensure_ascii=False, indent=1))
 
 
 def adresa():
@@ -175,6 +175,14 @@ def nacti_manifest(url=None):
     if not isinstance(m, dict) or m.get("format") != FORMAT:
         raise ChybaAktualizace(_("Neplatný soubor s aktualizacemi."))
     over_podpis(m)
+    # ochrana proti podstrčení staršího (i platně podepsaného) manifestu – zablokování oprav, vrácení vadného modelu
+    sek = m.get("sekvence")
+    st = nacti_stav()
+    if st.get("max_sekvence") and (not isinstance(sek, int) or sek < int(st["max_sekvence"])):
+        # i starší manifest z doby před sekvencemi (bez pole) je „starší“ – jinak by šel ochranou protáhnout
+        raise ChybaAktualizace(_("Server nabízí starší seznam aktualizací než minule – odmítnuto."))
+    if isinstance(sek, int):
+        m["_sekvence"] = sek
     m["_url"] = url
     return m
 
@@ -245,6 +253,8 @@ def zkontroluj(vynutit=False):
         m = nacti_manifest()
         nove = co_je_nove(m)
         s.update(posledni_kontrola=time.time(), chyba=None, nove=nove, vydano=m.get("vydano"), nabidka=nabidka(m))
+        if m.get("_sekvence"):
+            s["max_sekvence"] = max(int(s.get("max_sekvence") or 0), int(m["_sekvence"]))
     except ChybaAktualizace as e:
         s.update(posledni_kontrola=time.time(), chyba=str(e))
     uloz_stav(s)

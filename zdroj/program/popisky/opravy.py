@@ -15,7 +15,8 @@ from . import spravci as SP
 from .i18n import _
 from .nastaveni import normalizuj
 
-TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit")
+TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit", "vycistit_naucene")
+MAX_DHASHU = 2000
 POLE_UPRAVY = ("strana", "skupina", "popisy")
 
 
@@ -67,7 +68,14 @@ def _platna_data(typ, data):
     tx = lambda k: isinstance(data.get(k), str) and 0 < len(data[k]) <= 200
     return {"prejmenovat": tx("z") and tx("na"), "sloucit": tx("z") and tx("do"),
             "smazat_osobu": tx("jmeno"), "smazat_tvar": tx("jmeno") and tx("dhash"),
-            "zrusit": tx("id"), "upravit": tx("jmeno") and _platna_uprava(data.get("zmeny"))}[typ]
+            "zrusit": tx("id"), "upravit": tx("jmeno") and _platna_uprava(data.get("zmeny")),
+            "vycistit_naucene": tx("jmeno") and _platne_dhashe(data.get("dhashe"))}[typ]
+
+
+def _platne_dhashe(v):
+    import re
+    return isinstance(v, list) and len(v) <= MAX_DHASHU and all(
+        isinstance(h, str) and re.fullmatch(r"[0-9a-f]{1,64}", h) for h in v)
 
 
 # ------------------------------------------------------------------ vznik opravy / návrhu
@@ -90,6 +98,8 @@ def zaznamenej(typ, data):
 def _zaznamenej(zaklad):
     s = _stav()
     fronta = s.setdefault("k_odeslani", {})
+    if zaklad["typ"] == "zrusit":
+        s["stazeno"] = {}                              # vrácená oprava: data kolegů se při synchronizaci sloučí znovu
     if SP.jsem_spravce():
         o = SP.podepis(zaklad)
         s.setdefault("opravy", {})[o["id"]] = o           # u mě už provedená
@@ -114,6 +124,7 @@ def schval_navrh(navrh):
         raise SP.ChybaSpravcu(_("Neplatný návrh."))
     o = SP.podepis({"id": secrets.token_hex(8), "typ": navrh["typ"], "data": navrh["data"],
                     "kdo": _ja(), "navrhl": str(navrh.get("kdo", ""))[:60],
+                    "navrh_id": str(navrh.get("id", ""))[:40],
                     "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")})
     proved(o)
     with _zamek():
@@ -133,9 +144,13 @@ def _uloz_schvalenou(o, navrh):
 def zamitni_navrh(navrh_id):
     if not SP.jsem_spravce():
         raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+    zaz = SP.podepis({"id": str(navrh_id)[:40], "vysledek": "zamitnuto", "kdo": _ja(),
+                      "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")})
     with _zamek():
         s = _stav()
         s.setdefault("k_odeslani", {})[f"navrhy/{navrh_id}.json"] = None
+        # vyřízení se eviduje – navrhovatel tak pozná zamítnutí od ztráty návrhu (ztracený pošle znovu)
+        s["k_odeslani"][f"vyrizene/{navrh_id}.json"] = json.dumps(zaz, ensure_ascii=False)
         s.get("navrhy", {}).pop(navrh_id, None)
         _uloz(s)
 
@@ -148,6 +163,13 @@ def vrat(oprava_id):
     o = s.get("opravy", {}).get(oprava_id)
     if not o:
         raise SP.ChybaSpravcu(_("Oprava nenalezena."))
+    if o.get("typ") == "vycistit_naucene":
+        # smazané naučené tváře jsou u kolegů pryč – vrátit je nejde, naučí se znovu z Kontroly
+        raise SP.ChybaSpravcu(_("Vyčištění naučených tváří nejde vrátit. Program se osobu naučí znovu při Kontrole."))
+    if o.get("typ") in NEVRATNE:
+        # sloučení spojí fotky, naučené tváře i soupisky dvou osob a u kolegů už je provedené –
+        # „vrácení“ by nic nerozdělilo, jen by se přestalo uplatňovat na nová data. Poctivě: nevratné.
+        raise SP.ChybaSpravcu(_("Sloučení nejde vrátit. Pokud šlo o dva různé lidi, založ druhou osobu znovu a přesuň k ní fotky."))
     zaznamenej("zrusit", {"id": oprava_id})
     if o["typ"] == "prejmenovat":
         try:
@@ -155,6 +177,9 @@ def vrat(oprava_id):
         except S.Chyba:
             pass
         zaznamenej("prejmenovat", {"z": o["data"]["na"], "na": o["data"]["z"]})
+
+
+NEVRATNE = ("sloucit", "vycistit_naucene")
 
 
 def znovu_zalozene():
@@ -221,41 +246,80 @@ def proved(o):
                         S._do_kose(f); smazano = True
                 if smazano:
                     S._prepocitej_naucene(normalizuj(d["jmeno"]))
+        elif typ == "vycistit_naucene":
+            from .databaze import slozka_vyrezu
+            k = normalizuj(d["jmeno"])
+            if slozka_vyrezu(k).exists():
+                for typ_v in ("plus", "minus"):
+                    for f in list((slozka_vyrezu(k) / typ_v).glob("*.jpg")) if (slozka_vyrezu(k) / typ_v).exists() else []:
+                        S._do_kose(f)
+                S._prepocitej_naucene(k)
+            else:
+                S._smaz_z_naucenych(d["jmeno"])
     except (S.Chyba, OSError, KeyError, ValueError):
         return False
     return True
 
 
 def _na_soupisce(jmeno):
+    """Je osoba na soupisce nebo v kódech Photo Mechanicu (trenér, hráč bez čísla)?"""
     from . import sprava as S
+    from .kody import nacti as nacti_kody
     k = normalizuj(jmeno)
-    return any(normalizuj(j) == k for kl in S._kluby() for _c, j, _p in S._cti_soupisku(kl))
+    if any(normalizuj(j) == k for kl in S._kluby() for _c, j, _p in S._cti_soupisku(kl)):
+        return True
+    return any(normalizuj(o.get("jmeno", "")) == k for zaz in nacti_kody().values() if isinstance(zaz, dict)
+               for o in zaz.get("osoby", []) if isinstance(o, dict))
+
+
+_PRIORITA = {"prejmenovat": 0, "sloucit": 0, "smazat_osobu": 1}
+
+
+def _poradi(o):
+    """Pořadí oprav: čas; ve stejné vteřině nejdřív přejmenování / sloučení (úprava údajů na NOVÉ jméno pak
+    osobu najde), pak id – stejné u všech, výsledek nezávisí na pořadí stažení."""
+    return (str(o.get("kdy", "")), _PRIORITA.get(o.get("typ"), 2), str(o.get("id", "")))
+
+
+def platna_oprava(o):
+    return (isinstance(o, dict) and isinstance(o.get("id"), str) and 0 < len(o["id"]) <= 40
+            and SP.podpis_plati(o) and SP.klic_plati(o.get("klic"), o.get("kdy", ""))
+            and _platna_data(o.get("typ"), o.get("data")))
 
 
 def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
-    """soubory_opravy: [obj] z repozitáře. Provede nové platné opravy (podepsané správcem), ostatní zahodí."""
+    """soubory_opravy: [obj] nebo [(obj, sha souboru)] z repozitáře. Provede nové platné opravy
+    (podepsané správcem), ostatní zahodí. Neplatné se evidují podle OBSAHU (sha), ne podle id –
+    podvrh se stejným id tak nezablokuje pravou opravu; nejdřív se vždy berou platné."""
     s = _stav()
     znama = s.setdefault("opravy", {})
     spatne = set(s.get("opravy_neplatne", []))
-    if s.get("znam_typy") != list(TYPY):              # nová verze zná víc typů oprav → zkusit znovu
-        spatne = set()
+    verze_sez = int(SP.seznam().get("verze", 0) or 0)
+    if s.get("znam_typy") != list(TYPY) or s.get("neplatne_seznam") != verze_sez:
+        spatne = set()                                 # nová verze programu / jiný seznam správců → zkusit znovu
         s["znam_typy"] = list(TYPY)
-    klice = SP.duveryhodne_klice()
-    nove = []
-    for o in soubory_opravy:
-        if not isinstance(o, dict) or o.get("id") in znama or o.get("id") in spatne:
+        s["neplatne_seznam"] = verze_sez
+    polozky = [(x if isinstance(x, tuple) else (x, None)) for x in soubory_opravy]
+    nove, neplatne = {}, []
+    for o, sha in polozky:
+        klic_sp = sha or ("id:" + str(o.get("id")) if isinstance(o, dict) else "")
+        if not isinstance(o, dict) or o.get("id") in znama or klic_sp in spatne:
             continue
-        if not (SP.podpis_plati(o) and o.get("klic") in klice and _platna_data(o.get("typ"), o.get("data"))):
-            spatne.add(str(o.get("id")))
-            continue
-        nove.append(o)
-    nove.sort(key=lambda o: str(o.get("kdy", "")))
+        if platna_oprava(o):
+            nove.setdefault(o["id"], o)
+        else:
+            neplatne.append(klic_sp)
+    spatne |= set(neplatne)
+    nove = sorted(nove.values(), key=_poradi)
+    if any(o["typ"] == "zrusit" for o in nove):
+        s["stazeno"] = {}                              # vrácená oprava: data kolegů se musí sloučit znovu
     for o in nove:
         if o["typ"] != "zrusit":
             proved(o)
         znama[o["id"]] = o
         hlaseni(_("Oprava od {k}: {p}", k=o.get("kdo", "?"), p=popis(o)))
-    s["opravy_neplatne"] = sorted(spatne)[-500:]
+    s["opravy_neplatne"] = sorted(spatne)[-2000:]
+    s["odmitnute_pocet"] = len(spatne)
     _uloz(s)
     return len(nove)
 
@@ -271,7 +335,8 @@ def popis(o):
             "smazat_osobu": _("smazání osoby {a}", a=d.get("jmeno")),
             "smazat_tvar": _("smazání jedné tváře u {a}", a=d.get("jmeno")),
             "zrusit": _("vrácení opravy"),
-            "upravit": _("úprava údajů {a}: {z}", a=d.get("jmeno"), z=_popis_zmen(d.get("zmeny")))}.get(o.get("typ"), "?")
+            "upravit": _("úprava údajů {a}: {z}", a=d.get("jmeno"), z=_popis_zmen(d.get("zmeny"))),
+            "vycistit_naucene": _("vyčištění naučených tváří {a}", a=d.get("jmeno"))}.get(o.get("typ"), "?")
 
 
 def _popis_zmen(z):
@@ -291,55 +356,144 @@ def znovu_upravy():
     s = _stav()
     vse = list(s.get("opravy", {}).values())
     zrusene = {o["data"]["id"] for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
-    for o in sorted((o for o in vse if o.get("typ") == "upravit" and o.get("id") not in zrusene),
-                    key=lambda o: str(o.get("kdy", ""))):
+    for o in sorted((o for o in vse if o.get("typ") == "upravit" and o.get("id") not in zrusene), key=_poradi):
         proved(o)
 
 
 # ------------------------------------------------------------------ filtr pro data od kolegů
 def filtr():
-    """(prevod(jmeno) -> nové jméno | None = smazaný, zahodit_tvar(jmeno, dhash) -> bool)
-    z platných oprav (bez vrácených) a mých čekajících návrhů."""
+    """(prevod(jmeno) -> nové jméno | None = smazaný, zahodit_tvar(jmeno, dhash, typ="foto") -> bool)
+    z platných oprav (bez vrácených) a mých čekajících návrhů.
+    - přejmenování se řetězí (A → B → C) a dvě přejmenování téže osoby na různá jména se sejdou
+      u pozdějšího (všichni skončí u stejného jména),
+    - smazaná tvář platí i pod pozdějším jménem osoby (přejmenování, sloučení)."""
     s = _stav()
     vse = list(s.get("opravy", {}).values()) + list(s.get("moje_navrhy", {}).values())
-    zrusene = {o["data"]["id"] for o in vse if o.get("typ") == "zrusit"}
-    vse = sorted((o for o in vse if o.get("typ") != "zrusit" and o.get("id") not in zrusene),
-                 key=lambda o: str(o.get("kdy", "")))
-    mapa, tvare = {}, []
+    zrusene = {o["data"].get("id") for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    vse = sorted((o for o in vse if isinstance(o, dict) and o.get("typ") != "zrusit" and o.get("id") not in zrusene
+                  and isinstance(o.get("data"), dict)), key=_poradi)
+    mapa, tvare, vycistene = {}, [], []
 
-    def nastav(a, b):
+    def nastav(a, b, hloubka=0):
         ka = normalizuj(a)
+        predtim = mapa.get(ka)
         if b is not None:
             mapa.pop(normalizuj(b), None)                  # cíl je teď platné jméno
             for k, v in list(mapa.items()):
                 if v is not None and normalizuj(v) == ka:
                     mapa[k] = b
         mapa[ka] = b
+        # stejnou osobu dřív přejmenoval někdo jinak (souběžně) → platí pozdější jméno i pro to dřívější
+        if (b is not None and predtim is not None and hloubka < 20
+                and normalizuj(predtim) not in (normalizuj(b), ka)):
+            nastav(predtim, b, hloubka + 1)
 
     for o in vse:
-        d = o.get("data", {})
-        if o["typ"] == "prejmenovat":
-            nastav(d["z"], d["na"])
-        elif o["typ"] == "sloucit":
-            nastav(d["z"], d["do"])
-        elif o["typ"] == "smazat_osobu":
-            nastav(d["jmeno"], None)
-        elif o["typ"] == "smazat_tvar":
-            try:
+        d = o["data"]
+        try:
+            if o["typ"] == "prejmenovat":
+                nastav(d["z"], d["na"])
+            elif o["typ"] == "sloucit":
+                nastav(d["z"], d["do"])
+            elif o["typ"] == "smazat_osobu":
+                nastav(d["jmeno"], None)
+            elif o["typ"] == "smazat_tvar":
                 tvare.append((normalizuj(d["jmeno"]), int(d["dhash"], 16)))
-            except ValueError:
-                pass
+            elif o["typ"] == "vycistit_naucene":
+                vycistene += [(normalizuj(d["jmeno"]), int(h, 16)) for h in d.get("dhashe", [])]
+        except (KeyError, ValueError, TypeError, AttributeError):
+            continue
 
     def prevod(jmeno):
         k = normalizuj(jmeno)
         return mapa[k] if k in mapa else jmeno
 
-    def zahodit_tvar(jmeno, h):
+    def _ted(kj):
+        v = mapa.get(kj, kj)
+        return None if v is None else normalizuj(v)
+
+    def zahodit_tvar(jmeno, h, typ="foto"):
         from .sdileni import _stejne
         k = normalizuj(jmeno)
-        return any(k == kj and _stejne(h, hh) for kj, hh in tvare)
+        if typ in ("foto", "plus") and any((k == kj or k == _ted(kj)) and _stejne(h, hh) for kj, hh in tvare):
+            return True
+        return typ in ("plus", "minus") and any((k == kj or k == _ted(kj)) and _stejne(h, hh) for kj, hh in vycistene)
 
     return prevod, zahodit_tvar
+
+
+def konvergence():
+    """Po přijetí oprav a sloučení dat kolegů: osoby, které podle oprav mají jiné jméno (souběžné přejmenování,
+    data kolegy pod starým jménem), se u mě přejmenují / sloučí. Smazané se tu nemažou (to dělá oprava sama).
+    Sjednocují se JEN:
+    - osoby, které samy vznikly přejmenováním / sloučením (souběžné přejmenování téže osoby dvěma správci),
+    - osoby, jejichž všechny fotky přišly od kolegů (data pod starým jménem).
+    Osobu, kterou fotograf po opravě založil sám (jiný člověk se stejným jménem), nechá být."""
+    from .databaze import Databaze
+    from pathlib import Path
+    prevod, _z = filtr()
+    s = _stav()
+    vse = list(s.get("opravy", {}).values()) + list(s.get("moje_navrhy", {}).values())
+    zrusene = {o["data"].get("id") for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    cile = {normalizuj(str(o["data"].get("na") or o["data"].get("do") or "")) for o in vse
+            if isinstance(o, dict) and o.get("typ") in ("prejmenovat", "sloucit") and o.get("id") not in zrusene
+            and isinstance(o.get("data"), dict)}
+    cizi = set(s.get("cizi", []))
+
+    def jen_prevzata(o):
+        if not o.slozka:
+            return False
+        fotky = [str(Path(f).relative_to(N.DATABAZE)) for f in o.reference
+                 if Path(f).parent == Path(o.slozka) and str(f).startswith(str(N.DATABAZE))]
+        return bool(fotky) and all(f in cizi for f in fotky)
+    zmeny = []
+    for k, o in list(Databaze().osoby.items()):
+        cil = prevod(o.jmeno)
+        if cil is None or normalizuj(cil) == k:
+            continue
+        if k not in cile and not jen_prevzata(o):
+            continue                                   # vlastní, ručně založená osoba – nechat
+        if proved({"typ": "prejmenovat", "data": {"z": o.jmeno, "na": cil}}):
+            zmeny.append((o.jmeno, cil))
+    return zmeny
+
+
+# ------------------------------------------------------------------ úpravy údajů (strana, skupina, funkce) z Databáze
+def snimek_udaju(jmena):
+    """Údaje osob před úpravou: {jméno: {"strana", "skupina", "popisy"}}."""
+    from . import sprava as S
+    from .databaze import cti_info
+    out = {}
+    for j in jmena or []:
+        sl = S._slozka_osoby(str(j))
+        if sl:
+            i = cti_info(sl)
+            out[str(j)] = {"strana": i.get("strana", ""), "skupina": sl.parent.name, "popisy": dict(i.get("popisy", {}))}
+    return out
+
+
+def zaznamenej_upravy(pred, prejmenovani=None):
+    """Po úpravě v Databázi (uložení osoby, hromadná úprava, přesun funkcí) porovná údaje a změny rozešle
+    jako opravu „upravit“ (správce) nebo návrh (kolega). prejmenovani: {staré jméno: nové}."""
+    prejmenovani = prejmenovani or {}
+    po = snimek_udaju([prejmenovani.get(j, j) for j in pred])
+    vysl = None
+    for j, a in pred.items():
+        nj = prejmenovani.get(j, j)
+        b = po.get(nj)
+        if not b:
+            continue
+        zmeny = {}
+        for pole in ("strana", "skupina"):
+            if (a.get(pole) or "") != (b.get(pole) or ""):
+                zmeny[pole] = b.get(pole) or ""
+        pp = {jz: b["popisy"].get(jz, "") for jz in set(a["popisy"]) | set(b["popisy"])
+              if a["popisy"].get(jz, "") != b["popisy"].get(jz, "")}
+        if pp:
+            zmeny["popisy"] = pp
+        if zmeny and _platna_uprava(zmeny):
+            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": zmeny}) or vysl
+    return vysl
 
 
 def _sdileni_nastaveno():
@@ -354,7 +508,7 @@ def prehled():
     """Pro záložku Správa."""
     s = _stav()
     klice = SP.duveryhodne_klice()
-    opravy = sorted(s.get("opravy", {}).values(), key=lambda o: str(o.get("kdy", "")), reverse=True)
+    opravy = sorted(s.get("opravy", {}).values(), key=_poradi, reverse=True)
     zrusene = {o["data"]["id"] for o in opravy if o.get("typ") == "zrusit"}
     return {
         "jsem_spravce": SP.jsem_spravce(), "jsem_hlavni": SP.jsem_hlavni(), "sdileni_nastaveno": _sdileni_nastaveno(),
@@ -364,12 +518,28 @@ def prehled():
         "moje_navrhy": list(s.get("moje_navrhy", {}).values()),
         "historie": [{"id": o["id"], "typ": o["typ"], "data": o.get("data", {}), "popis": popis(o), "kdo": o.get("kdo", ""),
                       "navrhl": o.get("navrhl", ""), "kdy": o.get("kdy", ""), "vraceno": o["id"] in zrusene,
-                      "podepsal": klice.get(o.get("klic"), "?")} for o in opravy[:300]],
+                      "podepsal": klice.get(o.get("klic")) or SP.jmeno_klice(o.get("klic")),
+                      "nevratna": o.get("typ") in NEVRATNE} for o in opravy[:300]],
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
+        "muj_otisk": SP.otisk_klice(SP.muj_verejny()) if SP.muj_verejny() else "",
+        "spravci_neovereni": SP.nelze_overit(),
+        "seznam_verze": int(SP.seznam().get("verze", 0) or 0),
+        "min_verze": str(SP.seznam().get("min_verze", "") or ""),
+        "verze_programu": _verze_programu(),
+        "spravci_navrat": s.get("spravci_navrat") or {},
+        "odmitnute_opravy": len(s.get("opravy_neplatne", [])),
         **_prestupy(),
         "hlaseni": _hlaseni(),
         "hlaseni_historie": _hlaseni_historie(),
     }
+
+
+def _verze_programu():
+    try:
+        from .synchronizace import _verze
+        return _verze()
+    except Exception:
+        return ""
 
 
 def _hlaseni_historie():

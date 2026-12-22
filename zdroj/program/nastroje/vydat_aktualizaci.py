@@ -70,9 +70,21 @@ def zverejneny_manifest(repo):
     try:
         with urllib.request.urlopen(f"https://raw.githubusercontent.com/{repo}/main/manifest.json", timeout=20) as r:
             m = json.loads(r.read())
-        return m if m.get("format") == "popisky-aktualizace" else None
     except Exception:
         return None
+    if m.get("format") != "popisky-aktualizace":
+        return None
+    # zveřejněný manifest musí mít platný podpis – jinak by vydavatel podepsal podvržené modely z GitHubu
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    pub = Path(__file__).resolve().parent.parent / "aktualizace_klic.pub"
+    try:
+        Ed25519PublicKey.from_public_bytes(base64.b64decode(pub.read_text().strip())).verify(
+            base64.b64decode(m.get("podpis", "")),
+            json.dumps({k: v for k, v in m.items() if k != "podpis"}, ensure_ascii=False, sort_keys=True,
+                       separators=(",", ":")).encode("utf-8"))
+    except Exception:
+        sys.exit("CHYBA: zveřejněný manifest na GitHubu nemá platný podpis – vydání zastaveno (možný podvrh).")
+    return m
 
 
 def prikaz_vydat(a):
@@ -119,6 +131,7 @@ def prikaz_vydat(a):
             if x["id"] in nove:
                 x["url"] = zaklad + Path(x["url"]).name
     m["vydano"] = time.strftime("%Y-%m-%d")
+    m["sekvence"] = int(time.time())          # klient odmítne starší manifest (ochrana proti vrácení)
     mp.write_text(json.dumps(podepis(m, a.klic), ensure_ascii=False, indent=1), encoding="utf-8")
     print("Hotovo:", mp)
 

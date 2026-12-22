@@ -356,6 +356,14 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
 - **Osoby ve sdílené databázi** (v Editaci databáze): všichni lidé, které kolegové sdílejí, kdo je sdílí, kolik fotek přidal a jestli je osoba i u tebe; s hledáním a filtrem skupin.
 
 Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez práv ji nemůže podvrhnout, i když má přístup ke GitHubu.
+- **Nástroje správce** (*Editace databáze → Nástroje správce*, 2.6.0):
+  - **Zkontrolovat (Doktor):** projde sdílenou databázi – podpis a verzi seznamu správců, přepsané / chybějící / neplatné opravy, souběžná přejmenování, kolegy se starou verzí nebo s odmítnutými opravami, stará jména a duplicity v balíčcích kolegů, smazané tváře, ztracené návrhy. U nálezu je tlačítko s nápravou (rozešle se jako podepsaná oprava).
+  - **Stav kolegů:** verze programu, verze seznamu správců, přijaté a odmítnuté opravy, poslední synchronizace a chyba – u každého kolegy.
+  - **Příkaz na dálku:** pro všechny nebo jednoho kolegu (platí 7 dní) – stáhnout znovu data kolegů, znovu provést opravy, přepočítat naučené tváře, sjednotit jména.
+  - **Vyčistit naučené tváře osoby u všech** (když se program u někoho naučil cizí tvář), **Vrátit přestupy od kolegy** (podle kolegy a data).
+  - **Přepodepsat seznam správců hlavním klíčem (.pem)** a **Nejnižší verze programu** (kolegové se starší verzí uvidí upozornění). Po aktualizaci na 2.6.0 doporučuji jednou přepodepsat a spustit *Zkontrolovat*.
+- **Sloučení osob je nevratné** (v historii má popisek „nevratné“); smazání, přejmenování a úpravu jde vrátit.
+- U **žádosti o správcovství** je otisk klíče (12 znaků) – porovnej ho s kolegou (telefonem), než žádost schválíš.
 
 ---
 

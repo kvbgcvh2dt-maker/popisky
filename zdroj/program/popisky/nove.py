@@ -6,7 +6,7 @@ Značka zmizí, jakmile fotograf člověka upraví v Databázi (nebo klikne ✓ 
 import json
 import time
 
-from .nastaveni import DATABAZE, normalizuj
+from .nastaveni import DATABAZE, normalizuj, zapis_atomicky
 
 SOUBOR = DATABAZE / ".nove.json"
 
@@ -21,7 +21,7 @@ def nacti():
 
 def _uloz(d):
     SOUBOR.parent.mkdir(parents=True, exist_ok=True)
-    SOUBOR.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    zapis_atomicky(SOUBOR, json.dumps(d, ensure_ascii=False, indent=1))
 
 
 def oznac(jmeno, akce="", fotka=""):

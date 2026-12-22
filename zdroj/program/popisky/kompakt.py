@@ -141,3 +141,46 @@ def vysypat_kos():
     if kos.exists():
         shutil.rmtree(kos)
     return v
+
+
+def rozmery(p):
+    """(šířka, výška) obrázku z hlavičky (JPEG, PNG) bez dekódování; p = cesta nebo bajty. (0, 0) = nezjištěno."""
+    import io
+    try:
+        with (io.BytesIO(p) if isinstance(p, (bytes, bytearray)) else open(p, "rb")) as f:
+            zac = f.read(32)
+            if zac[:8] == b"\x89PNG\r\n\x1a\n":
+                return int.from_bytes(zac[16:20], "big"), int.from_bytes(zac[20:24], "big")
+            if zac[:2] != b"\xff\xd8":
+                return 0, 0
+            f.seek(2)
+            for _ in range(500):
+                b = f.read(1)
+                if b != b"\xff":
+                    return 0, 0
+                znacka = f.read(1)
+                while znacka == b"\xff":           # výplňové bajty 0xFF mezi značkami
+                    znacka = f.read(1)
+                if not znacka:
+                    return 0, 0
+                znacka = znacka[0]
+                if znacka == 0x01 or 0xD0 <= znacka <= 0xD8:   # samostatné značky bez délky
+                    continue
+                dl = f.read(2)
+                if len(dl) < 2:
+                    return 0, 0
+                delka = int.from_bytes(dl, "big")
+                if znacka in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    d = f.read(5)
+                    return int.from_bytes(d[3:5], "big"), int.from_bytes(d[1:3], "big")
+                if znacka == 0xDA or delka < 2:
+                    return 0, 0                  # začátek obrazových dat bez SOF = nestandardní soubor
+                f.seek(delka - 2, 1)
+    except (OSError, ValueError):
+        pass
+    return 0, 0
+
+
+def delsi_strana(p):
+    """Delší strana obrázku z hlavičky (JPEG, PNG) bez dekódování; 0 = nezjištěno."""
+    return max(rozmery(p))

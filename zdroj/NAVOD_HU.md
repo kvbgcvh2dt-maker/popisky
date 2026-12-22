@@ -346,6 +346,8 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 - **Személyek a közös adatbázisban** (Adatbázis szerkesztése): mindenki, akit a kollégák megosztanak, ki osztja meg és hány fotóval, és megvan-e nálad is; kereséssel és csoportszűrővel.
 
 Minden javítás **digitálisan aláírt** a kezelő kulcsával – jogosultság nélküli kolléga nem hamisíthatja, még GitHub-hozzáféréssel sem.
+- **Kezelői eszközök** (*Adatbázis szerkesztése → Kezelői eszközök*, 2.6.0): a közös adatbázis **ellenőrzése (Doktor)** egy kattintásos javítással, **kollégák állapota**, **távoli parancsok**, egy személy **tanult arcainak törlése mindenkinél**, **átigazolások visszavonása** kollégánként, a **kezelőlista újraaláírása a fő kulccsal (.pem)** és **minimális programverzió**. Frissítés után egyszer írd alá újra és futtasd az *Ellenőrzés*-t.
+- **A személyek összevonása nem vonható vissza.** Kezelői kérelemnél hasonlítsd össze a kulcs ujjlenyomatát a kollégával.
 
 ---
 

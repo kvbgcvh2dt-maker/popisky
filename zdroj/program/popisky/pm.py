@@ -266,7 +266,7 @@ def nastav_muj_popisek(r):
     d = {"popisek": re.sub(r"\s{2,}", " ", popisek).strip(), "format_jmena": r.get("format_jmena") or "{jmeno} ({popis})",
          "zleva": r.get("zleva", vychozi_popisek()["zleva"]), "spojka": r.get("spojka", vychozi_popisek()["spojka"]),
          "pole": pole, "dalsi": r.get("dalsi") or {}, "zastupce": ZASTUPCI[_jazyk()]}
-    MUJ_POPISEK.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    N.zapis_atomicky(MUJ_POPISEK, json.dumps(d, ensure_ascii=False, indent=1))
     doplneno = {}
     n = N.nacti_nastaveni()
     for k_pole, k_nas in (("zdroj", "MOJE_ZDROJ"), ("autor", "MOJE_AUTOR"), ("prava", "MOJE_PRAVA")):

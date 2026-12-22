@@ -103,20 +103,76 @@ class TvarovyModel:
                 return True
         return False
 
-    def najdi(self, img, max_strana=2000, s_vyrezem=False):
-        """Seznam tváří: dict(box=(x,y,w,h), skore, emb[, vyrez 112×112]) v souřadnicích img."""
+    ZPRESNIT_POD = 100     # px: menší tváře dostanou druhý, přesnější pohled (body očí, nosu, úst)
+    ZPRESNIT_CIL = 160     # velikost tváře ve výřezu pro druhý pohled
+    NAROVNAT_OD = 20       # ° náklonu hlavy, od kterého se výřez pro druhý pohled narovná
+
+    def _druhy_pohled(self, img, f):
+        """Výřez kolem nálezu (tvář ~160 px, narovnaná podle očí) projde detektorem znovu.
+        -> (ověřeno, zpřesněný řádek). Skutečná tvář se najde na stejném místě (ucho, ruka, logo na dresu ne)
+        a body obličeje z většího výřezu jsou přesnější – malé a nakloněné tváře se pak lépe zarovnají
+        (změřeno: tvář 40 px podobnost téže fotky 0,76 -> 0,90, 28 px 0,63 -> 0,84)."""
+        x, y, w, h = (float(v) for v in f[:4])
+        lm = np.asarray(f[4:14], np.float32).reshape(5, 2)
+        uhel = float(np.degrees(np.arctan2(lm[1, 1] - lm[0, 1], lm[1, 0] - lm[0, 0])))
+        uhel = uhel if abs(uhel) >= self.NAROVNAT_OD else 0.0
+        k = float(np.clip(self.ZPRESNIT_CIL / max(w, h, 1.0), 0.25, 4.0))
+        S = int(max(w, h) * 2.5 * k)
+        if S < 16:
+            return True, f
+        cx, cy = x + w / 2, y + h / 2
+        A = cv2.getRotationMatrix2D((cx, cy), uhel, k)
+        A[0, 2] += S / 2 - cx
+        A[1, 2] += S / 2 - cy
+        v = cv2.warpAffine(img, A, (S, S), flags=cv2.INTER_LINEAR if k > 1 else cv2.INTER_AREA,
+                           borderMode=cv2.BORDER_CONSTANT)
+        Ai = cv2.invertAffineTransform(A)
+        nej, nej_iou = None, 0.4
+        for g in self.detektor.detect(v):
+            g = np.asarray(g, np.float32)
+            gc = Ai @ np.array([g[0] + g[2] / 2, g[1] + g[3] / 2, 1.0])
+            gw, gh = g[2] / k, g[3] / k
+            gx, gy = gc[0] - gw / 2, gc[1] - gh / 2
+            ix = max(0.0, min(x + w, gx + gw) - max(x, gx))
+            iy = max(0.0, min(y + h, gy + gh) - max(y, gy))
+            iou = ix * iy / (w * h + gw * gh - ix * iy)
+            if iou > nej_iou and self._rozumna(g):
+                nej, nej_iou = g, iou
+        if nej is None:
+            return False, f
+        out = np.asarray(f, np.float32).copy()
+        out[4:14] = (np.c_[nej[4:14].reshape(5, 2), np.ones(5)] @ Ai.T).flatten()
+        return True, out
+
+    def najdi(self, img, max_strana=2000, s_vyrezem=False, bez_otisku=False):
+        """Seznam tváří: dict(box=(x,y,w,h), skore, emb[, vyrez 112×112]) v souřadnicích img.
+        bez_otisku=True: otisk se dopočítá až dopln_otisk (u publika stačí pár největších tváří)."""
         min_skore = float(self.detektor.m.get("skore", 0.7))
         vysledek = []
         for f in self._sluc(self._detekce(img, max_strana), min_skore):
-            vyrez = M.zarovnej(img, f)
-            if vyrez is None:
+            w = float(f[2])
+            lm = np.asarray(f[4:14], np.float32).reshape(5, 2)
+            naklon = abs(np.degrees(np.arctan2(lm[1, 1] - lm[0, 1], lm[1, 0] - lm[0, 0])))
+            overeno = float(f[14]) >= self.OVERIT_POD
+            if not overeno or w < self.ZPRESNIT_POD or naklon >= self.NAROVNAT_OD:
+                ok, g = self._druhy_pohled(img, f)
+                overeno = overeno or ok
+                if ok:
+                    f = g
+            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "overeno": overeno, "_f": f}
+            if not bez_otisku and self.dopln_otisk(img, t, s_vyrezem).get("emb") is None:
                 continue
-            t = {"box": tuple(float(v) for v in f[:4]), "skore": float(f[14]), "emb": self.rozpoznavac.otisk(vyrez),
-                 "overeno": float(f[14]) >= self.OVERIT_POD or self._overeno(img, f)}
-            if s_vyrezem:
-                t["vyrez"] = vyrez
             vysledek.append(t)
         return sorted(vysledek, key=lambda t: t["box"][0])
+
+    def dopln_otisk(self, img, t, s_vyrezem=False):
+        """Otisk tváře až když je potřeba. Nezarovnatelná tvář: emb = None."""
+        if t.get("emb") is None:
+            v = M.zarovnej(img, t["_f"])
+            t["emb"] = self.rozpoznavac.otisk(v) if v is not None else None
+            if s_vyrezem:
+                t["vyrez"] = v
+        return t
 
     def diagnostika(self, img, max_strana=2000):
         """Pro export diagnostiky: co detektor viděl v jednotlivých měřítkách a co prošlo kontrolou."""

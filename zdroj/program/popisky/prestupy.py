@@ -47,6 +47,31 @@ def platny(d):
                 and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None)
 
 
+def _nejpozdeji():
+    """Přestup „z budoucnosti“ (víc než den dopředu) je podvrh nebo chyba hodin – nepřijímá se."""
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 86400))
+
+
+def _podepsany_spravcem(d):
+    try:
+        from . import spravci as SP
+        return bool(d.get("podpis")) and SP.podpis_plati(d) and SP.klic_plati(d.get("klic"), d.get("kdy", ""))
+    except Exception:
+        return False
+
+
+def _za_chvili(kdy, sekund=600):
+    """kdy + 10 minut (tolerance rozdílu hodin mezi počítači)."""
+    try:
+        return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.mktime(time.strptime(str(kdy)[:19], "%Y-%m-%dT%H:%M:%S")) + sekund))
+    except (ValueError, OverflowError):
+        return str(kdy)
+
+
+def _poradi(d):
+    return (str(d.get("kdy", "")), str(d.get("id", "")))
+
+
 def cesta(d):
     return f"{SLOZKA}{d['kdy'].replace(':', '').replace('-', '')}-{d['id']}.json"
 
@@ -65,6 +90,12 @@ def zaznamenej(jmeno, z, do, cislo="", sport=""):
          "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if not platny(d) or normalizuj(d["z"]) == normalizuj(d["do"]):
         return None
+    try:                                                 # přestup od správce je podepsaný (má přednost)
+        from . import spravci as SP
+        if SP.jsem_spravce():
+            d = SP.podepis(d)
+    except Exception:
+        pass
     with _zamek():
         s = _stav()
         s.setdefault("prestupy", {})[d["id"]] = d
@@ -80,17 +111,22 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
     with _zamek():
         s = _stav()
         znam = s.setdefault("prestupy", {})
+        hranice = _nejpozdeji()
         for d in zaznamy:
-            if platny(d) and d["id"] not in znam:
+            if platny(d) and d["id"] not in znam and d["kdy"] <= hranice:
                 from .sprava import _cisty
-                znam[d["id"]] = {k: (_cisty(d.get(k)) if k in ("z", "do", "sport") else
-                                     str(d.get("cislo") or "") if k == "cislo" else _txt(d.get(k)))
-                                 for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
+                if _podepsany_spravcem(d) and len(json.dumps(d, ensure_ascii=False)) < 4000:
+                    znam[d["id"]] = dict(d)              # podepsaný správcem: beze změny (podpis musí sedět)
+                else:
+                    znam[d["id"]] = {k: (_cisty(d.get(k)) if k in ("z", "do", "sport") else
+                                         str(d.get("cislo") or "") if k == "cislo" else _txt(d.get(k)))
+                                     for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
+                    znam[d["id"]]["prijato"] = time.strftime("%Y-%m-%dT%H:%M:%S")   # kdy přišel (ne kdy tvrdí)
                 n += 1
                 hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
                           a=d.get("z") or "—", b=d.get("do") or "—"))
         if len(znam) > 3000:                             # starší než tisíce posledních už nejsou potřeba
-            for k in sorted(znam, key=lambda x: znam[x]["kdy"])[:len(znam) - 3000]:
+            for k in sorted(znam, key=lambda x: _poradi(znam[x]))[:len(znam) - 3000]:
                 znam.pop(k)
         _uloz(s)
     return n
@@ -98,9 +134,20 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
 
 def platne():
     """{normalizované jméno: nejnovější přestup}"""
-    out = {}
-    for d in sorted(_stav().get("prestupy", {}).values(), key=lambda x: x.get("kdy", "")):
-        out[normalizuj(d["jmeno"])] = d
+    out, podepsane = {}, {}
+    hranice = _nejpozdeji()
+    for d in sorted(_stav().get("prestupy", {}).values(), key=_poradi):
+        if str(d.get("kdy", "")) > hranice or d.get("zruseno"):
+            continue                                     # z budoucnosti / zrušený správcem – neplatí
+        k = normalizuj(d["jmeno"])
+        if d.get("podpis") and _podepsany_spravcem(d):
+            podepsane[k] = d
+            out[k] = d
+        elif k not in podepsane or (str(d.get("kdy", "")) > str(podepsane[k].get("kdy", ""))
+                                    and str(d.get("kdy", "")) <= _za_chvili(d.get("prijato") or d.get("kdy", ""))):
+            # pozdější přestup kolegy přebije rozhodnutí správce – ale jen když v době, kdy přišel, nebyl
+            # „z budoucnosti“ (podvrh s datem dopředu tak podepsané vrácení správcem nepřebije)
+            out[k] = d
     return out
 
 
@@ -192,10 +239,30 @@ def vrat(pid):
     return zaznamenej(d["jmeno"], d.get("do", ""), d.get("z", ""))
 
 
+def zrus_od(kdo="", od=""):
+    """Nástroj správce: přestupy od kolegy „kdo“ (a/nebo od data „od“) se vrátí – pro každého dotčeného hráče,
+    jehož platný přestup vyhovuje, vznikne podepsaný opačný přestup. Vrací počet vrácených."""
+    from . import spravci as SP
+    if not SP.jsem_spravce():
+        raise ValueError(_("Tohle smí jen správce."))
+    kdo, od = _txt(kdo), str(od or "").strip()
+    if not kdo and not od:
+        raise ValueError(_("Zadej kolegu nebo datum."))
+    n = 0
+    for d in list(platne().values()):
+        if (not kdo or normalizuj(d.get("kdo", "")) == normalizuj(kdo)) and (not od or str(d.get("kdy", "")) >= od):
+            try:
+                vrat(d["id"])
+                n += 1
+            except (ValueError, OSError):
+                pass
+    return n
+
+
 def prehled(limit=200):
     s = _stav()
     videne = str(s.get("prestupy_videne", ""))
-    vse = sorted(s.get("prestupy", {}).values(), key=lambda x: x.get("kdy", ""), reverse=True)
+    vse = sorted(s.get("prestupy", {}).values(), key=_poradi, reverse=True)
     from .synchronizace import nastaveni
     ja = nastaveni()["jmeno"]
     return {"prestupy": [dict(d, nove=d.get("kdy", "") > videne and d.get("kdo") != ja) for d in vse[:limit]],

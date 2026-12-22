@@ -119,13 +119,32 @@ def prahy(m):
 
 
 # ------------------------------------------------------------------ zarovnání a enginy
+ZAROVNANI = 2          # verze zarovnání (2.6.0: s antialiasingem) – součást klíče mezipaměti otisků referencí
+
+
 def zarovnej(img, radek):
-    """Výřez tváře 112×112 zarovnaný podle 5 bodů (shodné s OpenCV alignCrop)."""
+    """Výřez tváře 112×112 zarovnaný podle 5 bodů (jako OpenCV alignCrop), s antialiasingem: velká tvář
+    (portrét ze 45 Mpx) se nejdřív zmenší INTER_AREA a až pak se zarovná. Samotný warpAffine by při zmenšení
+    3–10× bral jen každý n-tý pixel – šum senzoru a doostření z fotoaparátu by otisk znatelně zkreslily
+    (změřeno: podobnost téže fotky 0,75 -> 0,98 u SFace)."""
     lm = np.asarray(radek[4:14], np.float32).reshape(5, 2)
-    M, _ = cv2.estimateAffinePartial2D(lm, SABLONA_112, method=cv2.LMEDS)
-    if M is None:
+    A, _ = cv2.estimateAffinePartial2D(lm, SABLONA_112, method=cv2.LMEDS)
+    if A is None:
         return None
-    return cv2.warpAffine(img, M, (112, 112))
+    s = float(np.hypot(A[0, 0], A[0, 1]))                 # měřítko výřez / obrázek
+    if s >= 0.67:
+        return cv2.warpAffine(img, A, (112, 112))
+    inv = cv2.invertAffineTransform(A)
+    rohy = inv @ np.array([[0, 0, 1], [112, 0, 1], [0, 112, 1], [112, 112, 1]], np.float32).T
+    H, W = img.shape[:2]
+    x0, y0 = (int(max(0, np.floor(v) - 4)) for v in rohy.min(1))
+    x1, y1 = int(min(W, np.ceil(rohy[0].max()) + 4)), int(min(H, np.ceil(rohy[1].max()) + 4))
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return cv2.warpAffine(img, A, (112, 112))
+    k = s * 1.5                                            # ve warpu zbude jen mírné zmenšení 1,5×
+    roi = cv2.resize(img[y0:y1, x0:x1], None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    A2 = A @ np.array([[1 / k, 0, x0], [0, 1 / k, y0], [0, 0, 1]], np.float64)
+    return cv2.warpAffine(roi, A2, (112, 112))
 
 
 class Detektor:

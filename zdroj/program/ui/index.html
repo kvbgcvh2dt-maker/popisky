@@ -339,7 +339,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 /* výsledky */
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
 .it{border-radius:16px;overflow:hidden;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:0 4px 16px rgba(0,0,0,.07);animation:in .3s ease}
-.it .img{aspect-ratio:3/2;background:rgba(120,120,128,.15) center/cover no-repeat;position:relative}
+.it{content-visibility:auto;contain-intrinsic-size:auto 320px}.it .img{aspect-ratio:3/2;background:rgba(120,120,128,.15) center/cover no-repeat;position:relative}
 .it .img .b{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(48,177,88,.85);color:#fff}
 .it .img .b.w{background:rgba(255,159,10,.92)}
@@ -1031,6 +1031,24 @@ nav a .badge.on{display:block}
           <span class="hint" id="soInfo"></span><button class="btn sm" onclick="nactiSdileneOsoby(true)" data-t="obnovit"></button></div>
         <div id="soSeznam" style="max-height:520px;overflow:auto"></div></div>
       <div class="card"><h3 data-t="sp_hist_h"></h3><div id="spHist" style="max-height:420px;overflow:auto"></div></div>
+      <div class="card" id="kartaNastroje" style="display:none"><h3 data-t="nt_h"></h3><p class="hint" style="margin-top:0" data-t="nt_hint"></p>
+        <div id="ntUpoz"></div>
+        <h4 style="margin:14px 0 4px" data-t="dr_h"></h4>
+        <div class="row" style="gap:8px"><button class="btn sm pri" id="drBtn" onclick="drSpustit()" data-t="dr_spustit"></button><span class="hint" id="drInfo"></span></div>
+        <div id="drNalezy" style="max-height:420px;overflow:auto;margin-top:6px"></div>
+        <h4 style="margin:14px 0 4px" data-t="ks_h"></h4>
+        <div class="row" style="gap:8px"><button class="btn sm" onclick="ksNacist()" data-t="ks_nacist"></button></div>
+        <div id="ksTabulka" style="max-height:420px;overflow:auto;margin-top:6px"></div>
+        <h4 style="margin:14px 0 4px" data-t="pk_h"></h4><p class="hint" style="margin-top:0" data-t="pk_hint"></p>
+        <div class="row" style="gap:8px"><select id="pkTyp"></select><select id="pkCil"></select><button class="btn sm" onclick="pkOdeslat()" data-t="pk_odeslat"></button></div>
+        <h4 style="margin:14px 0 4px" data-t="vn_h"></h4><p class="hint" style="margin-top:0" data-t="vn_hint"></p>
+        <div class="row" style="gap:8px"><input type="text" id="vnJmeno" data-tp="u_kdo_ph" style="max-width:260px"><button class="btn sm ghost dng" onclick="vnVycistit()" data-t="vn_btn"></button></div>
+        <h4 style="margin:14px 0 4px" data-t="zpr_h"></h4><p class="hint" style="margin-top:0" data-t="zpr_hint"></p>
+        <div class="row" style="gap:8px"><input type="text" id="zpKdo" data-tp="zpr_kdo" style="max-width:200px"><span class="hint" data-t="zpr_od"></span><input type="date" id="zpOd" style="max-width:170px"><button class="btn sm ghost dng" onclick="zpVratit()" data-t="zpr_btn"></button></div>
+        <h4 style="margin:14px 0 4px" data-t="ps_h"></h4><p class="hint" style="margin-top:0" data-t="ps_hint"></p>
+        <div class="row" style="gap:8px"><button class="btn sm" onclick="$('#psPem').click()" data-t="ps_btn"></button><input type="file" id="psPem" accept=".pem" style="display:none" onchange="psPem(this)"></div>
+        <div class="row" style="gap:8px;margin-top:8px"><span class="hint" data-t="ps_min"></span><input type="text" id="psMin" placeholder="2.5.0" style="max-width:110px"><button class="btn sm" onclick="psMin()" data-t="ps_min_ulozit"></button></div>
+      </div>
     </section>
 
     <!-- STATISTIKY (správci) -->
@@ -1184,7 +1202,7 @@ nav a .badge.on{display:block}
         <p class="hint" style="margin-top:0" data-t="diag_hint"></p>
         <label class="f" data-t="hl_popis"></label>
         <textarea id="hlPopis" rows="3" data-tp="hl_popis_ph"></textarea>
-        <label class="chk" style="margin-top:8px"><input type="checkbox" id="diagFotky" checked><span data-t="diag_fotky"></span></label>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="diagFotky"><span data-t="diag_fotky"></span></label>
         <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button class="btn pri" id="btnHlaseni" onclick="odeslatHlaseni()" data-t="hl_odeslat"></button>
           <button class="btn" id="btnDiag" onclick="exportDiag()" data-t="diag_btn"></button><span class="hint" id="diagStav"></span></div>
         <div id="mojeHlaseniBox" style="display:none;margin-top:16px;border-top:1px solid var(--edge);padding-top:12px"><h3 style="margin-top:0" data-t="hl_moje_h"></h3><div id="mojeHlaseni"></div></div>
@@ -1296,7 +1314,7 @@ b_kon:["KONTROLA","CHECK","KONTROLA","ELLENŐRZÉS"],
 b_err:["CHYBA","ERROR","CHYBA","HIBA"],
 diag_h:["Nahlásit problém – diagnostika", "Report a problem – diagnostics", "Nahlásiť problém – diagnostika", "Hiba bejelentése – diagnosztika"],
 diag_hint:["Když něco nefunguje, napiš krátce co a klikni Odeslat správci. Program přiloží diagnostiku (verze programu a macOS, nastavení, popisky, soupisky, deník chyb, poslední zpracování; nikdy přístupové klíče) a pošle ji přes soukromou sdílenou databázi správcům. Bez sdílení se diagnostika uloží a ukáže ve Finderu – pošli ji e-mailem.", "If something doesn't work, briefly describe it and click Send to administrator. The app attaches diagnostics (app and macOS version, settings, captions, rosters, error log, last run; never access keys) and sends it to administrators via the private shared database. Without sharing, the diagnostics file is saved and shown in Finder – send it by e-mail.", "Keď niečo nefunguje, krátko napíš čo a klikni Odoslať správcovi. Program priloží diagnostiku (bez prístupových kľúčov) a pošle ju cez súkromnú zdieľanú databázu správcom. Bez zdieľania sa uloží a ukáže vo Finderi – pošli ju e-mailom.", "Ha valami nem működik, írd le röviden, és kattints a Küldés a kezelőnek gombra. A program diagnosztikát csatol (hozzáférési kulcsok nélkül), és a privát közös adatbázison át elküldi a kezelőknek. Megosztás nélkül a fájl elmentődik a Finderben – küldd el e-mailben."],
-diag_fotky:["Přiložit fotky, které skončily chybou nebo bez nalezené tváře (max. 10, zmenšené) – pomůže to najít příčinu","Attach photos that ended with an error or without a found face (max. 10, downscaled)","Priložiť fotky s chybou alebo bez nájdenej tváre (max. 10, zmenšené)","Csatold a hibás vagy arc nélküli fotókat (max. 10, kicsinyítve)"],
+diag_fotky:["Přiložit fotky, které skončily chybou nebo bez nalezené tváře (max. 10, zmenšené) – pomůže to najít příčinu. Hlášení vidí i ostatní kolegové se sdílením, nezveřejněné fotky proto přikládej jen když je to potřeba.","Attach photos that ended with an error or without a found face (max. 10, downscaled). Colleagues with sharing can see reports too – attach unpublished photos only when needed.","Priložiť fotky s chybou alebo bez nájdenej tváre (max. 10, zmenšené). Hlásenie vidia aj kolegovia so zdieľaním.","Csatold a hibás vagy arc nélküli fotókat (max. 10, kicsinyítve). A bejelentést a megosztást használó kollégák is látják."],
 diag_btn:["Jen uložit soubor", "Only save the file", "Len uložiť súbor", "Csak fájl mentése"],
 diag_hotovo:["Hotovo: {n} ({v}) – soubor je označený ve Finderu, pošli ho.","Done: {n} ({v}) – the file is selected in Finder, send it.","Hotovo: {n} ({v}) – súbor je označený vo Finderi.","Kész: {n} ({v}) – a fájl ki van jelölve a Finderben."],
 diag_odkaz:["Něco nefunguje? Nahlas problém", "Something wrong? Report a problem", "Niečo nefunguje? Nahlás problém", "Valami nem működik? Jelentsd"],
@@ -2239,6 +2257,57 @@ vyber_tvar_ano:["Ponechat – to je {o}", "Keep – this is {o}", "Ponechať –
 vyber_tvar_ne:["Odstraní se", "Will be removed", "Odstráni sa", "Eltávolításra kerül"],
 k_neni_on_h:["program se spletl – příště už je nesplete", "the app was wrong – it won't mix them up again", "program sa pomýlil – nabudúce ich nezamení", "a program tévedett – legközelebb nem keveri össze őket"],
 k_ignorovat_h:["poznaný správně, jen nepatří do popisku", "identified correctly, just not for the caption", "spoznaný správne, len nepatrí do popisu", "helyesen azonosítva, csak nem kerül a feliratba"],
+nt_h:["Nástroje správce","Administrator tools","Nástroje správcu","Kezelői eszközök"],
+nt_hint:["Kontrola sdílené databáze, stav kolegů a opravy na dálku. Každá náprava se rozešle jako podepsaná oprava.","Shared database check, colleagues' status and remote fixes. Every fix is sent as a signed correction.","Kontrola zdieľanej databázy, stav kolegov a opravy na diaľku. Každá náprava sa rozošle ako podpísaná oprava.","A közös adatbázis ellenőrzése, a kollégák állapota és távoli javítások. Minden javítás aláírt javításként megy ki."],
+dr_h:["Kontrola sdílené databáze","Shared database check","Kontrola zdieľanej databázy","A közös adatbázis ellenőrzése"],
+dr_spustit:["Zkontrolovat","Check","Skontrolovať","Ellenőrzés"],
+dr_bezi:["Kontroluji…","Checking…","Kontrolujem…","Ellenőrzés…"],
+dr_ok:["Žádný problém nenalezen.","No problems found.","Žiadny problém sa nenašiel.","Nem találtam problémát."],
+dr_chyba:["Chyba","Error","Chyba","Hiba"],
+dr_varovani:["Upozornění","Warning","Upozornenie","Figyelmeztetés"],
+dr_info:["Info","Info","Info","Infó"],
+dr_napraveno:["Náprava připravena – odešle se při synchronizaci.","Fix prepared – it will be sent with the next sync.","Náprava pripravená – odošle sa pri synchronizácii.","A javítás elkészült – a szinkronizáláskor megy ki."],
+ks_h:["Stav kolegů","Colleagues' status","Stav kolegov","Kollégák állapota"],
+ks_nacist:["Načíst stav","Load status","Načítať stav","Állapot betöltése"],
+ks_verze:["Verze","Version","Verzia","Verzió"],
+ks_seznam:["Seznam správců","Admin list","Zoznam správcov","Kezelőlista"],
+ks_opravy:["Opravy přijaté / odmítnuté","Fixes accepted / rejected","Opravy prijaté / odmietnuté","Elfogadott / elutasított javítások"],
+ks_sync:["Poslední stav","Last status","Posledný stav","Utolsó állapot"],
+ks_vporadku:["v pořádku","OK","v poriadku","rendben"],
+pk_h:["Příkaz na dálku","Remote command","Príkaz na diaľku","Távoli parancs"],
+pk_hint:["Aplikace kolegy příkaz při synchronizaci provede jednou a výsledek uvidíš ve stavu kolegů. Platí 7 dní.","The colleague's app runs the command once during sync; the result shows in the colleagues' status. Valid for 7 days.","Aplikácia kolegu príkaz pri synchronizácii vykoná raz a výsledok uvidíš v stave kolegov. Platí 7 dní.","A kolléga alkalmazása a szinkronizáláskor egyszer végrehajtja; az eredmény a kollégák állapotában látszik. 7 napig érvényes."],
+pk_resync:["Stáhnout znovu data kolegů","Download colleagues' data again","Stiahnuť znova dáta kolegov","Kollégák adatainak újbóli letöltése"],
+pk_znovu_opravy:["Znovu provést všechny opravy","Re-apply all fixes","Znova vykonať všetky opravy","Minden javítás újbóli alkalmazása"],
+pk_prepocitat_naucene:["Přepočítat naučené tváře","Recalculate learned faces","Prepočítať naučené tváre","Tanult arcok újraszámítása"],
+pk_konvergence:["Sjednotit jména podle oprav","Unify names according to fixes","Zjednotiť mená podľa opráv","Nevek egységesítése a javítások szerint"],
+pk_vsichni:["Všichni kolegové","All colleagues","Všetci kolegovia","Minden kolléga"],
+pk_odeslat:["Odeslat příkaz","Send command","Odoslať príkaz","Parancs küldése"],
+vn_h:["Vyčistit naučené tváře osoby u všech","Clear a person's learned faces for everyone","Vyčistiť naučené tváre osoby u všetkých","Egy személy tanult arcainak törlése mindenkinél"],
+vn_hint:["Když se program u osoby naučil špatné tváře: smaže všechny naučené tváře (výřezy i otisky) u tebe i u kolegů. Fotky osoby zůstanou.","When the program learned wrong faces for a person: deletes all learned faces (crops and embeddings) for you and your colleagues. The person's photos stay.","Keď sa program pri osobe naučil zlé tváre: zmaže všetky naučené tváre (výrezy aj odtlačky) u teba aj u kolegov. Fotky osoby zostanú.","Ha a program rossz arcokat tanult meg: törli az összes tanult arcot (kivágásokat és lenyomatokat) nálad és a kollégáknál. A személy fotói megmaradnak."],
+vn_btn:["Vyčistit u všech","Clear for everyone","Vyčistiť u všetkých","Törlés mindenkinél"],
+vn_q:["Smazat všechny naučené tváře osoby {j} u všech kolegů?","Delete all learned faces of {j} for all colleagues?","Zmazať všetky naučené tváre osoby {j} u všetkých kolegov?","Törlöd {j} összes tanult arcát minden kollégánál?"],
+ps_h:["Seznam správců","Administrator list","Zoznam správcov","Kezelőlista"],
+ps_hint:["Jen hlavní správce (soubor .pem s hlavním klíčem). Přepodepsání potvrdí všechny správce hlavním klíčem – nový kolega je pak ověří i bez předchozích verzí seznamu.","Main administrator only (.pem file with the main key). Re-signing confirms all administrators with the main key so a new colleague can verify them.","Len hlavný správca (súbor .pem s hlavným kľúčom). Prepodpísanie potvrdí všetkých správcov hlavným kľúčom – nový kolega ich potom overí.","Csak a fő kezelő (.pem fájl a fő kulccsal). Az újraaláírás a fő kulccsal megerősíti az összes kezelőt, így egy új kolléga is ellenőrizni tudja őket."],
+ps_btn:["Přepodepsat seznam správců hlavním klíčem","Re-sign the administrator list with the main key","Prepodpísať zoznam správcov hlavným kľúčom","Kezelőlista újraaláírása a fő kulccsal"],
+ps_neovereni:["Nový kolega zatím neověří tyto správce: {j}. Přepodepiš seznam hlavním klíčem.","A new colleague cannot verify these administrators yet: {j}. Re-sign the list with the main key.","Nový kolega zatiaľ neoverí týchto správcov: {j}. Prepodpíš zoznam hlavným kľúčom.","Egy új kolléga még nem tudja ellenőrizni ezeket a kezelőket: {j}. Írd alá újra a listát a fő kulccsal."],
+ps_navrat:["Seznam správců ve sdílené databázi byl {k} starší – obnoven na platnou verzi.","The admin list in the shared database was older on {k} – the valid version was restored.","Zoznam správcov v zdieľanej databáze bol {k} starší – obnovený na platnú verziu.","A közös adatbázis kezelőlistája {k} régebbi volt – az érvényes változat visszaállt."],
+ps_min:["Nejnižší verze programu pro kolegy","Minimum program version for colleagues","Najnižšia verzia programu pre kolegov","Legalacsonyabb programverzió a kollégáknak"],
+ps_min_ulozit:["Uložit verzi","Save version","Uložiť verziu","Verzió mentése"],
+ps_min_upoz:["Máš starší verzi programu ({a}), než správce požaduje ({b}) – aktualizuj Popisky.","Your program version ({a}) is older than required ({b}) – update Popisky.","Máš staršiu verziu programu ({a}), než správca požaduje ({b}) – aktualizuj Popisky.","A programverziód ({a}) régebbi a megköveteltnél ({b}) – frissítsd a Popiskyt."],
+zpr_h:["Vrátit přestupy od kolegy","Undo transfers from a colleague","Vrátiť prestupy od kolegu","Egy kolléga átigazolásainak visszavonása"],
+zpr_hint:["Pro každého hráče, jehož platný přestup udělal zadaný kolega (a/nebo od zadaného data), vznikne podepsané vrácení.","For each player whose current transfer was made by the colleague (and/or since the date), a signed undo is created.","Pre každého hráča, ktorého platný prestup urobil zadaný kolega (a/alebo od dátumu), vznikne podpísané vrátenie.","Minden játékosnál, akinek érvényes átigazolását a megadott kolléga végezte (és/vagy a dátumtól), aláírt visszavonás készül."],
+zpr_kdo:["Kolega","Colleague","Kolega","Kolléga"],
+zpr_od:["Od data","Since","Od dátumu","Dátumtól"],
+zpr_btn:["Vrátit přestupy","Undo transfers","Vrátiť prestupy","Átigazolások visszavonása"],
+zpr_q:["Vrátit vybrané přestupy u všech?","Undo the selected transfers for everyone?","Vrátiť vybrané prestupy u všetkých?","Visszavonod a kiválasztott átigazolásokat mindenkinél?"],
+zpr_hotovo:["Vráceno přestupů: {n}","Transfers undone: {n}","Vrátených prestupov: {n}","Visszavont átigazolások: {n}"],
+sp_nevratne:["nevratné","irreversible","nevratné","visszavonhatatlan"],
+sp_otisk:["otisk klíče {o}","key fingerprint {o}","odtlačok kľúča {o}","kulcs ujjlenyomata: {o}"],
+sp_otisk_pozor:["Pozor: stejné jméno žádá s jiným klíčem nebo patří správci. Ověř otisk klíče přímo s kolegou.","Caution: the same name requests with a different key or belongs to an administrator. Verify the key fingerprint with the colleague.","Pozor: rovnaké meno žiada s iným kľúčom alebo patrí správcovi. Over odtlačok kľúča priamo s kolegom.","Figyelem: ugyanez a név más kulccsal kér, vagy egy kezelőé. Ellenőrizd az ujjlenyomatot közvetlenül a kollégával."],
+sp_muj_otisk:["Otisk tvého klíče: {o}. Správce ho uvidí u žádosti – ověřte si spolu, že sedí.","Your key fingerprint: {o}. The administrator sees it with your request – check together that it matches.","Odtlačok tvojho kľúča: {o}. Správca ho uvidí pri žiadosti – overte si spolu, že sedí.","A kulcsod ujjlenyomata: {o}. A kezelő a kérésnél látja – ellenőrizzétek együtt, hogy egyezik."],
+sp_t_vycistit:["Vyčištění naučených tváří {a}","Learned faces of {a} cleared","Vyčistenie naučených tvárí {a}","{a} tanult arcainak törlése"],
+ak_sab_opravdu:["Opravdu smazat?","Really delete?","Naozaj zmazať?","Biztosan törlöd?"],
+ks_zadni:["Zatím žádný kolega neposlal stav (stav posílá verze 2.6 a novější při synchronizaci).","No colleague has sent a status yet (version 2.6 and newer sends it when syncing).","Zatiaľ žiadny kolega neposlal stav (stav posiela verzia 2.6 a novšia pri synchronizácii).","Még egy kolléga sem küldött állapotot (a 2.6-os és újabb verzió küldi szinkronizáláskor)."],
 s1_t:["Vítej v Popiscích", "Welcome to Popisky", "Vitaj v Popiskoch", "Üdv a Popiskyben"],
 s1_p:["Program za tebe doplní do fotek jména lidí a hotový popisek – pozná je podle tváře, sportovce i podle čísla a jména na dresu. Je pro celý tým fotografů: každý má svoje údaje a popisky, databázi lidí můžete sdílet. Rozpoznávání běží v tvém Macu, fotky ani popisky nikam neodcházejí. V dalších krocích uvidíš, co všechno umí.", "The app fills in people's names and a finished caption – it recognises them by face, athletes also by the number and name on the jersey. It's for a whole team of photographers: everyone has their own details and captions, the people database can be shared. Recognition runs on your Mac; photos and captions never leave it. The next steps show everything it can do.", "Program za teba doplní do fotiek mená ľudí a hotový popis – spozná ich podľa tváre, športovcov aj podľa čísla a mena na drese. Je pre celý tím fotografov: každý má svoje údaje a popisy, databázu ľudí môžete zdieľať. Rozpoznávanie beží v tvojom Macu, fotky ani popisy nikam neodchádzajú. V ďalších krokoch uvidíš, čo všetko vie.", "A program beírja a fotókba a neveket és a kész képaláírást – arc, sportolóknál a mez száma és neve alapján. Egész fotóscsapatnak készült: mindenkinek saját adatai és feliratai vannak, a személyek adatbázisa megosztható. A felismerés a Maceden fut, a fotók és feliratok nem mennek sehová. A következő lépések megmutatják, mit tud."],
 s2_t:["Databáze lidí", "People database", "Databáza ľudí", "Személyek adatbázisa"],
@@ -2364,6 +2433,10 @@ document.querySelectorAll("#lang a").forEach(a=>a.onclick=async()=>{LANG=a.datas
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TOKEN=(document.querySelector('meta[name="popisky-token"]')||{}).content||"";
+/* náhledy se načítají, až když jsou vidět (tisíce fotek v Kontrole by jinak dekódovaly všechny najednou) */
+const LAZY_IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target; el.style.backgroundImage=`url('${el.dataset.bg}')`; LAZY_IO.unobserve(el)}}),{rootMargin:"600px"}):null;
+function lazyBg(root){(root.matches&&root.matches("[data-bg]")?[root]:[...root.querySelectorAll("[data-bg]")]).forEach(el=>{if(LAZY_IO)LAZY_IO.observe(el); else el.style.backgroundImage=`url('${el.dataset.bg}')`})}
+try{if(location.search.indexOf("k=")>=0)history.replaceState(null,"","/")}catch(e){}
 const api=async(u,data)=>{const r=await fetch(u,data===undefined?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Popisky-Token":TOKEN},body:JSON.stringify(data)});
   const j=await r.json(); if(!r.ok) throw new Error(j.chyba||"Error"); return j;};
 let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, t0=0, BEZI=false, ok=0, kon=0, DB=null;
@@ -2436,7 +2509,7 @@ function bezi(b){BEZI=b;document.querySelector(".kroky").style.display=b?"none":
 async function zastavit(){await api("/api/zastavit",{});toast(t("stopping"))}
 function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=await api(`/api/prubeh?od_log=${odLog}&od_vys=${odVys}`)}catch(e){return}
   odLog=s.pocet_log;odVys=s.pocet_vys;
-  s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x; else {$("#log").textContent+=x;$("#log").scrollTop=1e9}});
+  s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x; else {const lg=$("#log"); lg.appendChild(document.createTextNode(x)); while(lg.childNodes.length>3000)lg.removeChild(lg.firstChild); lg.scrollTop=1e9}});
   s.vysledky.forEach(pridejVysledek);
   $("#sHot").textContent=s.hotovo; $("#sOk").textContent=ok; $("#sKon").textContent=kon;
   {const n=s.nauceno||{tvari:0,osoby:[]}; $("#sNauc").style.display=n.tvari?"":"none";
@@ -2456,14 +2529,14 @@ function pridejVysledek(v){if(v.preskoceno)return; const klic=v.cesta||v.id||v.s
   const d=document.createElement("div");d.className="it";
   const src=v.chyba?"":v.cesta?`/api/nahled?cesta=${encodeURIComponent(v.cesta)}`:`/api/nahled?akce=${encodeURIComponent(v.akce)}&soubor=${encodeURIComponent(v.soubor)}`;
   const typy=v.typy||[];
-  d.innerHTML=`<div class="img" style="${src?`background-image:url('${src}')`:""}"><span class="b ${k||v.chyba?"w":v.publikum?"pub":""}">${v.chyba?t("b_err"):k?t("b_kon"):v.publikum?t("b_publikum"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
+  d.innerHTML=`<div class="img" ${src?`data-bg="${esc(src)}"`:""}><span class="b ${k||v.chyba?"w":v.publikum?"pub":""}">${v.chyba?t("b_err"):k?t("b_kon"):v.publikum?t("b_publikum"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
    <div class="tx"><div class="fn">${esc(v.soubor)}</div>
    <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${esc(kZnacka((v.kody||[])[i],(v.cisla||[])[i]))} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
    ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div>`;
   if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}}
   if(klic)RES_KARTY.set(klic,{el:d,kon:!!(v.chyba||k)});
-  $("#res").prepend(d);}
+  $("#res").prepend(d); lazyBg(d);}
 
 // =================================================================== AKCE
 // --- značky v popisku: <JMENA> / %JMENA% / #JMENA# (program rozumí všem, uvnitř se ukládá %JMENA%)
@@ -3235,12 +3308,12 @@ async function nactiKontrolu(){const a=$("#kAkce").value||"";
   $("#kAkce").value=a; KSEZ=r.fotky;
   $("#kFotky").innerHTML=r.fotky.length?"":`<div class="empty" style="grid-column:1/-1">${t("k_prazdne")}</div>`;
   r.fotky.forEach(f=>{const d=document.createElement("div");d.className="it";d.style.cursor="pointer";
-    d.innerHTML=`<div class="img" style="background-image:url('/api/kontrola/obrazek?id=${esc(f.id)}&v=360')"><span class="b ${f.kontrola?"w":f.publikum?"pub":""}">${f.kontrola?t("b_kon"):f.publikum?t("b_publikum"):"OK"}</span>
+    d.innerHTML=`<div class="img" data-bg="/api/kontrola/obrazek?id=${esc(f.id)}&v=360"><span class="b ${f.kontrola?"w":f.publikum?"pub":""}">${f.kontrola?t("b_kon"):f.publikum?t("b_publikum"):"OK"}</span>
         <button class="odeb" title="${t("k_odebrat_tt")}">✕</button></div>
       <div class="tx"><div class="fn">${esc(f.soubor)}</div><div class="nm">${f.jmena.map(j=>`<span class="tag g">${esc(j)}</span>`).join("")||`<span class="hint">${t("nikdo")}</span>`}</div>
       ${f.kontrola?`<div class="pr">${souhrnProblemu(f.duvody)}</div>`:""}</div>`;
     d.querySelector(".odeb").onclick=e=>{e.stopPropagation(); kOdebrat([f.id])};
-    d.onclick=()=>kOtevri(f.id); $("#kFotky").appendChild(d);});
+    d.onclick=()=>kOtevri(f.id); $("#kFotky").appendChild(d); lazyBg(d);});
   $("#btnKOdebratVse").style.display=r.fotky.length?"":"none";}
 async function kOdebrat(ids){if(!ids.length)return;
   // hlavní (a jediná zvýrazněná) volba fotky nechá, kde jsou; přesun originálů pryč ze složky je stranou a s dalším potvrzením
@@ -3629,6 +3702,8 @@ function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r
   if(!r.jsem_spravce)role+=`<div class="row">${r.sdileni_nastaveno?`<button class="btn" onclick="spAkce({akce:'zadost'})">${t("sp_pozadat")}</button>`:""}
      <button class="btn ghost" onclick="$('#spPem').click()">${t("sp_hlavni_btn")}</button><input type="file" id="spPem" accept=".pem" style="display:none" onchange="spPem(this)"></div>
      <p class="hint">${t("sp_role_hint")}</p>`;
+  if(!r.jsem_spravce&&r.muj_otisk)role+=`<p class="hint">${t("sp_muj_otisk",{o:esc(r.muj_otisk)})}</p>`;
+  if(r.min_verze&&r.verze_programu&&verzeMensi(r.verze_programu,r.min_verze))role+=`<p class="hint" style="color:#ff9f0a">${t("ps_min_upoz",{a:esc(r.verze_programu),b:esc(r.min_verze)})}</p>`;
   if(r.moje_navrhy.length)role+=`<p class="hint">${t("sp_moje_navrhy",{n:r.moje_navrhy.length})}</p>`;
   if(r.ceka_na_odeslani)role+=`<p class="hint">${t("sp_ceka",{n:r.ceka_na_odeslani})}</p>`;
   if(r.jsem_spravce)role+=`<button class="btn sm pri" onclick="ukaz('editace')">${t("sp_otevrit_editaci")}</button> <button class="btn sm" onclick="ukaz('statistiky')">${t("nav_statistiky")}</button>`;
@@ -3636,9 +3711,9 @@ function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r
   $("#spRole").innerHTML=role;
   $("#spSpravci").innerHTML=(r.spravci.length?r.spravci.map(s=>`<div class="sp-r"><div class="t"><b>${esc(s.jmeno)}</b> ${s.hlavni?`<span class="tag g">${t("sp_hlavni")}</span>`:""}${s.klic===r.muj_klic?` <span class="tag">${t("sp_ty")}</span>`:""}</div>
       ${r.jsem_spravce&&!s.hlavni?`<button class="btn sm ghost dng" data-k="${esc(s.klic)}" data-j="${esc(s.jmeno)}" onclick="spAkce({akce:'odebrat_spravce',klic:this.dataset.k},t('sp_q_odebrat',{j:this.dataset.j}))">${t("sp_odebrat")}</button>`:""}</div>`).join(""):`<p class="hint">${t("sp_zadni")}</p>`)
-    +(r.zadosti.length?`<h4 style="margin:14px 0 4px">${t("sp_zadosti")}</h4>`+r.zadosti.map(z=>`<div class="sp-r"><div class="t"><b>${esc(z.jmeno)}</b> <span class="hint">${esc(z.kdy)}</span></div>
+    +(r.zadosti.length?`<h4 style="margin:14px 0 4px">${t("sp_zadosti")}</h4>`+r.zadosti.map(z=>`<div class="sp-r"><div class="t"><b>${esc(z.jmeno)}</b> <span class="hint">${esc(z.kdy)}${z.otisk?" · "+t("sp_otisk",{o:esc(z.otisk)}):""}</span>${z.varovani?`<br><span class="hint" style="color:#ff9f0a">${t("sp_otisk_pozor")}</span>`:""}</div>
       ${r.jsem_spravce?`<button class="btn sm pri" data-k="${esc(z.klic)}" data-j="${esc(z.jmeno)}" onclick="spAkce({akce:'schvalit_spravce',klic:this.dataset.k,jmeno:this.dataset.j},t('sp_q_schvalit',{j:this.dataset.j}))">${t("sp_schvalit")}</button>
-      <button class="btn sm ghost" data-j="${esc(z.jmeno)}" onclick="spAkce({akce:'zamitnout_zadost',jmeno:this.dataset.j})">${t("sp_zamitnout")}</button>`:`<span class="hint">${t("sp_ceka_spravce")}</span>`}</div>`).join(""):"");
+      <button class="btn sm ghost" data-k="${esc(z.klic)}" data-j="${esc(z.jmeno)}" onclick="spAkce({akce:'zamitnout_zadost',klic:this.dataset.k,jmeno:this.dataset.j})">${t("sp_zamitnout")}</button>`:`<span class="hint">${t("sp_ceka_spravce")}</span>`}</div>`).join(""):"");
   $("#spNavrhy").innerHTML=r.jsem_spravce?(r.navrhy.length?r.navrhy.map(n=>`<div class="sp-r"><div class="t"><b>${esc(spPopis(n))}</b><br><span class="hint">${esc(n.kdo||"")} · ${esc((n.kdy||"").replace("T"," "))}</span></div>
       <button class="btn sm pri" data-i="${esc(n.id)}" onclick="spAkce({akce:'schvalit_navrh',id:this.dataset.i})">${t("sp_schvalit")}</button>
       <button class="btn sm ghost" data-i="${esc(n.id)}" onclick="spAkce({akce:'zamitnout_navrh',id:this.dataset.i})">${t("sp_zamitnout")}</button></div>`).join(""):`<p class="hint">${t("sp_zadne_navrhy")}</p>`)
@@ -3650,10 +3725,49 @@ function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r
       <button class="btn sm ghost" data-a="${esc(x.a)}" data-b="${esc(x.b)}" onclick="spAkce({akce:'nejsou_stejni',a:this.dataset.a,b:this.dataset.b})">${t("sp_nejsou")}</button></div>`).join(""):`<p class="hint">${t("sp_zadne_dupl")}</p>`;
   $("#spHist").innerHTML=r.historie.length?r.historie.map(h=>`<div class="sp-r"><div class="t" style="${h.vraceno?"opacity:.5;text-decoration:line-through":""}">${esc(spPopis(h))}<br>
       <span class="hint">${esc((h.kdy||"").replace("T"," "))} · ${esc(h.kdo)}${h.navrhl?" · "+esc(t("sp_navrhl",{j:h.navrhl})):""}</span></div>
-      ${r.jsem_spravce&&!h.vraceno&&h.typ!=="zrusit"?`<button class="btn sm ghost" data-i="${esc(h.id)}" onclick="spAkce({akce:'vratit',id:this.dataset.i},t('sp_q_vratit'))">${t("sp_vratit")}</button>`:""}</div>`).join(""):`<p class="hint">${t("sp_zadna_hist")}</p>`;}
+      ${r.jsem_spravce&&!h.vraceno&&h.typ!=="zrusit"&&!h.nevratna?`<button class="btn sm ghost" data-i="${esc(h.id)}" onclick="spAkce({akce:'vratit',id:this.dataset.i},t('sp_q_vratit'))">${t("sp_vratit")}</button>`:h.nevratna?`<span class="hint">${t("sp_nevratne")}</span>`:""}</div>`).join(""):`<p class="hint">${t("sp_zadna_hist")}</p>`;
+  kresliNastroje(r);}
+function ntPotvrd(text,tl){return dialog(`<h2>${esc(text)}</h2>`,["|",{t:t("zrusit"),cls:"pri",v:false},{t:tl,cls:"dng",v:true}])}
+function kresliNastroje(r){const k=$("#kartaNastroje"); if(!k)return; k.style.display=r.jsem_spravce?"":"none"; if(!r.jsem_spravce)return;
+  let u="";
+  if(r.spravci_neovereni&&r.spravci_neovereni.length)u+=`<p class="hint" style="color:#ff9f0a">${t("ps_neovereni",{j:esc(r.spravci_neovereni.join(", "))})}</p>`;
+  if(r.spravci_navrat&&r.spravci_navrat.kdy)u+=`<p class="hint" style="color:#ff9f0a">${t("ps_navrat",{k:esc(String(r.spravci_navrat.kdy).replace("T"," "))})}</p>`;
+  $("#ntUpoz").innerHTML=u;
+  const pt=$("#pkTyp"); if(!pt.options.length)pt.innerHTML=["resync","znovu_opravy","prepocitat_naucene","konvergence"].map(x=>`<option value="${x}">${t("pk_"+x)}</option>`).join("");
+  pkCile();
+  if(r.min_verze&&!$("#psMin").value)$("#psMin").value=r.min_verze;}
+let KS=[];
+function pkCile(){const c=$("#pkCil"), v=c.value; c.innerHTML=`<option value="*">${t("pk_vsichni")}</option>`+KS.map(x=>`<option value="${esc(x.jmeno)}">${esc(x.jmeno)}</option>`).join(""); if(v)c.value=v; if(!c.value)c.value="*"}
+let DR=null;
+async function drSpustit(){const b=$("#drBtn"); b.disabled=true; $("#drInfo").textContent=t_raw("dr_bezi");
+  try{const r=await api("/api/sprava_sdileni",{akce:"doktor"}); DR=r.doktor; KS=DR.kolegove||[]; pkCile(); kresliDr(); kresliKs()}catch(e){toast(e.message)}
+  b.disabled=false; $("#drInfo").textContent=""}
+function kresliDr(){const n=(DR&&DR.nalezy)||[]; const barva={chyba:"#ff453a",varovani:"#ff9f0a",info:"var(--text2)"};
+  $("#drNalezy").innerHTML=n.length?n.map(x=>`<div class="sp-r"><div class="t"><span class="tag" style="background:${barva[x.uroven]||"var(--glass2)"};color:#fff">${t("dr_"+x.uroven)}</span> ${esc(x.text)}</div>
+    ${x.napravit?`<button class="btn sm${x.napravit==="smazat_soubor"?" ghost dng":""}" data-i="${x.id}" onclick="drNapravit(+this.dataset.i)">${esc(x.tlacitko||t_raw("dr_spustit"))}</button>`:""}</div>`).join("")
+    :`<p class="hint">${t("dr_ok")}</p>`;}
+async function drNapravit(i){const x=((DR&&DR.nalezy)||[]).find(y=>y.id===i); if(!x)return;
+  if(x.napravit==="smazat_soubor"&&!await ntPotvrd(x.text,x.tlacitko))return;
+  try{await api("/api/sprava_sdileni",{akce:"doktor_napravit",napravit:x.napravit,data:x.data}); toast(t("dr_napraveno")); DR.nalezy=DR.nalezy.filter(y=>y.id!==i); kresliDr(); nactiSpravu()}catch(e){toast(e.message)}}
+async function ksNacist(){try{const r=await api("/api/sprava_sdileni",{akce:"stav_kolegu"}); KS=r.kolegove||[]; pkCile(); kresliKs()}catch(e){toast(e.message)}}
+function kresliKs(){$("#ksTabulka").innerHTML=KS.length?`<table class="tab" style="width:100%"><tr><th></th><th>${t("ks_verze")}</th><th>${t("ks_seznam")}</th><th>${t("ks_opravy")}</th><th>${t("ks_sync")}</th><th></th></tr>`
+  +KS.map(x=>`<tr><td><b>${esc(x.jmeno)}</b></td><td>${esc(x.verze_programu||"")}</td><td>${esc(String(x.seznam_verze??""))}</td><td>${esc(String(x.prijate_opravy??""))} / ${esc(String(x.odmitnute_opravy??""))}</td><td>${esc(String(x.kdy||"").replace("T"," "))}</td>
+    <td>${x.upozorneni&&x.upozorneni.length?`<span style="color:#ff9f0a">${esc(x.upozorneni.join("; "))}</span>`:`<span class="hint">${t("ks_vporadku")}</span>`}</td></tr>`).join("")+"</table>"
+  :`<p class="hint">${t("ks_zadni")}</p>`}
+async function pkOdeslat(){try{SPR=await api("/api/sprava_sdileni",{akce:"prikaz",typ:$("#pkTyp").value,cil:$("#pkCil").value}); kresliSpravu(); toast(t("sp_ok"))}catch(e){toast(e.message)}}
+async function vnVycistit(){const j=$("#vnJmeno").value.trim(); if(!j)return;
+  if(!await ntPotvrd(t_raw("vn_q",{j}),t_raw("vn_btn")))return;
+  try{SPR=await api("/api/sprava_sdileni",{akce:"vycistit_naucene",jmeno:j}); kresliSpravu(); $("#vnJmeno").value=""; toast(t("sp_opraveno_vsem"))}catch(e){toast(e.message)}}
+async function zpVratit(){const kdo=$("#zpKdo").value.trim(), od=$("#zpOd").value; if(!kdo&&!od)return;
+  if(!await ntPotvrd(t_raw("zpr_q"),t_raw("zpr_btn")))return;
+  try{SPR=await api("/api/sprava_sdileni",{akce:"zrusit_prestupy",kdo,od:od?od+"T00:00:00":""}); kresliSpravu(); toast(t("zpr_hotovo",{n:SPR.zruseno_prestupu||0}))}catch(e){toast(e.message)}}
+async function psPem(inp){const f=inp.files[0]; inp.value=""; if(!f)return; try{const x=await ctiSoubor(f,false); await spAkce({akce:"prepodepsat",pem:x.data})}catch(e){toast(e.message)}}
+async function psMin(){const v=$("#psMin").value.trim(); try{await spAkce({akce:"min_verze",verze:v})}catch(e){toast(e.message)}}
+function verzeMensi(a,b){const x=String(a).split(".").map(n=>parseInt(n)||0), y=String(b).split(".").map(n=>parseInt(n)||0);
+  for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)<(y[i]||0)} return false}
 function spPopis(o){const d=o.data||{};
   if(!o.data&&o.popis)return o.popis;
-  return {prejmenovat:t("sp_t_prejm",{a:d.z,b:d.na}),sloucit:t("sp_t_slouc",{a:d.z,b:d.do}),smazat_osobu:t("sp_t_smaz",{a:d.jmeno}),smazat_tvar:t("sp_t_tvar",{a:d.jmeno}),zrusit:t("sp_t_zrus")}[o.typ]||o.popis||o.typ}
+  return {prejmenovat:t("sp_t_prejm",{a:d.z,b:d.na}),sloucit:t("sp_t_slouc",{a:d.z,b:d.do}),smazat_osobu:t("sp_t_smaz",{a:d.jmeno}),smazat_tvar:t("sp_t_tvar",{a:d.jmeno}),zrusit:t("sp_t_zrus"),vycistit_naucene:t("sp_t_vycistit",{a:d.jmeno})}[o.typ]||o.popis||o.typ}
 async function spPem(inp){const f=inp.files[0]; inp.value=""; if(!f)return; try{const x=await ctiSoubor(f,false); await spAkce({akce:"hlavni",pem:x.data})}catch(e){toast(e.message)}}
 async function spSloucit(z,d){if(!await dialog(`<h2>${esc(t("sp_q_sloucit",{z,d}))}</h2><p class="hint">${t("sp_sloucit_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("sp_sloucit"),cls:"pri",v:true}]))return;
   try{const r=await api("/api/sprava",{op:"slouc_osoby",z,do:d}); toast(t(r.sdileni==="oprava"?"sp_opraveno_vsem":r.sdileni==="navrh"?"sp_odeslano_navrh":"sp_ok")); await nactiSpravu(); nactiDb()}catch(e){toast(e.message)}}

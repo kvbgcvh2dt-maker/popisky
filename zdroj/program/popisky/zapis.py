@@ -61,10 +61,10 @@ def _pdf_na_obrazky(cesta, dpi=200):
     from Quartz import PDFDocument
     doc = PDFDocument.alloc().initWithURL_(NSURL.fileURLWithPath_(str(cesta)))
     out = []
-    for p in range(doc.pageCount()):
+    for p in range(min(doc.pageCount(), 10)):            # zápis o utkání má 1–2 strany; ochrana paměti
         page = doc.pageAtIndex_(p)
         box = page.boundsForBox_(0)
-        k = dpi / 72
+        k = min(dpi / 72, 4000 / max(box.size.width, box.size.height, 1))   # delší strana nejvýš 4000 px
         img = page.thumbnailOfSize_forBox_((box.size.width * k, box.size.height * k), 0)
         tiff = img.TIFFRepresentation()
         out.append(bytes(tiff))

@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 from . import dresy
+from . import modely as M
 from . import nastaveni as N
 from .databaze import Databaze, nacti_naucene, uloz_naucene, uloz_vyrez, vyrezy_osoby
 from .metadata import ExifTool
@@ -147,7 +148,7 @@ def vymen_jmena(ted, zaznam, jmena_text):
 
 def formatuj_jmeno(fmt, osoba, jmeno, jazyk=None):
     """jazyk = jazyk popisku: funkce i podoba jména se vezmou v něm (chybějící funkce zůstane prázdná)."""
-    t = normalizuj_format(fmt)
+    t = re.sub(r"[ \t]{2,}", " ", normalizuj_format(fmt))  # dlouhé úseky mezer by regexy níž zpomalily (ReDoS)
     if osoba and jazyk:
         jmeno = osoba.jmena.get(jazyk) or jmeno
         funkce = osoba.funkce(jazyk)
@@ -395,7 +396,7 @@ class Popisovac:
         except OSError:
             return None
 
-    def _podobny_zaznam(self, subj):
+    def _podobny_zaznam(self, subj, datum=""):
         """Fotka znovu uložená jinde (export z PM, jiná komprese, zmenšenina) má jiný otisk obrazu. Najde se
         záznam se stejnými tvářemi na stejných místech, který prošel Kontrolou – jeho rozhodnutí platí dál."""
         tv = [s for s in subj if s.get("e")]
@@ -425,6 +426,8 @@ class Popisovac:
         for z, rt, E in self._index_rucnich:
             if abs(len(rt) - len(tv)) > max(1, len(rt) // 5):
                 continue
+            if datum and z.get("datum") and z["datum"] != datum:
+                continue                         # jiný snímek série (jiný čas pořízení), ne kopie téže fotky
             sim = E_ted @ E.T
             par = {}
             for a in range(len(tv)):
@@ -435,7 +438,9 @@ class Popisovac:
                     d = max(abs(ca[0] - (x[0] + x[2] / 2)), abs(ca[1] - (x[1] + x[3] / 2)))
                     # oříznutí / zmenšení posune zarovnání tváře a otisk se změní víc (0,75–0,9):
                     # tvář na skoro stejném místě stačí podobná, tvář o kus dál musí být téměř stejná
-                    if (sim[a, b] >= 0.9 and d <= 0.03) or (sim[a, b] >= 0.7 and d <= 0.015):
+                    # (celý záznam musí navíc sedět z 80 % – jde o tutéž scénu, ne jen o člověka na stejném místě)
+                    if (sim[a, b] >= 0.9 and d <= 0.03) or (sim[a, b] >= 0.7 and d <= 0.015) \
+                            or (sim[a, b] >= 0.5 and d <= 0.008):
                         kand.append((sim[a, b], b))
                 kand = [kb for kb in sorted(kand, reverse=True) if kb[1] not in par.values()]
                 if kand:
@@ -630,6 +635,8 @@ class Popisovac:
             tx, ty, tw, th = t["box"]
             if not t.get("overeno", True) or tw < max(self.n["MIN_TVAR"], 0.04) * W:
                 continue
+            if self.model.dopln_otisk(img, t).get("emb") is None or self.model.je_sum(t["emb"]):
+                continue
             fk, uroven, sk = self.rozpoznej_tvar(t["emb"], self._prisneji(t, True))
             if uroven != "jista":
                 continue
@@ -641,7 +648,8 @@ class Popisovac:
 
     def analyzuj(self, img):
         H, W = img.shape[:2]
-        tvare = self.model.najdi(img)
+        # otisky až po rozhodnutí o publiku: u plné tribuny se rozpoznává jen pár největších tváří (36 tváří: 1,8 -> 0,6 s)
+        tvare = self.model.najdi(img, bez_otisku=True)
         self.posledni_publikum = False
         lim = self._publikum_od()
         if lim and len(tvare) >= lim:
@@ -652,6 +660,7 @@ class Popisovac:
                 self.posledni_publikum = True
                 return self._publikum(img, tvare)
         dav = len(tvare) >= self.DAV
+        tvare = [t for t in tvare if self.model.dopln_otisk(img, t).get("emb") is not None]
         # otisk jako zátylek / logo / rozmazaná plocha = není to tvář, kterou jde rozpoznat (neukazuje se ani jako neznámý)
         tvare = [t for t in tvare if not self.model.je_sum(t["emb"])]
         # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná – i s rezervou
@@ -847,11 +856,19 @@ class Popisovac:
         publikum = False
         # tatáž fotka (stejné pixely – kopie v jiné složce, přejmenovaná, s jinými metadaty) už prošla Kontrolou:
         # rozhodnutí fotografa platí dál (určení, osoby v pozadí, „Není to X“, lidé bez tváře) – i při „Popsat znovu“
-        prevzaty = None
+        prevzaty, prevzaty_rychle = None, False
         if nacteny is None and drivejsi and drivejsi.get("m", "sface-2021dec") == self.model.id \
                 and (any(x.get("rucne") for x in drivejsi.get("subjekty", []))
                      or drivejsi.get("slova_rucne") or drivejsi.get("slova_bez") or drivejsi.get("funkce_ok")):
             prevzaty = drivejsi
+        elif nacteny is None and not znovu and drivejsi and drivejsi.get("m", "sface-2021dec") == self.model.id \
+                and drivejsi.get("z") == M.ZAROVNANI \
+                and drivejsi.get("subjekty") and all("b" in x for x in drivejsi["subjekty"]) \
+                and not (self.akce.cisla_dresu and self.tymy) and not drivejsi.get("publikum"):
+            # stejné pixely bez ručního zásahu (kopie složky): detekce dá totéž – stačí znovu porovnat uložené otisky
+            # s aktuální databází (5× rychlejší než nové rozpoznávání)
+            prevzaty = drivejsi
+            prevzaty_rychle = True
         # záznam této fotky na tomto místě, do které program už zapsal (popisek mohl fotograf mezitím upravit v PM)
         drivejsi_zde = drivejsi if (drivejsi and not drivejsi.get("nanecisto")
                                     and drivejsi.get("cesta") in (str(cil), str(soubor))) else None
@@ -864,8 +881,14 @@ class Popisovac:
             publikum = bool(nacteny.get("publikum"))
         elif prevzaty is not None:
             subj = [dict(x) for x in prevzaty.get("subjekty", [])]
+            if prevzaty_rychle:
+                # tváře určené programem se určí znovu (databáze se mohla změnit), jména z popisku zůstanou
+                for x in subj:
+                    if x.get("e") and x.get("typ") in ("tvar", "", None) and not x.get("rucne"):
+                        x.update(osoba=None, navrh=None, zdroj="", typ="",
+                                 problem=_("neznámá osoba") if x.get("hlavni") else "")
             na_fotce = {x.get("osoba") for x in subj if x.get("osoba")}
-            for x in subj:
+            for x in sorted(subj, key=lambda x: -(x.get("b") or [0, 0, 0])[2]):
                 # neurčené tváře bez rozhodnutí fotografa: zkusit znovu s tím, co se program mezitím naučil
                 if x.get("rucne") or x.get("ignorovat") or x.get("osoba") or not x.get("e"):
                     continue
@@ -876,6 +899,8 @@ class Popisovac:
                 if uroven == "jista" and k not in na_fotce:
                     x.update(osoba=k, navrh=None, zdroj=_("tvář"), typ="tvar", problem="")
                     na_fotce.add(k)
+                elif prevzaty_rychle and uroven == "mozna" and x.get("hlavni") and k not in na_fotce:
+                    x.update(navrh=k, problem=_("nejistá shoda: možná {a}", a=self.jmeno(k)))
             _velke_tvare_hlavni(subj)
             navic = [k for k in prevzaty.get("z_popisku", []) if k in self.db.osoby]
             pocet_osob = len(subj)
@@ -909,7 +934,7 @@ class Popisovac:
 
         _velke_tvare_hlavni(subj)
         if drivejsi is None and nacteny is None and prevzaty is None:
-            podobny, pary = self._podobny_zaznam(subj)
+            podobny, pary = self._podobny_zaznam(subj, str(puvodni.get("datum") or "")[:40])
             if podobny is not None:
                 # stejná fotka znovu uložená (export): rozhodnutí fotografa z Kontroly platí i tady
                 for s in subj:
@@ -977,18 +1002,24 @@ class Popisovac:
         if problemy:
             slova.append(kontrola)
         if not nanecisto:
-            self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
-                          pridat_slova=slova, pole=self.pole,
-                          odebrat_slova=([x for x in (minule or drivejsi_zde or prevzaty or {}).get("slova", []) + bez_slov
-                                          if x not in slova]
-                                         + ([] if problemy else [kontrola])),
-                          dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
+            try:
+                self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
+                              pridat_slova=slova, pole=self.pole,
+                              odebrat_slova=([x for x in (minule or drivejsi_zde or prevzaty or {}).get("slova", []) + bez_slov
+                                              if x not in slova]
+                                             + ([] if problemy else [kontrola])),
+                              dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
+            except Exception:
+                if not self.na_miste:
+                    cil.unlink(missing_ok=True)      # kopie bez popisku by se příště přeskočila jako hotová
+                raise
 
         # záznam pro Kontrolu a pozdější učení – jen hlavní osoby, otisky ve float16 (pár stovek bajtů)
         zapsana_slova = [self.jmeno(k) for k in klice] + list(dict.fromkeys(
             self.db.osoby[k].klub for k in klice if self.db.osoby.get(k) and self.db.osoby[k].klub))
         zaznam = {
-            "v": 3, "m": self.model.id, "cesta": str(soubor if nanecisto else cil), "soubor": soubor.name,
+            "v": 3, "m": self.model.id, "z": M.ZAROVNANI, "datum": str(puvodni.get("datum") or "")[:40],
+            "cesta": str(soubor if nanecisto else cil), "soubor": soubor.name,
             "akce": self.akce.nazev, "nauceno": None, "cas": time.time(), "sablona": sablona, "nahrady": nahrady,
             "kontrola": problemy, "slova": zapsana_slova,
             "popisek": popisek if popisek is not None else puvodni["popisek"], "subjekty": subj,
@@ -1018,7 +1049,7 @@ class Popisovac:
             zaznam["nanecisto"] = True
         if publikum:
             zaznam["publikum"] = True
-        zp.write_text(json.dumps(zaznam, separators=(",", ":")), encoding="utf-8")
+        N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
         self._zapamatuj_otisk(soubor, otisk)               # až po zápisu do fotky – čas změny je ten nový
 
         vysledek = {
@@ -1172,9 +1203,15 @@ def naucit(hlaseni=print):
                 continue
             if zaznam.get("m", "sface-2021dec") != model.id:
                 continue                     # záznam z jiného modelu – otisky nejsou porovnatelné
+            st = soubor.stat()
+            stopa = [st.st_size, st.st_mtime_ns]
+            if zaznam.get("nauceno") is not None and zaznam.get("stopa_uceni") == stopa:
+                continue                     # fotka se od minulého učení nezměnila – exiftool netřeba
             meta = et.precti(soubor)
             finalni = jmena_ve_fotce(zaznam, meta)
             if zaznam.get("nauceno") == finalni:
+                zaznam["stopa_uceni"] = stopa
+                N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
                 continue
             stat["fotek"] += 1
             # dřívější učení z této fotky vrátit (fotograf mezitím v PM opravil jména)
@@ -1219,7 +1256,8 @@ def naucit(hlaseni=print):
                     pridej(k, "plus", s["emb"], soubor, nauc); stat["opraveno"] += 1
             zaznam["nauceno"] = finalni
             zaznam["naucene_z"] = nauc
-            zp.write_text(json.dumps(zaznam, separators=(",", ":")), encoding="utf-8")
+            zaznam["stopa_uceni"] = stopa
+            N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
     finally:
         et.zavri()
     uloz_naucene(gal, model.id)

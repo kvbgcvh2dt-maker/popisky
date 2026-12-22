@@ -264,7 +264,7 @@ def uloz_akci(a: Akce, cesta: Path):
         radky += ["# Další pole (z šablony Photo Mechanicu): TAG = hodnota", "DALSI_POLE:"]
         radky += [f"{k} = {' '.join(str(v).replace(chr(10), ' ').split())}" for k, v in a.dalsi.items() if str(v).strip()]
     radky += [""]
-    cesta.write_text("\n".join(radky), encoding="utf-8")
+    zapis_atomicky(cesta, "\n".join(radky))
 
 
 def seznam_akci():
@@ -375,3 +375,33 @@ def jazyk_funkci(jazyk_akce=""):
     if j == "ap":
         return "en"
     return j if j in JAZYKY_POPISKU else jazyk_popisku()
+
+
+def zapis_atomicky(cesta, text):
+    """Zápis souboru tak, aby po pádu / výpadku proudu nezůstal useknutý: dočasný soubor + fsync + přejmenování."""
+    import os
+    import tempfile
+    cesta = Path(cesta)
+    if cesta.is_symlink():
+        cesta = cesta.resolve()                 # odkaz zůstane odkazem, přepíše se cíl
+    cesta.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        prava = cesta.stat().st_mode & 0o7777   # stávající práva souboru zůstanou
+    except OSError:
+        maska = os.umask(0)
+        os.umask(maska)
+        prava = 0o666 & ~maska
+    fd, tmp = tempfile.mkstemp(prefix="." + cesta.name + ".", suffix=".tmp", dir=str(cesta.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp, prava)
+        os.replace(tmp, cesta)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise

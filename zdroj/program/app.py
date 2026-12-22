@@ -103,7 +103,7 @@ def hlidej_okno(w):
 
 def main():
     srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}/?k={SRV.SPUSTECI_KLIC}"
     threading.Thread(target=po_startu, daemon=True).start()
     try:
         import webview

@@ -87,12 +87,17 @@ def test_karta_historie_v_okne():
         srv.shutdown()
 
 
-def test_stavy_a_zpravy_mezi_autorem_a_spravcem(dva):
+def test_stavy_a_zpravy_mezi_autorem_a_spravcem(dva, monkeypatch):
     r = HL.odeslat("Nejdou čísla dresů", s_fotkami=False)            # Lukáš hlásí
     hid = r["id"]
     Y.synchronizovat(lambda *_: None)
     assert HL.moje()[0]["stav"] == "odeslano" and not HL.moje_nove()
     _prepni("lukas", "petr")                                          # Petr = správce
+    # B6: zprávy „od správce“ musí být podepsané klíčem správce (jinak se ukážou jako od kolegy a nemění stav).
+    # Petr tu proto skutečně má klíč, kterému aplikace věří (pro jednoduchost jako hlavní klíč).
+    from popisky import spravci as SP
+    pub = SP.muj_verejny(vytvorit=True)
+    monkeypatch.setattr(SP, "hlavni_verejny", lambda: pub)
     Y.synchronizovat(lambda *_: None)
     HL.napsat(hid, "Díky, podívám se na to.", "spravce", "prijato")
     with pytest.raises(ValueError):

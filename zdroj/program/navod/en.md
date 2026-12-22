@@ -352,6 +352,8 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **People in the shared database** (in Database editing): everyone colleagues share, who shares them, how many photos they added and whether the person is also in your database; with search and a group filter.
 
 Every fix is **digitally signed** with the administrator key – a colleague without rights cannot forge it, even with access to GitHub.
+- **Admin tools** (*Edit database → Admin tools*, 2.6.0): **Check (Doctor)** of the shared database with one-click fixes (sent as signed corrections), **colleague status** (app version, admin-list version, accepted/rejected corrections, last sync), **remote commands** (re-download, re-apply corrections, recompute learned faces, unify names), **clear a person's learned faces for everyone**, **undo transfers by a colleague**, **re-sign the admin list with the main key (.pem)** and **minimum app version**. After updating to 2.6.0, re-sign once and run *Check*.
+- **Merging people cannot be undone.** Admin requests show a key fingerprint – compare it with the colleague before approving.
 
 ---
 

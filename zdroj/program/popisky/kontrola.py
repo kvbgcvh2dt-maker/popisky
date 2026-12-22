@@ -40,8 +40,7 @@ def nacti(zid):
 
 
 def _uloz(z):
-    _zaznam_cesta(z["id"]).write_text(json.dumps({k: v for k, v in z.items() if k != "id"}, separators=(",", ":")),
-                                      encoding="utf-8")
+    N.zapis_atomicky(_zaznam_cesta(z["id"]), json.dumps({k: v for k, v in z.items() if k != "id"}, separators=(",", ":")))
 
 
 def cesta_fotky(z):
@@ -57,16 +56,34 @@ def ke_kontrole(z):
 
 
 # ------------------------------------------------------------------ seznam a detail
+_CACHE_SEZNAMU = {}          # cesta záznamu -> (mtime_ns, size, záznam) – seznam Kontroly nečte tisíce JSONů pokaždé
+
+
+def _zaznamy_s_cache():
+    vidno = set()
+    for p in ZAZNAMY.glob("*.json"):
+        try:
+            st = p.stat()
+            c = _CACHE_SEZNAMU.get(str(p))
+            if c and c[0] == st.st_mtime_ns and c[1] == st.st_size:
+                z = c[2]
+            else:
+                z = json.loads(p.read_text(encoding="utf-8"))
+                _CACHE_SEZNAMU[str(p)] = (st.st_mtime_ns, st.st_size, z)
+        except Exception:
+            continue
+        vidno.add(str(p))
+        yield p, z
+    for k in [k for k in list(_CACHE_SEZNAMU) if k not in vidno]:
+        _CACHE_SEZNAMU.pop(k, None)
+
+
 def seznam(akce=None, jen_kontrola=False, limit=3000):
     db = Databaze()
     out = []
     if not ZAZNAMY.exists():
         return out
-    for p in ZAZNAMY.glob("*.json"):
-        try:
-            z = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
+    for p, z in list(_zaznamy_s_cache()):
         if akce and z.get("akce") != akce and akce not in (z.get("akce_vse") or []):
             continue
         if "subjekty" not in z or not cesta_fotky(z).is_file():
@@ -194,11 +211,15 @@ def uloz_slova(zid, slova):
     z["slova_rucne"] = [x for x in chci if x not in auto]
     z["slova_bez"] = [x for x in auto if x not in chci]
     if not z.get("nanecisto"):
-        from .metadata import ExifTool
-        et = ExifTool()
+        from .metadata import sdileny
+        et = sdileny()
         try:
-            for f in [foto] + [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
-                et.zapis(f, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
+            et.zapis(foto, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
+            for f in [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
+                try:
+                    et.zapis(f, pridat_slova=chci, odebrat_slova=[x for x in pred if x not in chci])
+                except Exception:
+                    pass
         finally:
             et.zavri()
     _uloz(z)
@@ -206,8 +227,8 @@ def uloz_slova(zid, slova):
 
 
 def _meta(p):
-    from .metadata import ExifTool
-    et = ExifTool()
+    from .metadata import sdileny
+    et = sdileny()
     try:
         return et.precti(p)
     finally:
@@ -489,7 +510,7 @@ def prehodnot(zid):
 
 
 def _prepis_fotku(z, foto):
-    from .metadata import ExifTool
+    from .metadata import sdileny
     from .zpracovani import chybejici_funkce, formatuj_jmeno, spoj_jmena, vypln_popisek, vymen_jmena
     db = Databaze()
     n = N.nacti_nastaveni()
@@ -519,7 +540,7 @@ def _prepis_fotku(z, foto):
             z["popisek"], z["jmena_text"] = popisek, jmena_text
         z["slova"] = nova_slova            # ignorovaná / opravená osoba už v klíčových slovech nezůstane
         return
-    et = ExifTool()
+    et = sdileny()
     try:
         if popisek is not None:
             # fotograf popisek mezitím upravil (Photo Mechanic): nepřepsat jeho text šablonou,
@@ -527,10 +548,16 @@ def _prepis_fotku(z, foto):
             ted = (et.precti(foto).get("popisek") or "").strip()
             if ted != (z.get("popisek") or "").strip():
                 popisek = vymen_jmena(ted, z, jmena_text)
-        for f in [foto] + [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
-            et.zapis(f, popisek=popisek, osoby=jmena,              # i do dalších kopií téže fotky
-                     odebrat_slova=stara + ([] if zbyva else [kontrola]),
-                     pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+        et.zapis(foto, popisek=popisek, osoby=jmena,
+                 odebrat_slova=stara + ([] if zbyva else [kontrola]),
+                 pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+        for f in [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
+            try:                                                # i do dalších kopií téže fotky
+                et.zapis(f, popisek=popisek, osoby=jmena,
+                         odebrat_slova=stara + ([] if zbyva else [kontrola]),
+                         pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+            except Exception:
+                pass                                            # kopie na odpojeném disku originál nezdrží
     finally:
         et.zavri()
     z["slova"] = nova_slova

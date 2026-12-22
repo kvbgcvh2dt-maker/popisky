@@ -15,6 +15,8 @@ NASTAVENI_PUVODNI = (KOPIE / "nastaveni.txt").read_text(encoding="utf-8")
 sys.path.insert(0, str(KOPIE / "program"))
 
 from popisky import nastaveni as N  # noqa: E402
+from popisky import server as _server_mod  # noqa: E402
+_server_mod.VYZADOVAT_SPUSTECI_KLIC = False   # stránku otevírají testy přímo; ochranu ověřuje test_71
 from popisky import i18n  # noqa: E402
 
 

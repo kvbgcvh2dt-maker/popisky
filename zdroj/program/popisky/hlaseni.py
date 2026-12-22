@@ -93,8 +93,42 @@ def platna_zprava(d):
 
 
 def _ocisti_zpravu(d):
-    return {"id": d["id"], "hlaseni": d["hlaseni"], "kdy": d["kdy"], "od": d["od"], "kdo": _txt(d.get("kdo"), 120),
-            "text": str(d.get("text") or "").strip()[:4000], "stav": d.get("stav") or ""}
+    z = {"id": d["id"], "hlaseni": d["hlaseni"], "kdy": d["kdy"], "od": d["od"], "kdo": _txt(d.get("kdo"), 120),
+         "text": str(d.get("text") or "").strip()[:4000], "stav": d.get("stav") or ""}
+    if isinstance(d.get("klic"), str) and isinstance(d.get("podpis"), str):
+        z["klic"], z["podpis"] = d["klic"][:100], d["podpis"][:200]
+    return z
+
+
+def _od_spravce(z):
+    """Zpráva „od správce“ platí jen s podpisem správce; jinak se ukáže jako od kolegy a nemění stav
+    (pole „od“ je jinak jen text – kdokoli se přístupem k databázi by se mohl vydávat za správce)."""
+    if z.get("od") != "spravce":
+        return z
+    try:
+        from . import spravci as SP
+        if z.get("podpis") and SP.podpis_plati(z) and SP.klic_plati(z.get("klic"), z.get("kdy", "")):
+            return z
+    except Exception:
+        pass
+    return dict(z, od="autor", stav="", kdo=_txt(z.get("kdo"), 100) + " (" + _("bez podpisu – starší verze programu") + ")")
+
+
+def _over_podpis_zpravy(d):
+    try:
+        from . import spravci as SP
+        return SP.podpis_plati(d) and SP.klic_plati(d.get("klic"), d.get("kdy", ""))
+    except Exception:
+        return False
+
+
+def _over_zaznam(d):
+    """Záznam o vyřízení hlášení: platí jako „od správce“ jen s podpisem správce."""
+    try:
+        from . import spravci as SP
+        return bool(d.get("podpis")) and SP.podpis_plati(d) and SP.klic_plati(d.get("klic"), d.get("vyrizeno", ""))
+    except Exception:
+        return False
 
 
 def stav_z_zprav(zpravy, vyreseno=False):
@@ -149,8 +183,9 @@ def prijmi(soubory, maly_json):
         if platne_meta(d) and d["id"] == hid and (not je_hist or KDY.fullmatch(str(d.get("vyrizeno", "")))):
             cil[hid] = _ocisti(d, POLE_HIST if je_hist else POLE)
             if je_hist:
-                cil[hid]["zpravy"] = [_ocisti_zpravu(z) for z in (d.get("zpravy") or [])[:200]
+                cil[hid]["zpravy"] = [_od_spravce(_ocisti_zpravu(z)) for z in (d.get("zpravy") or [])[:200]
                                       if platna_zprava(z) and z.get("hlaseni") == hid]
+                cil[hid]["overeno"] = _over_zaznam(d)
     zpravy = {}
     for c, e in soubory.items():
         if not (c.startswith(ZPRAVY) and c.endswith(".json")):
@@ -160,7 +195,10 @@ def prijmi(soubory, maly_json):
         except Exception:
             continue
         if platna_zprava(d) and c.split("/")[2] == d["hlaseni"]:
-            zpravy.setdefault(d["hlaseni"], []).append(_ocisti_zpravu(d))
+            z = _ocisti_zpravu(d)
+            if z.get("od") == "spravce" and not (d.get("podpis") and _over_podpis_zpravy(d)):
+                z = _od_spravce(dict(z, podpis=""))
+            zpravy.setdefault(d["hlaseni"], []).append(z)
     for v in zpravy.values():
         v.sort(key=lambda z: z["kdy"])
     with Y.STAV_ZAMEK:
@@ -204,7 +242,8 @@ def moje():
             continue                                   # ještě nestaženo ze sdílené databáze
         z = list(m.get("zpravy") or []) if hid in hist else zp.get(hid, [])
         if hid in hist:
-            z = z + [{"id": "0" * 16, "hlaseni": hid, "kdy": m.get("vyrizeno", ""), "od": "spravce",
+            z = z + [{"id": "0" * 16, "hlaseni": hid, "kdy": m.get("vyrizeno", ""),
+                      "od": "spravce" if m.get("overeno", True) else "autor",
                       "kdo": m.get("vyridil", ""), "text": m.get("poznamka", ""), "stav": "vyreseno"}]
         out.append(dict({k: m.get(k) for k in ("id", "kdy", "popis", "verze", "vyrizeno", "vyridil")},
                         zpravy=z, stav=stav_z_zprav(z, hid in hist),
@@ -253,6 +292,9 @@ def napsat(hid, text, od, stav=""):
         raise ValueError(_("Hlášení nenalezeno."))
     d = {"id": secrets.token_hex(8), "hlaseni": hid, "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "od": od,
          "kdo": Y.nastaveni()["jmeno"] or "?", "text": text, "stav": stav}
+    if od == "spravce":
+        from . import spravci as SP
+        d = SP.podepis(d)                                         # zpráva správce je podepsaná
     p = Y.over_pristup(Y.nastaveni()["repo"])
     Y.zapis_do_repa(p["repo"], p["vetev"], {
         f"{ZPRAVY}{hid}/{d['kdy'].replace(':', '').replace('-', '')}-{d['id']}.json": json.dumps(d, ensure_ascii=False).encode("utf-8")},
@@ -338,6 +380,12 @@ def vyrizeno(hid, poznamka=""):
     zpravy = [z for z in meta.get("zpravy", []) if isinstance(z, dict)]
     zaznam = dict(_ocisti(meta, POLE), vyrizeno=time.strftime("%Y-%m-%dT%H:%M:%S"),
                   vyridil=Y.nastaveni()["jmeno"] or "?", poznamka=str(poznamka or "").strip()[:4000], zpravy=zpravy)
+    try:
+        from . import spravci as SP
+        if SP.jsem_spravce():
+            zaznam = SP.podepis(zaznam)                           # vyřízení je podepsané správcem
+    except Exception:
+        pass
     p = Y.over_pristup(Y.nastaveni()["repo"])
     _c, strom = Y._hlava(p["repo"], p["vetev"])
     smazat_zpravy = {c: None for c in Y._strom(p["repo"], strom) if c.startswith(f"{ZPRAVY}{hid}/")}

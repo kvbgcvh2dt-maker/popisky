@@ -63,6 +63,10 @@ import secrets
 # (CSRF, DNS rebinding) chrání:  kontrola hlavičky Host, kontrola Origin, náhodný klíč relace
 # (cookie SameSite=Strict + hlavička X-Popisky-Token u každé změny) a přísná Content-Security-Policy.
 TOKEN = secrets.token_urlsafe(32)
+# Spouštěcí klíč: stránku (a s ní TOKEN) dostane jen okno, které otevřela aplikace (URL ?k=…), nebo okno,
+# které už cookie má. Jiný uživatel / proces na stejném Macu, který se připojí na 127.0.0.1, TOKEN nezíská.
+SPUSTECI_KLIC = secrets.token_urlsafe(32)
+VYZADOVAT_SPUSTECI_KLIC = True           # testy ho vypínají (conftest), ochranu ověřuje vlastní test
 MAX_TELO = 64 * 1024 * 1024              # JSON požadavky (např. .XMP v base64)
 MAX_NAHRANI = 4 * 1024 ** 3              # import databáze (.zip)
 BEZPECNOSTNI_HLAVICKY = {
@@ -164,7 +168,15 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                             v = {"soubor": f.name, "preskoceno": True}
                         v["akce"] = akce.nazev
                         if v.get("cesta"):
-                            POVOLENE_NAHLEDY.add(str(Path(v["cesta"]).resolve()))
+                            pc = Path(v["cesta"]).resolve()
+                            POVOLENE_NAHLEDY.add(str(pc))
+                            # náhled pro výsledky rovnou z už dekódované fotky (jinak by okno dekódovalo 45 Mpx znovu)
+                            if img is not None:
+                                try:
+                                    st = pc.stat()
+                                    _NAHLEDY.put((str(pc), st.st_size, st.st_mtime_ns, 360), _nahled_z_obrazu(img, 360))
+                                except Exception:
+                                    pass
                     except Exception as e:
                         DG.zapis_vyjimku(f"fotka {f.name}", e)
                         v = {"soubor": f.name, "chyba": f"{type(e).__name__}: {e}" if not str(e) else str(e), "akce": akce.nazev}
@@ -426,15 +438,24 @@ def _sprava_sdileni(d):
             O.do_fronty(SP.SOUBOR_REPO, obj)
         elif akce == "zadost":
             z = SP.zadost(S.nastaveni()["jmeno"])
-            O.do_fronty(f"zadosti/{S.cisty_clen(z['jmeno']) or 'kolega'}.json", z)
-        elif akce == "schvalit_spravce":
-            obj = SP.pridat(str(d.get("jmeno", "")), str(d.get("klic", "")))
-            O.do_fronty(SP.SOUBOR_REPO, obj)
-            O.do_fronty(f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json", None)
-        elif akce == "zamitnout_zadost":
+            # v názvu souboru i otisk klíče: dvě žádosti se stejným jménem se nepřepíšou (a správce je rozliší)
+            O.do_fronty(f"zadosti/{S.cisty_clen(z['jmeno']) or 'kolega'}-{SP.otisk_klice(z['klic']).replace(' ', '')[:8]}.json", z)
+            with S.STAV_ZAMEK:
+                st = S.nacti_stav()
+                st["moje_zadost_otisk"] = SP.otisk_klice(z["klic"])
+                S._uloz_stav(st)
+        elif akce in ("schvalit_spravce", "zamitnout_zadost"):
             if not SP.jsem_spravce():
                 raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
-            O.do_fronty(f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json", None)
+            klic = str(d.get("klic", ""))
+            zad = next((z for z in S.nacti_stav().get("zadosti", {}).values() if z.get("klic") == klic), None)
+            if akce == "schvalit_spravce":
+                if not zad:
+                    raise SP.ChybaSpravcu(_("Žádost nenalezena."))
+                O.do_fronty(SP.SOUBOR_REPO, SP.pridat(zad["jmeno"], klic))
+            cesta = (zad or {}).get("cesta") or f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json"
+            if cesta.startswith("zadosti/") and cesta.endswith(".json") and ".." not in cesta:
+                O.do_fronty(cesta, None)
         elif akce == "odebrat_spravce":
             O.do_fronty(SP.SOUBOR_REPO, SP.odebrat(str(d.get("klic", ""))))
         elif akce in ("schvalit_navrh", "zamitnout_navrh"):
@@ -470,6 +491,37 @@ def _sprava_sdileni(d):
             if not SP.jsem_spravce():
                 raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
             O.vrat(str(d.get("id", "")))
+        elif akce in ("doktor", "stav_kolegu"):          # nástroje správce – jen čtení, bez synchronizace
+            if not SP.jsem_spravce():
+                raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
+            from . import doktor as DK
+            try:
+                return {"ok": True, "doktor": DK.kontrola()} if akce == "doktor" else {"ok": True, "kolegove": DK.stav_kolegu()}
+            except S.ChybaSynchronizace as e:
+                raise ValueError(str(e))
+        elif akce == "doktor_napravit":
+            from . import doktor as DK
+            zprava = DK.napravit(str(d.get("napravit", "")), d.get("data") if isinstance(d.get("data"), dict) else {})
+            _sync_brzy()
+            return {"ok": True, "zprava": zprava}
+        elif akce == "prikaz":
+            from . import doktor as DK
+            DK.vytvor_prikaz(str(d.get("typ", "")), str(d.get("cil", "*") or "*"), d.get("dni", 7))
+        elif akce == "vycistit_naucene":
+            from . import doktor as DK
+            DK.vycistit_naucene(str(d.get("jmeno", "")))
+        elif akce == "prepodepsat":
+            mv = d.get("min_verze")
+            obj = SP.prepodepsat(b64.b64decode(str(d.get("pem", ""))), None if mv is None else str(mv))
+            O.do_fronty(SP.SOUBOR_REPO, obj)
+        elif akce == "min_verze":
+            O.do_fronty(SP.SOUBOR_REPO, SP.nastav_min_verze(str(d.get("verze", ""))))
+        elif akce == "zrusit_prestupy":
+            from . import prestupy as PR
+            n = PR.zrus_od(str(d.get("kdo", "")), str(d.get("od", "")))
+            _sync_brzy()
+            from .duplicity import najdi as duplicity
+            return {"ok": True, **O.prehled(), "duplicity": duplicity(), "zruseno_prestupu": n}
         else:
             raise ValueError(_("Neplatný požadavek."))
     except SP.ChybaSpravcu as e:
@@ -775,7 +827,50 @@ def _dalsi_z_pozadavku(d):
     return {str(k): cista_hodnota(v) for k, v in list(dalsi.items())[:40] if platny_tag(str(k)) and cista_hodnota(v)}
 
 
+def sirka_obrazku(p):
+    from .kompakt import delsi_strana
+    return delsi_strana(p)
+
+
+_DEKODOVANI = threading.Semaphore(2)
+
+
+def _nahled_z_obrazu(img, v=360):
+    h, w = img.shape[:2]
+    m = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_NEAREST) if max(h, w) > 4 * v else img
+    k = v / max(m.shape[:2])
+    if k < 1:
+        m = cv2.resize(m, (round(m.shape[1] * k), round(m.shape[0] * k)), interpolation=cv2.INTER_AREA)
+    return cv2.imencode(".jpg", m, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
+
+
+def _vyrob_nahled(p, st, velikost):
+    """Náhled velikost px: velké fotky (Z8 = 45 Mpx) se dekódují rovnou zmenšené – podle rozměrů z hlavičky
+    (ne podle velikosti souboru: jednobarevný 6000×6000 JPEG má pár set kB a v plné velikosti zabere stovky MB)."""
+    sirka = sirka_obrazku(p)
+    if sirka:
+        redukce = next((r for f, r in ((8, cv2.IMREAD_REDUCED_COLOR_8), (4, cv2.IMREAD_REDUCED_COLOR_4),
+                                       (2, cv2.IMREAD_REDUCED_COLOR_2)) if sirka / f >= velikost), cv2.IMREAD_COLOR)
+    else:
+        redukce = cv2.IMREAD_REDUCED_COLOR_8 if st.st_size > 2_000_000 else cv2.IMREAD_REDUCED_COLOR_4
+    img = cv2.imread(str(p), redukce)
+    if img is None:
+        return None
+    h, w = img.shape[:2]
+    if max(h, w) < velikost and redukce != cv2.IMREAD_COLOR:       # příliš malé – načíst ostřeji
+        img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2) if redukce == cv2.IMREAD_REDUCED_COLOR_8 else cv2.imread(str(p))
+        if img is None:
+            return None
+        h, w = img.shape[:2]
+    s = velikost / max(h, w)
+    if s < 1:
+        img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 60                          # neúplný požadavek (slowloris) nedrží vlákno navždy
+
     def log_message(self, *a):
         pass
 
@@ -808,8 +903,19 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok() or not self._origin_ok():
             self._json({"chyba": "Zakázáno."}, 403)
             return False
+        # požadavek z jiného webu na localhostu (jiný port = „same-site“) neprojde ani jako GET
+        sfs = self.headers.get("Sec-Fetch-Site")
+        if sfs and sfs not in ("same-origin", "none"):
+            self._json({"chyba": "Zakázáno."}, 403)
+            return False
         if self.path.split("?")[0] in ("/", "/index.html"):
-            return True
+            if not VYZADOVAT_SPUSTECI_KLIC or self._cookie_ok():
+                return True
+            k = parse_qs(urlparse(self.path).query).get("k", [""])[0]
+            if k and hmac.compare_digest(k, SPUSTECI_KLIC):
+                return True
+            self._json({"chyba": "Zakázáno."}, 403)
+            return False
         ok = self._cookie_ok()
         if zmena:
             ok = ok and hmac.compare_digest(self.headers.get("X-Popisky-Token") or "", TOKEN)
@@ -848,30 +954,33 @@ class Handler(BaseHTTPRequestHandler):
     def _obrazek(self, p, velikost):
         st = p.stat()
         klic = (str(p), st.st_size, st.st_mtime_ns, velikost)
+        # okno si náhled pamatuje: stejná fotka (velikost, čas změny) = 304 bez dekódování 45Mpx JPEGu
+        etag = f'"{st.st_size:x}-{st.st_mtime_ns:x}-{velikost}"'
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+            self._hlavicky()
+            self.end_headers()
+            return
         b = _NAHLEDY.get(klic)
         if b is None:
-            # velké fotky (Z8 = 45 Mpx) se dekódují rovnou zmenšené – je to mnohem rychlejší i úspornější
-            redukce = cv2.IMREAD_REDUCED_COLOR_8 if st.st_size > 2_000_000 else (
-                cv2.IMREAD_REDUCED_COLOR_4 if st.st_size > 600_000 else cv2.IMREAD_COLOR)
-            img = cv2.imread(str(p), redukce)
-            if img is None:
+            with _DEKODOVANI:              # nejvýš 2 náhledy najednou – nesmí brát CPU popisování fotek
+                b = _NAHLEDY.get(klic) or _vyrob_nahled(p, st, velikost)
+            if b is None:
                 return self._json({"chyba": "nelze načíst"}, 404)
-            h, w = img.shape[:2]
-            if max(h, w) < velikost and redukce != cv2.IMREAD_COLOR:       # příliš malé – načíst ostřeji
-                img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2) if redukce == cv2.IMREAD_REDUCED_COLOR_8 else cv2.imread(str(p))
-                h, w = img.shape[:2]
-            s = velikost / max(h, w)
-            if s < 1:
-                img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
-            b = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes()
             _NAHLEDY.put(klic, b)
-        self._jpeg(b)
+        self._jpeg(b, etag)
 
-    def _jpeg(self, b):
+    def _jpeg(self, b, etag=None):
         self.send_response(200)
         self.send_header("Content-Type", "image/jpeg")
         self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store")
+        if etag:
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+        else:
+            self.send_header("Cache-Control", "no-store")
         self._hlavicky()
         self.end_headers()
         self.wfile.write(b)
@@ -1235,7 +1344,8 @@ class Handler(BaseHTTPRequestHandler):
                 if d.get("cesta"):
                     cil = Path(str(d["cesta"])).expanduser()
                     # otevírají se jen složky (ne programy, .app ani skripty)
-                    if (not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command", ".prefpane", ".saver", ".workflow", ".plugin", ".kext", ".framework", ".mpkg")
+                    if (not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command", ".prefpane", ".saver", ".workflow", ".plugin", ".kext", ".framework", ".mpkg", ".action", ".scptd", ".appex", ".xpc",
+                                                                                     ".qlgenerator", ".mdimporter", ".wdgt", ".component", ".service")
                             or (cil / "Contents" / "Info.plist").exists()):    # žádné balíčky (aplikace, rozšíření)
                         cil = None
                 if cil:
@@ -1407,6 +1517,7 @@ class Handler(BaseHTTPRequestHandler):
                 op = d.get("op")
                 try:
                     if op == "uloz_osobu":
+                        pred_udaje = O.snimek_udaju([d["puvodni"]]) if d.get("puvodni") else {}
                         r = {"jmeno": S.uloz_osobu(d.get("puvodni"), d["data"])}
                         from . import nove
                         nove.hotovo(d.get("puvodni") or "", r["jmeno"])      # upravený v Databázi = už není „k doplnění“
@@ -1414,6 +1525,8 @@ class Handler(BaseHTTPRequestHandler):
                             r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
                             from .synchronizace import prejmenuj_v_nesdilenych
                             prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
+                        if pred_udaje:                    # strana / skupina / funkce → oprava (správce) nebo návrh
+                            r["sdileni"] = O.zaznamenej_upravy(pred_udaje, {d["puvodni"]: r["jmeno"]}) or r.get("sdileni")
                     elif op == "titulni_foto":
                         r = S.nastav_titulni(str(d.get("jmeno", "")), str(d.get("soubor") or ""), str(d.get("vyrez") or ""))
                     elif op == "zapomen_vyrez":
@@ -1440,7 +1553,10 @@ class Handler(BaseHTTPRequestHandler):
                         from .synchronizace import prejmenuj_v_nesdilenych
                         prejmenuj_v_nesdilenych(str(d["z"]), r["jmeno"])
                     elif op == "hromadne":
+                        pred_udaje = O.snimek_udaju([str(j) for j in d["jmena"]])
                         r = S.hromadne([str(j) for j in d["jmena"]], dict(d["zmeny"]))
+                        r = dict(r) if isinstance(r, dict) else {"vysledek": r}
+                        r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                         from . import nove
                         nove.hotovo(*[str(j) for j in d["jmena"]])
                     elif op == "nove_hotovo":
@@ -1448,7 +1564,10 @@ class Handler(BaseHTTPRequestHandler):
                         nove.hotovo(*[str(j) for j in d.get("jmena") or []])
                         r = {"ok": True}
                     elif op == "presun_funkce":
+                        pred_udaje = O.snimek_udaju([str(j) for j in d["jmena"]])
                         r = S.presun_funkce([str(j) for j in d["jmena"]], str(d.get("z", "")), str(d.get("do", "")))
+                        r = dict(r) if isinstance(r, dict) else {"vysledek": r}
+                        r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                     elif op == "pridej_fotku":
                         r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"),
                                                       box=_box(d.get("box")))}
@@ -1485,7 +1604,8 @@ class Handler(BaseHTTPRequestHandler):
                                 return self._json({"chyba": _("Klub neexistuje.")}, 400)
                             r = {"nazev": S.sluc_kluby(zdroj, cil)}
                         elif typ == "skupina":
-                            if not (N.TVARE / cil).is_dir() or "/" in cil or ".." in cil:
+                            if not (N.TVARE / cil).is_dir() or not (N.TVARE / zdroj).is_dir() \
+                                    or any(c in zdroj + cil for c in "/\\") or zdroj.startswith(".") or cil.startswith("."):
                                 return self._json({"chyba": _("Skupina neexistuje.")}, 400)
                             r = {"nazev": S.prejmenuj_skupinu(zdroj, cil)}
                         elif typ == "strana":
@@ -1658,7 +1778,7 @@ class Handler(BaseHTTPRequestHandler):
                 with ULOHA.zamek:
                     vys, log, slozka = list(ULOHA.vysledky), list(ULOHA.log), ULOHA.vstup
                 try:
-                    r = HL.odeslat(str(d.get("popis", "")), vys, log, slozka, s_fotkami=bool(d.get("fotky", True)))
+                    r = HL.odeslat(str(d.get("popis", "")), vys, log, slozka, s_fotkami=bool(d.get("fotky", False)))
                 except Exception as e:  # noqa: BLE001
                     DG.zapis_vyjimku("hlášení problému", e)
                     return self._json({"chyba": str(e)}, 500)
@@ -1894,7 +2014,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not zdroj.exists():
                     return self._json({"chyba": _("Nejdřív nahraj soubor s databází.")}, 400)
                 try:
-                    r = sloucit(zdroj, provest=True)
+                    # ruční import platí stejná pravidla jako synchronizace: opravy správců (smazané osoby
+                    # a tváře, přejmenování, sloučení) se uplatní – smazané se importem nevrátí
+                    from .opravy import filtr, konvergence
+                    prevod, zahodit_tvar = filtr()
+                    r = sloucit(zdroj, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
+                    konvergence()
                 except ChybaSdileni as e:
                     return self._json({"chyba": str(e)}, 400)
                 zdroj.unlink(missing_ok=True)

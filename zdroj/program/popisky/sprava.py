@@ -117,6 +117,7 @@ def _prejmenuj_v_naucenych(stare, nove):
         shutil.rmtree(src, ignore_errors=True)
     if ks == kn:
         return
+    _prejmenuj_v_zapomenutych(ks, kn)                  # zapomenuté tváře platí i pod novým jménem
     # titulní fotka putuje s osobou (při sloučení zůstane cílova, když nějakou má)
     try:
         tit = nacti_titulni()
@@ -143,7 +144,7 @@ def _prejmenuj_v_naucenych(stare, nove):
                         z[pole] = list(dict.fromkeys(kn if x == ks else x for x in z[pole]))
                 if z.get("naucene_z"):
                     z["naucene_z"] = [[kn if a == ks else a, b, c] for a, b, c in z["naucene_z"]]
-                p.write_text(json.dumps(z), encoding="utf-8")
+                N.zapis_atomicky(p, json.dumps(z))
             except Exception:
                 pass
 
@@ -426,6 +427,7 @@ def smaz_osoby(jmena):
             _do_kose(s)
         _odeber_ze_soupisek(j)
         _smaz_z_naucenych(j)
+    _odeber_z_kodu(jmena)                                # trenér / hráč bez čísla z kódů Photo Mechanicu
     return len(jmena)
 
 
@@ -570,6 +572,12 @@ def _model_tvari():
 def _dekoduj(data: bytes):
     import cv2
     import numpy as np
+    from .kompakt import delsi_strana
+    d = delsi_strana(data)
+    if d == 0:                                         # jen JPEG / PNG s čitelnou hlavičkou (bez ní nejde ohlídat velikost)
+        raise Chyba(_("Fotku se nepodařilo načíst."))
+    if d > 16000:                                      # ochrana paměti (obrázek-bomba); Z8 má 8256 px
+        raise Chyba(_("Fotka je příliš velká."))
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise Chyba(_("Fotku se nepodařilo načíst."))
@@ -756,9 +764,21 @@ def nastav_sport_klubu(klub, sport):
     SP.nastav_sport_klubu(k, sk)
 
 
+def _jmeno_uvnitr(koren: Path, nazev, pripona=""):
+    """Cesta k položce přímo uvnitř kořene (skupina, soupiska). Jméno s / \\ .. nebo úvodní tečkou se odmítne –
+    jinak by šlo přejmenovat / smazat cokoli mimo databázi."""
+    n = str(nazev or "")
+    if not n or any(c in n for c in "/\\\0") or n.startswith(".") or n != n.strip():
+        raise Chyba(_("Neplatný název."))
+    p = koren / f"{n}{pripona}"
+    if p.resolve().parent != koren.resolve():
+        raise Chyba(_("Neplatný název."))
+    return p
+
+
 def prejmenuj_skupinu(stary, novy):
     n = _cisty(novy)
-    src, cil = TVARE / stary, TVARE / n
+    src, cil = _jmeno_uvnitr(TVARE, stary), TVARE / n
     if not n or not src.is_dir():
         raise Chyba(_("Skupina neexistuje nebo chybí nový název."))
     from .kody import klic_nazvu
@@ -788,7 +808,7 @@ def prejmenuj_skupinu(stary, novy):
 
 
 def smaz_skupinu(nazev, presunout_do=None):
-    src = TVARE / nazev
+    src = _jmeno_uvnitr(TVARE, nazev)
     if not src.is_dir():
         raise Chyba(_("Skupina neexistuje."))
     lide = [p for p in src.iterdir() if p.is_dir()]
@@ -878,7 +898,7 @@ def sluc_kluby(zdroj, cil):
 
 def prejmenuj_klub(stary, novy):
     n = _cisty(novy)
-    src = SOUPISKY / f"{stary}.csv"
+    src = _jmeno_uvnitr(SOUPISKY, stary, ".csv")
     if not n or not src.exists():
         raise Chyba(_("Klub neexistuje nebo chybí nový název."))
     from .kody import klic_nazvu
@@ -910,7 +930,7 @@ def prejmenuj_klub(stary, novy):
 
 
 def smaz_klub(nazev, i_hrace=False):
-    src = SOUPISKY / f"{nazev}.csv"
+    src = _jmeno_uvnitr(SOUPISKY, nazev, ".csv")
     if not src.exists():
         raise Chyba(_("Klub neexistuje."))
     hraci = _cti_soupisku(nazev)
@@ -1243,12 +1263,22 @@ def _prepocitej_naucene(klic, model=None):
         limit = int(N.nacti_nastaveni()["MAX_NAUCENYCH"])
     except Exception:
         limit = 300
+    limit = max(1, limit)
+    cizi = _cizi_soubory()
     for typ in ("plus", "minus"):
         ots = []
-        soubory = sorted(vyrezy_osoby(klic, typ), key=lambda f: f.stat().st_mtime)
-        for f in soubory[:-limit] if len(soubory) > limit else []:
-            f.unlink(missing_ok=True)                    # limit naučených: nejstarší pryč (výřez i otisk)
+        # limit naučených: mažou se jen nejstarší VLASTNÍ výřezy, a jen když jich je víc než limit;
+        # převzaté od kolegů se nemažou (přišly by znovu; nad limit se ani nekopírují). Otisků je nejvýš limit:
+        # nejdřív vlastní (nejnovější), pak převzaté (srovnej_naucene počítá s min(výřezů, limit))
+        vlastni, prevzate = [], []
         for f in vyrezy_osoby(klic, typ):
+            (prevzate if _rel(f) in cizi else vlastni).append(f)
+        vlastni.sort(key=lambda f: (f.stat().st_mtime, f.name))
+        for f in vlastni[:-limit] if len(vlastni) > limit else []:
+            f.unlink(missing_ok=True)
+        vlastni = vlastni[-limit:]
+        pouzit = list(reversed(vlastni)) + sorted(prevzate, key=lambda f: f.name)
+        for f in pouzit[:limit]:
             img = cv2.imread(str(f))
             if img is not None:
                 ots.append(np.asarray(model.otisk_vyrezu(img), np.float32))
@@ -1270,13 +1300,18 @@ def srovnej_naucene():
     d = VYREZY_DIR()
     if not d.exists():
         return []
+    try:
+        limit = int(N.nacti_nastaveni()["MAX_NAUCENYCH"])
+    except Exception:
+        limit = 300
     for slozka in d.iterdir():
         if not slozka.is_dir():
             continue
         k = slozka.name
         for typ in ("plus", "minus"):
             n = len(list((slozka / typ).glob("*.jpg"))) if (slozka / typ).exists() else 0
-            if n != len(g.get(k, {}).get(typ, [])):
+            # otisků je nejvýš limit (převzaté výřezy nad limit se nepočítají) – jinak by se přepočítávalo při každém startu
+            if min(n, limit) != len(g.get(k, {}).get(typ, [])):
                 spatne.append(k)
                 break
     if spatne:
@@ -1285,3 +1320,46 @@ def srovnej_naucene():
         for k in spatne:
             _prepocitej_naucene(k, m)
     return spatne
+
+
+# ------------------------------------------------------------------ pomocné pro sdílení (opravy správců, limit naučených)
+def _rel(f):
+    try:
+        return str(Path(f).relative_to(DATABAZE))
+    except ValueError:
+        return str(f)
+
+
+def _cizi_soubory():
+    """Soubory převzaté od kolegů (evidence synchronizace) – relativně k databázi."""
+    try:
+        from .synchronizace import nacti_stav
+        return set(nacti_stav().get("cizi", []))
+    except Exception:
+        return set()
+
+
+def _odeber_z_kodu(jmena):
+    """Smazaná osoba zmizí i z kódů Photo Mechanicu (trenér, hráč bez čísla) – jinak by v databázi zůstala."""
+    from .kody import nacti as _nk, uloz as _uk
+    ks = {normalizuj(j) for j in jmena}
+    kd, zmena = _nk(), False
+    for zaz in kd.values():
+        if isinstance(zaz, dict):
+            zbyva = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in ks]
+            if len(zbyva) != len(zaz.get("osoby", [])):
+                zaz["osoby"], zmena = zbyva, True
+    if zmena:
+        _uk(kd)
+
+
+def _prejmenuj_v_zapomenutych(ks, kn):
+    zap = nacti_zapomenute()
+    if ks not in zap:
+        return
+    v = zap.pop(ks)
+    zap[kn] = list(dict.fromkeys(list(zap.get(kn, [])) + [h for h in v if isinstance(h, str)]))
+    try:
+        _zapomenute_soubor().write_text(json.dumps(zap, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass

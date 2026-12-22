@@ -3,6 +3,7 @@ import json
 import shutil
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from .nastaveni import PROGRAM
@@ -86,12 +87,52 @@ def _cstr(s):
     return "#[CSTR]" + s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "")
 
 
+# délkové limity IPTC (IIM 4.2, v bajtech UTF-8): exiftool s -m by delší hodnotu zapsal mimo normu
+# a agenturní systémy ji pak odmítnou nebo uříznou uprostřed znaku. XMP dostane vždy plnou hodnotu.
+IPTC_LIMITY = {"Keywords": 64, "Caption-Abstract": 2000, "By-line": 32, "By-lineTitle": 32, "City": 32,
+               "Sub-location": 32, "Province-State": 32, "Country-PrimaryLocationName": 64,
+               "Country-PrimaryLocationCode": 3, "Source": 32, "Credit": 32, "CopyrightNotice": 128,
+               "Headline": 256, "ObjectName": 64, "Writer-Editor": 32, "OriginalTransmissionReference": 32,
+               "SupplementalCategories": 32, "Category": 3, "Urgency": 1, "SpecialInstructions": 256,
+               "ObjectAttributeReference": 68}
+
+
+def iptc_hodnota(tag, v):
+    """Hodnota zkrácená na limit IPTC pole (po celých znacích UTF-8)."""
+    n = IPTC_LIMITY.get(str(tag).split(":")[-1])
+    v = str(v)
+    if n and len(v.encode("utf-8")) > n:
+        v = v.encode("utf-8")[:n].decode("utf-8", "ignore").rstrip()
+    return v
+
+
+class ChybaZapisu(RuntimeError):
+    pass
+
+
 class ExifTool:
+    LIMIT = 180                 # s na jeden příkaz – zaseknutý exiftool se restartuje, program nezamrzne
+
     def __init__(self):
+        self.zamek = threading.Lock()
+        self.chyby = []
+        self._start()
+
+    def _start(self):
         self.p = subprocess.Popen(
             najdi_exiftool() + ["-stay_open", "True", "-@", "-"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        self.zamek = threading.Lock()
+        # chybové hlášky (vadná fotka, karta zamčená proti zápisu) se musí průběžně číst – jinak se po ~64 kB
+        # nepřečteného stderr exiftool zablokuje a program „zamrzne“
+        threading.Thread(target=self._cti_chyby, args=(self.p,), daemon=True).start()
+
+    def _cti_chyby(self, p):
+        try:
+            for radek in iter(p.stderr.readline, b""):
+                self.chyby.append(radek.decode("utf-8", "replace").strip())
+                del self.chyby[:-200]
+        except Exception:
+            pass
 
     def spust(self, *args):
         with self.zamek:
@@ -99,13 +140,25 @@ class ExifTool:
             for a in args:
                 # řídicí znaky by mohly do exiftoolu propašovat další příkazy → pryč (kromě konce řádku, ten řeší _cstr)
                 a = "".join(c for c in str(a) if c == "\n" or c.isprintable() or c == "\t").replace("\t", " ")
-                radky.append(_cstr(a) if ("\n" in a or "\\" in a) else a)
+                radky.append(_cstr(a) if ("\n" in a or "\\" in a or a != a.strip()) else a)
+            del self.chyby[:]                  # hláška k chybě zápisu musí patřit tomuto příkazu
             self.p.stdin.write(("\n".join(radky) + "\n-execute\n").encode("utf-8"))
             self.p.stdin.flush()
             out = b""
+            import select
+            konec = time.monotonic() + self.LIMIT
             while not out.rstrip().endswith(b"{ready}"):
+                zbyva = konec - time.monotonic()
+                if zbyva <= 0 or not select.select([self.p.stdout], [], [], zbyva)[0]:
+                    try:
+                        self.p.kill()
+                    except Exception:
+                        pass
+                    self._start()
+                    raise RuntimeError("exiftool neodpověděl – spuštěn znovu")
                 kus = self.p.stdout.read1(65536)
                 if not kus:
+                    self._start()
                     raise RuntimeError("exiftool se neočekávaně ukončil")
                 out += kus
             return out.rstrip()[:-len(b"{ready}")].decode("utf-8", "replace")
@@ -187,19 +240,19 @@ class ExifTool:
                 for polozka in [x.strip() for x in v.split(",") if x.strip()][:20]:
                     args.append(f"-{tag}={polozka}")
                     if iptc:
-                        args.append(f"-{iptc}={polozka}")
+                        args.append(f"-{iptc}={iptc_hodnota(iptc, polozka)}")
                 continue
             args.append(f"-{tag}={v}")
             if iptc:
-                args.append(f"-{iptc}={v}")
+                args.append(f"-{iptc}={iptc_hodnota(iptc, v)}")
         for k, v in (pole or {}).items():
             if k in POLE and str(v).strip():
                 iptc, xmp = POLE[k]
-                args += [f"-{iptc}={v}", f"-{xmp}={v}"]
+                args += [f"-{iptc}={iptc_hodnota(iptc, v)}", f"-{xmp}={v}"]
                 if k == "prava":
                     args += ["-XMP-xmpRights:Marked=True"]
         if popisek is not None:
-            args += [f"-IPTC:Caption-Abstract={popisek}", f"-XMP-dc:Description={popisek}"]
+            args += [f"-IPTC:Caption-Abstract={iptc_hodnota('Caption-Abstract', popisek)}", f"-XMP-dc:Description={popisek}"]
         if osoby is not None:
             # více přiřazení v jednom příkazu = seznam se nahradí přesně těmito jmény (bez duplicit)
             if osoby:
@@ -208,7 +261,41 @@ class ExifTool:
                 args += ["-XMP-iptcExt:PersonInImage="]
         for s in list(odebrat_slova) + list(pridat_slova):
             args += [f"-IPTC:Keywords-={s}", f"-XMP-dc:Subject-={s}"]
+            if iptc_hodnota("Keywords", s) != s:
+                args += [f"-IPTC:Keywords-={iptc_hodnota('Keywords', s)}"]     # i zkrácená podoba
         for s in pridat_slova:
-            args += [f"-IPTC:Keywords+={s}", f"-XMP-dc:Subject+={s}"]
-        args += [str(Path(soubor).resolve())]   # vždy absolutní cesta – nikdy nezačne „-“
-        return self.spust(*args)
+            args += [f"-IPTC:Keywords+={iptc_hodnota('Keywords', s)}", f"-XMP-dc:Subject+={s}"]
+        cesta = Path(soubor).resolve()
+        # zbytek přerušeného zápisu (pád, odpojený disk) by další zápis zablokoval
+        tmp = cesta.with_name(cesta.name + "_exiftool_tmp")
+        try:
+            if tmp.exists() and time.time() - tmp.stat().st_mtime > 120:
+                tmp.unlink()
+        except OSError:
+            pass
+        args += [str(cesta)]                     # vždy absolutní cesta – nikdy nezačne „-“
+        out = self.spust(*args)
+        # zápis se nepovedl (karta zamčená proti zápisu, plný disk, poškozený soubor) – nesmí se tvářit jako hotový
+        if "1 image files updated" not in out and "1 image files unchanged" not in out:
+            time.sleep(0.05)                   # chybový výstup chodí souběžně
+            chyba = next((c for c in reversed(self.chyby) if c), "") or out.strip()
+            raise ChybaZapisu(_("Do fotky {f} se nepodařilo zapsat: {e}", f=cesta.name, e=chyba[:300]))
+        return out
+
+
+class _SdilenyExifTool(ExifTool):
+    """Jeden dlouho běžící exiftool pro Kontrolu a okno (start exiftoolu stojí na Macu desetiny sekundy)."""
+    def zavri(self):
+        pass                                     # zůstává běžet; při konci programu skončí sám (zavřený stdin)
+
+
+_SDILENY = {"et": None}
+_SDILENY_ZAMEK = threading.Lock()
+
+
+def sdileny():
+    with _SDILENY_ZAMEK:
+        et = _SDILENY["et"]
+        if et is None or et.p.poll() is not None:
+            et = _SDILENY["et"] = _SdilenyExifTool()
+        return et

@@ -18,8 +18,8 @@ import cv2
 import numpy as np
 
 from . import nastaveni as N
-from .databaze import (FOTO_PRIPONY, Databaze, cti_info, nacti_naucene, nacti_soupisku, prazdne_info, rozeber_info,
-                       sluc_info, slozka_vyrezu, text_info, uloz_naucene, zapis_info)
+from .databaze import (FOTO_PRIPONY, Databaze, cti_info, nacti_soupisku, prazdne_info, rozeber_info,
+                       sluc_info, slozka_vyrezu, text_info, zapis_info)
 from .i18n import _
 from .nastaveni import normalizuj
 
@@ -55,7 +55,20 @@ def _dhash_souboru(p: Path):
     return None if img is None else _dhash(img)
 
 
-def _dhash_bajtu(b: bytes):
+MAX_ROZMER = 16000                # delší strana obrázku od kolegy (víc = „obrázková bomba“)
+MAX_ROZMER_VYREZU = 512
+
+
+def _rozmer_ok(b: bytes, nejvic=MAX_ROZMER):
+    """Data od kolegy: jen JPEG/PNG s rozumnými rozměry z hlavičky – ověří se DŘÍV, než se obrázek dekóduje."""
+    from .kompakt import delsi_strana
+    d = delsi_strana(bytes(b[:256 * 1024]) if len(b) > 256 * 1024 else b)
+    return 0 < d <= nejvic
+
+
+def _dhash_bajtu(b: bytes, nejvic=MAX_ROZMER):
+    if not _rozmer_ok(b, nejvic):
+        return None
     img = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_GRAYSCALE)
     return None if img is None else _dhash(img)
 
@@ -88,7 +101,6 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
     kl = {normalizuj(k) for k in (kluby or [])}
     from .pm import nacti_zkratky
     zkr = nacti_zkratky()
-    nau = nacti_naucene()
 
     kluby_ven = [k for k in db.soupisky if vse_kl or normalizuj(k) in kl]
     bez_osob = {normalizuj(x) for x in (bez_osob or ())}      # osoby, které si fotograf nepřeje sdílet
@@ -148,14 +160,10 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
             else:
                 z.write(N.SOUPISKY / f"{k}.csv", f"soupisky/{k}.csv")
                 pocty["hracu"] += len(db.soupisky[k])
-        naucene = {}
-        for k, o in osoby_ven.items():
-            g = nau.get(k)
-            if g and (g.get("plus") or g.get("minus")):
-                naucene[o.jmeno] = {"plus": [_emb_na_text(e) for e in g.get("plus", [])],
-                                    "minus": [_emb_na_text(e) for e in g.get("minus", [])]}
-                pocty["naucenych"] += len(g.get("plus", []))
-        z.writestr("naucene.json", json.dumps(naucene))
+        # Surové otisky (naucene.json) se už neposílají: nejsou vidět ani nejdou smazat, takže by jimi šlo
+        # nenápadně „otrávit“ rozpoznávání u všech. Naučené tváře putují jen jako výřezy (vidět, smazat)
+        # a otisky si z nich každý spočítá sám. Prázdný soubor zůstává kvůli starším verzím programu.
+        z.writestr("naucene.json", "{}")
         for k, o in osoby_ven.items():                    # výřezy naučených tváří (pro jiné modely)
             for typ in ("plus", "minus"):
                 d = slozka_vyrezu(k) / typ
@@ -165,6 +173,8 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                             continue
                         z.write(f, f"vyrezy/{o.jmeno}/{typ}/{f.name}")
                         pocty["vyrezu"] = pocty.get("vyrezu", 0) + 1
+                        if typ == "plus":
+                            pocty["naucenych"] += 1
         z.writestr("zkratky.json", json.dumps({k: v for k, v in zkr.items() if k in kluby_ven}, ensure_ascii=False))
         from . import sporty as _sp                       # ke kterému sportu klub patří, typy vlastních skupin
         z.writestr("sporty.json", json.dumps({"kluby": {k: v for k, v in _sp.nacti_kluby().items() if k in kluby_ven},
@@ -215,17 +225,39 @@ def _otevri_balicek(cesta):
     return z, m
 
 
+def _bezpecna_fotka(data: bytes):
+    """Referenční fotka od kolegy: dekóduje se a uloží znovu jako JPEG zmenšený na MAX_STRANA (obří nebo
+    podivně zakódovaný obrázek tak nezahltí disk ani rozpoznávání). Neplatný obrázek → None."""
+    if not _rozmer_ok(data):
+        return None
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return None
+    h, w = img.shape[:2]
+    if max(h, w) <= MAX_STRANA and data[:3] == b"\xff\xd8\xff":
+        return data
+    s_ = min(1.0, MAX_STRANA / max(h, w))
+    if s_ < 1:
+        img = cv2.resize(img, (max(1, round(w * s_)), max(1, round(h * s_))), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    return buf.tobytes() if ok else None
+
+
 def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
     """Spočítá (a s provest=True provede) sloučení balíčku do mé databáze.
     prevod(jmeno) -> nové jméno / None (smazaná osoba) a zahodit_tvar(jmeno, dhash) uplatní opravy správců,
     aby se přejmenované, sloučené nebo smazané věci od kolegů nevracely."""
     prevod = prevod or (lambda j: j)
-    zahodit_tvar = zahodit_tvar or (lambda j, h: False)
+    _zt = zahodit_tvar or (lambda j, h, typ="foto": False)
+
+    def zahodit_tvar(j, h, typ="foto"):
+        try:
+            return _zt(j, h, typ)
+        except TypeError:                       # starší podoba filtru (jen fotky a naučené „plus“)
+            return _zt(j, h) if typ in ("foto", "plus") else False
     from . import sprava as S
     from .pm import nacti_zkratky, uloz_zkratky
     z, manifest = _otevri_balicek(cesta)
-    model_shoda = manifest.get("model") == _model_id() or (
-        manifest.get("model") == "yunet-2023mar+sface-2021dec" and _model_id() == "sface-2021dec")
     db = Databaze()
     r = {"nove_osoby": [], "nove_fotky": 0, "duplicitni_fotky": 0, "doplneno": [], "rozdily": [],
          "nove_kluby": [], "novi_hraci": 0, "naucene": 0, "zkratky": 0, "akce": [], "skupiny": [],
@@ -288,6 +320,9 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 continue
             if any(_stejne(h, m) for m in mistni):
                 r["duplicitni_fotky"] += 1
+                continue
+            data = _bezpecna_fotka(data)                  # obří / podivný obrázek od kolegy → běžné JPEG ≤ 1600 px
+            if data is None:
                 continue
             mistni.append(h)
             pridat.append((PurePosixPath(n).name, data))
@@ -353,83 +388,60 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
         if provest and (vysledek != lok_hraci or klub in r["nove_kluby"]):
             S._zapis_soupisku(klub, vysledek)
 
-    # ---------------- naučené otisky
-    # výřezy naučených tváří – kopírují se vždy; u jiného modelu se z nich spočítají otisky
+    # ---------------- naučené tváře
+    # Přebírají se JEN výřezy (jsou vidět v Databázi a dají se smazat); otisky si program spočítá sám svým
+    # modelem. Surové otisky z naucene.json (starší verze) se ignorují – šlo by jimi neviditelně „přeučit“
+    # rozpoznávání (plus = cizí tvář pod jménem osoby, minus = vypnout rozpoznání osoby).
     nove_vyrezy = {}
     from .sprava import nacti_zapomenute
+    from .databaze import vyrezy_osoby
     zapomenute = {k: {int(h, 16) for h in v} for k, v in nacti_zapomenute().items()}
-    for n in z.namelist():
+    try:
+        limit = max(1, int(N.nacti_nastaveni()["MAX_NAUCENYCH"]))
+    except Exception:
+        limit = 300
+    kandidati = {}
+    for n in sorted(z.namelist()):
         p = PurePosixPath(n)
         if len(p.parts) == 4 and p.parts[0] == "vyrezy" and p.parts[2] in ("plus", "minus") and p.suffix == ".jpg":
             jm_v = prevod(p.parts[1])
-            if jm_v is None or (p.parts[2] == "plus" and zahodit_tvar(jm_v, _dhash_bajtu(z.read(n)))):
+            if jm_v is None:
                 continue
             k = normalizuj(jm_v)
             cil = slozka_vyrezu(k) / p.parts[2] / _cisty(p.name)
             if cil.exists():
                 continue
-            if k in zapomenute:
-                hb = _dhash_bajtu(z.read(n))
-                if hb is not None and any(_stejne(hb, h) for h in zapomenute[k]):
-                    continue                     # tuhle tvář jsem zapomněl – nevracet
-            nove_vyrezy.setdefault((k, jm_v, p.parts[2]), []).append((cil, n))
+            hb = _dhash_bajtu(z.read(n), MAX_ROZMER_VYREZU)
+            if hb is None:
+                continue                         # není to obrázek
+            if zahodit_tvar(jm_v, hb, p.parts[2]):
+                continue
+            if k in zapomenute and any(_stejne(hb, h) for h in zapomenute[k]):
+                continue                         # tuhle tvář jsem zapomněl – nevracet
+            kandidati.setdefault((k, jm_v, p.parts[2]), []).append((cil, n))
+    for (k, jm_v, typ), seznam_ in kandidati.items():
+        # limit naučených: převzaté výřezy nad limit se nekopírují (vlastní naučené tváře se kvůli nim nemažou)
+        volno = limit - len(vyrezy_osoby(k, typ))
+        if volno > 0:
+            nove_vyrezy[(k, jm_v, typ)] = seznam_[:volno]
     r["vyrezy"] = sum(len(v) for v in nove_vyrezy.values())
-    if provest:
+    r["naucene"] = sum(len(v) for (_k, _j, t), v in nove_vyrezy.items() if t == "plus")
+    if provest and nove_vyrezy:
         for seznam_ in nove_vyrezy.values():
             for cil, n in seznam_:
+                data_v = z.read(n)
+                if not _rozmer_ok(data_v, MAX_ROZMER_VYREZU):
+                    continue
+                img = cv2.imdecode(np.frombuffer(data_v, np.uint8), cv2.IMREAD_COLOR)
+                if img is None:
+                    continue
                 cil.parent.mkdir(parents=True, exist_ok=True)
                 cil.write_bytes(z.read(n))
-    if not model_shoda and nove_vyrezy:
+        from .sprava import _prepocitej_naucene
         from .tvare import TvarovyModel
         model = TvarovyModel()
-        g = nacti_naucene()
-        for (k, jm, typ), seznam_ in nove_vyrezy.items():
-            cil_g = g.setdefault(k, {"jmeno": jm, "plus": [], "minus": []})
-            for _cil, n in seznam_:
-                img = cv2.imdecode(np.frombuffer(z.read(n), np.uint8), cv2.IMREAD_COLOR)
-                if img is not None:
-                    cil_g[typ].append(model.otisk_vyrezu(img))
-                    if typ == "plus":
-                        r["naucene"] += 1
-        if provest:
-            uloz_naucene(g)
-    if "naucene.json" in z.namelist() and model_shoda:
-        try:
-            imp = json.loads(z.read("naucene.json"))
-        except Exception:
-            imp = {}
-        g = nacti_naucene()
-        limit = N.nacti_nastaveni()["MAX_NAUCENYCH"]
-        z_vyrezu = set()
-        for jm, d in imp.items():
-            jm = prevod(jm)
-            if jm is None or not isinstance(d, dict):
-                continue
-            k = normalizuj(jm)
-            if slozka_vyrezu(k).exists() or any(kk == k for (kk, _j, _t) in nove_vyrezy):
-                # osoba má výřezy: otisky se počítají jen z nich (zapomenutá / smazaná tvář se nevrátí)
-                if k not in z_vyrezu:
-                    r["naucene"] += sum(len(v) for (kk, _j, t), v in nove_vyrezy.items() if kk == k and t == "plus")
-                z_vyrezu.add(k)
-                continue
-            cil = g.setdefault(k, {"jmeno": jm, "plus": [], "minus": []})
-            for typ in ("plus", "minus"):
-                for t in d.get(typ, []):
-                    try:
-                        e = _text_na_emb(t)
-                    except Exception:
-                        continue
-                    if cil[typ] and float(np.max(np.stack(cil[typ]) @ e)) > 0.995:
-                        continue
-                    cil[typ].append(e)
-                    if typ == "plus":
-                        r["naucene"] += 1
-                cil[typ] = cil[typ][-limit:]
-        if provest:
-            uloz_naucene(g)
-            from .sprava import _prepocitej_naucene
-            for k in z_vyrezu:
-                _prepocitej_naucene(k)
+        for k in sorted({k for (k, _j, _t) in nove_vyrezy}):
+            _prepocitej_naucene(k, model)
 
     # ---------------- zkratky a akce
     if "zkratky.json" in z.namelist():
@@ -465,12 +477,21 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
             if not isinstance(v, dict):
                 continue
             klub = S._najdi_klub(k) or _cisty(k)
-            moje = kd.setdefault(klub, {"pripona": v.get("pripona", ""), "osoby": []})
+            moje = kd.setdefault(klub, {"pripona": str(v.get("pripona", ""))[:40], "osoby": []})
             zname = {normalizuj(o.get("jmeno", "")) for o in moje.get("osoby", [])}
-            for o in v.get("osoby", []):
-                if isinstance(o, dict) and o.get("jmeno") and normalizuj(o["jmeno"]) not in zname:
-                    moje["osoby"].append({x: str(o.get(x, ""))[:200] for x in ("kod", "cislo", "jmeno", "post", "pm")})
-                    pridano += 1
+            for o in v.get("osoby", []) if isinstance(v.get("osoby"), list) else []:
+                if not (isinstance(o, dict) and isinstance(o.get("jmeno"), str) and o["jmeno"].strip()):
+                    continue
+                jm = prevod(o["jmeno"])          # opravy správců (přejmenování, sloučení, smazání) platí i pro kódy PM
+                if jm is None or normalizuj(jm) in zname:
+                    continue
+                zaz = {x: str(o.get(x, ""))[:200] for x in ("kod", "cislo", "jmeno", "post", "pm")}
+                zaz["jmeno"] = str(jm)[:200]
+                moje["osoby"].append(zaz)
+                zname.add(normalizuj(jm))
+                pridano += 1
+            if not moje["osoby"] and klub not in S._kluby():
+                kd.pop(klub, None)
         if provest and pridano:
             uloz_kody(kd)
     for n in z.namelist():
