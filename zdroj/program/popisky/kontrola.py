@@ -580,6 +580,9 @@ def hotovo_zbytek_ignorovat(zid, vse=False):
     return r
 
 
+NESHODA_REZERVA = 0.08
+
+
 def _proc_neucit(t, klic, model, db, gal):
     """Proč se z této tváře neučit: 'profil' / 'mala' / 'neshoda' (ze 3/4 a nepodobá se jeho fotkám), nebo ''."""
     from .tvare import pohled, proc_neucit, podobnost
@@ -600,7 +603,11 @@ def _proc_neucit(t, klic, model, db, gal):
             casti.append(np.stack([np.asarray(x, np.float32) for x in plus]))
         if casti:
             g = np.concatenate(casti)
-            if len(g) >= 2 and podobnost(np.asarray(t["emb"], np.float32), g) < float(model.prahy.get("MOZNA_SHODA", 0.38)):
+            # „nepodobá se jeho fotkám“ jen u tváře JASNĚ odlišné (helma, cizí tvář) a když už má pár fotek;
+            # jinak fotografovo ruční určení platí – právě nový úhel / světlo je to, co se program potřebuje naučit
+            # (2.7.8: dřív stačilo být pod „možná“ – u divadla se pak nenaučil skoro nic)
+            if len(g) >= 3 and podobnost(np.asarray(t["emb"], np.float32), g) < \
+                    float(model.prahy.get("MOZNA_SHODA", 0.38)) - NESHODA_REZERVA:
                 return "neshoda"
     except Exception:
         return ""

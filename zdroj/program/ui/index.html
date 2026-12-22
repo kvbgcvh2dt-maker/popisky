@@ -568,6 +568,9 @@ input[type=number]{-moz-appearance:textfield}
 .k-jenjm{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:9px 11px;border-radius:12px;background:rgba(120,120,128,.12);cursor:pointer;font-size:12.5px}
 .btn.ceka{opacity:.75;pointer-events:none;position:relative}
 .btn.ceka::after{content:"";width:13px;height:13px;margin-left:8px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:toc .8s linear infinite}
+.du-tab{width:100%;border-collapse:collapse;font-size:13px}.du-tab td{padding:5px 4px;border-bottom:1px solid var(--edge2)}
+.du-rady{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+#eFotky .z-kon{position:absolute;left:5px;bottom:5px;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:600;color:#fff;background:rgba(10,132,255,.85)}
 .k-jenjm-info{cursor:default;background:rgba(10,132,255,.10)}
 .k-jenjm input{margin-top:2px}.k-jenjm small{display:block;color:var(--text3);font-size:11.5px;margin-top:2px;font-weight:400}
 .k-akce2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k-akce2 .btn{white-space:normal;justify-content:center;text-align:center;line-height:1.25;min-height:38px;padding:6px 10px;height:auto}.k-akce2 .btn:only-child{grid-column:1/-1}.k-akce2 .btn{flex-direction:column;gap:2px;background:var(--glass2);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}.k-akce2 .btn:hover{border-color:var(--accent)}.k-akce2 .btn.dng{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.08)}.k-akce2 .btn.dng:hover{border-color:#ff453a}.k-akce2 .btn small{font-size:11px;font-weight:400;opacity:.75;color:var(--text2)}
@@ -2180,14 +2183,16 @@ k_zbyva_nic:["Vše zkontrolováno", "All reviewed", "Všetko skontrolované", "M
 k_poradi:["Fotka {i} z {n}", "Photo {i} of {n}", "Fotka {i} z {n}", "{i}. fotó / {n}"],
 k_zbyva_tt:["Hotovo {h} z {c} fotek v tomto popisku", "{h} of {c} photos done in this caption", "Hotovo {h} z {c} fotiek", "{h} / {c} fotó kész"],
 nauc_h:["Naučeno z popsaných fotek", "Learned from captioned photos", "Naučené z popísaných fotiek", "Tanult a feliratozott fotókból"],
-nauc_hint:["Tváře, které si program uložil sám – z oprav v Kontrole a z hotových fotek. Porovnává s nimi spolu s fotkami výše. Kdyby se naučil někoho jiného, najeď na tvář a ✕ ji zapomene.", "Faces the program saved itself – from Review corrections and finished photos. It compares against them together with the photos above. If it learned someone else by mistake, hover and ✕ forgets it.", "Tváre, ktoré si program uložil sám – z opráv v Kontrole a hotových fotiek. Ak sa naučil niekoho iného, ✕ ho zabudne.", "Az arcok, amelyeket a program maga mentett – az Ellenőrzés javításaiból és a kész fotókból. Ha tévesen mást tanult meg, az ✕ elfelejti."],
+nauc_hint:["Tváře, které se program naučil v Učení (fotky, kde jsi jména opravil v Photo Mechanicu) a „Není to on“ z Kontroly. Porovnává s nimi spolu s fotkami výše. Kdyby se naučil někoho jiného, najeď na tvář a × ji zapomene.","Faces the program learned in Learning (photos whose names you corrected in Photo Mechanic) and “Not him” from Review. It compares with them together with the photos above. If it learned someone else, hover and × forgets it.","Tváre naučené v Učení a „Nie je to on“ z Kontroly. Ak sa naučil niekoho iného, × ho zabudne.","Az Tanulásban tanult arcok és az Ellenőrzés „Nem ő” jelölései. Ha mást tanult meg, × elfelejti."],
 nauc_pocet:["naučené tváře: {p} · „tohle není on“: {m}", "learned faces: {p} · “not this person”: {m}", "naučené tváre: {p} · „toto nie je on“: {m}", "tanult arcok: {p} · „nem ő”: {m}"],
 nauc_minus_h:["Tohle není on – program si pamatuje, že se tu spletl", "Not this person – the program remembers it was wrong here", "Toto nie je on – program si pamätá omyl", "Nem ő – a program megjegyezte a tévedést"],
 nauc_plus_tt:["Naučená tvář", "Learned face", "Naučená tvár", "Tanult arc"],
 nauc_minus_tt:["Tohle není on", "Not this person", "Toto nie je on", "Nem ő"],
 nauc_zapomen:["Zapomenout", "Forget", "Zabudnúť", "Elfelejteni"],
 nauc_zapomenuto:["Zapomenuto", "Forgotten", "Zabudnuté", "Elfelejtve"],
-nauc_zadne:["Zatím nic – naučí se z oprav v Kontrole a z hotových fotek.", "Nothing yet – it learns from Review corrections and finished photos.", "Zatiaľ nič.", "Még semmi."],
+nauc_zadne:["Zatím nic. Tváře, které jsi v Kontrole určil nebo potvrdil, jsou nahoře mezi fotkami tváře (štítek „Kontrola“). Sem přibývají tváře z Učení – z fotek, u kterých jsi jména opravil v Photo Mechanicu.","Nothing yet. Faces you identified or confirmed in Review are among the face photos above (label “Review”). Faces from Learning – photos whose names you corrected in Photo Mechanic – appear here.","Zatiaľ nič. Tváre určené v Kontrole sú hore medzi fotkami tváre (štítok „Kontrola“).","Még semmi. Az Ellenőrzésben azonosított arcok fent vannak az arcfotók között („Ellenőrzés” címke)."],
+z_kontroly:["Kontrola","Review","Kontrola","Ellenőrzés"],
+z_kontroly_t:["Tvář, kterou program přidal sám, když jsi ji v Kontrole určil nebo potvrdil","Face the program added when you identified or confirmed it in Review","Tvár pridaná z Kontroly","Az Ellenőrzésből hozzáadott arc"],
 nacitam:["Načítám…", "Loading…", "Načítavam…", "Betöltés…"],
 st_nauceno:["lidí se naučil poznávat ({t} tváří)", "people learned ({t} faces)", "ľudí sa naučil spoznávať ({t} tvárí)", "személyt tanult meg ({t} arc)"],
 st_nauceno_tt:["Nově naučení:", "Newly learned:", "Novo naučení:", "Újonnan tanult:"],
@@ -2516,6 +2521,30 @@ k_jen_jmeno_h:["Pro helmu, tvář z boku nebo napůl zakrytou. Jméno bude v pop
 k_jen_jmeno_uz:["Z této tváře se program neučí (zaškrtnuto dřív). Když odškrtneš, naučí se z ní.","The program does not learn from this face (ticked earlier). Untick to let it learn.","Z tejto tváre sa program neučí (zaškrtnuté skôr).","Ebből az arcból a program nem tanul (korábban bejelölve)."],
 k_bez_tvare_neuci:["Z tohoto člověka se program neučí","The program does not learn from this person","Z tohto človeka sa program neučí","Ebből a személyből a program nem tanul"],
 k_bez_tvare_neuci_h:["Je přidaný ručně bez tváře (zády, zátylek) – jméno se jen zapíše do popisku, k osobě v databázi se nic neuloží.","Added by hand without a face (back, back of head) – the name only goes into the caption, nothing is saved to the person.","Pridaný ručne bez tváre – meno sa len zapíše do popisu, k osobe sa nič neuloží.","Kézzel, arc nélkül hozzáadva – a név csak a feliratba kerül, a személyhez semmi sem mentődik."],
+du_tl:["Proč ho program nepozná?","Why isn't he recognised?","Prečo ho program nespozná?","Miért nem ismeri fel?"],
+du_pocitam:["Počítám rozbor učení…","Analysing learning…","Počítam rozbor učenia…","Tanulás elemzése…"],
+du_h:["Proč program nepozná: {o}","Why the program doesn't recognise: {o}","Prečo program nespozná: {o}","Miért nem ismeri fel: {o}"],
+du_info:["Program vzal všechny fotky, kde je tento člověk určený, a zkusil ho na nich poznat znovu s dnešními fotkami tváře (bez fotky, která vznikla z téže fotky).","The program took all photos where this person is identified and tried to recognise him again with today's face photos.","Program vzal všetky fotky, kde je človek určený, a skúsil ho na nich spoznať znova.","A program az összes fotón, ahol a személy azonosítva van, újra megpróbálta felismerni."],
+du_fotky:["Fotky tváře","Face photos","Fotky tváre","Arcfotók"],
+du_z_kontroly:["{n} z Kontroly","{n} from Review","{n} z Kontroly","{n} az Ellenőrzésből"],
+du_naucene:["Naučené tváře (Učení)","Learned faces (Learning)","Naučené tváre","Tanult arcok"],
+du_prirazeno:["Ručně přiřazen v Kontrole","Assigned by hand in Review","Ručne priradený v Kontrole","Kézzel hozzárendelve"],
+du_neuceno:["Z toho se neučil","Of which not learned","Z toho sa neučil","Ebből nem tanult"],
+du_n_profil:["z boku","side view","z boku","oldalról"],
+du_n_mala:["malá tvář","small face","malá tvár","kis arc"],
+du_n_neshoda:["nepodobá se jeho fotkám","unlike his photos","nepodobá sa jeho fotkám","eltér a fotóitól"],
+du_n_rucne:["„Jen zapsat jméno“","“Just write the name”","„Len zapísať meno“","„Csak a név”"],
+du_ted:["Kdyby fotky ({n} tváří) popisoval teď:","If the photos ({n} faces) were processed now:","Keby fotky ({n} tvárí) popisoval teraz:","Ha most dolgozná fel ({n} arc):"],
+du_v_pozna:["Pozná sám","Recognised on its own","Spozná sám","Magától felismeri"],
+du_v_mozna:["Jen navrhne („možná“)","Only suggests (“maybe”)","Len navrhne","Csak javasolja"],
+du_v_pod_prahem:["Nepozná – málo podobná jeho fotkám","Not recognised – too unlike his photos","Nespozná – málo podobná","Nem ismeri fel – túl eltérő"],
+du_v_mimo_akci:["Nepozná, protože není ve skupině akce","Not recognised – not in the event's group","Nespozná – nie je v skupine akcie","Nincs az esemény csoportjában"],
+du_v_podobny:["Váhá – jiný člověk je skoro stejně podobný","Hesitates – another person is almost as similar","Váha – iný človek je skoro rovnako podobný","Bizonytalan – más is hasonló"],
+du_v_jiny:["Myslí si, že je to někdo jiný","Thinks it is someone else","Myslí si, že je to niekto iný","Mást gondol"],
+du_v_omyl:["Blokuje ho „Není to on“","Blocked by “Not him”","Blokuje ho „Nie je to on“","„Nem ő” blokkolja"],
+du_zadne:["Na žádné fotce zatím není určený (nebo jde o fotky z jiného modelu rozpoznávání).","Not identified on any photo yet (or photos from another recognition model).","Zatiaľ nie je určený na žiadnej fotke.","Még egy fotón sincs azonosítva."],
+du_co:["Co s tím","What to do","Čo s tým","Teendő"],
+du_vse_ok:["Vypadá to dobře – program by ho poznal.","Looks good – the program would recognise him.","Vyzerá to dobre.","Rendben van."],
 k_jen_jmeno_profil:["Program tu vidí tvář z boku, skloněnou nebo helmu – doporučuje nechat zaškrtnuté: jméno se zapíše, ale neučí se z ní.","The program sees a side view, tilted face or helmet here – it recommends keeping this ticked: the name is written but not learned.","Program tu vidí tvár z boku, sklonenú alebo helmu – odporúča nechať zaškrtnuté.","Oldalnézet, lehajtott arc vagy sisak – ajánlott bejelölve hagyni."],
 kv_t_stejny_kod:["Stejný kód","Same code","Rovnaký kód","Azonos kód"],
 kv_stejny_kod_d:["kód {k} pro Photo Mechanic má víc lidí – v PM by jeden přepsal druhého","code {k} for Photo Mechanic belongs to more people – one would overwrite the other in PM","kód {k} pre Photo Mechanic má viac ľudí","a(z) {k} Photo Mechanic-kód több személyé"],
@@ -3292,7 +3321,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
   // Víc obličejů na fotce: štítek u fotky → výběr správného obličeje (nové fotky před uložením, uložené hned).
   const viceUlozenych=()=>fotky.filter(f=>!smazane.includes(f)&&(tvari[f]||0)>1).length;
   const kresliFotky=()=>{const box=$("#eFotky");if(!box)return;
-    box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div class="${TIT.foto===f?"tit-on":""}" style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}${verze[f]?"&v="+verze[f]:""}')"><span class="x" data-f="${esc(f)}">✕</span><span class="tit" data-tf="${esc(f)}" title="${esc(t_raw("eo_titulni"))}">&#9733;</span>${(tvari[f]||0)>1?`<span class="vice" data-vf="${esc(f)}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:tvari[f]})}</span>`:verze[f]?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:""}</div>`).join("")
+    box.innerHTML=fotky.filter(f=>!smazane.includes(f)).map(f=>`<div class="${TIT.foto===f?"tit-on":""}" style="background-image:url('/api/foto?jmeno=${encodeURIComponent(jmeno)}&soubor=${encodeURIComponent(f)}${verze[f]?"&v="+verze[f]:""}')"><span class="x" data-f="${esc(f)}">✕</span><span class="tit" data-tf="${esc(f)}" title="${esc(t_raw("eo_titulni"))}">&#9733;</span>${/^kontrola-/.test(f)?`<span class="z-kon" title="${esc(t_raw("z_kontroly_t"))}">${t("z_kontroly")}</span>`:""}${(tvari[f]||0)>1?`<span class="vice" data-vf="${esc(f)}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:tvari[f]})}</span>`:verze[f]?`<span class="vice ok">${t("vice_tvari_ok")}</span>`:""}</div>`).join("")
       +nove.map((n,i)=>`<div class="nova" style="background-image:url('${n.url}')"><span class="x" data-n="${i}">✕</span>${n.tvare&&n.tvare.length>1?(n.box?`<span class="vice ok">${(()=>{const k=Object.values(n.dalsi||{}).filter(x=>x.jmeno&&x.jmeno.trim()).length;return k?t("dalsi_osoby_tag",{n:k}):t("vice_tvari_ok")})()}</span>`:`<span class="vice" data-vn="${i}" title="${esc(t_raw("vyber_tvar_h").replace("{o}",o.jmeno||""))}">${t("vice_tvari",{n:n.tvare.length})}</span>`):""}</div>`).join("");
     box.querySelectorAll(".x").forEach(x=>x.onclick=()=>{if(x.dataset.f){smazFotkuHned(x.dataset.f);return} nove.splice(+x.dataset.n,1);$("#eVyberTvar").innerHTML="";kresliFotky();kresliHlavu()});
     box.querySelectorAll(".tit[data-tf]").forEach(x=>x.onclick=ev=>{ev.stopPropagation(); nastavTitulni(x.dataset.tf,"")});
@@ -3344,7 +3373,8 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
       try{await api("/api/sprava",{op:"vyber_tvar",jmeno,soubor:cil.f,box}); tvari[cil.f]=1; verze[cil.f]=Date.now(); vt.innerHTML=""; kresliFotky(); toast(t("tvar_vybran"));
         const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message); vt.querySelectorAll("button").forEach(x=>x.disabled=false); $("#vtOk").textContent=t_raw("vyber_tvar_ok")}};
     vt.scrollIntoView({block:"nearest",behavior:"smooth"})};
-  const tl=[]; if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
+  const tl=[]; if(jmeno)tl.push({t:t("du_tl"),cls:"ghost",fn:()=>{diagnozaUceni(jmeno); return false}});
+  if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
   tl.push("|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{
     const nevybrana=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box);
     if(nevybrana){toast(t("vyber_tvar_chybi",{f:esc(nevybrana.nazev)})); vyberTvar({n:nevybrana}); return false}
@@ -3704,6 +3734,7 @@ function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(
 function kDalsiPopisky(){document.querySelectorAll('[onclick="kDalsi()"]').forEach(b=>{b.textContent=t_raw(KFILTR==="kon"?"k_dalsi":"k_dalsi_foto")})}
 async function kOtevri(id){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
   KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
+let K_ZASOBA=null;
 async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`)}catch(e){return}
   if(!KDET)return; const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
   let txt;
@@ -3711,6 +3742,9 @@ async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${en
   else{const sez=vse.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id), i=sez.findIndex(f=>f.id===KDET.id)+1;
     txt=t("k_poradi",{i:`<b>${i}</b>`,n:sez.length})+" · "+(zbyva?t("k_zbyva_kratce",{z:`<b>${zbyva}</b>`}):`<b>${t_raw("k_zbyva_nic")}</b>`)}
   $("#kZbyvaText").innerHTML=txt; $("#kZbyva").classList.toggle("hotovo",!zbyva);
+  /* další fotka ke kontrole se načte do zásoby – po „Fotka je v pořádku“ je hned na obrazovce */
+  {const sez=vse.filter(f=>KFILTR!=="kon"||f.kontrola), i=sez.findIndex(f=>f.id===KDET.id), dal=sez.find((f,j)=>j>i&&f.id!==KDET.id)||sez.find(f=>f.id!==KDET.id);
+   if(dal&&dal.id!==K_ZASOBA){K_ZASOBA=dal.id; const im=new Image(); im.src=`/api/kontrola/obrazek?id=${encodeURIComponent(dal.id)}&v=1600`}}
   $("#kZbyvaBar").style.width=(celkem?Math.round((celkem-zbyva)/celkem*100):100)+"%"; $("#kZbyva").title=t_raw("k_zbyva_tt").replace("{h}",celkem-zbyva).replace("{c}",celkem);}
 function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.akce?" · "+d.akce:"");
   const img=$("#kImg");
@@ -3806,6 +3840,26 @@ function kSkore(o,q,qq){const pr=(KDET&&KDET.priorita)||{}; let sk=0;
   if((pr.skupiny||[]).some(x=>bezDiakr(x)===bezDiakr(o.skupina||"")))sk+=60;
   if(o.klub&&(pr.kluby||[]).some(x=>bezDiakr(x)===bezDiakr(o.klub)))sk+=60;
   return sk}
+/* „Proč ho program nepozná?“ – rozbor učení u jednoho člověka */
+async function diagnozaUceni(jmeno){let r; toast(t("du_pocitam"));
+  try{r=await api("/api/diagnoza_uceni?jmeno="+encodeURIComponent(jmeno))}catch(e){toast(e.message);return}
+  if(r.chyba){toast(r.chyba);return}
+  const v=r.vysledky||{}, pr=x=>r.celkem?Math.round(100*(v[x]||0)/r.celkem):0;
+  const radek=(k,n,b)=>n?`<tr><td>${esc(t_raw(k))}</td><td style="text-align:right"><b style="color:${b||"inherit"}">${n}</b></td></tr>`:"";
+  const neuc=Object.entries(r.neuceno||{}).map(([k,n])=>`${esc(t_raw("du_n_"+k))} ${n}×`).join(", ");
+  dialog(`<h3>${esc(t_raw("du_h",{o:r.jmeno}))}</h3>
+    <p class="hint">${esc(t_raw("du_info"))}</p>
+    <table class="du-tab"><tbody>
+      ${radek("du_fotky",r.fotky_tvare+" ("+t_raw("du_z_kontroly",{n:r.z_kontroly})+")")}
+      ${radek("du_naucene",r.naucenych)}${radek("du_prirazeno",r.prirazeni)}
+      ${r.prirazeni?radek("du_neuceno",(Object.values(r.neuceno||{}).reduce((a,b)=>a+b,0))+(neuc?" – "+neuc:""),"#ff9f0a"):""}
+    </tbody></table>
+    ${r.celkem?`<h4 style="margin:14px 0 6px">${esc(t_raw("du_ted",{n:r.celkem}))}</h4><table class="du-tab"><tbody>
+      ${radek("du_v_pozna",(v.pozna||0)+" ("+pr("pozna")+" %)","#30d158")}${radek("du_v_mozna",v.mozna||0,"#ff9f0a")}${radek("du_v_pod_prahem",v.pod_prahem||0,"#ff453a")}
+      ${radek("du_v_mimo_akci",v.mimo_akci||0,"#ff9f0a")}${radek("du_v_podobny",v.podobny||0,"#ff9f0a")}${radek("du_v_jiny",v.jiny||0,"#ff453a")}${radek("du_v_omyl",v.omyl||0,"#ff453a")}
+    </tbody></table>`:`<p class="hint">${esc(t_raw("du_zadne"))}</p>`}
+    ${(r.rady||[]).length?`<h4 style="margin:14px 0 6px">${esc(t_raw("du_co"))}</h4><ul class="du-rady">${r.rady.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(t_raw("du_vse_ok"))}</p>`}`,
+    [{t:t("zavrit"),cls:"pri"}])}
 async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
   const P=o=>{if(s.novy)Object.assign(o,{novy:s.novy}); const c=$("#kJenJm"); if(c&&c.checked)o.jen_jmeno=true; return o};
   /* tvář z boku / helma / malá: nabídnout „jen zapsat jméno“ (program se z ní nebude učit) */

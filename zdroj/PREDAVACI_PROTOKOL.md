@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.7.8)
+# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.7.9)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.7.8 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.7.9 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -146,6 +146,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.7.6: gesto zpět (app.zapni_gesta + historie histZapis/popstate, ⌘[ ⌘]), nová ikona (ikona.svg/png, app.obnov_ikonu přegeneruje .icns po aktualizaci), Podezřelé fotky tváří pro správce (podezrele.py, /api/podezrele). Test test_86.
 - 2.7.7: změna zkratky klubu platí hned pro kódy hráčů (kody.kod_osoby; Databaze, překlad kódů, Kvalita stejny_kod). Test test_87.
 - 2.7.8: šíření úprav klubů / skupin / stran / čísel dresů (opravy typů klub, skupina, strana, dres; znovu_strukturu po stažení). Audit všech úprav test_88 (3 lidé, i dlouho offline kolega a návrh kolegy).
+- 2.7.9: audit učení – uvolněná „neshoda“ (NESHODA_REZERVA), Proč ho program nepozná? (diagnoza_uceni.py, test_91), log pomalých odpovědí, přednačtení další fotky v Kontrole.
 
 ## Správa z mobilu – jak to funguje
 

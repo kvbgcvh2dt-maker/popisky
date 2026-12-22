@@ -224,6 +224,8 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Proč ho program nepozná? (2.7.9):** v Databázi v úpravě osoby. Program projde všechny fotky, kde je člověk určený, zkusí ho na nich poznat znovu a řekne proč ne a co s tím (doplnit fotku tváře, přidat do skupiny akce, zkontrolovat podobného člověka…).
+
 **Rychlé ukládání (2.7.8):** popisek se do fotky zapisuje na pozadí, takže můžeš hned pokračovat další fotkou (i když jsou fotky na NASu). Před zavřením programu se všechno dopíše. Automatická synchronizace s kolegy počká, dokud v Kontrole pracuješ.
 
 **Průběh prohledávání (2.7.8):** když program po tvé opravě ještě prohledává další fotky ke kontrole, ukáže nahoře oranžový pruh s průběhem. Počkej, než zmizí – seznam se mezitím mění a část fotek se vyřeší sama.

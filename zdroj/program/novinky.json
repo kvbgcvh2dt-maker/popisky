@@ -1,5 +1,18 @@
 [
  {
+  "verze": "2.7.9",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Databáze → úprava osoby: nové tlačítko „Proč ho program nepozná?“. Projde všechny fotky, kde je člověk určený, zkusí ho na nich poznat znovu a řekne proč ne (málo podobné fotky tváře, člověk mimo skupinu akce, plete si ho s někým, zapamatovaný omyl, z přiřazení se neučil…) a co s tím.\n• Program se teď učí i z ručně určené tváře, která se jeho fotkám zatím jen málo podobá (jiné světlo, úhel, maska) – právě z ní se potřebuje naučit. Neučí se jen z jasně odlišné tváře (helma, cizí člověk), z boku a malé.\n• Kontrola: další fotka se načítá dopředu, po „Fotka je v pořádku“ je hned na obrazovce.\n• Úprava osoby: fotky tváře, které program přidal sám z Kontroly, mají štítek „Kontrola“; vysvětlení, co patří do „Naučeno z popsaných fotek“.",
+   "en": "• Database → edit person: new “Why isn't he recognised?” button – re-tests all photos where the person is identified and explains why not and what to do.\n• The program now learns from a hand-identified face that is still only a little similar to his photos (different light, angle, make-up). It skips only clearly different faces (helmet, another person), side views and small faces.\n• Review: the next photo is preloaded.\n• Edit person: face photos the program added from Review have a “Review” label.",
+   "sk": "• Databáza: tlačidlo „Prečo ho program nespozná?“ s rozborom a radami.\n• Program sa učí aj z ručne určenej tváre, ktorá sa jeho fotkám zatiaľ málo podobá.\n• Kontrola: ďalšia fotka sa načíta dopredu.\n• Úprava osoby: fotky tváre pridané z Kontroly majú štítok „Kontrola“.",
+   "hu": "• Adatbázis: „Miért nem ismeri fel?” gomb elemzéssel és tanácsokkal.\n• A program a kézzel azonosított, még kevéssé hasonló arcból is tanul.\n• Ellenőrzés: a következő fotó előre betöltődik.\n• Személy szerkesztése: az Ellenőrzésből hozzáadott arcfotók „Ellenőrzés” címkét kapnak."
+  },
+  "spravci": {
+   "cs": "• Audit učení: v kontrola._proc_neucit blokovalo „neshoda“ každou ručně určenou tvář ze 3/4 (natočení > 0,2), jejíž podobnost k fotkám osoby byla pod MOZNA_SHODA – tedy právě nové tváře, které program nepozná. Teď jen při ≥ 3 fotkách a podobnosti < MOZNA − 0,08 (NESHODA_REZERVA).\n• diagnoza_uceni.rozbor(jmeno) + GET /api/diagnoza_uceni: zkouška poznání na všech záznamech s osobou (bez fotky tváře z téže fotky – kontrola-<id8>-; otisky po souborech z reference.npz), důvody pozna/mozna/pod_prahem/mimo_akci (NAVIC_MIMO_AKCI)/podobny (ODSTUP)/jiny/omyl, počty přiřazení a neuceno, soupeři, rady. Test test_91.\n• Pomalé odpovědi serveru (> 2 s) se zapisují do diagnostiky (i zda běží synchronizace / prohledávání). Kontrola přednačítá náhled další fotky (K_ZASOBA).\n• Učení z Kontroly ukládá fotku tváře (kontrola-<id8>-<i>.jpg, max. 30) do fotek tváře, ne do naučených výřezů (ty jsou z Učení / Není to on) – UI štítek .z-kon, texty nauc_hint / nauc_zadne. Jistě poznané tváře, které fotograf jen nechal být, se neukládají (ochrana proti „magnetu“)."
+  }
+ },
+ {
   "verze": "2.7.8",
   "datum": "2026-12-22",
   "poznamky": {

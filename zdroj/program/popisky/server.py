@@ -256,6 +256,15 @@ class _Sync:
 
 
 SYNC = _Sync()
+POMALE_S = 2.0
+
+
+def _prepocet_bezi():
+    try:
+        from . import kontrola as K
+        return bool(K.PREPOCET.get("bezi"))
+    except Exception:
+        return False
 PRACE = {"posledni": 0.0}     # kdy fotograf naposledy něco udělal (Kontrola, Databáze) – automatická synchronizace počká
 PRACE_KLID = 120              # s
 PRACE_MAX_ODKLAD = 20 * 60    # déle synchronizace čekat nebude
@@ -968,6 +977,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json(self, data, kod=200):
         b = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        t0 = getattr(self, "_t0", None)
+        if t0 is not None and time.time() - t0 > POMALE_S:       # pomalá odpověď → do diagnostiky (Nahlásit problém)
+            try:
+                from . import diagnostika as DG
+                DG.zapis(f"pomalé: {self.command} {urlparse(self.path).path} {time.time() - t0:.1f} s"
+                         + (" (synchronizace běží)" if SYNC.bezi else "") + (" (prohledávání běží)" if _prepocet_bezi() else ""))
+            except Exception:
+                pass
         self.send_response(kod)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(b)))
@@ -1064,6 +1081,7 @@ class Handler(BaseHTTPRequestHandler):
         return d
 
     def do_GET(self):
+        self._t0 = time.time()
         if not self._overeno(zmena=False):
             return
         u = urlparse(self.path)
@@ -1276,6 +1294,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
                 from . import podezrele as PZ
                 self._json(dict(PZ.STAV))
+            elif u.path == "/api/diagnoza_uceni":
+                from . import diagnoza_uceni as DU
+                self._json(DU.rozbor(q.get("jmeno", "")))
             elif u.path == "/api/kvalita":
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
@@ -1333,6 +1354,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"chyba": str(e)}, 500)
 
     def do_POST(self):
+        self._t0 = time.time()
         if not self._overeno(zmena=True):
             return
         u = urlparse(self.path)
