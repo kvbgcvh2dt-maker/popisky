@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.6.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.3.zip",
-  "sha256": "fae9f30a598f26997ebe24f0d7d7baa5ab7d99647f407042602f18d9526733ce",
-  "velikost": 695290,
+  "verze": "2.6.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.6.4.zip",
+  "sha256": "ee4ea620fe4433357753f7d9ff6fd872e96f99f29bcc7e94de6cf1142c6c64e0",
+  "velikost": 696246,
   "poznamky": {
-   "cs": "• Kontrola: víc fotek vybereš tažením myší (jako ve Finderu) nebo ⌘-klikem a jedním tlačítkem je označíš jako publikum.\n• Fotky hlediště focené zepředu nebo šikmo program pozná jako publikum (dřív je kvůli velkým tvářím v první řadě posílal do Kontroly).\n• Otevření fotky v Kontrole je rychlejší, i když program na pozadí zrovna hledá na dalších fotkách.",
-   "en": "• Review: select several photos by dragging the mouse (like in Finder) or ⌘-clicking and mark them as crowd with one button.\n• Audience photos taken from the front or at an angle are now recognised as crowd (big faces in the front row used to send them to Review).\n• Opening a photo in Review is faster, even while the program searches other photos in the background.",
-   "sk": "• Kontrola: viac fotiek vyberieš ťahaním myšou (ako vo Finderi) alebo ⌘-klikom a jedným tlačidlom ich označíš ako publikum.\n• Fotky hľadiska fotené spredu alebo šikmo program spozná ako publikum.\n• Otvorenie fotky v Kontrole je rýchlejšie, aj keď program na pozadí hľadá na ďalších fotkách.",
-   "hu": "• Ellenőrzés: több fotót egérhúzással (mint a Finderben) vagy ⌘-kattintással jelölhetsz ki, és egy gombbal közönségnek jelölheted.\n• Az elölről vagy ferdén fotózott nézőtér közönségként ismerődik fel.\n• A fotó megnyitása az Ellenőrzésben gyorsabb, akkor is, ha a program a háttérben más fotókon keres."
+   "cs": "• Výběr fotek tažením myši v Kontrole je teď přesný: obdélník je přesně pod myší i při posouvání seznamu a táhnout můžeš začít i z okraje vedle první fotky.",
+   "en": "• Selecting photos by dragging in Review is now precise: the rectangle follows the mouse exactly, also while scrolling, and you can start dragging from the margin next to the first photo.",
+   "sk": "• Výber fotiek ťahaním myši v Kontrole je teraz presný: obdĺžnik je presne pod myšou aj pri posúvaní zoznamu a ťahať môžeš začať aj z okraja vedľa prvej fotky.",
+   "hu": "• A fotók egérhúzásos kijelölése az Ellenőrzésben most pontos: a téglalap pontosan követi az egeret görgetéskor is, és a húzást az első fotó melletti margóról is kezdheted."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.6.4",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Výběr fotek tažením myši v Kontrole je teď přesný: obdélník je přesně pod myší i při posouvání seznamu a táhnout můžeš začít i z okraje vedle první fotky.",
+    "en": "• Selecting photos by dragging in Review is now precise: the rectangle follows the mouse exactly, also while scrolling, and you can start dragging from the margin next to the first photo.",
+    "sk": "• Výber fotiek ťahaním myši v Kontrole je teraz presný: obdĺžnik je presne pod myšou aj pri posúvaní zoznamu a ťahať môžeš začať aj z okraja vedľa prvej fotky.",
+    "hu": "• A fotók egérhúzásos kijelölése az Ellenőrzésben most pontos: a téglalap pontosan követi az egeret görgetéskor is, és a húzást az első fotó melletti margóról is kezdheted."
+   }
+  },
   {
    "verze": "2.6.3",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Opravené: veľká rozpoznaná tvár sa nezapísala do fotky.\n• Kontrola: nové meno pridáš Enterom aj s fotkou tváre.",
     "hu": "• Javítva: a nagy, felismert arc nem került be a fotóba.\n• Ellenőrzés: új név Enterrel, arcfotóval együtt."
    }
-  },
-  {
-   "verze": "1.8.10",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Soupiska ze zápisu: tlačítko Zrušit; když klub už má v databázi písmeno kódu, použije se; upozornění, když mají oba týmy stejné písmeno.\n• Dva kluby se stejným písmenem (Vítkovice V, Zlín V) se při nahrání do databáze nikdy nesmíchají; kód, který mají v jednom zápase dva lidé, program z popisku nepřiřadí.",
-    "en": "• Roster from match sheet: Cancel button; existing club code letters are reused; warning when both teams share a letter.\n• Two clubs with the same letter never get mixed in the database.",
-    "sk": "• Súpiska zo zápisu: tlačidlo Zrušiť, upozornenie na rovnaké písmeno oboch tímov.\n• Dva kluby s rovnakým písmenom sa v databáze nezmiešajú.",
-    "hu": "• Keret jegyzőkönyvből: Mégse gomb, figyelmeztetés azonos kódbetűre.\n• Két azonos betűjű klub nem keveredik az adatbázisban."
-   }
   }
  ],
- "sekvence": 1797930858,
- "podpis": "hWHyoX3QqnrO/oQL3ghdN9WQc+4UiiF+xWwnfgLBwSYVRt4LTFWrbs1oHXk+w9Xmy1g2bMjLmycfs1g9WUJsDg=="
+ "sekvence": 1797941319,
+ "podpis": "dy0/Qf4AX89QXCp5DODSn0m93teMvAMazcdVATXVO+dufk7SmAWDCmQpJMzUqZSmkCp6xMZgclHLAaYc+jxTDw=="
 }

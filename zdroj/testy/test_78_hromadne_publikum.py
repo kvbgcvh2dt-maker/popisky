@@ -36,7 +36,7 @@ def test_hromadne_publikum_tazenim_mysi():
     srv, port = server.spust_server(0)
     try:
         with sync_playwright() as pw:
-            b = pw.webkit.launch(); pg = b.new_page(viewport={"width": 1400, "height": 900})
+            b = pw.webkit.launch(); pg = b.new_page(viewport={"width": 1400, "height": 560})
             pg.goto(f"http://127.0.0.1:{port}/"); pg.wait_for_timeout(800)
             pg.click("nav a[data-p='kontrola']"); pg.wait_for_timeout(1200)
             its = pg.query_selector_all("#kFotky .it")
@@ -48,9 +48,23 @@ def test_hromadne_publikum_tazenim_mysi():
             its[0].click(modifiers=["Meta"]); assert pg.evaluate("KVYBER.size") == 0
             # laso přes všechny tři fotky
             r0, r2 = its[0].bounding_box(), its[2].bounding_box()
-            pg.mouse.move(r0["x"] + r0["width"] / 2, r0["y"] + 70); pg.mouse.down()
+            # začne se vlevo vedle první fotky (mimo ni) – i tak ji vybere
+            x0, y0 = r0["x"] - 12, r0["y"] + 70
+            pg.mouse.move(x0, y0); pg.mouse.down()
             pg.mouse.move((r0["x"] + r2["x"]) / 2, r0["y"] + 60, steps=5)
-            pg.mouse.move(r2["x"] + 40, r2["y"] + 80, steps=5); pg.mouse.up()
+            x1, y1 = r2["x"] + 40, r2["y"] + 80
+            pg.mouse.move(x1, y1, steps=5)
+            # obdélník lasa je přesně tam, kde je myš (dřív ho panel s rozmazaným pozadím posouval)
+            lb = pg.eval_on_selector("#kLaso", "e=>{const r=e.getBoundingClientRect(); return [r.left,r.top,r.right,r.bottom]}")
+            ocek = [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
+            assert all(abs(a - b) <= 2 for a, b in zip(lb, ocek)), (lb, ocek)
+            # posun seznamu kolečkem během tažení: začátek lasa zůstane u fotky, kde začal
+            sc = pg.evaluate("(()=>{const m=document.querySelector('main'); return m.scrollHeight-m.clientHeight})()")
+            if sc > 30:
+                pg.evaluate("document.querySelector('main').scrollTop+=30"); pg.mouse.move(x1, y1 + 1)
+                lb2 = pg.eval_on_selector("#kLaso", "e=>e.getBoundingClientRect().top")
+                assert abs(lb2 - (y0 - 30)) <= 2, (lb2, y0)
+            pg.mouse.up()
             pg.wait_for_timeout(200)
             assert pg.evaluate("KVYBER.size") == 3, pg.evaluate("[...KVYBER]")
             assert pg.is_hidden("#kDetail")                      # tažení fotku neotevře

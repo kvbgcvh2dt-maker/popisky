@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.6.4",
+  "datum": "2026-12-22",
+  "poznamky": {
+   "cs": "• Výběr fotek tažením myši v Kontrole je teď přesný: obdélník je přesně pod myší i při posouvání seznamu a táhnout můžeš začít i z okraje vedle první fotky.",
+   "en": "• Selecting photos by dragging in Review is now precise: the rectangle follows the mouse exactly, also while scrolling, and you can start dragging from the margin next to the first photo.",
+   "sk": "• Výber fotiek ťahaním myši v Kontrole je teraz presný: obdĺžnik je presne pod myšou aj pri posúvaní zoznamu a ťahať môžeš začať aj z okraja vedľa prvej fotky.",
+   "hu": "• A fotók egérhúzásos kijelölése az Ellenőrzésben most pontos: a téglalap pontosan követi az egeret görgetéskor is, és a húzást az első fotó melletti margóról is kezdheted."
+  },
+  "spravci": {
+   "cs": "Technicky: #kLaso se přesouvá do <body> – <main> má backdrop-filter, který z position:fixed dělal pozici vůči panelu (obdélník ujížděl o šířku postranního panelu a posouval se se seznamem). mousedown pro laso poslouchá na <main> (jen na stránce Kontrola, bez otevřené fotky). test_78 kontroluje polohu lasa i při posunu.",
+   "en": "Technical: #kLaso is moved to <body> – <main> has backdrop-filter, which made position:fixed relative to the panel. Lasso mousedown listens on <main>. test_78 checks the lasso position, also while scrolling.",
+   "sk": "Technicky: #kLaso sa presúva do <body> (backdrop-filter na <main> menil position:fixed). test_78 kontroluje polohu lasa.",
+   "hu": "Technikai: a #kLaso a <body>-ba kerül (a <main> backdrop-filtere miatt). A test_78 ellenőrzi a lasszó helyzetét."
+  }
+ },
+ {
   "verze": "2.6.3",
   "datum": "2026-12-22",
   "poznamky": {

@@ -3366,6 +3366,9 @@ async function kOznacPublikum(){const ids=[...KVYBER]; if(!ids.length)return;
   try{const r=await api("/api/kontrola/publikum",{ids}); KVYBER.clear(); toast(t("k_pub_hotovo",{n:r.oznaceno})); nactiKontrolu()}catch(e){toast(e.message)}}
 /* výběr tažením myší (laso) – jako ve Finderu; s ⌘ / Shift se přidává k dosavadnímu výběru */
 (()=>{const G=document.getElementById("kFotky"); if(!G)return;
+  /* laso musí viset přímo v <body>: panel s rozmazaným pozadím (backdrop-filter) by z position:fixed
+     udělal pozici vůči panelu – obdélník pak ujížděl od myši a při posunu seznamu se posouval s ním */
+  const LS=document.getElementById("kLaso"); if(LS&&LS.parentElement!==document.body)document.body.appendChild(LS);
   let st=null;
   const sc=()=>G.closest("main")||document.scrollingElement;
   const kresli=(cx,cy)=>{const S=sc(); const y0=st.y-S.scrollTop;
@@ -3381,7 +3384,12 @@ async function kOznacPublikum(){const ids=[...KVYBER]; if(!ids.length)return;
   const konec=()=>{if(!st)return; if(st.tahne)KLASO_KLIK=true; setTimeout(()=>{KLASO_KLIK=false},0);
     st=null; clearInterval(auto); $("#kLaso").style.display="none";
     document.removeEventListener("mousemove",pohyb); document.removeEventListener("mouseup",konec)};
-  G.addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("button"))return;
+  /* táhnout jde začít kdekoli na stránce Kontroly (i z okraje vedle první fotky), ne na tlačítkách a polích */
+  const PK=G.closest("main")||G;
+  PK.addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("button,a,input,select,textarea,label,#kDetail,#kVyberLista,#kFiltr,.dlg"))return;
+    if(!$("#p-kontrola").classList.contains("on")||($("#kDetail")&&$("#kDetail").style.display!=="none"))return;
+    if(e.target!==PK&&!e.target.closest("#p-kontrola"))return;
+    const gr=G.getBoundingClientRect(); if(!gr.height||e.clientY<gr.top-60)return;
     const S=sc(); st={x:e.clientX,y:e.clientY+S.scrollTop,tahne:false,puvodni:new Set(e.metaKey||e.ctrlKey||e.shiftKey?KVYBER:[])};
     if(!(e.metaKey||e.ctrlKey||e.shiftKey))st.puvodni.clear();
     e.preventDefault(); pos=[e.clientX,e.clientY];

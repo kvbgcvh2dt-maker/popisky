@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.6.3)
+# Popisky – předávací protokol (stav 21. 12. 2026, verze 2.6.4)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.6.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.6.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -135,6 +135,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.6.1: Kontrola „Kdo je to?“ – nahoře nedávná jména: `kontrola._zapamatuj_nedavne` (při určení v uloz, `.mezipamet/nedavne_jmena.json`), `kontrola.nedavne(akce, vynechat)` (ručně určení v akci → hlavní lidé z jiných fotek akce → nedávno jinde, bez lidí na fotce) v `detail()["nedavne"]`; UI sekce `.k-ned-h` jen při prázdném hledání. Test test_76.
 - 2.6.2: `.it .img` background-size contain (výškové fotky celé); `kUmistiStitky()` v kKresli + resize – štítky `.ram span` posunuté dovnitř #kFoto, překrývající se štítek pod rámeček / o řádek níž. Test test_77.
 - 2.6.3: hromadné „Označit jako publikum“ (laso / ⌘-klik v #kFotky, kontrola.oznac_publikum, POST /api/kontrola/publikum); Popisovac.je_publikum() s odstupem od 4. největší tváře (hlediště v perspektivě); výkon okna: fronta náhledů (max 3), _DEKODOVANI_VELKE, metadata.sdileny(cteni=True), cache kontrola._rozpoznavac. Test test_78.
+- 2.6.4: laso výběru přesně pod myší (#kLaso v <body>, backdrop-filter na <main> posouval position:fixed); tažení lze začít i z okraje <main>. test_78 rozšířen.
 
 ## Správa z mobilu – jak to funguje
 
