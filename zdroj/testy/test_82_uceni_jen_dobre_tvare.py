@@ -62,3 +62,15 @@ def test_jen_zapsat_jmeno_i_u_dobre_tvare():
     # bez volby se dobrá tvář naučí (fotka tváře přibude)
     K.uloz(z["id"], [{"i": i, "co": "osoba", "jmeno": "Joe Biden"}])
     assert _fotek_bidena() == pred + 1 and "neuceno" not in K.nacti(z["id"])["subjekty"][i]
+
+
+def test_dodatecne_neucit_smaze_naucenou_fotku():
+    """2.7.8: tvář už naučená → znovu otevřít a zaškrtnout „Jen zapsat jméno“ = fotka tváře z této fotky u člověka zmizí."""
+    z = _zaznam(DATA / "two_people.jpg")
+    i = next(i for i, s in enumerate(z["subjekty"]) if s.get("tvar") and not s.get("osoba") and s.get("hlavni"))
+    pred = _fotek_bidena()
+    K.uloz(z["id"], [{"i": i, "co": "osoba", "jmeno": "Joe Biden"}])
+    assert _fotek_bidena() == pred + 1
+    K.uloz(z["id"], [{"i": i, "co": "osoba", "jmeno": "Joe Biden", "jen_jmeno": True}])
+    assert _fotek_bidena() == pred and K.nacti(z["id"])["subjekty"][i]["neuceno"] == "rucne"
+    assert "Joe Biden" in K.detail(z["id"])["popisek"]

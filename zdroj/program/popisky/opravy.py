@@ -15,7 +15,10 @@ from . import spravci as SP
 from .i18n import _
 from .nastaveni import normalizuj
 
-TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit", "vycistit_naucene")
+TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit", "vycistit_naucene",
+        "klub", "skupina", "strana", "dres")
+OSOBNI = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "upravit", "vycistit_naucene")
+MAX_HRACU_DRES = 120
 MAX_DHASHU = 2000
 POLE_UPRAVY = ("strana", "skupina", "popisy")
 
@@ -69,7 +72,37 @@ def _platna_data(typ, data):
     return {"prejmenovat": tx("z") and tx("na"), "sloucit": tx("z") and tx("do"),
             "smazat_osobu": tx("jmeno"), "smazat_tvar": tx("jmeno") and tx("dhash"),
             "zrusit": tx("id"), "upravit": tx("jmeno") and _platna_uprava(data.get("zmeny")),
-            "vycistit_naucene": tx("jmeno") and _platne_dhashe(data.get("dhashe"))}[typ]
+            "vycistit_naucene": tx("jmeno") and _platne_dhashe(data.get("dhashe")),
+            "klub": _platna_struktura("klub", data), "skupina": _platna_struktura("skupina", data),
+            "strana": _platna_struktura("strana", data), "dres": _platny_dres(data)}[typ]
+
+
+# klub / skupina / strana: {"akce": …, …} – přejmenování, sloučení, smazání a nastavení (zkratka, sport, typ)
+_STRUKTURA = {
+    "klub": {"prejmenovat": ("z", "na"), "sloucit": ("z", "do"), "smazat": ("nazev",),
+             "zkratka": ("klub",), "sport": ("klub",)},
+    "skupina": {"prejmenovat": ("z", "na"), "smazat": ("nazev",), "typ": ("skupina",)},
+    "strana": {"prejmenovat": ("z", "na"), "smazat": ("nazev",)},
+}
+
+
+def _platna_struktura(co, d):
+    pov = _STRUKTURA[co].get(d.get("akce"))
+    if pov is None or not all(isinstance(d.get(k), str) and 0 < len(d[k]) <= 120 for k in pov):
+        return False
+    for k in ("zkratka", "sport", "typ", "do_skupiny"):          # volitelné texty (prázdné = zrušit)
+        if k in d and not (isinstance(d[k], str) and len(d[k]) <= 60):
+            return False
+    return "i_hrace" not in d or isinstance(d["i_hrace"], bool)
+
+
+def _platny_dres(d):
+    """dres: {"klub": název, "hraci": [[jméno, číslo], …]} – změněná čísla dresů v klubu."""
+    h = d.get("hraci")
+    return (isinstance(d.get("klub"), str) and 0 < len(d["klub"]) <= 120 and isinstance(h, list)
+            and 0 < len(h) <= MAX_HRACU_DRES and all(
+                isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and 0 < len(x[0]) <= 200
+                and isinstance(x[1], str) and len(x[1]) <= 4 and (x[1] == "" or x[1].isdigit()) for x in h))
 
 
 def _platne_dhashe(v):
@@ -84,7 +117,7 @@ def zaznamenej(typ, data):
     from .synchronizace import je_nesdileny, nastaveno
     if not nastaveno() or not _platna_data(typ, data):
         return None
-    if typ != "zrusit" and je_nesdileny(*(data.get(k) for k in ("z", "na", "do", "jmeno"))):
+    if typ in OSOBNI and je_nesdileny(*(data.get(k) for k in ("z", "na", "do", "jmeno"))):
         return None                                   # nesdílená osoba – nic o ní neposílat
     zaklad = {"id": secrets.token_hex(8), "typ": typ, "data": data, "kdo": _ja(),
               "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
@@ -246,6 +279,8 @@ def proved(o):
                         S._do_kose(f); smazano = True
                 if smazano:
                     S._prepocitej_naucene(normalizuj(d["jmeno"]))
+        elif typ in ("klub", "skupina", "strana", "dres"):
+            return _proved_strukturu(typ, d)
         elif typ == "vycistit_naucene":
             from .databaze import slozka_vyrezu
             k = normalizuj(d["jmeno"])
@@ -336,7 +371,26 @@ def popis(o):
             "smazat_tvar": _("smazání jedné tváře u {a}", a=d.get("jmeno")),
             "zrusit": _("vrácení opravy"),
             "upravit": _("úprava údajů {a}: {z}", a=d.get("jmeno"), z=_popis_zmen(d.get("zmeny"))),
-            "vycistit_naucene": _("vyčištění naučených tváří {a}", a=d.get("jmeno"))}.get(o.get("typ"), "?")
+            "vycistit_naucene": _("vyčištění naučených tváří {a}", a=d.get("jmeno")),
+            "klub": _popis_struktury(_("klub"), d), "skupina": _popis_struktury(_("skupina"), d),
+            "strana": _popis_struktury(_("strana"), d),
+            "dres": _("čísla dresů v klubu {k}: {h}", k=d.get("klub"),
+                      h=", ".join(f"{j} {c}" for j, c in (d.get("hraci") or [])[:6]))}.get(o.get("typ"), "?")
+
+
+def _popis_struktury(co, d):
+    a = d.get("akce")
+    if a in ("prejmenovat", "sloucit"):
+        return _("{co}: {a} → {b}", co=co, a=d.get("z"), b=d.get("na") or d.get("do"))
+    if a == "smazat":
+        return _("{co}: smazání {a}", co=co, a=d.get("nazev"))
+    if a == "zkratka":
+        return _("{co} {a}: zkratka pro PM {b}", co=co, a=d.get("klub"), b=d.get("zkratka") or "–")
+    if a == "sport":
+        return _("{co} {a}: sport {b}", co=co, a=d.get("klub"), b=d.get("sport") or "–")
+    if a == "typ":
+        return _("{co} {a}: typ {b}", co=co, a=d.get("skupina"), b=d.get("typ") or "–")
+    return co
 
 
 def _popis_zmen(z):
@@ -349,6 +403,130 @@ def _popis_zmen(z):
         else:
             casti.append(f"{ {'strana': _('strana'), 'skupina': _('skupina')}.get(k, k)}: {v or '—'}")
     return ", ".join(casti)
+
+
+def _klub_je(nazev):
+    from . import sprava as S
+    return bool(nazev) and (S.SOUPISKY / f"{nazev}.csv").exists()
+
+
+def _skupina_je(nazev):
+    from . import sprava as S
+    return bool(nazev) and (S.TVARE / nazev).is_dir()
+
+
+def _proved_strukturu(typ, d, jen_od_kolegu=None):
+    """Provede úpravu klubu / skupiny / strany / čísel dresů. Je idempotentní – jde pouštět opakovaně.
+    jen_od_kolegu(cesta) → smazání se při opakování týká jen věcí, které přišly od kolegů (ne znovu založených)."""
+    from . import sprava as S
+    from . import sporty as SPT
+    a = d.get("akce")
+    if typ == "klub":
+        if a in ("prejmenovat", "sloucit"):
+            z, na = d["z"], d.get("na") or d.get("do")
+            if _klub_je(z) and z != na:
+                if _klub_je(na):
+                    S.sluc_kluby(z, na)
+                else:
+                    S.prejmenuj_klub(z, na)
+        elif a == "smazat":
+            if _klub_je(d["nazev"]) and (jen_od_kolegu is None or jen_od_kolegu(f"soupisky/{d['nazev']}.csv")):
+                S.smaz_klub(d["nazev"], bool(d.get("i_hrace")))
+        elif a == "zkratka":
+            from .pm import nacti_zkratky, uloz_zkratky
+            z = nacti_zkratky()
+            nova = (d.get("zkratka") or "").strip()
+            if z.get(d["klub"], "") != nova:
+                if nova:
+                    z[d["klub"]] = nova
+                else:
+                    z.pop(d["klub"], None)
+                uloz_zkratky(z)
+        elif a == "sport":
+            if _klub_je(d["klub"]) and (SPT.sport_klubu(d["klub"])[0] or "") != (d.get("sport") or ""):
+                S.nastav_sport_klubu(d["klub"], d.get("sport") or "")
+    elif typ == "skupina":
+        if a == "prejmenovat":
+            if _skupina_je(d["z"]) and d["z"] != d["na"]:
+                S.prejmenuj_skupinu(d["z"], d["na"])
+        elif a == "smazat":
+            n = d["nazev"]
+            if _skupina_je(n):
+                if jen_od_kolegu is not None:
+                    vse = [str(f.relative_to(N.DATABAZE)) for f in (S.TVARE / n).rglob("*") if f.is_file()]
+                    if not all(jen_od_kolegu(f) for f in vse):
+                        return True                    # skupinu tu někdo založil znovu – nechat
+                S.smaz_skupinu(n, d.get("do_skupiny") or None)
+        elif a == "typ":
+            if _skupina_je(d["skupina"]) and SPT.typ_skupiny(d["skupina"]) != (d.get("typ") or ""):
+                S.nastav_typ_skupiny(d["skupina"], d.get("typ") or "")
+    elif typ == "strana":
+        if a == "prejmenovat":
+            S.prejmenuj_stranu(d["z"], d["na"])
+        elif a == "smazat" and jen_od_kolegu is None:
+            S.smaz_stranu(d["nazev"])
+    elif typ == "dres":
+        klub = d["klub"]
+        if not _klub_je(klub):
+            return True
+        radky = S._cti_soupisku(klub)
+        zmena = False
+        for jmeno, cislo in d["hraci"]:
+            k = normalizuj(jmeno)
+            i = next((i for i, (_c, j, _p) in enumerate(radky) if normalizuj(j) == k), None)
+            if i is not None and str(radky[i][0]) != cislo and cislo:
+                radky[i] = (cislo, radky[i][1], radky[i][2]); zmena = True
+        if zmena:
+            S._zapis_soupisku(klub, radky)
+    return True
+
+
+def znovu_strukturu(nove_kluby=()):
+    """Po sloučení s daty kolegů (mohou mít starý název klubu / skupiny, smazaný klub, staré číslo dresu)
+    se úpravy klubů, skupin, stran a čísel provedou znovu. Smazání se týká jen toho, co přišlo od kolegů."""
+    s = _stav()
+    vse = list(s.get("opravy", {}).values())
+    zrusene = {o["data"]["id"] for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    cizi = set(s.get("cizi", []))
+    for o in sorted((o for o in vse if o.get("typ") in ("klub", "skupina", "strana", "dres")
+                     and o.get("id") not in zrusene and isinstance(o.get("data"), dict)), key=_poradi):
+        try:
+            _proved_strukturu(o["typ"], o["data"], jen_od_kolegu=lambda f: f in cizi or (
+                f.startswith("soupisky/") and f[len("soupisky/"):-len(".csv")] in nove_kluby))
+        except Exception:
+            continue
+
+
+def snimek_dresu(jmena):
+    """{jméno: {klub: číslo}} podle soupisek – pro zjištění změněných čísel dresů."""
+    from . import sprava as S
+    chci = {normalizuj(str(j)): str(j) for j in jmena or []}
+    out = {}
+    for kl in S._kluby():
+        for c, j, _p in S._cti_soupisku(kl):
+            if normalizuj(j) in chci:
+                out.setdefault(normalizuj(j), {})[kl] = str(c)
+    return out
+
+
+def zaznamenej_dresy(pred, po, prejmenovani=None):
+    """Hráči, kteří zůstali ve stejném klubu, ale mají jiné číslo → oprava „dres“ (po klubech).
+    Přestupy (jiný klub) řeší prestupy.py."""
+    prejmenovani = {normalizuj(a): b for a, b in (prejmenovani or {}).items()}
+    jmena = {}
+    for k, kl_pred in pred.items():
+        nk = normalizuj(prejmenovani.get(k, k))
+        for kl, c in (po.get(nk) or {}).items():
+            if kl in kl_pred and kl_pred[kl] != c and c:
+                jmena.setdefault(kl, []).append([nk, c])
+    vysl = None
+    for kl, hraci in jmena.items():
+        # skutečné jméno ze soupisky (normalizovaný klíč se do opravy nedává)
+        from . import sprava as S
+        skut = {normalizuj(j): j for _c, j, _p in S._cti_soupisku(kl)}
+        hraci = [[skut.get(k, k), c] for k, c in hraci][:MAX_HRACU_DRES]
+        vysl = zaznamenej("dres", {"klub": kl, "hraci": hraci}) or vysl
+    return vysl
 
 
 def znovu_upravy():

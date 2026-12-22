@@ -699,6 +699,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     stav = nacti_stav()
     stazeno = stav.setdefault("stazeno", {})
     cizi = set(stav.get("cizi", []))
+    nove_kluby = set()                                 # kluby, které vznikly až z dat kolegů (pro opakované smazání)
     souhrn = {"stazeno_od": [], "nove_osoby": 0, "nove_fotky": 0, "nahrano": False, "velikost": 0, "rozdily": []}
 
     # ---------- 1) stáhnout kolegy
@@ -768,10 +769,14 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         souhrn["nove_osoby"] += len(r["nove_osoby"])
         souhrn["nove_fotky"] += r["nove_fotky"]
         souhrn["rozdily"] += r["rozdily"]
+        nove_kluby |= set(r.get("nove_kluby") or [])
         hlaseni(_("{c}: nových osob {o}, nových fotek {f}.", c=clen, o=len(r["nove_osoby"]), f=r["nove_fotky"]))
     if souhrn["stazeno_od"]:
         from . import opravy as O
         O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
+        stav["cizi"] = sorted(cizi & _soubory_db())
+        _uloz_sync_cast(stav)
+        O.znovu_strukturu(nove_kluby)                            # … starý / smazaný klub, skupinu, stranu, staré číslo dresu
         O.konvergence()                                # … nebo osobu pod starým jménem (souběžné přejmenování)
         from . import prestupy as PR
         PR.proved_vse()                                # … i hráče ve starém klubu (kolega přestup ještě nemá)

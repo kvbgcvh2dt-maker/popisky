@@ -256,6 +256,9 @@ class _Sync:
 
 
 SYNC = _Sync()
+PRACE = {"posledni": 0.0}     # kdy fotograf naposledy něco udělal (Kontrola, Databáze) – automatická synchronizace počká
+PRACE_KLID = 120              # s
+PRACE_MAX_ODKLAD = 20 * 60    # déle synchronizace čekat nebude
 
 
 def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
@@ -305,15 +308,25 @@ def _sdileni_smycka(cislo=0):
     time.sleep(5)
     prvni = True
     predchozi_zmena = False
+    odklad_od = None
     while cislo == _SMYCKA:
         try:
-            if not ULOHA.bezi and not SYNC.bezi:
+            # fotograf právě pracuje (Kontrola, Databáze): synchronizace počká, až bude ~2 minuty klid
+            # (nejdéle 20 minut) – stahování a balení databáze by jinak brzdilo okno
+            pracuje = time.time() - PRACE["posledni"] < PRACE_KLID
+            if pracuje and not prvni:
+                odklad_od = odklad_od or time.time()
+            if pracuje and not prvni and time.time() - odklad_od < PRACE_MAX_ODKLAD:
+                pass
+            elif not ULOHA.bezi and not SYNC.bezi:
+                odklad_od = None
                 zmena = S.mam_zmeny()
                 plan = prvni or S.je_cas()
                 if plan or (zmena and predchozi_zmena and S.lze_nahrat_zmenu()):   # změna ≥ 1 min, nahrání nejvýš po 5 min
                     if cislo != _SMYCKA:
                         break
-                    _sdileni_beh(auto=True, vynutit=True, jen_nahrat=not plan)
+                    # vynutit jen při startu: jinak se stáhne jen kolega, který něco změnil, a nahraje se jen změna
+                    _sdileni_beh(auto=True, vynutit=prvni, jen_nahrat=not plan)
                     prvni = False
                     zmena = False
                 predchozi_zmena = zmena
@@ -1323,6 +1336,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._overeno(zmena=True):
             return
         u = urlparse(self.path)
+        if u.path.startswith(("/api/kontrola", "/api/sprava", "/api/uceni")):
+            PRACE["posledni"] = time.time()
         if u.path == "/api/db_nahrat":
             return self._db_nahrat()
         if u.path == "/api/zaloha/nahrat":
@@ -1542,12 +1557,23 @@ class Handler(BaseHTTPRequestHandler):
                 tymy = d.get("tymy")
                 if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
                     return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                pred_dresy = None
+                if d.get("nahrat"):                    # jiná čísla dresů u hráčů, kteří už v klubu jsou → kolegům
+                    from . import opravy as O
+                    jm = [str((h or {}).get("jmeno") or "") for t in tymy for h in (t.get("lide") or []) if isinstance(h, dict)]
+                    pred_dresy = O.snimek_dresu([j for j in jm if j])
                 try:
                     r = ZA.uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=bool(d.get("nahrat")),
                                 akce=d.get("akce") if isinstance(d.get("akce"), dict) else None,
                                 sport=str(d.get("sport") or ""))
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
+                if pred_dresy:
+                    try:
+                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(list(pred_dresy)))
+                    except Exception as e:  # noqa: BLE001
+                        from . import diagnostika as DG
+                        DG.zapis_vyjimku("čísla dresů pro kolegy", e)
                 from . import historie_soupisek as HS
                 try:
                     r["hid"] = HS.uloz(str(d.get("hid") or ""), tymy, d.get("info") if isinstance(d.get("info"), dict) else {},
@@ -1580,6 +1606,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     if op == "uloz_osobu":
                         pred_udaje = O.snimek_udaju([d["puvodni"]]) if d.get("puvodni") else {}
+                        pred_dresy = O.snimek_dresu([d["puvodni"]]) if d.get("puvodni") else {}
                         r = {"jmeno": S.uloz_osobu(d.get("puvodni"), d["data"])}
                         from . import nove
                         nove.hotovo(d.get("puvodni") or "", r["jmeno"])      # upravený v Databázi = už není „k doplnění“
@@ -1589,6 +1616,9 @@ class Handler(BaseHTTPRequestHandler):
                             prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
                         if pred_udaje:                    # strana / skupina / funkce → oprava (správce) nebo návrh
                             r["sdileni"] = O.zaznamenej_upravy(pred_udaje, {d["puvodni"]: r["jmeno"]}) or r.get("sdileni")
+                        if pred_dresy:                    # jiné číslo dresu ve stejném klubu
+                            r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu([r["jmeno"]]),
+                                                              {d["puvodni"]: r["jmeno"]}) or r.get("sdileni")
                     elif op == "titulni_foto":
                         r = S.nastav_titulni(str(d.get("jmeno", "")), str(d.get("soubor") or ""), str(d.get("vyrez") or ""))
                     elif op == "zapomen_vyrez":
@@ -1616,9 +1646,11 @@ class Handler(BaseHTTPRequestHandler):
                         prejmenuj_v_nesdilenych(str(d["z"]), r["jmeno"])
                     elif op == "hromadne":
                         pred_udaje = O.snimek_udaju([str(j) for j in d["jmena"]])
+                        pred_dresy = O.snimek_dresu([str(j) for j in d["jmena"]])
                         r = S.hromadne([str(j) for j in d["jmena"]], dict(d["zmeny"]))
                         r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
+                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu([str(j) for j in d["jmena"]])) or r["sdileni"]
                         from . import nove
                         nove.hotovo(*[str(j) for j in d["jmena"]])
                     elif op == "nove_hotovo":
@@ -1652,8 +1684,15 @@ class Handler(BaseHTTPRequestHandler):
                         r = {"nazev": S.vytvor_skupinu(d["nazev"], str(d.get("typ") or ""))}
                     elif op == "prejmenuj_skupinu":
                         r = {"nazev": S.prejmenuj_skupinu(d["stary"], d["novy"])}
+                        r["sdileni"] = O.zaznamenej("skupina", {"akce": "prejmenovat", "z": str(d["stary"]), "na": r["nazev"]})
                     elif op == "smaz_skupinu":
+                        lide = [p.name for p in (N.TVARE / str(d["nazev"])).iterdir() if p.is_dir()] \
+                            if (N.TVARE / str(d["nazev"])).is_dir() and not d.get("presunout_do") else []
                         S.smaz_skupinu(d["nazev"], d.get("presunout_do") or None); r = {}
+                        r["sdileni"] = O.zaznamenej("skupina", {"akce": "smazat", "nazev": str(d["nazev"]),
+                                                                **({"do_skupiny": str(d["presunout_do"])} if d.get("presunout_do") else {})})
+                        for j in lide:                     # smazaní lidé se nesmí vrátit od kolegů
+                            O.zaznamenej("smazat_osobu", {"jmeno": j})
                     elif op == "vytvor_klub":
                         r = {"nazev": S.vytvor_klub(d["nazev"], str(d.get("sport") or ""))}
                     elif op == "sluc":
@@ -1665,30 +1704,48 @@ class Handler(BaseHTTPRequestHandler):
                                     or "/" in zdroj + cil or ".." in zdroj + cil:
                                 return self._json({"chyba": _("Klub neexistuje.")}, 400)
                             r = {"nazev": S.sluc_kluby(zdroj, cil)}
+                            r["sdileni"] = O.zaznamenej("klub", {"akce": "sloucit", "z": zdroj, "do": r["nazev"]})
                         elif typ == "skupina":
                             if not (N.TVARE / cil).is_dir() or not (N.TVARE / zdroj).is_dir() \
                                     or any(c in zdroj + cil for c in "/\\") or zdroj.startswith(".") or cil.startswith("."):
                                 return self._json({"chyba": _("Skupina neexistuje.")}, 400)
                             r = {"nazev": S.prejmenuj_skupinu(zdroj, cil)}
+                            r["sdileni"] = O.zaznamenej("skupina", {"akce": "prejmenovat", "z": zdroj, "na": r["nazev"]})
                         elif typ == "strana":
                             r = {"pocet": S.prejmenuj_stranu(zdroj, cil)}
+                            r["sdileni"] = O.zaznamenej("strana", {"akce": "prejmenovat", "z": zdroj, "na": cil.strip()})
                         else:
                             return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                     elif op == "prejmenuj_klub":
                         r = {"nazev": S.prejmenuj_klub(d["stary"], d["novy"])}
+                        r["sdileni"] = O.zaznamenej("klub", {"akce": "prejmenovat", "z": str(d["stary"]), "na": r["nazev"]})
                     elif op == "smaz_klub":
+                        hraci = [j for _c, j, _p in S._cti_soupisku(str(d["nazev"]))] if d.get("i_hrace") else []
                         S.smaz_klub(d["nazev"], bool(d.get("i_hrace"))); r = {}
+                        r["sdileni"] = O.zaznamenej("klub", {"akce": "smazat", "nazev": str(d["nazev"]),
+                                                             "i_hrace": bool(d.get("i_hrace"))})
+                        for j in hraci:                    # smazaní hráči se nesmí vrátit od kolegů
+                            O.zaznamenej("smazat_osobu", {"jmeno": j})
                     elif op == "sport_klubu":
                         S.nastav_sport_klubu(str(d.get("klub") or ""), str(d.get("sport") or "")); r = {}
+                        r["sdileni"] = O.zaznamenej("klub", {"akce": "sport", "klub": str(d.get("klub") or ""),
+                                                             "sport": str(d.get("sport") or "")})
                     elif op == "typ_skupiny":
                         S.nastav_typ_skupiny(str(d.get("skupina") or ""), str(d.get("typ") or "")); r = {}
+                        r["sdileni"] = O.zaznamenej("skupina", {"akce": "typ", "skupina": str(d.get("skupina") or ""),
+                                                                "typ": str(d.get("typ") or "")})
                     elif op == "zkratka_klubu":
                         from .pm import nacti_zkratky, uloz_zkratky
                         z = nacti_zkratky(); z[d["klub"]] = d["zkratka"].strip(); uloz_zkratky(z); r = {}
+                        r["sdileni"] = O.zaznamenej("klub", {"akce": "zkratka", "klub": str(d["klub"]),
+                                                             "zkratka": d["zkratka"].strip()})
                     elif op == "prejmenuj_stranu":
                         r = {"pocet": S.prejmenuj_stranu(d["stary"], d["novy"])}
+                        r["sdileni"] = O.zaznamenej("strana", {"akce": "prejmenovat", "z": str(d["stary"]),
+                                                               "na": str(d["novy"]).strip()})
                     elif op == "smaz_stranu":
                         r = {"pocet": S.smaz_stranu(d["nazev"])}
+                        r["sdileni"] = O.zaznamenej("strana", {"akce": "smazat", "nazev": str(d["nazev"])})
                     else:
                         return self._json({"chyba": "neznámá operace"}, 400)
                 except S.Chyba as e:

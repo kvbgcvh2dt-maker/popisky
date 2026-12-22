@@ -224,6 +224,10 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Rychlé ukládání (2.7.8):** popisek se do fotky zapisuje na pozadí, takže můžeš hned pokračovat další fotkou (i když jsou fotky na NASu). Před zavřením programu se všechno dopíše. Automatická synchronizace s kolegy počká, dokud v Kontrole pracuješ.
+
+**Průběh prohledávání (2.7.8):** když program po tvé opravě ještě prohledává další fotky ke kontrole, ukáže nahoře oranžový pruh s průběhem. Počkej, než zmizí – seznam se mezitím mění a část fotek se vyřeší sama.
+
 **Zpět přejetím (2.7.6):** gesto přejetí zpět / vpřed na Magic Mouse nebo trackpadu (případně ⌘[ a ⌘]) funguje jako v Safari – vrací mezi stránkami programu a z otevřené fotky v Kontrole zpět do seznamu.
 
 
@@ -335,6 +339,8 @@ Program se pak synchronizuje sám: **při spuštění**, **každých 15 minut** 
 **Pro celý tým:** sdílení je stavěné i pro 10–20 kolegů najednou. Každý zapisuje jen do své části sdílené databáze; když zapisují dva ve stejné chvíli, program to pozná a zápis zopakuje, a co by se přesto ztratilo, při příští synchronizaci sám pošle znovu. Data kolegů se stahují jen tehdy, když se změnila. Kdyby GitHub dočasně omezil počet požadavků, program chvíli počká a pokračuje sám.
 
 Nic se nepřepisuje, databáze se doplňují. Přejmenování, sloučení a mazání pro všechny dělají **správci** (kapitola 11); ostatní posílají návrhy.
+
+**Co se od správce rozešle všem (2.7.8):** osoby (přejmenování, sloučení, smazání, strana, skupina, funkce), fotky tváří (přidání i smazání), zapomenuté naučené tváře, **kluby** (přejmenování, sloučení, smazání i s hráči, zkratka pro PM, sport), **skupiny** (přejmenování, sloučení, smazání, typ), **strany** (přejmenování, smazání), **čísla dresů** (změna čísla v klubu, i ze Soupisky ze zápisu) a přestupy. Kolega, který byl dlouho offline, dostane po synchronizaci správný stav a staré názvy ani smazané věci nevrátí. Úvodní fotka osoby je jen tvoje nastavení.
 
 **Pokročilé – osoby, které nechci sdílet:** lidi z tohoto seznamu se kolegům neodešlou (ani jejich přejmenování). Co kolegové dostali dřív, u nich zůstane.
 

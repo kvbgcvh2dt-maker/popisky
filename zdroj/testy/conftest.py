@@ -81,6 +81,11 @@ def do_vstupu(*fotky, jmena=None):
 
 
 def meta(soubor):
+    try:                                   # Kontrola může zapisovat do fotek na pozadí – nejdřív dopsat
+        from popisky import kontrola as _K
+        _K.pockej_na_zapis(60)
+    except Exception:
+        pass
     from popisky.metadata import ExifTool
     et = ExifTool()
     try:

@@ -193,12 +193,35 @@ def detail(zid):
                      "navrh": jmeno(s.get("navrh")) if s.get("navrh") else "",
                      "zdroj": s.get("zdroj", ""), "problem": s.get("problem", ""), "ignorovat": s.get("ignorovat", False),
                      **({"po": s["po"]} if s.get("po") else {}), **({"neuceno": s["neuceno"]} if s.get("neuceno") else {})})
-    m = _meta(cesta_fotky(z))
+    if ceka_zapis(cesta_fotky(z)):                 # zápis do fotky ještě běží na pozadí – platí text ze záznamu
+        m = {"popisek": z.get("popisek") or "", "osoby": [jmeno(s["osoba"]) for s in sorted(z["subjekty"], key=lambda s: s["x"])
+                                                         if s.get("osoba") and s.get("hlavni")]}
+        m_slova = None
+    else:
+        m = _meta(cesta_fotky(z))
+        m_slova = m
     return {"id": z["id"], "soubor": z.get("soubor"), "akce": z.get("akce"), "cesta": str(cesta_fotky(z)),
             "skupina_akce": skupina_akce(z.get("akce"), db),
             "popisek": m["popisek"], "osoby": m["osoby"], "kontrola": ke_kontrole(z), "subjekty": subj,
-            "slova": slova_fotky(z, m), "nanecisto": bool(z.get("nanecisto")),
-            "nedavne": nedavne(z.get("akce", ""), {s.get("osoba") for s in z.get("subjekty", []) if s.get("osoba")}, db)}
+            "slova": slova_fotky(z, m_slova), "nanecisto": bool(z.get("nanecisto")),
+            "nedavne": nedavne(z.get("akce", ""), {s.get("osoba") for s in z.get("subjekty", []) if s.get("osoba")}, db),
+            "priorita": priorita_hledani(z, db)}
+
+
+def priorita_hledani(z, db):
+    """Pro hledání v „Kdo je to?“: kdo do této akce patří – lidé z jejích fotek (a nedávno určení),
+    skupiny a kluby akce. Divadlo → nejdřív herci, ne politici se stejnými písmeny ve funkci."""
+    akce = z.get("akce", "")
+    try:
+        a = _akce_zaznamu(z)
+        skupiny = [x for x in (a.skupiny or []) if normalizuj(x) not in ("vse", "vše", "*")]
+        kluby = [k for k, _b in (a.tymy or [])]
+    except Exception:
+        skupiny, kluby = [], []
+    sk = skupina_akce(akce, db)
+    if sk and sk not in skupiny:
+        skupiny.append(sk)
+    return {"lide": nedavne(akce, (), db, pocet=200), "skupiny": skupiny, "kluby": kluby}
 
 
 def _nedavne_soubor():
@@ -270,6 +293,7 @@ def uloz_slova(zid, slova):
     """Fotograf v Kontrole upravil klíčová slova fotky: navíc přidaná si záznam pamatuje (přežijí i opravu jmen),
     odebraná automatická taky. Zapsaná fotka se upraví hned, načtená až při „Popsat fotky“."""
     z = nacti(zid)
+    _pockej_na_fotku(cesta_fotky(z))           # nejdřív dopsat čekající zápis téže fotky (jinak by se slova přepsala)
     kontrola = N.nacti_nastaveni()["KLICOVE_SLOVO_KONTROLA"]
     chci = [x for x in dict.fromkeys(str(x).strip()[:120] for x in (slova or [])) if x and x != kontrola][:300]
     foto = cesta_fotky(z)
@@ -443,6 +467,9 @@ def uloz(zid, prirazeni):
                 t = None
         if neucit:
             s["neuceno"] = neucit
+            if p.get("jen_jmeno"):                         # dodatečně „neučit“: fotka tváře z této fotky u člověka pryč
+                _zrus_referenci_kontroly(db, klic, z["id"], i)
+                db = Databaze()
         else:
             s.pop("neuceno", None)
         if t is not None:
@@ -724,29 +751,130 @@ def _prepis_fotku(z, foto):
             z["popisek"], z["jmena_text"] = popisek, jmena_text
         z["slova"] = nova_slova            # ignorovaná / opravená osoba už v klíčových slovech nezůstane
         return
+    ukol = {"zid": z["id"], "foto": str(foto), "kopie": [str(c) for c in z.get("kopie") or []],
+            "popisek": popisek, "popisek_pred": z.get("popisek") or "", "z_vymena": {k: z.get(k) for k in ("jmena_text", "popisek", "nahrady", "sablona")},
+            "jmena_text": jmena_text, "jmena": jmena,
+            "odebrat": stara + ([] if zbyva else [kontrola]), "pridat": nova_slova + ([kontrola] if zbyva else [])}
+    z["slova"] = nova_slova
+    if popisek is not None:
+        z["popisek"], z["jmena_text"] = popisek, jmena_text
+    if ZAPIS["na_pozadi"]:
+        _zarad_zapis(ukol)                 # zápis do fotky (sekundy u 45Mpx na NASu) okno nezdrží
+    else:
+        _oprav_zaznam(z, ukol, _zapis_do_fotky(ukol))
+
+
+def _oprav_zaznam(z, u, zapsano):
+    """Popisek upravený v PM: do záznamu patří skutečně zapsaný text (vyměněná jména), nebo – když se jména
+    v textu najít nedala a popisek zůstal – původní stav, ať se příště jména najdou."""
+    if u["popisek"] is None or zapsano == u["popisek"]:
+        return False
+    if zapsano is None:
+        z["popisek"], z["jmena_text"] = u["z_vymena"].get("popisek"), u["z_vymena"].get("jmena_text")
+    else:
+        z["popisek"] = zapsano
+    return True
+
+
+# ------------------------------------------------------------------ zápis do fotek na pozadí
+# „Fotka je v pořádku“ / „Kdo je to?“: záznam se uloží hned, metadata se do fotky (a kopií) zapíšou na pozadí
+# v pořadí, jak přišla. Pro jednu fotku platí jen poslední čekající zápis. Detail fotky mezitím bere text ze záznamu.
+ZAPIS = {"na_pozadi": False, "fronta": {}, "bezi": None, "chyby": 0}
+_ZAPIS_ZAMEK = threading.Condition()
+
+
+def _zapis_do_fotky(u):
+    from .metadata import sdileny
+    from .zpracovani import vymen_jmena
+    foto = Path(u["foto"])
+    popisek = u["popisek"]
     et = sdileny()
     try:
         if popisek is not None:
             # fotograf popisek mezitím upravil (Photo Mechanic): nepřepsat jeho text šablonou,
             # jen vyměnit jména; když je v textu najít nejde, popisek nechat být
             ted = (et.precti(foto).get("popisek") or "").strip()
-            if ted != (z.get("popisek") or "").strip():
-                popisek = vymen_jmena(ted, z, jmena_text)
-        et.zapis(foto, popisek=popisek, osoby=jmena,
-                 odebrat_slova=stara + ([] if zbyva else [kontrola]),
-                 pridat_slova=nova_slova + ([kontrola] if zbyva else []))
-        for f in [Path(c) for c in z.get("kopie") or [] if Path(c).is_file() and Path(c) != foto]:
+            if ted != (u["popisek_pred"] or "").strip():
+                popisek = vymen_jmena(ted, u["z_vymena"], u["jmena_text"])
+        et.zapis(foto, popisek=popisek, osoby=u["jmena"], odebrat_slova=u["odebrat"], pridat_slova=u["pridat"])
+        for f in [Path(c) for c in u["kopie"] if Path(c).is_file() and Path(c) != foto]:
             try:                                                # i do dalších kopií téže fotky
-                et.zapis(f, popisek=popisek, osoby=jmena,
-                         odebrat_slova=stara + ([] if zbyva else [kontrola]),
-                         pridat_slova=nova_slova + ([kontrola] if zbyva else []))
+                et.zapis(f, popisek=popisek, osoby=u["jmena"], odebrat_slova=u["odebrat"], pridat_slova=u["pridat"])
             except Exception:
                 pass                                            # kopie na odpojeném disku originál nezdrží
     finally:
         et.zavri()
-    z["slova"] = nova_slova
-    if popisek is not None:
-        z["popisek"], z["jmena_text"] = popisek, jmena_text
+    return popisek
+
+
+def _zarad_zapis(u):
+    with _ZAPIS_ZAMEK:
+        pred = ZAPIS["fronta"].pop(u["foto"], None)
+        if pred is not None:                                   # původní text fotky platí z prvního čekajícího zápisu
+            u["popisek_pred"], u["z_vymena"] = pred["popisek_pred"], pred["z_vymena"]
+        ZAPIS["fronta"][u["foto"]] = u
+        if not (ZAPIS.get("vlakno") and ZAPIS["vlakno"].is_alive()):
+            ZAPIS["vlakno"] = threading.Thread(target=_zapisovac, daemon=True, name="zapis-fotek")
+            ZAPIS["vlakno"].start()
+        _ZAPIS_ZAMEK.notify_all()
+
+
+def _zapisovac():
+    while True:
+        with _ZAPIS_ZAMEK:
+            if not ZAPIS["fronta"]:
+                ZAPIS["bezi"] = None
+                _ZAPIS_ZAMEK.notify_all()
+                if not _ZAPIS_ZAMEK.wait(timeout=30) and not ZAPIS["fronta"]:
+                    ZAPIS["vlakno"] = None
+                    return
+                continue
+            klic = next(iter(ZAPIS["fronta"]))
+            u = ZAPIS["fronta"].pop(klic)
+            ZAPIS["bezi"] = u["foto"]
+        try:
+            zapsano = _zapis_do_fotky(u)
+            z = nacti(u["zid"])
+            if _oprav_zaznam(z, u, zapsano):
+                _uloz(z)
+        except Exception as e:  # noqa: BLE001
+            ZAPIS["chyby"] += 1
+            try:
+                from . import diagnostika as DG
+                DG.zapis_vyjimku("zápis do fotky na pozadí", e)
+            except Exception:
+                pass
+        with _ZAPIS_ZAMEK:
+            ZAPIS["bezi"] = None
+            _ZAPIS_ZAMEK.notify_all()
+
+
+def ceka_zapis(foto):
+    with _ZAPIS_ZAMEK:
+        return str(foto) in ZAPIS["fronta"] or ZAPIS["bezi"] == str(foto)
+
+
+def pockej_na_zapis(timeout=120):
+    """Před ukončením programu / exportem: dopsat všechno, co čeká."""
+    import time
+    konec = time.time() + timeout
+    with _ZAPIS_ZAMEK:
+        while (ZAPIS["fronta"] or ZAPIS["bezi"]) and time.time() < konec:
+            _ZAPIS_ZAMEK.wait(timeout=0.5)
+        return not (ZAPIS["fronta"] or ZAPIS["bezi"])
+
+
+def _pockej_na_fotku(foto, timeout=60):
+    import time
+    konec = time.time() + timeout
+    with _ZAPIS_ZAMEK:
+        while (str(foto) in ZAPIS["fronta"] or ZAPIS["bezi"] == str(foto)) and time.time() < konec:
+            _ZAPIS_ZAMEK.wait(timeout=0.5)
+
+
+def stav_zapisu():
+    with _ZAPIS_ZAMEK:
+        return {"ceka": len(ZAPIS["fronta"]) + (1 if ZAPIS["bezi"] else 0), "chyby": ZAPIS["chyby"]}
 
 
 # ------------------------------------------------------------------ aktuální stav fotky pro přehled „Popsat fotky“

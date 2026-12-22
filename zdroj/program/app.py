@@ -169,6 +169,8 @@ def zapni_gesta(w):
 
 def main():
     srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
+    from popisky import kontrola as _K
+    _K.ZAPIS["na_pozadi"] = True              # Kontrola: zápis do fotek na pozadí – okno nečeká na disk / NAS
     url = f"http://127.0.0.1:{port}/?k={SRV.SPUSTECI_KLIC}"
     threading.Thread(target=po_startu, daemon=True).start()
     try:
@@ -185,6 +187,11 @@ def main():
             zapni_gesta(w)
             threading.Thread(target=obnov_ikonu, daemon=True).start()
         webview.start()
+        try:                                   # dopsat do fotek, co ještě čeká (Kontrola zapisuje na pozadí)
+            from popisky import kontrola as _K
+            _K.pockej_na_zapis(120)
+        except Exception:
+            pass
         SRV.sdileni_pri_zavreni()          # okno zavřené → nahrát poslední změny pro kolegy
     else:
         # režim prohlížeče: program běží na pozadí a sám se ukončí, když zavřeš kartu (stránka se pravidelně hlásí)
@@ -199,6 +206,11 @@ def main():
                 if time.time() - posledni > limit and not SRV.ULOHA.bezi and not SRV.SYNC.bezi:
                     break
         except KeyboardInterrupt:
+            pass
+        try:
+            from popisky import kontrola as _K
+            _K.pockej_na_zapis(120)
+        except Exception:
             pass
         SRV.sdileni_pri_zavreni()
     srv.shutdown()

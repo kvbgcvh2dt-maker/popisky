@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.7",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.7.zip",
-  "sha256": "ea21a55062bda2c6221f2821633ca446538825ef2222c072ca63ab2a57be1e12",
-  "velikost": 897423,
+  "verze": "2.7.8",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.8.zip",
+  "sha256": "1f670473d5b13a684f3a8fa1e2dc7061713d8ce47327f8c93047fffeda2e9f9c",
+  "velikost": 907406,
   "poznamky": {
-   "cs": "• Oprava: po změně zkratky klubu pro PM (např. L → C) se kódy hráčů změní hned a Kvalita databáze už nehlásí „Stejný kód“. Do Photo Mechanicu pak nahraj nový Export pro PM.",
-   "en": "• Fix: after changing a club's PM letter (e.g. L → C) player codes change immediately and Database quality no longer reports “Same code”. Load a new Export for PM into Photo Mechanic.",
-   "sk": "• Oprava: po zmene skratky klubu pre PM sa kódy hráčov zmenia hneď a Kvalita databázy už nehlási „Rovnaký kód“.",
-   "hu": "• Javítás: a klub PM-betűjének módosítása után a játékoskódok azonnal változnak, és az Adatbázis minősége már nem jelez „Azonos kódot”."
+   "cs": "• Kontrola: když program ještě prohledává další fotky, ukáže to výrazný oranžový pruh nahoře (i v detailu fotky) s průběhem – dřív jen malá bublina vpravo dole.\n• Úpravy klubů, skupin a stran od správce se teď rozešlou všem kolegům: přejmenování, sloučení, smazání, zkratka pro PM, sport klubu a typ skupiny.\n• Rozešle se i změna čísla dresu (z Databáze i ze Soupisky ze zápisu).\n• Smazaný nebo přejmenovaný klub ani skupina se už nevrátí od kolegů (dřív se mohl klub v Databázi objevit dvakrát).\n• Kdo je to?: u člověka přidaného ručně bez tváře (zády, zátylek) okno ukáže, že se z něj program neučí. U tváře jde „Jen zapsat jméno“ zaškrtnout i dodatečně – fotka tváře, kterou se z ní program už naučil, se u člověka smaže.\n• Kdo je to?: při hledání jsou nahoře lidé, kteří do akce patří (z jejích fotek, ze skupiny a klubů akce – na divadle herci), a shoda ve jméně má přednost před shodou ve funkci.\n• Kontrola je rychlejší: „Fotka je v pořádku“ a přiřazení člověka nečekají, až se popisek zapíše do fotky (u velkých fotek na NASu to trvalo i několik sekund) – zápis běží na pozadí a před zavřením programu se dokončí. Tlačítko při ukládání ukáže točící se kolečko.\n• Automatická synchronizace počká, dokud v Kontrole nebo Databázi pracuješ (spustí se po 2 minutách klidu, nejpozději po 20 minutách), a stahuje jen kolegy, kteří něco změnili.",
+   "en": "• Review: while the program is still checking other photos, a prominent orange bar with progress is shown at the top (also in the photo detail).\n• Admin changes to clubs, groups and parties now reach all colleagues: rename, merge, delete, PM letter, club sport and group type.\n• Jersey number changes are shared too (from Database and from Roster from match sheet).\n• A deleted or renamed club or group no longer comes back from colleagues.\n• Who is it?: for a person added by hand without a face the window shows the program does not learn from them. “Just write the name” can be ticked later too – the face photo already learned from it is removed.\n• Who is it?: search shows people belonging to the event first (from its photos, its groups and clubs), and a name match ranks above a match in the function.\n• Review is faster: “Photo is OK” and assigning a person no longer wait for the caption to be written into the photo – writing runs in the background and finishes before the program closes.\n• Automatic sync waits while you work in Review or Database (runs after 2 minutes of quiet, at most 20 minutes later) and downloads only colleagues who changed something.",
+   "sk": "• Kontrola: kým program ešte prehľadáva ďalšie fotky, ukáže to výrazný oranžový pruh hore s priebehom.\n• Úpravy klubov, skupín a strán od správcu sa rozošlú všetkým kolegom (premenovanie, zlúčenie, zmazanie, skratka pre PM, šport, typ).\n• Rozošle sa aj zmena čísla dresu.\n• Zmazaný alebo premenovaný klub sa už nevráti od kolegov.\n• Kto je to?: pri človeku pridanom ručne bez tváre okno ukáže, že sa z neho program neučí. „Len zapísať meno“ ide zaškrtnúť aj dodatočne.\n• Kto je to?: pri hľadaní sú hore ľudia z akcie (jej fotky, skupiny, kluby) a zhoda v mene má prednosť pred funkciou.\n• Kontrola je rýchlejšia: zápis do fotky beží na pozadí.\n• Automatická synchronizácia počká, kým pracuješ v Kontrole alebo Databáze.",
+   "hu": "• Ellenőrzés: amíg a program még a többi fotót vizsgálja, felül feltűnő narancssárga sáv mutatja az előrehaladást.\n• Az admin klub-, csoport- és pártmódosításai minden kollégához eljutnak (átnevezés, összevonás, törlés, PM-betű, sportág, típus).\n• A mezszám módosítása is megosztásra kerül.\n• A törölt vagy átnevezett klub már nem tér vissza a kollégáktól.\n• Ki ez?: a kézzel, arc nélkül hozzáadott személynél az ablak jelzi, hogy a program nem tanul belőle. A „Csak a nevet írja be” utólag is bejelölhető.\n• Ki ez?: a keresés elején az eseményhez tartozó személyek állnak, és a névegyezés megelőzi a funkcióegyezést.\n• Gyorsabb Ellenőrzés: a fotóba írás a háttérben fut.\n• Az automatikus szinkronizálás megvárja, amíg az Ellenőrzésben vagy az Adatbázisban dolgozol."
   }
  },
  "vydano": "2026-12-22",
  "historie": [
+  {
+   "verze": "2.7.8",
+   "datum": "2026-12-22",
+   "poznamky": {
+    "cs": "• Kontrola: když program ještě prohledává další fotky, ukáže to výrazný oranžový pruh nahoře (i v detailu fotky) s průběhem – dřív jen malá bublina vpravo dole.\n• Úpravy klubů, skupin a stran od správce se teď rozešlou všem kolegům: přejmenování, sloučení, smazání, zkratka pro PM, sport klubu a typ skupiny.\n• Rozešle se i změna čísla dresu (z Databáze i ze Soupisky ze zápisu).\n• Smazaný nebo přejmenovaný klub ani skupina se už nevrátí od kolegů (dřív se mohl klub v Databázi objevit dvakrát).\n• Kdo je to?: u člověka přidaného ručně bez tváře (zády, zátylek) okno ukáže, že se z něj program neučí. U tváře jde „Jen zapsat jméno“ zaškrtnout i dodatečně – fotka tváře, kterou se z ní program už naučil, se u člověka smaže.\n• Kdo je to?: při hledání jsou nahoře lidé, kteří do akce patří (z jejích fotek, ze skupiny a klubů akce – na divadle herci), a shoda ve jméně má přednost před shodou ve funkci.\n• Kontrola je rychlejší: „Fotka je v pořádku“ a přiřazení člověka nečekají, až se popisek zapíše do fotky (u velkých fotek na NASu to trvalo i několik sekund) – zápis běží na pozadí a před zavřením programu se dokončí. Tlačítko při ukládání ukáže točící se kolečko.\n• Automatická synchronizace počká, dokud v Kontrole nebo Databázi pracuješ (spustí se po 2 minutách klidu, nejpozději po 20 minutách), a stahuje jen kolegy, kteří něco změnili.",
+    "en": "• Review: while the program is still checking other photos, a prominent orange bar with progress is shown at the top (also in the photo detail).\n• Admin changes to clubs, groups and parties now reach all colleagues: rename, merge, delete, PM letter, club sport and group type.\n• Jersey number changes are shared too (from Database and from Roster from match sheet).\n• A deleted or renamed club or group no longer comes back from colleagues.\n• Who is it?: for a person added by hand without a face the window shows the program does not learn from them. “Just write the name” can be ticked later too – the face photo already learned from it is removed.\n• Who is it?: search shows people belonging to the event first (from its photos, its groups and clubs), and a name match ranks above a match in the function.\n• Review is faster: “Photo is OK” and assigning a person no longer wait for the caption to be written into the photo – writing runs in the background and finishes before the program closes.\n• Automatic sync waits while you work in Review or Database (runs after 2 minutes of quiet, at most 20 minutes later) and downloads only colleagues who changed something.",
+    "sk": "• Kontrola: kým program ešte prehľadáva ďalšie fotky, ukáže to výrazný oranžový pruh hore s priebehom.\n• Úpravy klubov, skupín a strán od správcu sa rozošlú všetkým kolegom (premenovanie, zlúčenie, zmazanie, skratka pre PM, šport, typ).\n• Rozošle sa aj zmena čísla dresu.\n• Zmazaný alebo premenovaný klub sa už nevráti od kolegov.\n• Kto je to?: pri človeku pridanom ručne bez tváre okno ukáže, že sa z neho program neučí. „Len zapísať meno“ ide zaškrtnúť aj dodatočne.\n• Kto je to?: pri hľadaní sú hore ľudia z akcie (jej fotky, skupiny, kluby) a zhoda v mene má prednosť pred funkciou.\n• Kontrola je rýchlejšia: zápis do fotky beží na pozadí.\n• Automatická synchronizácia počká, kým pracuješ v Kontrole alebo Databáze.",
+    "hu": "• Ellenőrzés: amíg a program még a többi fotót vizsgálja, felül feltűnő narancssárga sáv mutatja az előrehaladást.\n• Az admin klub-, csoport- és pártmódosításai minden kollégához eljutnak (átnevezés, összevonás, törlés, PM-betű, sportág, típus).\n• A mezszám módosítása is megosztásra kerül.\n• A törölt vagy átnevezett klub már nem tér vissza a kollégáktól.\n• Ki ez?: a kézzel, arc nélkül hozzáadott személynél az ablak jelzi, hogy a program nem tanul belőle. A „Csak a nevet írja be” utólag is bejelölhető.\n• Ki ez?: a keresés elején az eseményhez tartozó személyek állnak, és a névegyezés megelőzi a funkcióegyezést.\n• Gyorsabb Ellenőrzés: a fotóba írás a háttérben fut.\n• Az automatikus szinkronizálás megvárja, amíg az Ellenőrzésben vagy az Adatbázisban dolgozol."
+   }
+  },
   {
    "verze": "2.7.7",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Hlásenia problémov majú históriu s poznámkou, kto a ako ich vybavil; dá sa v nej hľadať.",
     "hu": "• A hibabejelentéseknek előzményei vannak megjegyzéssel, ki és hogyan intézte el; kereshető."
    }
-  },
-  {
-   "verze": "2.0.2",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Zabezpečení: data od kolegů ze sdílené databáze (sporty klubů, přestupy, hlášení problémů) se přísněji ověřují – nesmyslný nebo podvržený záznam nemůže nic zapsat mimo složku Popisky. Přístupový klíč, který by se omylem objevil v popisu problému nebo v záznamu běhu, se do diagnostiky nepošle.",
-    "en": "• Security: data from colleagues (club sports, transfers, problem reports) are validated more strictly – a malformed or forged entry can't write outside the Popisky folder. An access token accidentally present in a problem description or run log is never sent in diagnostics.",
-    "sk": "• Zabezpečenie: dáta od kolegov sa prísnejšie overujú; prístupový kľúč sa do diagnostiky nikdy nepošle.",
-    "hu": "• Biztonság: a kollégáktól érkező adatok szigorúbb ellenőrzése; hozzáférési kulcs sosem kerül a diagnosztikába."
-   }
   }
  ],
- "sekvence": 1797968450,
- "podpis": "fJ36u/cxxAg+8oipeNn+W13wSWFnNsXSEQnV2EbxpE/4FfVLJNmkCePz8Bs5RJHUi9P+4iZxC9bpoWO7Ob3SBQ=="
+ "sekvence": 1797975038,
+ "podpis": "hTjI68jKwk9VIj+mYjmI2iXmmcxmgyNKGKK0orhBFZb9rV5mrRIGzMC8p4NgGWDjk19Yn/6V7QB3NQMBExyKDA=="
 }
