@@ -762,13 +762,105 @@ def stejna_fotka(jmeno, data: bytes):
     zaz = idx.get(hashlib.sha256(data).hexdigest())
     if zaz and normalizuj(zaz[0]) == normalizuj(jmeno) and (s / zaz[1]).exists():
         return zaz[1]
-    for f in s.iterdir():
+    fotky = [f for f in s.iterdir() if f.is_file() and not f.name.startswith(".") and f.suffix.lower() in FOTO_PRIPONY]
+    for f in fotky:
         try:
-            if f.is_file() and f.stat().st_size == len(data) and f.read_bytes() == data:
+            if f.stat().st_size == len(data) and f.read_bytes() == data:
                 return f.name
         except OSError:
             continue
+    return _stejny_obraz(fotky, data)
+
+
+# Otisk obrazu (dhash 256 bitů): tatáž fotka přeuložená / zmenšená / od kolegy se liší o pár bitů (měřeno ≤ 13),
+# jiná fotka téhož člověka o víc než 100. Uložená fotka bývá výřez tváře (kompakt.zmensi) → porovnává se i výřez.
+SHODA_OBRAZU = 12
+SHODA_VYREZU = 24
+_MODEL_IMPORTU = []
+
+
+def _stejny_obraz(fotky, data: bytes):
+    """2.8.2: stejná fotka, i když se při minulém importu zmenšila na výřez tváře, přišla od kolegy
+    (přeuložená, menší) nebo z doby před pamětí importů. Vrátí název uložené fotky, jinak None."""
+    if not fotky:
+        return None
+    import cv2
+    import numpy as np
+    from .sdileni import _dhash, _dhash_souboru, _rozmer_ok
+    from . import kompakt
+    if not _rozmer_ok(data):
+        return None
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return None
+    ulozene = []
+    for f in fotky:
+        try:
+            ulozene.append((f, _dhash_souboru(f)))
+        except Exception:
+            continue
+    rozdil = lambda a, b: bin(a ^ b).count("1") if a is not None and b is not None else 999
+    h = _dhash(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    for f, hf in ulozene:
+        if rozdil(h, hf) <= SHODA_OBRAZU:
+            return f.name
+    try:                                                   # výřez tváře stejně jako při zmenšení (jen jedna tvář)
+        if not _MODEL_IMPORTU:
+            from .tvare import TvarovyModel
+            _MODEL_IMPORTU.append(TvarovyModel())
+        tvare = _MODEL_IMPORTU[0].najdi(img, max_strana=1600)
+        if len(tvare) != 1:
+            return None
+        ok, buf = cv2.imencode(".jpg", kompakt.vyrez_tvare(img, tvare[0]["box"]), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        hv = _dhash(cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE)) if ok else None
+    except Exception:
+        return None
+    for f, hf in ulozene:
+        if rozdil(hv, hf) <= SHODA_VYREZU:
+            return f.name
     return None
+
+
+def zaloz_z_importu(osoby):
+    """2.8.2: hráči z „Přidat fotky podle názvů“, kteří v databázi nejsou – založí se rovnou do týmu.
+    osoby: [{jmeno, klub, cislo}]. Číslo dresu je nepovinné (hráč bez čísla jde do klubu jako u trenérů);
+    obsazené číslo se vynechá. Vrací ([založená jména], [{jmeno, chyba}])."""
+    zalozeno, chyby = [], []
+    for o in list(osoby)[:500]:
+        jm = " ".join(str(o.get("jmeno") or "").split())[:80]
+        klub_n = str(o.get("klub") or "").strip()
+        cislo = re.sub(r"\D", "", str(o.get("cislo") or ""))[:3]
+        try:
+            if not jm:
+                raise Chyba(_("Zadej jméno."))
+            klub = _najdi_klub(klub_n) if klub_n else None
+            if klub_n and not klub:
+                raise Chyba(_("Klub {k} neexistuje – nejdřív ho vytvoř.", k=klub_n))
+            if klub and cislo and any(c == str(int(cislo)) for c, _j, _p in _cti_soupisku(klub)):
+                cislo = ""                                   # číslo už má jiný hráč – založí se bez čísla
+            if klub and cislo:
+                j = uloz_osobu(None, {"jmeno": jm, "klub": klub, "cislo": cislo, "skupina": ""})
+            else:
+                from . import sporty as SP
+                sk = (SP.sport_klubu(klub)[0] if klub else "") or VYCHOZI_SKUPINA
+                j = uloz_osobu(None, {"jmeno": jm, "skupina": sk, "klub": ""})
+                if klub:
+                    _do_klubu_bez_cisla(klub, j, None, "")
+            zalozeno.append(j)
+        except Chyba as e:
+            chyby.append({"jmeno": jm, "chyba": str(e)})
+    return zalozeno, chyby
+
+
+def importuj_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
+    """Přidá fotku tváře k člověku, pokud ji už nemá (POST /api/sprava op=pridej_fotku)."""
+    uz = None if box else stejna_fotka(jmeno, data)
+    if uz:
+        return {"soubor": uz, "stejna": True}
+    r = {"soubor": pridej_fotku(jmeno, nazev, data, skupina, box=box)}
+    if not box:
+        zapamatuj_import(jmeno, data, r["soubor"])
+    return r
 
 
 def zapamatuj_import(jmeno, data: bytes, soubor):

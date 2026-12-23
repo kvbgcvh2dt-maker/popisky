@@ -130,6 +130,8 @@ Sú to dve rôzne nastavenia. **Jazyk programu** (menu a tlačidlá) prepneš v�
 
 V úprave osoby je pod funkciou rozbaľovacia časť **Funkcia v ďalších jazykoch a podoba mena**. Meno pre jazyk vyplň len tam, kde sa píše inak (napr. maďarsky „Babiš Andrej“). Filter **Chýba funkcia (EN)** ukáže, komu funkcia v tvojom jazyku chýba. Keď je funkcia v zlom jazyku, označ osoby a v *Upraviť vybrané* použi **Funkcia je zadaná v zlom jazyku – presunúť**.
 
+**Fotky podľa názvov súborov a noví hráči (2.8.2):** v Databáze *Pridať fotky podľa názvov* (alebo menu ⋯ pri klube) priradí fotky pomenované menom (viktor_budinsky.jpg, aj bez diakritiky alebo priezvisko_meno) a uloží ich ako fotky tváre. Ľudia, ktorí v databáze nie sú, sa ukážu s predvyplneným menom a založia sa rovno do tímu vybraného hore. Číslo na začiatku názvu sa uloží ako číslo dresu (23_matous_babka.jpg). Meno sa dá opraviť kliknutím; *skontrolovať meno* znamená, že názov súboru nemal diakritiku. Rovnakú fotku program nepridá dvakrát – ani zmenšenú, ani od kolegu. Hneď po uložení ponúkne lišta dole *Vrátiť*.
+
 ---
 
 ## 5. Upraviť popis

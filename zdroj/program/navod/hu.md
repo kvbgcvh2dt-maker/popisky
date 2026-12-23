@@ -130,6 +130,8 @@ Ez két külön beállítás. Az **alkalmazás nyelvét** (menük és gombok) ba
 
 A személy szerkesztésekor a tisztség alatt nyitható ki a **Tisztség más nyelveken és a név alakja** rész. A név alakját csak ott töltsd ki, ahol eltér (pl. magyarul „Babiš Andrej“). A **Hiányzó tisztség (EN)** szűrő megmutatja, kinek nincs tisztsége a te nyelveden. Ha egy tisztség rossz nyelven van, jelöld ki a személyeket, és a *Kijelöltek szerkesztése* részben használd a **A tisztség rossz nyelven van – áthelyezés** lehetőséget.
 
+**Fotók fájlnév alapján és új játékosok (2.8.2):** az Adatbázisban a *Fotók hozzáadása fájlnév alapján* (vagy a klub ⋯ menüje) a névvel elnevezett fotókat (viktor_budinsky.jpg, ékezetek nélkül vagy vezetéknév_keresztnév sorrendben is) a személyekhez rendeli, és arcfotóként menti. Akik nincsenek az adatbázisban, előre kitöltött névvel jelennek meg, és rögtön a fent kiválasztott csapatba kerülnek. A név elején álló szám mezszám lesz (23_matous_babka.jpg). A név kattintással javítható; a *név ellenőrzése* azt jelenti, hogy a fájlnévben nem voltak ékezetek. Ugyanazt a fotót a program kétszer nem adja hozzá – kicsinyítve vagy kollégától kapva sem. Mentés után az alsó sávban *Visszavonás* gomb van.
+
 ---
 
 ## 5. Képaláírás szerkesztése

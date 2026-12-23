@@ -67,6 +67,7 @@ TOKEN = secrets.token_urlsafe(32)
 # které už cookie má. Jiný uživatel / proces na stejném Macu, který se připojí na 127.0.0.1, TOKEN nezíská.
 SPUSTECI_KLIC = secrets.token_urlsafe(32)
 VYZADOVAT_SPUSTECI_KLIC = True           # testy ho vypínají (conftest), ochranu ověřuje vlastní test
+ZALOZENO_IMPORTEM = set()      # hráči založení importem fotek v tomto běhu (smí se vrátit tlačítkem Vrátit)
 MAX_TELO = 64 * 1024 * 1024              # JSON požadavky (např. .XMP v base64)
 MAX_NAHRANI = 4 * 1024 ** 3              # import databáze (.zip)
 BEZPECNOSTNI_HLAVICKY = {
@@ -1681,6 +1682,20 @@ class Handler(BaseHTTPRequestHandler):
                             # zapomenutá naučená tvář se nesmí vrátit od kolegů
                             r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                             r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d.get("jmeno", "")), "dhash": format(h, "x")})
+                    elif op == "zaloz_z_importu":            # 2.8.2: noví hráči z importu fotek podle názvů
+                        zal, chy = S.zaloz_z_importu(d.get("osoby") or [])
+                        from . import nove
+                        for j in zal:
+                            nove.oznac(j)                         # značka „nový“ – zmizí po úpravě v Databázi
+                            ZALOZENO_IMPORTEM.add(j)
+                        r = {"zalozeno": zal, "chyby": chy}
+                    elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
+                        jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
+                        r = {"smazano": S.smaz_osoby(jm) if jm else 0}
+                        from . import nove
+                        nove.hotovo(*jm)
+                        for j in jm:
+                            ZALOZENO_IMPORTEM.discard(j)
                     elif op == "smaz_osoby":
                         jmena = [str(j) for j in d["jmena"]]
                         r = {"smazano": S.smaz_osoby(jmena)}
@@ -1714,14 +1729,7 @@ class Handler(BaseHTTPRequestHandler):
                         r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                     elif op == "pridej_fotku":
-                        data_ = base64.b64decode(d["data"])
-                        uz_ = None if d.get("box") else S.stejna_fotka(d["jmeno"], data_)
-                        if uz_:
-                            r = {"soubor": uz_, "stejna": True}
-                        else:
-                            r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], data_, d.get("skupina"), box=_box(d.get("box")))}
-                            if not d.get("box"):
-                                S.zapamatuj_import(d["jmeno"], data_, r["soubor"])
+                        r = S.importuj_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"), box=_box(d.get("box")))
                     elif op == "tvare_fotky":
                         r = {"tvare": S.tvare_na_fotce(base64.b64decode(d["data"])) if d.get("data")
                              else S.tvare_na_fotce(jmeno=str(d["jmeno"]), soubor=str(d["soubor"]))}

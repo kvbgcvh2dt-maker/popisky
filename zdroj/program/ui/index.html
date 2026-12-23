@@ -490,6 +490,10 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;padding:10px 20px;border-radius:999px;
   font-weight:600;transition:.3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.toast.akce{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 20px}
+.fpj-tym{gap:10px;margin:10px 0 8px;align-items:center}.fpj-tym label{color:var(--text2);font-size:13px;white-space:nowrap}.fpj-tym select{flex:1}
+.fpj-n{display:flex;gap:8px;align-items:center}.fpj-n input{flex:1;min-width:0;padding:4px 8px}
+.fpj-b{white-space:nowrap;margin:0}
 .hint{font-size:12px;color:var(--text2);line-height:1.6}
 .hint code{font:11.5px ui-monospace,Menlo,monospace;background:var(--field);padding:1px 6px;border-radius:6px}
 /* --- doplňky: správa databáze, dialogy, jazyk --- */
@@ -2581,6 +2585,17 @@ fpj_ukladam:["Ukládám {a}/{b}…","Saving {a}/{b}…","Ukladám {a}/{b}…","M
 fpj_hotovo:["Přidáno {n} fotek tváří.","Added {n} face photos.","Pridaných {n} fotiek.","{n} arcfotó hozzáadva."],
 fpj_stejne:["{n} už tam byly.","{n} were already there.","{n} tam už boli.","{n} már megvolt."],
 fpj_chyby:["{n} se nepodařilo.","{n} failed.","{n} sa nepodarilo.","{n} nem sikerült."],
+fpj_info_novi:["Podle názvu souboru: {a} v databázi, {c} nových – založí se do vybraného týmu. Jména jde opravit kliknutím.","By file name: {a} in the database, {c} new – they will be added to the selected team. Click a name to correct it.","Podľa názvu súboru: {a} v databáze, {c} nových – založia sa do vybraného tímu. Mená sa dajú opraviť kliknutím.","Fájlnév alapján: {a} az adatbázisban, {c} új – a kiválasztott csapatba kerülnek. A név kattintással javítható."],
+fpj_tym:["Tým pro nové hráče","Team for new players","Tím pre nových hráčov","Csapat az új játékosoknak"],
+fpj_bez_tymu:["bez týmu","no team","bez tímu","csapat nélkül"],
+fpj_novy:["nový","new","nový","új"],
+fpj_zkontrolovat:["zkontrolovat jméno","check name","skontrolovať meno","név ellenőrzése"],
+fpj_zkontrolovat_tt:["Jméno je z názvu souboru a nemusí mít správnou diakritiku. Opravte ho tady, nebo později v Databázi (hráč má značku Nový).","The name comes from the file name and may lack accents. Correct it here or later in the Database (the player is marked New).","Meno je z názvu súboru a nemusí mať správnu diakritiku. Opravte ho tu alebo neskôr v Databáze (hráč má značku Nový).","A név a fájlnévből származik, hiányozhatnak az ékezetek. Javítsa itt vagy később az Adatbázisban (a játékos Új jelölést kap)."],
+fpj_cislo:["č. {c}","#{c}","č. {c}","{c}. sz."],
+fpj_ulozit_zaloz:["Uložit a založit nové hráče ({n})","Save and add new players ({n})","Uložiť a založiť nových hráčov ({n})","Mentés és új játékosok felvétele ({n})"],
+fpj_zalozeno:["Založeno nových hráčů: {n}.","New players added: {n}.","Založení noví hráči: {n}.","Új játékosok: {n}."],
+fpj_vratit:["Vrátit","Undo","Vrátiť","Visszavonás"],
+fpj_vraceno:["Noví hráči jsou odebraní.","The new players were removed.","Noví hráči sú odobratí.","Az új játékosok törölve."],
 nastavit_sport:["Nastavit sport…","Set sport…","Nastaviť šport…","Sportág beállítása…"],
 q_smaz_kluby:["Smazat {n} klubů?","Delete {n} clubs?","Zmazať {n} klubov?","Töröl {n} klubot?"],
 q_smaz_strany:["Smazat {n} stran? (lidem se jen odebere strana)","Delete {n} parties? (only removed from people)","Zmazať {n} strán?","Töröl {n} pártot?"],
@@ -3583,35 +3598,97 @@ async function stVybraneSmaz(){const st=[...STVYBER]; if(!st.length||!await potv
   try{for(const s of st)await api("/api/sprava",{op:"smaz_stranu",nazev:s}); STVYBER.clear(); toast(t("smazano")); nactiDb()}catch(e){toast(e.message)}}
 
 // ====== Fotky podle názvů souborů: viktor_budinsky.jpg → Viktor Budínský (bez diakritiky, _ - . i obrácené pořadí)
-function fpjKlic(n){return bezDiakr(String(n||"")).toLowerCase().replace(/\.[a-z0-9]{2,5}$/,"").replace(/[_\-.]+/g," ")
+// 2.8.2: číslo dresu na začátku názvu (23_matous_babka.jpg), hráči „v databázi není“ se založí rovnou do týmu.
+function fpjRozeber(n){const z=String(n||"").replace(/\.[A-Za-z0-9]{2,5}$/,"");
+  const m=z.match(/^\s*(\d{1,3})[\s_\-.]+(.+)$/); return m?{cislo:String(+m[1]),zbytek:m[2]}:{cislo:"",zbytek:z}}
+function fpjKlic(n){return bezDiakr(fpjRozeber(n).zbytek).toLowerCase().replace(/[_\-.]+/g," ")
   .replace(/\s*\(?\d{1,3}\)?$/,"").replace(/\s+/g," ").trim()}
 function fpjNajdi(nazev,klub){const k=fpjKlic(nazev); if(!k)return {stav:"nic"};
   const slova=k.split(" "), obr=slova.length>1?[...slova.slice(1),slova[0]].join(" "):k, obr2=slova.length>1?[slova[slova.length-1],...slova.slice(0,-1)].join(" "):k;
   let kand=DB.osoby.filter(o=>{const j=fpjKlic(o.jmeno); return j===k||j===obr||j===obr2});
   if(kand.length>1&&klub){const vk=kand.filter(o=>o.klub===klub); if(vk.length)kand=vk}     // stejné jméno ve dvou klubech → klub, odkud importuješ
   return kand.length===1?{stav:"ok",o:kand[0]}:kand.length>1?{stav:"vic",kand}:{stav:"nic"}}
+/* Křestní jména, která se píšou s diakritikou (bez diakritiky → správný tvar). Jména, kde se čeština a slovenština liší
+   (Ondřej/Ondrej, Luboš/Ľuboš, Robert/Róbert…), tu nejsou – zůstanou, jak jsou v názvu, a označí se ke kontrole. */
+let FPJ_DIAKR_=null; const FPJ_DIAKR_TXT=("Jiří Tomáš Matěj Matouš Vít Vítek Matúš Václav Vojtěch Šimon Štěpán František Přemysl Bořivoj Jaromír Miloš Zdeněk Čestmír "+
+  "Kryštof Mikuláš Řehoř Slavomír Ľudovít Dušan Štefan Bedřich Antonín Bohumír Božetěch Drahomír Jindřich Leoš Lumír Oldřich René Vladimír Zbyněk "+
+  "Jáchym Matyáš Eliáš Tobiáš Jonáš Július Mojmír Přemek Radomír Aleš Hanuš Bořek Svätopluk Kristián Damián Fabián Julián Kilián Maxmilián Valentýn "+
+  "Florián Bartoloměj Vítězslav Šárka Jiřina Kateřina Markéta Klára Natálie Adéla Eliška Anežka Kristýna Věra Božena Zdeňka Libuše Růžena Štěpánka "+
+  "Sára Viktorie Alžběta Amálie Rozálie Žaneta Žofie Lýdie Taťána Pavlína Ľubica Lívia Soňa Táňa Renáta Valérie Drahomíra Vladimíra Magdaléna Agáta");
+function fpjDiakr(){return FPJ_DIAKR_||(FPJ_DIAKR_=Object.fromEntries(FPJ_DIAKR_TXT.split(" ").map(j=>[bezDiakr(j),j])))}
+const FPJ_OBA="ondrej lubos lubomir robert mario julius maria julia adrian sebastian jan marian matias".split(" ");
+const FPJ_KRESTNI=new Set(("jan michal petr pavel martin david daniel jakub adam filip marek josef karel roman patrik dominik robin milan jaroslav ladislav "+
+  "miroslav stanislav libor radek erik denis kamil viktor igor ivan oliver samuel richard vladislav nikolas lubor tadeas hugo vaclav ales "+
+  "tereza lucie zuzana veronika michaela barbora nikola jana hana iveta ivana lenka ludmila milena vlasta blanka dana jarmila radka andrea "+
+  "simona monika dominika nela ema johana jitka marcela romana silvie alena irena helena petra martina sabina denisa gabriela diana marie kamila").split(" "));
+function fpjVelke(w){return w.split("-").map(x=>x?x[0].toLocaleUpperCase("cs")+x.slice(1):x).join("-")}
+/* Jméno pro nového člověka z názvu souboru. jista=false → jméno bez diakritiky / neznámé – označí se „zkontrolovat jméno“. */
+function fpjNoveJmeno(nazev){const roz=fpjRozeber(nazev);
+  let sl=roz.zbytek.replace(/[_.]+/g," ").replace(/\s*\(?\d{1,3}\)?$/,"").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
+  if(!sl.length)return {jmeno:"",jista:false,cislo:roz.cislo};
+  const sDiakr=/[^\x00-\x7f]/.test(sl.join(""));
+  const znamaKr=new Set(DB.osoby.map(o=>bezDiakr(String(o.jmeno).split(" ")[0])));
+  const FPJ_DIAKR=fpjDiakr(); const jeKr=w=>{const b=bezDiakr(w);return !!FPJ_DIAKR[b]||FPJ_KRESTNI.has(b)||FPJ_OBA.includes(b)||znamaKr.has(b)};
+  if(sl.length>1&&!jeKr(sl[0])&&jeKr(sl[sl.length-1]))sl=[sl[sl.length-1],...sl.slice(0,-1)];     // boula_jiri → Jiří Boula
+  const prijm={}; DB.osoby.forEach(o=>{const p=String(o.jmeno).split(" ").slice(1).join(" "); if(p)(prijm[bezDiakr(p)]=prijm[bezDiakr(p)]||new Set()).add(p)});
+  let jista=true;
+  const kr=sl[0], kb=bezDiakr(kr);
+  sl[0]=sDiakr?fpjVelke(kr):FPJ_DIAKR[kb]||fpjVelke(kr);
+  if(!sDiakr&&(FPJ_OBA.includes(kb)||!jeKr(kr)))jista=false;
+  if(sl.length>1){const p=sl.slice(1).join(" "), pb=bezDiakr(p), zn=prijm[pb];
+    if(sDiakr){sl=[sl[0],...sl.slice(1).map(fpjVelke)]}
+    else if(zn&&zn.size===1){sl=[sl[0],...[...zn][0].split(" ")]}            // příjmení už v databázi je (s diakritikou)
+    else{sl=[sl[0],...sl.slice(1).map(fpjVelke)]; jista=false}}
+  else jista=false;
+  return {jmeno:sl.join(" "),jista:jista||sDiakr,cislo:roz.cislo}}
+function toastAkce(text,tl,fn){const e=$("#toast");e.textContent=text;const b=document.createElement("button");b.className="btn sm";b.textContent=tl;
+  b.onclick=()=>{e.classList.remove("on","akce");fn()};e.append(" ",b);e.classList.add("on","akce");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on","akce"),9000)}
 async function fotkyPodleJmen(klub){
   const vyber=await new Promise(ok=>{const i=document.createElement("input"); i.type="file"; i.multiple=true; i.accept="image/jpeg,image/png,.jpg,.jpeg,.png";
     i.onchange=()=>ok([...i.files]); i.oncancel=()=>ok([]); i.click()});
   if(!vyber.length)return;
-  const rad=vyber.map(f=>({f,...fpjNajdi(f.name,klub)}));
-  const nOk=rad.filter(r=>r.stav==="ok").length;
+  const rad=vyber.map(f=>{const r={f,...fpjNajdi(f.name,klub)}; if(r.stav==="nic"){r.novy=fpjNoveJmeno(f.name); if(!r.novy.jmeno)r.novy=null} return r});
+  const nOk=rad.filter(r=>r.stav==="ok").length, nNovi=rad.filter(r=>r.novy).length;
+  /* tým pro nové: klub, odkud se importuje; jinak klub většiny nalezených hráčů */
+  let tym=klub||""; if(!tym){const p={}; rad.forEach(r=>{if(r.o&&r.o.klub)p[r.o.klub]=(p[r.o.klub]||0)+1}); tym=Object.keys(p).sort((a,b)=>p[b]-p[a])[0]||""}
+  const kluby=DB.kluby.map(k=>k.nazev).sort((a,b)=>a.localeCompare(b));
   const volba=r=>r.stav==="ok"?`<b>${esc(r.o.jmeno)}</b>${r.o.klub?` <span class="hint">${esc(r.o.klub)}</span>`:""}`
     :r.stav==="vic"?`<select class="fpj-v"><option value="">${t("fpj_vyber")}</option>${r.kand.map(o=>`<option value="${esc(o.jmeno)}">${esc(o.jmeno)}${o.klub?" – "+esc(o.klub):""}</option>`).join("")}</select>`
+    :r.novy?`<div class="fpj-n"><input type="text" class="fpj-j" value="${esc(r.novy.jmeno)}" aria-label="${esc(t_raw("col_jmeno"))}">
+        <span class="fpj-b tag ${r.novy.jista?"g":"w"}" ${r.novy.jista?"":`title="${esc(t_raw("fpj_zkontrolovat_tt"))}"`}>${esc(t_raw(r.novy.jista?"fpj_novy":"fpj_zkontrolovat"))}${r.novy.cislo?" · "+esc(t_raw("fpj_cislo",{c:r.novy.cislo})):""}</span></div>`
     :`<span class="hint" style="color:#ff9f0a">${t("fpj_nenalezen")}</span>`;
-  const ok=await dialog(`<h2>${t("fpj_h")}</h2><p class="hint">${esc(t_raw("fpj_info",{a:nOk,b:rad.length}))}</p>
-    <div style="max-height:52vh;overflow:auto"><table class="tbl fpj"><tbody>${rad.map((r,i)=>`<tr data-i="${i}"><td class="c"><input type="checkbox" ${r.stav==="ok"?"checked":""} ${r.stav==="nic"?"disabled":""}></td>
+  const btnTxt=n=>n?t_raw("fpj_ulozit_zaloz",{n}):t_raw("fpj_ulozit");
+  setTimeout(()=>{const d=$("#dlg"); if(!d)return; const upd=()=>{const n=[...d.querySelectorAll("tr.fpj-novy input[type=checkbox]")].filter(x=>x.checked).length;
+      const b=d.querySelector(".btns .btn.pri"); if(b)b.textContent=btnTxt(n)};
+    d.querySelectorAll("tr.fpj-novy input[type=checkbox]").forEach(x=>x.onchange=upd)},30);
+  const ok=await dialog(`<h2>${t("fpj_h")}</h2><p class="hint">${esc(t_raw(nNovi?"fpj_info_novi":"fpj_info",{a:nOk,b:rad.length,c:nNovi}))}</p>
+    ${nNovi?`<div class="row fpj-tym"><label for="fpjTym">${t("fpj_tym")}</label><select id="fpjTym"><option value="">${t("fpj_bez_tymu")}</option>
+      ${kluby.map(k=>`<option value="${esc(k)}" ${k===tym?"selected":""}>${esc(k)}</option>`).join("")}</select></div>`:""}
+    <div style="max-height:52vh;overflow:auto"><table class="tbl fpj"><tbody>${rad.map((r,i)=>`<tr data-i="${i}" ${r.novy?'class="fpj-novy"':""}><td class="c"><input type="checkbox" ${r.stav==="ok"||r.novy?"checked":""} ${r.stav==="nic"&&!r.novy?"disabled":""}></td>
       <td>${esc(r.f.name)}</td><td>→</td><td>${volba(r)}</td></tr>`).join("")}</tbody></table></div>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("fpj_ulozit"),cls:"pri",v:true,fn:d=>{d.querySelectorAll("tr[data-i]").forEach(tr=>{const r=rad[+tr.dataset.i];
-      r.chci=tr.querySelector("input").checked; const sv=tr.querySelector(".fpj-v"); if(sv&&sv.value){r.o=DB.osoby.find(o=>o.jmeno===sv.value); r.chci=true}})}}]);
+    ["|",{t:t("zrusit"),v:false},{t:btnTxt(nNovi),cls:"pri",v:true,fn:d=>{const ts=d.querySelector("#fpjTym"); tym=ts?ts.value:tym;
+      d.querySelectorAll("tr[data-i]").forEach(tr=>{const r=rad[+tr.dataset.i];
+      r.chci=tr.querySelector("input[type=checkbox]").checked; const sv=tr.querySelector(".fpj-v"); if(sv&&sv.value){r.o=DB.osoby.find(o=>o.jmeno===sv.value); r.chci=true}
+      const jj=tr.querySelector(".fpj-j"); if(r.novy&&jj)r.novy.jmeno=jj.value.trim()})}}]);
   if(!ok)return;
-  const prac=rad.filter(r=>r.chci&&r.o); let hotovo=0, stejne=0, chyby=[];
-  for(const r of prac){try{toast(t_raw("fpj_ukladam",{a:hotovo+1,b:prac.length}));
+  /* 1) založit nové hráče (jedním požadavkem), 2) uložit fotky */
+  let zalozeno=[], chyby=[];
+  const novi=rad.filter(r=>r.chci&&r.novy&&r.novy.jmeno);
+  if(novi.length){try{const x=await api("/api/sprava",{op:"zaloz_z_importu",osoby:novi.map(r=>({jmeno:r.novy.jmeno,klub:tym,cislo:r.novy.cislo}))});
+      zalozeno=x.zalozeno||[]; (x.chyby||[]).forEach(c=>chyby.push(c.jmeno+": "+c.chyba));
+      const sp=(DB.kluby.find(k=>k.nazev===tym)||{}).sport||"";
+      for(const r of novi){const j=zalozeno.find(z=>bezDiakr(z).replace(/\s+/g," ")===bezDiakr(r.novy.jmeno).replace(/\s+/g," "));
+        if(j)r.o={jmeno:j,klub:tym,skupina:sp}}}catch(e){toast(e.message);return}}
+  const prac=rad.filter(r=>r.chci&&r.o); let hotovo=0, stejne=0;
+  for(const r of prac){try{toast(t_raw("fpj_ukladam",{a:hotovo+stejne+1,b:prac.length}));
       const f=await ctiSoubor(r.f,false); const sp=(DB.kluby.find(k=>k.nazev===r.o.klub)||{}).sport;
       const x=await api("/api/sprava",{op:"pridej_fotku",jmeno:r.o.jmeno,nazev:r.f.name,data:f.data,skupina:r.o.skupina||sp||""});
       if(x.stejna)stejne++; else hotovo++}catch(e){chyby.push(r.f.name+": "+e.message)}}
-  toast(t_raw("fpj_hotovo",{n:hotovo})+(stejne?" "+t_raw("fpj_stejne",{n:stejne}):"")+(chyby.length?" "+t_raw("fpj_chyby",{n:chyby.length}):""));
-  if(chyby.length)console.warn(chyby); nactiDb()}
+  const txt=(zalozeno.length?t_raw("fpj_zalozeno",{n:zalozeno.length})+" ":"")+t_raw("fpj_hotovo",{n:hotovo})+(stejne?" "+t_raw("fpj_stejne",{n:stejne}):"")+(chyby.length?" "+t_raw("fpj_chyby",{n:chyby.length}):"");
+  if(chyby.length)console.warn(chyby);
+  await nactiDb();
+  if(zalozeno.length)toastAkce(txt,t_raw("fpj_vratit"),async()=>{try{await api("/api/sprava",{op:"zrus_zalozene",jmena:zalozeno});toast(t_raw("fpj_vraceno"));nactiDb()}catch(e){toast(e.message)}});
+  else toast(txt)}
 
 // --- kluby
 function zkratka(k){const sl=k.split(/\s+/).filter(w=>!/^(HC|FC|SK|MFK|FK|TJ|AC|BK|HK|SC|1\.)$/i.test(w));return((sl[0]||k)[0]||"x").toLowerCase()}

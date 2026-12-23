@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.8.1)
+# Popisky – předávací protokol (stav 23. 12. 2026, verze 2.8.2)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.8.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.8.2 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -151,6 +151,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 **ČÍSLOVÁNÍ VERZÍ (přání Lukáše, od 23. 12. 2026):** každá číslice jen 0–9: 2.8.0, 2.8.1 … 2.8.9 → 2.9.0 … 2.9.9 → 3.0.0. Nikdy 2.x.10. (Omylem vydaná 2.7.10 je výjimka; 2.8.0 je číselně vyšší.)
 - 2.8.0: zkratky klubů pro PM po sportech (kody.kluby_akce, kvalita stejna_zkratka, export po sportech). Test test_93.
 - 2.8.1: krátké novinky; výběr v Databázi jako ve Finderu (vyberSeznamu); sport klubu → skupina hráčů; fotky podle názvů souborů. Testy test_94, test_95. **PRAVIDLO:** „poznamky“ = nejvýš 3 krátké body (1 řádek, bez techniky); vše technické jen do „spravci“ (v okně sbalené).
+- 2.8.2: import fotek podle názvů zakládá chybějící hráče (`S.zaloz_z_importu`, op `zaloz_z_importu`/`zrus_zalozene`, `server.ZALOZENO_IMPORTEM`, `toastAkce` s Vrátit, značka `nove.oznac`); číslo dresu z `23_jmeno_prijmeni.jpg` (`fpjRozeber`); jméno z názvu `fpjNoveJmeno` (slovník křestních jmen `FPJ_DIAKR_TXT` – načítá se líně, protože `bezDiakr` je `const` níž v souboru; jméno Lukáš v něm být nesmí – test_29); hráč bez čísla jde do klubu jako trenér (`_do_klubu_bez_cisla`), obsazené číslo se vynechá. Duplicity: `S.importuj_fotku` → `stejna_fotka` → `_stejny_obraz` (dhash 256 b celé fotky ≤ 12, výřezu tváře jako `kompakt.zmensi` ≤ 24; tatáž fotka ≤ 13, jiná fotka téhož člověka > 100). Testy test_96, test_97 (test_95 upraven).
 
 ## Správa z mobilu – jak to funguje
 
@@ -160,6 +161,13 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - Test proti falešnému GitHubu s Playwrightem: `testy/test_34_mobil_stranka.py`.
 
 ## Praktické poznámky k prostředí (pro Clauda)
+
+- **Příprava prostředí bez zipu pro vývojáře (23. 12. 2026, síť pro pip vypnutá, GitHub přes git funguje):**
+  `git clone --depth 1 https://github.com/exiftool/exiftool /tmp/exiftool-src` + `ln -s /tmp/exiftool-src/exiftool /usr/local/bin/exiftool`;
+  testovací portréty = příklady z `ageitgey/face_recognition` (sparse checkout `examples`: obama.jpg, obama2.jpg, obama_small.jpg, biden.jpg, two_people.jpg, alex-lacamoire.png) → `/home/claude/testdata`;
+  modely ONNX z `instalace/Popisky.zip` (program/modely/*.onnx) do `zdroj/program/modely/` (necommitovat – `.git/info/exclude`);
+  `ln -s <repo>/zdroj /home/claude/Popisky`, `ln -s <repo>/zdroj/testy /home/claude/testy`. Plná sada jde pustit ve 2 půlkách souběžně (`PTEST=/tmp/ptA`, `PTEST=/tmp/ptB`), ~10 min.
+- **Bez lokálních testovacích dat ze zipu (hokej_*.jpg, zapis_*.pdf/jpg, data_pm…) a bez macOS v Linuxu selže ~51 testů i na čisté 2.8.1** (test_69_*, test_43_zapis, test_50_publikum, test_40, test_15, test_18 …). Před vydáním proto porovnat se stejnými testy na předchozí verzi (`git worktree add /tmp/base HEAD`, přepnout odkaz `/home/claude/Popisky`) – vydat jen když nové selhání nepřibylo. test_85 (lista bez fotky) a test_46 občas selžou pod zátěží i na 2.8.1.
 
 - Nespouštět skripty importující `conftest` souběžně s testy (sdílí `/tmp/ptest`).
 - Playwright: `page.evaluate("…")` čeká na Promise – funkce s dialogem volat jako `"()=>{fn()}"`; CSP nepovoluje eval (`wait_for_function` s řetězcem nejde, použít `wait_for_selector`).

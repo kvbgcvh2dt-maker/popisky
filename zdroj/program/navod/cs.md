@@ -224,7 +224,9 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
-**Fotky podle názvů souborů (2.8.1):** v Databázi tlačítko *Přidat fotky podle názvů* (nebo v menu ⋯ u klubu). Vyber fotky pojmenované jménem (viktor_budinsky.jpg, i bez diakritiky nebo příjmení_jméno) – program je přiřadí lidem se stejným jménem, ukáže přehled ke kontrole a uloží je jako fotky tváře. Když je stejné jméno ve dvou klubech, přednost má klub, odkud importuješ. Stejné fotky podruhé nepřidá.
+**Fotky podle názvů souborů (2.8.1):** v Databázi tlačítko *Přidat fotky podle názvů* (nebo v menu ⋯ u klubu). Vyber fotky pojmenované jménem (viktor_budinsky.jpg, i bez diakritiky nebo příjmení_jméno) – program je přiřadí lidem se stejným jménem, ukáže přehled ke kontrole a uloží je jako fotky tváře. Když je stejné jméno ve dvou klubech, přednost má klub, odkud importuješ. Stejné fotky podruhé nepřidá. Od 2.8.2 nepřidá ani fotku, kterou už člověk má v jiné podobě (zmenšenou, od kolegy, z doby před 2.8.1).
+
+**Noví hráči z fotek (2.8.2):** lidé, kteří v databázi nejsou, se v přehledu ukážou s předvyplněným jménem a založí se rovnou do týmu nahoře (u klubu je to klub, odkud importuješ). Číslo na začátku názvu se uloží jako číslo dresu (23_matous_babka.jpg; obsazené číslo se vynechá). Jméno jde v přehledu opravit kliknutím; *zkontrolovat jméno* znamená, že název souboru neměl diakritiku. Nové hráče najdeš v Databázi nahoře se značkou *Nový*. Hned po uložení je v liště dole tlačítko *Vrátit*. Tip: pojmenuj fotky i s diakritikou (matouš_bábka.jpg) – jméno se převezme přesně.
 
 **Výběr v Databázi (2.8.1):** osoby, kluby i strany jde vybírat jako ve Finderu – tažením myší, ⌘-klikem (přidat/odebrat), Shift-klikem (rozsah), ⌘A (vše), Esc (zrušit výběr). Delete smaže vybrané (po potvrzení), Enter upraví vybrané. Když klubu nastavíš sport (např. Fotbal), hráči klubu dostanou tento sport i jako skupinu.
 

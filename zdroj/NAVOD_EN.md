@@ -132,6 +132,8 @@ These are two different settings. The **app language** (menus and buttons) is at
 
 When editing a person, open **Role in other languages and name form** below the role. Fill in a name for a language only where it is written differently (e.g. Hungarian “Babiš Andrej”). The **Missing role (EN)** filter shows who has no role in your language. Roles from older versions got their language automatically; if one is in the wrong language, select the people and use **Role entered in the wrong language – move** in *Edit selected*.
 
+**Photos by file names and new players (2.8.2):** in the Database, *Add photos by file names* (or the ⋯ menu of a club) matches photos named after people (viktor_budinsky.jpg, also without accents or surname_first-name) and saves them as face photos. People who are not in the database are shown with a pre-filled name and added straight to the team selected at the top. A number at the start of the name becomes the jersey number (23_matous_babka.jpg). Click a name to correct it; *check name* means the file name had no accents. The same photo is never added twice – not even resized or received from a colleague. Right after saving, the bar at the bottom offers *Undo*.
+
 ---
 
 ## 5. Edit caption

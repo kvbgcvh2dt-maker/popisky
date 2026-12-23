@@ -28,7 +28,7 @@ def test_fotky_podle_nazvu(tmp_path):
                     pg.evaluate("()=>{fotkyPodleJmen('FC Banik Ostrava')}")
                 fc.value.set_files(soubory); pg.wait_for_timeout(600)
                 txt = pg.inner_text("#dlg")
-                assert "Viktor Budínský" in txt and "Jiří Boula" in txt and "v databázi není" in txt
+                assert "Viktor Budínský" in txt and "Jiří Boula" in txt and ("zkontrolovat jméno" in txt or "Neznamy Clovek" in txt)   # 2.8.2: neznámý se založí
                 pg.click("#dlg .btn.pri"); pg.wait_for_timeout(2500)
             assert not chyby, chyby
             b.close()
