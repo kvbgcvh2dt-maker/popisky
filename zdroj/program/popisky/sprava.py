@@ -21,7 +21,8 @@ class Chyba(Exception):
 
 def _cisty(nazev: str) -> str:
     """Bezpečný název (složka / soubor): bez oddělovačů cest, řídicích znaků a teček na začátku, max. 120 znaků."""
-    n = " ".join("".join(c for c in str(nazev or "") if c not in '/\\:*?"<>|' and (c.isprintable() or c in "\t\n")).split())[:120]
+    import unicodedata
+    n = " ".join("".join(c for c in unicodedata.normalize("NFC", str(nazev or "")) if c not in '/\\:*?"<>|' and (c.isprintable() or c in "\t\n")).split())[:120]
     if n.startswith("."):
         n = n.lstrip(".")
     return n
@@ -84,7 +85,7 @@ def _zapis_soupisku(klub, hraci):
         zapis_autora(klub)
     hraci = sorted(hraci, key=lambda h: (int(h[0]) if str(h[0]).isdigit() else 999, h[1]))
     radky = ["cislo;jmeno;post"] + [f"{c};{j};{p}" for c, j, p in hraci]
-    (SOUPISKY / f"{klub}.csv").write_text("\n".join(radky) + "\n", encoding="utf-8")
+    N.zapis_atomicky(SOUPISKY / f"{klub}.csv", "\n".join(radky) + "\n")
 
 
 def _kluby():
@@ -257,6 +258,16 @@ def prehled():
     except Exception:
         sdil = {}
     sport = {k: SP.sport_klubu(k, db, mapa) for k in kluby}
+    # 2.8.4: členové klubu podle soupisky i kódů PM (hráč může být ve víc klubech – klub + reprezentace)
+    clenove = {k: {normalizuj(j) for _c, j, _p in hr} for k, hr in db.soupisky.items()}
+    try:
+        from .kody import nacti as _nkp
+        for k, zaz in _nkp().items():
+            if k in clenove and isinstance(zaz, dict):
+                clenove[k] |= {normalizuj(o.get("jmeno", "")) for o in zaz.get("osoby", []) if isinstance(o, dict) and o.get("jmeno")}
+    except Exception:
+        pass
+    s_fotkou = {normalizuj(o["jmeno"]) for o in osoby if o["fotek"] or o["nauceno"]}
     return {
         "osoby": osoby,
         "skupiny": [{"nazev": k, "pocet": v, "typ": SP.typ_skupiny(k, typy),
@@ -264,10 +275,10 @@ def prehled():
                     for k, v in sorted(skupiny.items(), key=lambda kv: kv[0].casefold())],
         # pocet = hráči s číslem v soupisce; vsech = všichni lidé klubu (i bez čísla – trenéři, realizační tým, hráči
         # bez čísla z importu). „Pozná podle tváře“ se počítá ze všech, jinak vycházelo „37 z 31“ (2.8.3).
-        "kluby": [{"nazev": k, "pocet": v, "vsech": max(v, sum(1 for o in osoby if o["klub"] == k)),
+        "kluby": [{"nazev": k, "pocet": v, "vsech": max(v, len(clenove.get(k, ()))),
                    "zkratka": zkr.get(k, ""), **_autor_klubu(k, db, autori, sdil),
                    "sport": sport[k][0], "sport_odhad": sport[k][1],
-                   "s_tvari": sum(1 for o in osoby if o["klub"] == k and (o["fotek"] or o["nauceno"]))}
+                   "s_tvari": sum(1 for kk in clenove.get(k, ()) if kk in s_fotkou)}
                   for k, v in sorted(kluby.items(), key=lambda kv: kv[0].casefold())],
         "strany": [{"nazev": k, "pocet": v} for k, v in sorted(strany.items(), key=lambda kv: kv[0].casefold())],
         "podobne_kluby": podobne_kluby(db.soupisky),
@@ -363,6 +374,17 @@ def uloz_osobu(puvodni, d, cast=None):
     sport_klubu = SP.sport_klubu(novy_klub)[0] if novy_klub else ""
     if not skupina and sport_klubu and "skupina" in pole:
         skupina = _cisty(sport_klubu)                         # hráč klubu patří k jeho sportu (Hokej, Tenis…)
+    # 2.8.4: klub, který ukazuje okno osoby (hráč může být i ve víc soupiskách – klub + reprezentace)
+    zobr_klub = None
+    if stare:
+        from .databaze import Databaze as _DBz
+        _oz = _DBz().osoba(stare)
+        zobr_klub = (_oz.klub if _oz else None) or (stare_kluby[0][0] if stare_kluby else next(iter(sorted(kluby_v_kodech)), None))
+    # přestup do klubu jiného sportu: skupina = sport nového klubu, pokud byla sportem starého klubu (Hokej → Fotbal)
+    if novy_klub and stare and zobr_klub and novy_klub != zobr_klub and sport_klubu:
+        stary_sport = SP.sport_klubu(zobr_klub)[0]
+        if stary_sport and normalizuj(stary_sport) != normalizuj(sport_klubu) and normalizuj(skupina or "") in ("", normalizuj(stary_sport)):
+            skupina = _cisty(sport_klubu)
     if skupina:
         skupina = _najdi_skupinu(skupina) or skupina          # „politici“ -> existující „Politici“
     jazyk = str(d.get("jazyk") or "").lower()
@@ -414,45 +436,70 @@ def uloz_osobu(puvodni, d, cast=None):
             if klub_nazev and not klub:
                 raise Chyba(_("Klub {k} neexistuje – nejdřív ho vytvoř.", k=klub_nazev))
         else:
-            klub = stare_kluby[0][0] if stare_kluby else None
+            klub = zobr_klub or (stare_kluby[0][0] if stare_kluby else None)     # beze změny klubu (2.8.4)
         cislo = str(d.get("cislo") or "").strip() if "cislo" in pole else ""
         if not cislo:
             # při přestupu bez nového čísla ponecháme staré
-            cislo = next((c for kl, c, _ in stare_kluby if kl == klub), stare_kluby[0][1] if stare_kluby else "")
-        post = stare_kluby[0][2] if stare_kluby else ""
+            cislo = next((c for kl, c, _ in stare_kluby if kl == klub),
+                         next((c for kl, c, _ in stare_kluby if kl == zobr_klub), stare_kluby[0][1] if stare_kluby else ""))
+        if str(d.get("cislo") or "").strip() == "-":
+            cislo = ""                                        # výslovně bez čísla (dialog Přestup)
+        post = next((p for kl, _c, p in stare_kluby if kl == zobr_klub), stare_kluby[0][2] if stare_kluby else "")
+        # záznam z kódů PM klubu, který okno ukazuje (trenér: kód VVT, funkce, text pro PM)
+        from .kody import nacti as _nkz
+        _kd_z = _nkz()
+        stary_kod = next((dict(o) for o in (_kd_z.get(zobr_klub) or {}).get("osoby", []) if isinstance(o, dict)
+                          and normalizuj(o.get("jmeno", "")) == normalizuj(stare or jmeno)), None) if zobr_klub else None
         if klub:
             # ověř číslo dřív, než cokoli odebereme
             for c, j, _p in _cti_soupisku(klub):
                 if cislo and c == str(int(cislo)) and normalizuj(j) not in (normalizuj(jmeno), normalizuj(stare or "")):
                     raise Chyba(_("Číslo {c} v klubu {k} už má {o}.", c=int(cislo), k=klub, o=j))
         if stare:
-            _odeber_ze_soupisek(stare)
+            # jen ze soupisky klubu, který okno ukazuje; v ostatních soupiskách se jen přepíše jméno (2.8.4)
+            for kl, c, p in stare_kluby:
+                if kl == zobr_klub or not zobr_klub:
+                    _zapis_soupisku(kl, [h for h in _cti_soupisku(kl) if normalizuj(h[1]) != normalizuj(stare)])
+                elif jmeno != stare:
+                    _zapis_soupisku(kl, [(h[0], jmeno if normalizuj(h[1]) == normalizuj(stare) else h[1], h[2])
+                                         for h in _cti_soupisku(kl)])
         if klub and str(cislo).strip():
             _pridej_na_soupisku(klub, cislo, jmeno, post)
         elif klub:
             jednotlivci = SP.typ_skupiny(SP.sport_klubu(klub)[0] or skupina) == SP.JEDNOTLIVCI
-            if not (v_kodech or any(popisy.values()) or jednotlivci):
+            if not (v_kodech or any(popisy.values()) or jednotlivci or str(d.get("cislo") or "").strip() == "-"):
                 raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
-            _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", ""))   # trenér, hráč bez čísla
-        puvodni_kluby = {kl for kl, _c, _p in stare_kluby} | kluby_v_kodech
-        if "klub" in pole and stare and puvodni_kluby != ({klub} if klub else set()):
+            _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", "") or (stary_kod or {}).get("post", ""),
+                                stary=stary_kod, stary_klub=zobr_klub)   # trenér, hráč bez čísla
+        if "klub" in pole and stare and zobr_klub != klub and (zobr_klub or klub):
             # PŘESTUP: kód a text z Photo Mechanicu starého klubu pryč (jinak by v popisku zůstal starý klub)
             from .kody import nacti as _nk2, uloz as _uk2
             kd2, zm2 = _nk2(), False
+            ks_ = (normalizuj(jmeno), normalizuj(stare))
             for kl, zaz in kd2.items():
-                if kl != klub and isinstance(zaz, dict):
-                    zbyva = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in
-                             (normalizuj(jmeno), normalizuj(stare))]
-                    if len(zbyva) != len(zaz.get("osoby", [])):
-                        zaz["osoby"], zm2 = zbyva, True
+                if kl == zobr_klub and kl != klub and isinstance(zaz, dict):     # jen starý klub (2.8.4)
+                    odchazi = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) in ks_]
+                    if odchazi:
+                        zaz["osoby"], zm2 = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in ks_], True
+                        _byvali_uloz(kl, ks_, odchazi[0])   # funkce a text pro PM se vrátí, když se hráč do klubu vrátí
+            # návrat do klubu, kde už hráč byl: funkce a text pro PM z archivu klubu
+            zn = kd2.setdefault(klub, {"pripona": "", "osoby": []}) if klub else None
+            byl = _byvali_vezmi(klub, ks_) if klub and str(cislo).strip() else None
+            if byl and not any(normalizuj(o.get("jmeno", "")) in ks_ for o in zn.get("osoby", [])):
+                from .kody import _oprav_jmeno_v_textu
+                zn.setdefault("osoby", []).append(dict(byl, jmeno=jmeno, cislo=str(int(cislo)), kod="",
+                                                       pm=_oprav_jmeno_v_textu(byl.get("pm", ""), jmeno, zn.get("pripona", ""), dict(byl, jmeno=jmeno))))
+                zm2 = True
             if zm2:
                 _uk2(kd2)
             from . import prestupy as PR
-            stary_klub = next((kl for kl, _c, _p in stare_kluby), next(iter(sorted(kluby_v_kodech)), ""))
-            PR.zaznamenej(jmeno, stary_klub, klub or "", cislo if klub else "", SP.sport_klubu(klub)[0] if klub else "")
+            stary_klub = zobr_klub or ""
+            z_cislo = next((c for kl, c, _p in stare_kluby if kl == zobr_klub), "")
+            PR.zaznamenej(jmeno, stary_klub, klub or "", cislo if klub else "", SP.sport_klubu(klub)[0] if klub else "", z_cislo=z_cislo)
 
     if stare and jmeno != stare:
         _prejmenuj_v_naucenych(stare, jmeno)
+        _prejmenuj_v_importech(stare, jmeno)
         from .kody import nacti as _nk, uloz as _uk
         kd, zmena = _nk(), False
         for zaz in kd.values():
@@ -464,10 +511,48 @@ def uloz_osobu(puvodni, d, cast=None):
     return jmeno
 
 
-def _do_klubu_bez_cisla(klub, jmeno, stare=None, post=""):
-    """Člověk v klubu bez čísla dresu (trenér, asistent…) – vede se v kódech klubu."""
-    from .kody import nacti as _nk, uloz as _uk
+def _byvali_soubor():
+    return SOUPISKY / ".byvali.json"
+
+
+def _byvali_uloz(klub, klice, zaznam):
+    """Archiv klubu (2.8.4): záznam z kódů PM hráče, který přestoupil (funkce, text pro PM) – pro případ návratu."""
+    try:
+        d = json.loads(_byvali_soubor().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    seznam = [b for b in d.get(klub, []) if normalizuj(b.get("jmeno", "")) not in klice][-200:]
+    d[klub] = seznam + [{k: zaznam.get(k, "") for k in ("post", "pm")} | {"jmeno": zaznam.get("jmeno", "")}]
+    N.zapis_atomicky(_byvali_soubor(), json.dumps(d, ensure_ascii=False))
+
+
+def _byvali_vezmi(klub, klice):
+    try:
+        d = json.loads(_byvali_soubor().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    byl = next((b for b in d.get(klub, []) if normalizuj(b.get("jmeno", "")) in klice), None)
+    if byl:
+        d[klub] = [b for b in d[klub] if b is not byl]
+        N.zapis_atomicky(_byvali_soubor(), json.dumps(d, ensure_ascii=False))
+    return byl
+
+
+def _do_klubu_bez_cisla(klub, jmeno, stare=None, post="", stary=None, stary_klub=None):
+    """Člověk v klubu bez čísla dresu (trenér, asistent…) – vede se v kódech klubu.
+    stary = jeho záznam v kódech dosavadního klubu: kód VVT → zkratka nového klubu + T, funkce a text pro PM s ním (2.8.4)."""
+    from .kody import nacti as _nk, uloz as _uk, _text_pm
+    from .pm import nacti_zkratky
     kd = _nk()
+    novy_kod, novy_pred, novy_pm = "", "", ""
+    if stary and stary_klub != klub:
+        zk = nacti_zkratky()
+        sp, np_ = str(stary.get("pred") or zk.get(stary_klub) or ""), str(zk.get(klub) or "")
+        kod = str(stary.get("kod") or "")
+        if kod and not stary.get("cislo") and sp and np_ and kod.upper().startswith(sp.upper()):
+            novy_kod, novy_pred = np_ + kod[len(sp):], np_
+        if stary.get("pm") or stary.get("post"):
+            novy_pm = _text_pm({"post": post or stary.get("post", ""), "jmeno": jmeno}, (kd.get(klub) or {}).get("pripona", ""))
     for k, zaz in kd.items():                                  # z jiných klubů pryč
         if k != klub and isinstance(zaz, dict):
             zaz["osoby"] = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) not in
@@ -478,7 +563,8 @@ def _do_klubu_bez_cisla(klub, jmeno, stare=None, post=""):
             o["jmeno"], o["cislo"] = jmeno, ""
             break
     else:
-        zaz["osoby"].append({"kod": "", "cislo": "", "jmeno": jmeno, "post": post, "pm": ""})
+        zaz["osoby"].append({"kod": novy_kod, "cislo": "", "jmeno": jmeno, "post": post, "pm": novy_pm,
+                             **({"pred": novy_pred} if novy_pred else {})})
     _uk(kd)
 
 
@@ -490,6 +576,10 @@ def smaz_osoby(jmena):
         _odeber_ze_soupisek(j)
         _smaz_z_naucenych(j)
     _odeber_z_kodu(jmena)                                # trenér / hráč bez čísla z kódů Photo Mechanicu
+    tit = nacti_titulni()                                # titulní fotka smazané osoby pryč (2.8.4) –
+    ks = {normalizuj(j) for j in jmena}                  # znovu založené stejné jméno by ji jinak zdědilo
+    if any(k in tit for k in ks):
+        N.zapis_atomicky(_titulni_soubor(), json.dumps({k: v for k, v in tit.items() if k not in ks}, ensure_ascii=False))
     return len(jmena)
 
 
@@ -522,7 +612,11 @@ def slouc_osoby(zdroj, cil):
     if normalizuj(zdroj) == normalizuj(cil):
         raise Chyba(_("Vyber dvě různé osoby."))
     sz, sc = _slozka_osoby(zdroj), _slozka_osoby(cil)
-    v_soupisce = lambda j: any(normalizuj(x) == normalizuj(j) for kl in _kluby() for _c, x, _p in _cti_soupisku(kl))
+    from .kody import nacti as _nk, uloz as _uk
+    v_kodech = lambda j: any(normalizuj(o.get("jmeno", "")) == normalizuj(j) for zaz in _nk().values() if isinstance(zaz, dict)
+                             for o in zaz.get("osoby", []))
+    # trenér / hráč bez čísla je jen v kódech PM – i ten jde sloučit (2.8.4)
+    v_soupisce = lambda j: any(normalizuj(x) == normalizuj(j) for kl in _kluby() for _c, x, _p in _cti_soupisku(kl)) or v_kodech(j)
     if not sz and not v_soupisce(zdroj):
         raise Chyba(_("Osobu {o} jsem v databázi nenašel.", o=zdroj))
     if not sc and not v_soupisce(cil):
@@ -534,12 +628,40 @@ def slouc_osoby(zdroj, cil):
             sc.mkdir(parents=True, exist_ok=True)
         _sluc_slozky(sz, sc)
     # soupisky: cíl si nechá svoje, zdroj se odebere (když cíl na soupisce není, převezme místo zdroje)
-    stare = [(kl, c, p) for kl in _kluby() for c, j, p in _cti_soupisku(kl) if normalizuj(j) == normalizuj(zdroj)]
-    _odeber_ze_soupisek(zdroj)
-    if stare and not v_soupisce(cil_jmeno):
-        kl, c, p_ = stare[0]
-        _pridej_na_soupisku(kl, c, cil_jmeno, p_)
+    # 2.8.4: v každé soupisce zvlášť – kde cíl není, převezme místo zdroje (klub i reprezentace), jinak zdroj zmizí
+    for kl in _kluby():
+        hr = _cti_soupisku(kl)
+        if not any(normalizuj(j) == normalizuj(zdroj) for _c, j, _p in hr):
+            continue
+        ma_cil = any(normalizuj(j) == normalizuj(cil_jmeno) for _c, j, _p in hr)
+        nove = []
+        for c, j, p in hr:
+            if normalizuj(j) == normalizuj(zdroj):
+                if ma_cil:
+                    continue
+                j, ma_cil = cil_jmeno, True
+            nove.append((c, j, p))
+        _zapis_soupisku(kl, nove)
+    # kódy PM: záznam zdroje přejde na cíl (když ho cíl v klubu už má, zdroj zmizí) – jinak by se duplicita vrátila
+    kd, zm = _nk(), False
+    for zaz in kd.values():
+        if not isinstance(zaz, dict):
+            continue
+        ma_cil = any(normalizuj(o.get("jmeno", "")) == normalizuj(cil_jmeno) for o in zaz.get("osoby", []))
+        nove = []
+        for o in zaz.get("osoby", []):
+            if normalizuj(o.get("jmeno", "")) == normalizuj(zdroj):
+                zm = True
+                if ma_cil:
+                    continue
+                o = dict(o, jmeno=cil_jmeno)
+                ma_cil = True
+            nove.append(o)
+        zaz["osoby"] = nove
+    if zm:
+        _uk(kd)
     _prejmenuj_v_naucenych(zdroj, cil_jmeno)            # naučené otisky a záznamy se spojí pod cíl
+    _prejmenuj_v_importech(zdroj, cil_jmeno)
     return cil_jmeno
 
 
@@ -828,19 +950,38 @@ def zaloz_z_importu(osoby):
     """2.8.2: hráči z „Přidat fotky podle názvů“, kteří v databázi nejsou – založí se rovnou do týmu.
     osoby: [{jmeno, klub, cislo}]. Číslo dresu je nepovinné (hráč bez čísla jde do klubu jako u trenérů);
     obsazené číslo se vynechá. Vrací ([založená jména], [{jmeno, chyba}])."""
-    zalozeno, chyby = [], []
+    po_radcich, chyby = zaloz_z_importu_po_radcich(osoby)
+    return [j for j in po_radcich if j], chyby
+
+
+def zaloz_z_importu_po_radcich(osoby):
+    """Jako zaloz_z_importu, ale výsledek pro každý řádek zvlášť (jméno nebo None) – UI tak spáruje fotku
+    se založeným hráčem i když server jméno upraví („KOVALČÍK Rastislav“ → „Rastislav Kovalčík“)."""
+    vysledky, chyby, v_davce = [], [], {}
     for o in list(osoby)[:500]:
         jm = " ".join(str(o.get("jmeno") or "").split())[:80]
         klub_n = str(o.get("klub") or "").strip()
         cislo = re.sub(r"\D", "", str(o.get("cislo") or ""))[:3]
+        vysledek = None
         try:
             if not jm:
                 raise Chyba(_("Zadej jméno."))
+            if normalizuj(jm) in v_davce:                    # druhá fotka téhož nového hráče ve stejné dávce (2.8.4)
+                vysledek = v_davce[normalizuj(jm)]
+                continue
             klub = _najdi_klub(klub_n) if klub_n else None
             if klub_n and not klub:
                 raise Chyba(_("Klub {k} neexistuje – nejdřív ho vytvoř.", k=klub_n))
-            if klub and cislo and any(c == str(int(cislo)) for c, _j, _p in _cti_soupisku(klub)):
-                cislo = ""                                   # číslo už má jiný hráč – založí se bez čísla
+            if cislo and not klub:
+                chyby.append({"jmeno": jm, "upozorneni": True,
+                              "chyba": _("{o}: bez týmu se číslo dresu {c} neuloží.", o=jm, c=int(cislo))})
+                cislo = ""
+            if klub and cislo:
+                maji = next((j for c, j, _p in _cti_soupisku(klub) if c == str(int(cislo))), None)
+                if maji:                                     # číslo už má jiný hráč – založí se bez čísla, uživatel se to dozví
+                    chyby.append({"jmeno": jm, "upozorneni": True,
+                                  "chyba": _("Číslo {c} v klubu {k} už má {o}.", c=int(cislo), k=klub, o=maji)})
+                    cislo = ""
             if klub and cislo:
                 j = uloz_osobu(None, {"jmeno": jm, "klub": klub, "cislo": cislo, "skupina": ""})
             else:
@@ -849,10 +990,16 @@ def zaloz_z_importu(osoby):
                 j = uloz_osobu(None, {"jmeno": jm, "skupina": sk, "klub": ""})
                 if klub:
                     _do_klubu_bez_cisla(klub, j, None, "")
-            zalozeno.append(j)
+            vysledek = j
+            v_davce[normalizuj(jm)] = j
+            if klub:
+                from .kody import oznac_mistni
+                oznac_mistni(klub, [j])
         except Chyba as e:
             chyby.append({"jmeno": jm, "chyba": str(e)})
-    return zalozeno, chyby
+        finally:
+            vysledky.append(vysledek)
+    return vysledky, chyby
 
 
 def cisla_z_importu(osoby):
@@ -872,6 +1019,8 @@ def cisla_z_importu(osoby):
             if str(o.cislo or "") == str(int(cislo)):
                 continue
             uloz_osobu(o.jmeno, {"klub": o.klub, "cislo": str(int(cislo))}, cast=("klub", "cislo"))
+            from .kody import oznac_mistni
+            oznac_mistni(o.klub, [o.jmeno])
             zmeneno.append(o.jmeno)
         except Chyba as e:
             chyby.append({"jmeno": jm, "chyba": str(e)})
@@ -893,6 +1042,9 @@ def export_fotek_klubu(klub):
         raise Chyba(_("Klub {k} neexistuje – nejdřív ho vytvoř.", k=klub))
     cil = EXPORT / "Fotky tváří" / _cisty(k)
     cil.mkdir(parents=True, exist_ok=True)
+    for f in cil.iterdir():                     # minulý export (staré číslo / jméno) – jen naše kopie v export/ (2.8.4)
+        if f.is_file() and f.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            f.unlink(missing_ok=True)
     db, titulni = Databaze(), nacti_titulni()
     hotovo, bez_fotky, pouzite = 0, [], set()
     for kl, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
@@ -915,6 +1067,14 @@ def export_fotek_klubu(klub):
 
 def importuj_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
     """Přidá fotku tváře k člověku, pokud ji už nemá (POST /api/sprava op=pridej_fotku)."""
+    import cv2
+    import numpy as np
+    try:                                          # 2.8.4: poškozený / useknutý soubor se neuloží jako fotka tváře
+        ok = cv2.imdecode(np.frombuffer(bytes(data[:60_000_000]), np.uint8), cv2.IMREAD_REDUCED_GRAYSCALE_8) is not None
+    except Exception:
+        ok = False
+    if not ok:
+        raise Chyba(_("Fotku se nepodařilo načíst."))
     uz = None if box else stejna_fotka(jmeno, data)
     if uz:
         return {"soubor": uz, "stejna": True}
@@ -922,6 +1082,20 @@ def importuj_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
     if not box:
         zapamatuj_import(jmeno, data, r["soubor"])
     return r
+
+
+def _prejmenuj_v_importech(stare, nove):
+    """Paměť importů fotek po přejmenování / sloučení (2.8.4)."""
+    p, idx = _importy()
+    zm = False
+    for v in idx.values():
+        if isinstance(v, list) and v and normalizuj(v[0]) == normalizuj(stare):
+            v[0], zm = nove, True
+    if zm:
+        try:
+            N.zapis_atomicky(p, json.dumps(idx, ensure_ascii=False))
+        except Exception:
+            pass
 
 
 def zapamatuj_import(jmeno, data: bytes, soubor):
@@ -1076,6 +1250,7 @@ def smaz_skupinu(nazev, presunout_do=None):
         for oso in lide:
             _odeber_ze_soupisek(oso.name)
             _smaz_z_naucenych(oso.name)
+        _odeber_z_kodu([oso.name for oso in lide])        # 2.8.4: i z kódů PM, jinak by se vrátili
     _do_kose(src)
     from . import sporty as SP
     SP.smaz_skupinu(nazev)
@@ -1191,12 +1366,25 @@ def smaz_klub(nazev, i_hrace=False):
     src = _jmeno_uvnitr(SOUPISKY, nazev, ".csv")
     if not src.exists():
         raise Chyba(_("Klub neexistuje."))
-    hraci = _cti_soupisku(nazev)
+    hraci = [j for _, j, _ in _cti_soupisku(nazev)]
     _do_kose(src)
     from . import sporty as SP
     SP.smaz_klub(nazev)
+    # 2.8.4: i kódy PM a zkratka klubu – jinak by lidé dál měli smazaný klub (a znovu založený klub je převzal)
+    from .kody import nacti as _nk, uloz as _uk
+    from .pm import nacti_zkratky, uloz_zkratky
+    kd = _nk()
+    zaz = kd.pop(nazev, None) or {}
+    bez_cisla = [o["jmeno"] for o in zaz.get("osoby", []) if isinstance(o, dict) and o.get("jmeno")]
+    _uk(kd)
+    zk = nacti_zkratky()
+    if zk.pop(nazev, None) is not None:
+        uloz_zkratky(zk)
+    smazani = []
     if i_hrace:
-        smaz_osoby([j for _, j, _ in hraci])
+        smazani = list(dict.fromkeys(hraci + bez_cisla))
+        smaz_osoby(smazani)
+    return smazani
 
 
 # ------------------------------------------------------------------ strany
@@ -1621,3 +1809,12 @@ def _prejmenuj_v_zapomenutych(ks, kn):
         _zapomenute_soubor().write_text(json.dumps(zap, ensure_ascii=False), encoding="utf-8")
     except OSError:
         pass
+
+# 2.8.4: všechny zápisy databáze pod jedním zámkem (N.ZAMEK_DB, RLock – vnořená volání nevadí)
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+for _jm in ('uloz_osobu', '_do_klubu_bez_cisla', 'smaz_osoby', 'slouc_osoby', 'hromadne', 'presun_funkce', 'vyber_tvar', 'zaloz_z_importu', 'cisla_z_importu', 'export_fotek_klubu', 'importuj_fotku', 'zapamatuj_import', 'pridej_fotku', 'smaz_fotku', 'vytvor_skupinu', 'nastav_typ_skupiny', 'nastav_sport_klubu', 'prejmenuj_skupinu', 'smaz_skupinu', 'vytvor_klub', 'sluc_kluby', 'prejmenuj_klub', 'smaz_klub', 'prejmenuj_stranu', 'smaz_stranu', 'zapomen_vyrez', 'sjednot_slozky_osob', 'sjednot_nazvy', 'nastav_titulni', 'srovnej_naucene', 'preved_stare_funkce', '_zapis_soupisku', '_odeber_z_kodu'):
+    globals()[_jm] = _pod_zamkem(globals()[_jm])

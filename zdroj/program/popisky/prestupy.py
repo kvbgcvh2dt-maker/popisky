@@ -44,7 +44,8 @@ def platny(d):
                 and isinstance(d.get("z", ""), str) and isinstance(d.get("do", ""), str)
                 and len(d.get("z", "")) <= 200 and len(d.get("do", "")) <= 200 and (d.get("z") or d.get("do"))
                 and isinstance(d.get("kdy"), str) and KDY.fullmatch(d["kdy"])
-                and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None)
+                and re.fullmatch(r"\d{0,3}", str(d.get("cislo") or "")) is not None
+                and re.fullmatch(r"\d{0,3}", str(d.get("z_cislo") or "")) is not None)
 
 
 def _nejpozdeji():
@@ -76,7 +77,7 @@ def cesta(d):
     return f"{SLOZKA}{d['kdy'].replace(':', '').replace('-', '')}-{d['id']}.json"
 
 
-def zaznamenej(jmeno, z, do, cislo="", sport=""):
+def zaznamenej(jmeno, z, do, cislo="", sport="", z_cislo=""):
     """Volá se po přestupu v Databázi. Bez sdílení (nebo u nesdílené osoby) se nic neposílá."""
     try:
         from .synchronizace import je_nesdileny, nastaveno, nastaveni
@@ -87,6 +88,7 @@ def zaznamenej(jmeno, z, do, cislo="", sport=""):
         return None
     d = {"id": secrets.token_hex(8), "jmeno": _txt(jmeno), "z": _txt(z), "do": _txt(do),
          "cislo": str(cislo or "").strip()[:3], "sport": _txt(sport, 80), "kdo": kdo,
+         **({"z_cislo": str(z_cislo).strip()[:3]} if str(z_cislo or "").strip() else {}),   # pro vrácení (2.8.4)
          "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if not platny(d) or normalizuj(d["z"]) == normalizuj(d["do"]):
         return None
@@ -122,6 +124,8 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
                                          str(d.get("cislo") or "") if k == "cislo" else _txt(d.get(k)))
                                      for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
                     znam[d["id"]]["prijato"] = time.strftime("%Y-%m-%dT%H:%M:%S")   # kdy přišel (ne kdy tvrdí)
+                    if str(d.get("z_cislo") or "").isdigit():
+                        znam[d["id"]]["z_cislo"] = str(d["z_cislo"])[:3]
                 n += 1
                 hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
                           a=d.get("z") or "—", b=d.get("do") or "—"))
@@ -224,10 +228,46 @@ def proved(d):
         return False                                     # hráče u sebe nemám – přijde s daty kolegy
     cil = (S._najdi_klub(d["do"]) or d["do"]) if d.get("do") else ""
     kluby = set(v_csv) | v_kodech
-    if (cil and kluby == {cil}) or (not cil and not kluby):
+    if cil and kluby == {cil}:
+        # hráč už v klubu je (třeba přestup tam a zpět): nové číslo z přestupu jen poprvé (2.8.4) –
+        # při dalších synchronizacích už ne, aby nepřebíjelo pozdější opravy čísla
+        c = str(d.get("cislo") or "")
+        if c and v_csv.get(cil) != c and d["id"] not in _stav().get("prestupy_provedene", {}):
+            from .kody import mistni_kdy
+            if mistni_kdy(cil, d["jmeno"]) <= max(str(d.get("kdy", "")), str(d.get("prijato", ""))):
+                presun(d["jmeno"], d.get("do", ""), c, d.get("sport", ""))
+                _proveden(d["id"])
+                return True
+        _proveden(d["id"])
         return False
+    if not cil and not kluby:
+        return False
+    # 2.8.4: hráče jsem do jiného klubu dal sám (import CR, úprava) až PO tomto přestupu → přestup už neplatí
+    from .kody import mistni_kdy
+    znam_od = max(str(d.get("kdy", "")), str(d.get("prijato", "")))     # přestup od kolegy platí od chvíle, kdy přišel
+    if any(kl != cil and mistni_kdy(kl, d["jmeno"]) > znam_od for kl in kluby):
+        return False
+    stare_cislo = next((c for kl, c in v_csv.items() if kl != cil), "")
+    if stare_cislo and not d.get("z_cislo"):              # pro „Vrátit“ – zvlášť, podpis záznamu zůstane platný
+        with _zamek():
+            st = _stav()
+            st.setdefault("prestupy_z_cislo", {}).setdefault(d["id"], stare_cislo)
+            _uloz(st)
     presun(d["jmeno"], d.get("do", ""), d.get("cislo", ""), d.get("sport", ""))
+    _proveden(d["id"])
     return True
+
+
+def _proveden(pid):
+    with _zamek():
+        st = _stav()
+        pr = st.setdefault("prestupy_provedene", {})
+        if pid not in pr:
+            pr[pid] = 1
+            if len(pr) > 5000:
+                for k in list(pr)[:len(pr) - 5000]:
+                    pr.pop(k)
+            _uloz(st)
 
 
 def vrat(pid):
@@ -235,8 +275,9 @@ def vrat(pid):
     d = _stav().get("prestupy", {}).get(pid)
     if not d:
         raise ValueError(_("Přestup nenalezen."))
-    presun(d["jmeno"], d.get("z", ""))
-    return zaznamenej(d["jmeno"], d.get("do", ""), d.get("z", ""))
+    z_cislo = d.get("z_cislo") or _stav().get("prestupy_z_cislo", {}).get(pid, "")
+    presun(d["jmeno"], d.get("z", ""), z_cislo)                       # i s původním číslem (2.8.4)
+    return zaznamenej(d["jmeno"], d.get("do", ""), d.get("z", ""), z_cislo, z_cislo=d.get("cislo", ""))
 
 
 def zrus_od(kdo="", od=""):
@@ -281,3 +322,12 @@ def beru_na_vedomi():
         s = _stav()
         s["prestupy_videne"] = max([str(s.get("prestupy_videne", ""))] + [d.get("kdy", "") for d in s.get("prestupy", {}).values()])
         _uloz(s)
+
+# 2.8.4: všechny zápisy databáze pod jedním zámkem (N.ZAMEK_DB, RLock – vnořená volání nevadí)
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+for _jm in ('zaznamenej', 'prijmi', 'proved_vse', 'presun', 'proved', 'vrat', 'zrus_od'):
+    globals()[_jm] = _pod_zamkem(globals()[_jm])

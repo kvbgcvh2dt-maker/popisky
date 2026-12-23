@@ -67,6 +67,7 @@ TOKEN = secrets.token_urlsafe(32)
 # které už cookie má. Jiný uživatel / proces na stejném Macu, který se připojí na 127.0.0.1, TOKEN nezíská.
 SPUSTECI_KLIC = secrets.token_urlsafe(32)
 VYZADOVAT_SPUSTECI_KLIC = True           # testy ho vypínají (conftest), ochranu ověřuje vlastní test
+ZAPISY_DB = ("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/soupiska", "/api/kontrola", "/api/db_nahrat")
 ZALOZENO_IMPORTEM = set()      # hráči založení importem fotek v tomto běhu (smí se vrátit tlačítkem Vrátit)
 MAX_TELO = 64 * 1024 * 1024              # JSON požadavky (např. .XMP v base64)
 MAX_NAHRANI = 4 * 1024 ** 3              # import databáze (.zip)
@@ -1368,12 +1369,21 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path.startswith(("/api/kontrola", "/api/sprava", "/api/uceni")):
             PRACE["posledni"] = time.time()
-        if u.path.startswith(("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/export_kody", "/api/soupiska", "/api/akce")):
+        if u.path.startswith(("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/export_kody", "/api/soupiska", "/api/akce",
+                              "/api/kontrola/uloz")):
             try:                                   # soubory pro PM (export/Code replacements) se po změně přepíšou samy
                 from .pm import obnov_cr_pozdeji
                 obnov_cr_pozdeji(3.0)
             except Exception:
                 pass
+        # 2.8.4: zápisy do databáze (soupisky, kódy PM, osoby) jen jeden po druhém – dva souběžné zápisy
+        # (okno + synchronizace na pozadí) dřív uměly přepsat soupisku useknutou verzí
+        if u.path.startswith(ZAPISY_DB):
+            with N.ZAMEK_DB:
+                return self._do_post_telo(u)
+        return self._do_post_telo(u)
+
+    def _do_post_telo(self, u):
         if u.path == "/api/db_nahrat":
             return self._db_nahrat()
         if u.path == "/api/zaloha/nahrat":
@@ -1660,9 +1670,17 @@ class Handler(BaseHTTPRequestHandler):
                         pred_udaje = O.snimek_udaju([d["puvodni"]]) if d.get("puvodni") else {}
                         pred_dresy = O.snimek_dresu([d["puvodni"]]) if d.get("puvodni") else {}
                         r = {"jmeno": S.uloz_osobu(d.get("puvodni"), d["data"])}
+                        try:                              # moje změna – starší přestup / oprava čísla ji nepřepíše
+                            from .kody import oznac_mistni
+                            from .databaze import Databaze as _DBm
+                            _om = _DBm().osoba(r["jmeno"])
+                            if _om and _om.klub:
+                                oznac_mistni(_om.klub, [r["jmeno"]])
+                        except Exception:
+                            pass
                         from . import nove
                         nove.hotovo(d.get("puvodni") or "", r["jmeno"])      # upravený v Databázi = už není „k doplnění“
-                        if d.get("puvodni") and N.normalizuj(r["jmeno"]) != N.normalizuj(d["puvodni"]):
+                        if d.get("puvodni") and r["jmeno"] != " ".join(str(d["puvodni"]).split()):   # i jen velká písmena (2.8.4)
                             r["sdileni"] = O.zaznamenej("prejmenovat", {"z": d["puvodni"], "na": r["jmeno"]})
                             from .synchronizace import prejmenuj_v_nesdilenych
                             prejmenuj_v_nesdilenych(d["puvodni"], r["jmeno"])
@@ -1683,12 +1701,13 @@ class Handler(BaseHTTPRequestHandler):
                             r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                             r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d.get("jmeno", "")), "dhash": format(h, "x")})
                     elif op == "zaloz_z_importu":            # 2.8.2: noví hráči z importu fotek podle názvů
-                        zal, chy = S.zaloz_z_importu(d.get("osoby") or [])
+                        po_r, chy = S.zaloz_z_importu_po_radcich(d.get("osoby") or [])
+                        zal = list(dict.fromkeys(j for j in po_r if j))
                         from . import nove
                         for j in zal:
                             nove.oznac(j)                         # značka „nový“ – zmizí po úpravě v Databázi
                             ZALOZENO_IMPORTEM.add(j)
-                        r = {"zalozeno": zal, "chyby": chy}
+                        r = {"zalozeno": zal, "po_radcich": po_r, "chyby": chy}
                     elif op == "cisla_z_importu":            # 2.8.3: číslo dresu z 34_Jmeno_Prijmeni.jpg u existujících hráčů
                         jm_ = [str(x.get("jmeno") or "") for x in d.get("osoby") or []]
                         pred_dresy = O.snimek_dresu(jm_)
@@ -1698,6 +1717,30 @@ class Handler(BaseHTTPRequestHandler):
                             r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(zm_))
                     elif op == "export_fotek_klubu":         # 2.8.3: fotky tváří klubu jako 34_Jmeno_Prijmeni.jpg
                         r = S.export_fotek_klubu(str(d.get("klub") or ""))
+                    elif op == "prestup":                     # 2.8.4: dialog Přestup… (jeden i víc hráčů, i Vrátit)
+                        os_ = [x for x in (d.get("osoby") or []) if isinstance(x, dict)][:200]
+                        jm_ = [str(x.get("jmeno") or "") for x in os_]
+                        pred_udaje, pred_dresy = O.snimek_udaju(jm_), O.snimek_dresu(jm_)
+                        from .databaze import Databaze as _DBp
+                        from .kody import oznac_mistni
+                        db_, hotovo_, chy_, puv_ = _DBp(), [], [], []
+                        for x in os_:
+                            o_ = db_.osoba(str(x.get("jmeno") or ""))
+                            if not o_:
+                                chy_.append({"jmeno": str(x.get("jmeno") or ""), "chyba": _("Osoba neexistuje.")})
+                                continue
+                            try:
+                                kl_, c_ = str(x.get("klub") or "").strip(), str(x.get("cislo") or "").strip()
+                                S.uloz_osobu(o_.jmeno, {"klub": kl_, "cislo": c_ or "-"}, cast=("klub", "cislo"))
+                                puv_.append({"jmeno": o_.jmeno, "klub": o_.klub or "", "cislo": o_.cislo or ""})
+                                hotovo_.append(o_.jmeno)
+                                if kl_:
+                                    oznac_mistni(kl_, [o_.jmeno])
+                            except S.Chyba as e:
+                                chy_.append({"jmeno": o_.jmeno, "chyba": str(e)})
+                        r = {"hotovo": hotovo_, "chyby": chy_, "puvodni": puv_}
+                        r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
+                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(hotovo_)) or r["sdileni"]
                     elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
                         jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
                         r = {"smazano": S.smaz_osoby(jm) if jm else 0}
@@ -1723,6 +1766,9 @@ class Handler(BaseHTTPRequestHandler):
                         pred_udaje = O.snimek_udaju([str(j) for j in d["jmena"]])
                         pred_dresy = O.snimek_dresu([str(j) for j in d["jmena"]])
                         r = S.hromadne([str(j) for j in d["jmena"]], dict(d["zmeny"]))
+                        if d["zmeny"].get("klub"):
+                            from .kody import oznac_mistni
+                            oznac_mistni(str(d["zmeny"]["klub"]), [str(j) for j in d["jmena"]])
                         r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                         r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu([str(j) for j in d["jmena"]])) or r["sdileni"]
@@ -1794,8 +1840,7 @@ class Handler(BaseHTTPRequestHandler):
                         r = {"nazev": S.prejmenuj_klub(d["stary"], d["novy"])}
                         r["sdileni"] = O.zaznamenej("klub", {"akce": "prejmenovat", "z": str(d["stary"]), "na": r["nazev"]})
                     elif op == "smaz_klub":
-                        hraci = [j for _c, j, _p in S._cti_soupisku(str(d["nazev"]))] if d.get("i_hrace") else []
-                        S.smaz_klub(d["nazev"], bool(d.get("i_hrace"))); r = {}
+                        hraci = S.smaz_klub(d["nazev"], bool(d.get("i_hrace"))) or []; r = {}   # i trenéři z kódů (2.8.4)
                         r["sdileni"] = O.zaznamenej("klub", {"akce": "smazat", "nazev": str(d["nazev"]),
                                                              "i_hrace": bool(d.get("i_hrace"))})
                         for j in hraci:                    # smazaní hráči se nesmí vrátit od kolegů

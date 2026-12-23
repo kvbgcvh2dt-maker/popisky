@@ -334,7 +334,13 @@ class Databaze:
                         continue
                     o = self._osoba(z["jmeno"])
                     if not o.klub:
-                        o.klub, o.cislo = klub, z.get("cislo", "")
+                        na_soup = any(normalizuj(j) == normalizuj(z["jmeno"]) for _c, j, _p in self.soupisky.get(klub, []))
+                        # číslo jen ze soupisky (2.8.4) – staré číslo z kódů by dalo špatný kód
+                        o.klub, o.cislo = klub, (z.get("cislo", "") if na_soup else "")
+                        if not na_soup and z.get("cislo"):
+                            z = dict(z, cislo="", kod="")
+                    elif o.klub == klub and o.cislo:
+                        z = dict(z, cislo=o.cislo)
                     if z.get("kod"):
                         # hráč s číslem: kód = aktuální zkratka klubu + číslo (stejně jako export pro PM),
                         # takže změna zkratky (L → C) platí hned; uložený kód z PM jen pro lidi bez čísla

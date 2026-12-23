@@ -318,7 +318,9 @@ def normalizuj_format(text):
 
 
 def normalizuj(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip().casefold()
+    import unicodedata
+    # NFC: macOS posílá názvy souborů s rozloženou diakritikou (NFD) – „Vít“ z Finderu = „Vít“ z klávesnice (2.8.4)
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip().casefold()
 
 
 _MALE = {"ml.", "st.", "von", "van", "der", "de", "da", "di", "la", "le", "du"}
@@ -336,7 +338,8 @@ def _velke_pismeno(slovo):
 def jmeno_prijmeni(text):
     """Sjednotí zápis na „Jméno Příjmení“:
     „NOVÁK Jan“ -> „Jan Novák“, „novák jan“ -> „Novák Jan“ (pořadí nelze poznat), „JAN NOVÁK“ -> „Jan Novák“."""
-    casti = " ".join(str(text or "").split()).split(" ")
+    import unicodedata
+    casti = " ".join(unicodedata.normalize("NFC", str(text or "")).split()).split(" ")
     if casti == [""]:
         return ""
     velka = [sum(ch.isalpha() for ch in c) > 1 and c.isupper() and c not in _RIMSKE and not c.endswith(".")
@@ -375,6 +378,38 @@ def jazyk_funkci(jazyk_akce=""):
     if j == "ap":
         return "en"
     return j if j in JAZYKY_POPISKU else jazyk_popisku()
+
+
+import threading as _threading
+ZAMEK_DB = _threading.RLock()     # 2.8.4: jeden zámek pro všechny zápisy databáze (server i synchronizace)
+_HLOUBKA = _threading.local()
+
+
+def pod_zamkem(f):
+    """Zápis databáze: pod zámkem a po dokončení (nejvnějšího) zápisu se kódy PM srovnají se soupiskami
+    (kody.srovnej) – číslo, kód a text pro PM pak nikdy nezůstanou staré, ať zápis přišel odkudkoli."""
+    import functools
+
+    @functools.wraps(f)
+    def obal(*a, **k):
+        with ZAMEK_DB:
+            h = getattr(_HLOUBKA, "n", 0)
+            _HLOUBKA.n = h + 1
+            try:
+                return f(*a, **k)
+            finally:
+                _HLOUBKA.n = h
+                if h == 0:
+                    try:
+                        from .kody import srovnej
+                        srovnej()
+                    except Exception as e:          # srovnání nesmí shodit samotný zápis
+                        try:
+                            from .diagnostika import zapis_vyjimku
+                            zapis_vyjimku("kody.srovnej", e)
+                        except Exception:
+                            pass
+    return obal
 
 
 def zapis_atomicky(cesta, text):

@@ -280,7 +280,7 @@ def proved(o):
                 if smazano:
                     S._prepocitej_naucene(normalizuj(d["jmeno"]))
         elif typ in ("klub", "skupina", "strana", "dres"):
-            return _proved_strukturu(typ, d)
+            return _proved_strukturu(typ, dict(d, _kdy=o.get("kdy", "")) if typ == "dres" else d)
         elif typ == "vycistit_naucene":
             from .databaze import slozka_vyrezu
             k = normalizuj(d["jmeno"])
@@ -471,11 +471,22 @@ def _proved_strukturu(typ, d, jen_od_kolegu=None):
             return True
         radky = S._cti_soupisku(klub)
         zmena = False
+        from .kody import mistni_kdy
+        from . import prestupy as PR
+        kdy_opravy = str(d.get("_kdy") or "")
+        prestupy_ = PR.platne() if kdy_opravy else {}
         for jmeno, cislo in d["hraci"]:
             k = normalizuj(jmeno)
             i = next((i for i, (_c, j, _p) in enumerate(radky) if normalizuj(j) == k), None)
-            if i is not None and str(radky[i][0]) != cislo and cislo:
-                radky[i] = (cislo, radky[i][1], radky[i][2]); zmena = True
+            if i is None or str(radky[i][0]) == cislo or not cislo:
+                continue
+            # 2.8.4: číslo, které už má jiný hráč, nepřepisovat (dva hráči se stejným číslem = špatné jméno v PM)
+            if any(c == cislo and normalizuj(j) != k for c, j, _p in radky):
+                continue
+            # moje pozdější změna (import CR, úprava) nebo pozdější přestup hráče má přednost před starou opravou
+            if kdy_opravy and (mistni_kdy(klub, jmeno) > kdy_opravy or str((prestupy_.get(k) or {}).get("kdy", "")) > kdy_opravy):
+                continue
+            radky[i] = (cislo, radky[i][1], radky[i][2]); zmena = True
         if zmena:
             S._zapis_soupisku(klub, radky)
     return True
@@ -491,7 +502,8 @@ def znovu_strukturu(nove_kluby=()):
     for o in sorted((o for o in vse if o.get("typ") in ("klub", "skupina", "strana", "dres")
                      and o.get("id") not in zrusene and isinstance(o.get("data"), dict)), key=_poradi):
         try:
-            _proved_strukturu(o["typ"], o["data"], jen_od_kolegu=lambda f: f in cizi or (
+            _proved_strukturu(o["typ"], dict(o["data"], _kdy=o.get("kdy", "")) if o["typ"] == "dres" else o["data"],
+                              jen_od_kolegu=lambda f: f in cizi or (
                 f.startswith("soupisky/") and f[len("soupisky/"):-len(".csv")] in nove_kluby))
         except Exception:
             continue
@@ -743,3 +755,12 @@ def _prestupy():
         return {"prestupy": p["prestupy"], "prestupy_nove": p["nove"]}
     except Exception:
         return {"prestupy": [], "prestupy_nove": 0}
+
+# 2.8.4: všechny zápisy databáze pod jedním zámkem (N.ZAMEK_DB, RLock – vnořená volání nevadí)
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+for _jm in ('proved', 'znovu_strukturu', 'znovu_upravy', 'konvergence', 'znovu_zalozene', '_proved_strukturu'):
+    globals()[_jm] = _pod_zamkem(globals()[_jm])

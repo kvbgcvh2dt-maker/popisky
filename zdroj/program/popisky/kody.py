@@ -69,9 +69,16 @@ def nacti():
         return {}
 
 
+def _uloz_surove(d):
+    SOUPISKY.mkdir(parents=True, exist_ok=True)
+    from .nastaveni import zapis_atomicky
+    zapis_atomicky(SOUBOR, json.dumps(d, ensure_ascii=False, indent=1))
+
+
 def uloz(d):
     SOUPISKY.mkdir(parents=True, exist_ok=True)
-    SOUBOR.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    from .nastaveni import zapis_atomicky
+    zapis_atomicky(SOUBOR, json.dumps(d, ensure_ascii=False, indent=1))
 
 
 def kody_klubu(klub):
@@ -142,6 +149,12 @@ def import_kodu(text, nazev_souboru="kódy"):
                                       "post": post, "pm": text_pm, "pripona": pripona})
     zaklad = re.sub(r"\.(txt|tsv|csv)$", "", nazev_souboru or "kódy", flags=re.I)
     zkratky, vsechny = nacti_zkratky(), nacti()
+    zkratky_puvodni = dict(zkratky)
+    # 2.8.4: jména z PM se párují s databází i bez diakritiky – opravený „Matouš Bábka“ se znovu nezaloží jako „Matous Babka“
+    from .databaze import Databaze
+    podle_klice = {}
+    for _o in Databaze().osoby.values():
+        podle_klice.setdefault(klic_nazvu(_o.jmeno), set()).add(_o.jmeno)
     vytvoreno, hotove_kluby = [], set()
     for (pred, klub3), osoby in skupiny.items():
         podle_cisla = {}                     # stejné číslo dvakrát -> platí poslední řádek
@@ -157,6 +170,15 @@ def import_kodu(text, nazev_souboru="kódy"):
         klub = existujici or nazev
         # soupiska: hráči s číslem; import přepíše stejné číslo, ostatní hráči zůstanou
         p = SOUPISKY / f"{klub}.csv"
+        klubovi = {klic_nazvu(j): j for _c, j, _p in (nacti_soupisku(p) if p.exists() else [])}
+        klubovi.update({klic_nazvu(x.get("jmeno", "")): x["jmeno"] for x in vsechny.get(klub, {}).get("osoby", [])
+                        if isinstance(x, dict) and x.get("jmeno")})
+        for o in osoby:
+            kk = klic_nazvu(o["jmeno"])
+            jm = klubovi.get(kk) or (next(iter(podle_klice[kk])) if len(podle_klice.get(kk, ())) == 1 else None)
+            if jm and jm != o["jmeno"]:
+                o["pm"] = _oprav_jmeno_v_textu(o["pm"], jm, o.get("pripona", ""), dict(o, jmeno=jm))
+                o["jmeno"] = jm
         stavajici = {c: (j, po) for c, j, po in (nacti_soupisku(p) if p.exists() else [])}
         nove_jmena = {normalizuj(o["jmeno"]) for o in osoby}
         stavajici = {c: v for c, v in stavajici.items() if normalizuj(v[0]) not in nove_jmena}
@@ -165,15 +187,22 @@ def import_kodu(text, nazev_souboru="kódy"):
                 stavajici[o["cislo"]] = (o["jmeno"], o["post"])
         _zapis_soupisku(klub, [(c, j, po) for c, (j, po) in stavajici.items()])
         pripony = Counter(o["pripona"] for o in osoby if o["pripona"])
-        nove = [{k: o[k] for k in ("kod", "cislo", "jmeno", "post", "pm")} for o in osoby]
+        nove = [dict({k: o[k] for k in ("kod", "cislo", "jmeno", "post", "pm")}, pred=pred) for o in osoby]
         if klub in hotove_kluby:                    # druhá předpona téhož klubu ve stejném souboru -> přidat
             vsechny[klub]["osoby"] += nove
         else:
+            # 2.8.4: kódy klubu se doplní, nepřepíšou – lidé, kteří v souboru nejsou (trenéři, hráči bez čísla
+            # přidaní v aplikaci), v klubu zůstanou; stejný člověk z importu nahradí svůj starý záznam
+            nk = {normalizuj(o["jmeno"]) for o in nove}
+            zustava = [x for x in vsechny.get(klub, {}).get("osoby", [])
+                       if isinstance(x, dict) and normalizuj(x.get("jmeno", "")) not in nk]
             vsechny[klub] = {"pripona": pripony.most_common(1)[0][0] if pripony else vsechny.get(klub, {}).get("pripona", ""),
-                             "osoby": nove}
-        if pred and (klub not in hotove_kluby or len(pred) < len(zkratky.get(klub, pred + "xx"))):
-            zkratky[klub] = pred                    # u více předpon téhož klubu platí ta nejkratší (hráči)
+                             "osoby": nove + zustava}
+        if pred and not zkratky_puvodni.get(klub) and (klub not in hotove_kluby or len(pred) < len(zkratky.get(klub, pred + "xx"))):
+            zkratky[klub] = pred                    # u více předpon téhož klubu platí ta nejkratší (hráči);
+                                                    # zkratku, kterou klub už má, import nepřepíše (2.8.4)
         hotove_kluby.add(klub)
+        oznac_mistni(klub, [o["jmeno"] for o in osoby])
         vytvoreno.append({"klub": klub, "hracu": sum(1 for o in osoby if o["cislo"]), "predpona": pred,
                           "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev)})
     uloz_zkratky(zkratky)
@@ -381,6 +410,117 @@ def najdi_v_textu(text, db, kluby=None):
     return vysledek
 
 
+MISTNI = SOUPISKY / ".mistni_zmeny.json"
+
+
+def oznac_mistni(klub, jmena):
+    """2.8.4: kdy jsem já (ne synchronizace) naposledy změnil hráče v klubu – import CR / zápisu, úprava osoby,
+    čísla z názvů fotek. Starší přestup nebo starší oprava čísla od kolegy pak moji změnu nepřepíše."""
+    if not klub or not jmena:
+        return
+    import time as _t
+    try:
+        d = json.loads(MISTNI.read_text(encoding="utf-8"))
+        d = d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        d = {}
+    kdy = _t.strftime("%Y-%m-%dT%H:%M:%S")
+    zk = d.setdefault(klub, {})
+    for j in jmena:
+        if j:
+            zk[normalizuj(j)] = kdy
+    from .nastaveni import zapis_atomicky
+    zapis_atomicky(MISTNI, json.dumps(d, ensure_ascii=False))
+
+
+def mistni_kdy(klub, jmeno):
+    try:
+        d = json.loads(MISTNI.read_text(encoding="utf-8"))
+        return str((d.get(klub) or {}).get(normalizuj(jmeno), "")) if isinstance(d, dict) else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def _text_pm(o, pripona):
+    return " ".join(x for x in (str(o.get("post") or "").strip(), str(o.get("jmeno") or "").strip(), str(pripona or "").strip()) if x)
+
+
+def _oprav_jmeno_v_textu(pm, jmeno, pripona, o):
+    """Text pro PM po opravě jména: „brankář Matous Babka z Vítkovic“ → „brankář Matouš Bábka z Vítkovic“.
+    Když se jméno v textu nenajde ani bez diakritiky, text se složí znovu (funkce + jméno + přípona klubu)."""
+    pm = unicodedata.normalize("NFC", str(pm or ""))
+    if not pm or normalizuj(jmeno) in normalizuj(pm):
+        return pm
+    b, kj = bez_diakritiky(pm).casefold(), bez_diakritiky(jmeno).casefold()
+    i = b.find(kj)
+    if i >= 0 and len(b) == len(pm):
+        return pm[:i] + jmeno + pm[i + len(kj):]
+    return _text_pm(o, pripona)
+
+
+def srovnej():
+    """2.8.4: kódy Photo Mechanicu (.kody.json) podle soupisek. Soupiska je jediný zdroj čísla dresu:
+    – hráč v soupisce klubu: číslo a kód = zkratka klubu + číslo ze soupisky, jméno ze soupisky;
+    – hráč s číslem, který v soupisce klubu není (přestup, odebrané číslo, sloučení klubů): v soupisce jiného klubu
+      → z kódů tohoto klubu pryč, jinak zůstane v klubu bez čísla (bez starého kódu, aby se v CR nezdvojil);
+    – lidé bez čísla (trenéři): kód sleduje zkratku klubu (VVT → VITT po změně VV → VIT);
+    – text pro PM obsahuje aktuální jméno (oprava diakritiky, přejmenování);
+    – stejný člověk v klubu jen jednou. Vrací True, když se něco změnilo."""
+    from .databaze import nacti_soupisku
+    from .pm import nacti_zkratky
+    if not SOUBOR.exists():
+        return False
+    vsechny, zkr = nacti(), nacti_zkratky()
+    soup = {p.stem: nacti_soupisku(p) for p in sorted(SOUPISKY.glob("*.csv"))} if SOUPISKY.exists() else {}
+    kde = {}
+    for kl, hr in soup.items():
+        for _c, j, _p in hr:
+            kde.setdefault(normalizuj(j), set()).add(kl)
+    zmena = False
+    for klub, zaz in vsechny.items():
+        if not isinstance(zaz, dict):
+            continue
+        rad = {normalizuj(j): (str(c), j) for c, j, _p in soup.get(klub, [])}
+        pred = str(zkr.get(klub) or "").strip()
+        nove, videne = [], set()
+        for o in zaz.get("osoby", []):
+            if not isinstance(o, dict) or not str(o.get("jmeno") or "").strip():
+                zmena = True
+                continue
+            k = normalizuj(o["jmeno"])
+            if k in videne:
+                zmena = True
+                continue
+            videne.add(k)
+            puv = dict(o)
+            if k in rad:
+                c, j = rad[k]
+                o["jmeno"], o["cislo"] = j, c
+                if pred:
+                    o["kod"], o["pred"] = f"{pred}{c}", pred
+            elif str(o.get("cislo") or "").strip():
+                if kde.get(k, set()) - {klub}:
+                    zmena = True
+                    continue                               # přestoupil – patří do kódů nového klubu
+                o["cislo"], o["kod"] = "", ""
+            else:
+                kod, stara = str(o.get("kod") or ""), str(o.get("pred") or "")
+                if kod and pred:
+                    if stara and stara != pred and kod.upper().startswith(stara.upper()):
+                        o["kod"] = pred + kod[len(stara):]
+                    if o["kod"].upper().startswith(pred.upper()):
+                        o["pred"] = pred
+            if o.get("pm"):
+                o["pm"] = _oprav_jmeno_v_textu(o["pm"], o["jmeno"], zaz.get("pripona", ""), o)
+            if o != puv:
+                zmena = True
+            nove.append(o)
+        zaz["osoby"] = nove
+    if zmena:
+        _uloz_surove(vsechny)
+    return zmena
+
+
 def kod_osoby(klub, o, zkratky):
     """Platný kód pro PM: hráč s číslem = aktuální zkratka klubu + číslo (po změně zkratky L → C platí hned),
     jinak kód uložený z Photo Mechanicu (trenéři, lidé bez čísla)."""
@@ -389,3 +529,12 @@ def kod_osoby(klub, o, zkratky):
     if pred and cislo:
         return f"{pred}{cislo}"
     return str(o.get("kod") or "")
+
+# 2.8.4: všechny zápisy databáze pod jedním zámkem (N.ZAMEK_DB, RLock – vnořená volání nevadí)
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+for _jm in ('uloz', 'import_kodu', 'sluc_duplicitni_kluby', 'oprav_soupisky'):
+    globals()[_jm] = _pod_zamkem(globals()[_jm])

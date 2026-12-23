@@ -512,3 +512,11 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
                 cil.write_bytes(data)
     z.close()
     return r
+
+
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+sloucit = _pod_zamkem(sloucit)      # 2.8.4: sloučení dat kolegů pod stejným zámkem jako ostatní zápisy

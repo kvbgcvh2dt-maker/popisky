@@ -423,6 +423,11 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     if nove_pr:
         PR.prijmi(nove_pr, hlaseni)
     PR.proved_vse()
+    try:                                              # opravy a přestupy bez nových dat kolegů → i tak nové CR (2.8.4)
+        from .pm import obnov_cr_pozdeji
+        obnov_cr_pozdeji(2.0)
+    except Exception:
+        pass
     # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
     from . import mobil as M
     navrhy, zadosti, vyrizene = {}, {}, set()
@@ -785,6 +790,11 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         O.konvergence()                                # … nebo osobu pod starým jménem (souběžné přejmenování)
         from . import prestupy as PR
         PR.proved_vse()                                # … i hráče ve starém klubu (kolega přestup ještě nemá)
+        try:
+            from .pm import obnov_cr_pozdeji
+            obnov_cr_pozdeji(2.0)                      # CR až po opravách a přestupech (2.8.4)
+        except Exception:
+            pass
     cizi &= _soubory_db()                               # smazané soubory už nesledovat
     stav["cizi"] = sorted(cizi)
     _uloz_sync_cast(stav)

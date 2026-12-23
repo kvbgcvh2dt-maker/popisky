@@ -286,6 +286,11 @@ def smaz_muj_popisek():
 def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True):
     """kluby_zkratky: [(klub, zkratka)]. Vrátí cestu k .txt souboru."""
     EXPORT.mkdir(exist_ok=True)
+    try:                                      # 2.8.4: kódy podle soupisek (číslo, jméno) – nikdy staré
+        from .kody import srovnej
+        srovnej()
+    except Exception:
+        pass
     from .nastaveni import nacti_nastaveni
     z = nacti_nastaveni()["ZNAK_KODU"] or "="
     prvni = kluby_zkratky[0][1] if kluby_zkratky else "v"
@@ -336,6 +341,13 @@ def obnov_cr():
     from . import sporty as SPT
     from .databaze import Databaze
     with _CR_ZAMEK:
+        try:
+            from .kody import srovnej
+            from .nastaveni import ZAMEK_DB
+            with ZAMEK_DB:
+                srovnej()
+        except Exception:
+            pass
         zk = nacti_zkratky()
         kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv"))
         if not kluby:
@@ -354,6 +366,16 @@ def obnov_cr():
             export_kodu([(kl, z)], slozka=CR_SLOZKA / "Kluby", ulozit_zkratky=False)
         for sp, pary in po_sportech.items():
             nazev = sp or "Bez sportu"
+            # 2.8.4: dva kluby jednoho sportu se stejnou zkratkou by v souboru sportu měly stejné kódy (O12 dvakrát →
+            # PM napíše náhodně jednoho z hráčů). Do souboru sportu jde jen první; druhý je ve svém souboru klubu
+            # a Kvalita databáze hlásí, že je potřeba zkratku změnit.
+            videne, bez_stretu = set(), []
+            for kl, z in sorted(pary):
+                if z.upper() in videne:
+                    continue
+                videne.add(z.upper())
+                bez_stretu.append((kl, z))
+            pary = bez_stretu
             chci.add(CR_SLOZKA / f"{_bezpecny_nazev(nazev)} – code replacements.txt")
             export_kodu(pary, nazev=nazev, slozka=CR_SLOZKA, ulozit_zkratky=False)
         # „Aktuální zápas“: jen dva (nebo víc) týmy naposledy uložené akce s týmy – v PM stačí mít zapnutý
@@ -417,4 +439,14 @@ def nacti_zkratky():
 
 def uloz_zkratky(z):
     import json
-    (SOUPISKY / ".zkratky.json").write_text(json.dumps(z, ensure_ascii=False, indent=1), encoding="utf-8")
+    from .nastaveni import zapis_atomicky
+    zapis_atomicky(SOUPISKY / ".zkratky.json", json.dumps(z, ensure_ascii=False, indent=1))
+
+
+def _pod_zamkem(f):
+    from .nastaveni import pod_zamkem
+    return pod_zamkem(f)
+
+
+for _jm in ("uloz_zkratky", "export_kodu"):        # 2.8.4: zápis zkratek a CR pod zámkem databáze
+    globals()[_jm] = _pod_zamkem(globals()[_jm])
