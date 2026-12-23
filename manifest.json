@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.1.zip",
-  "sha256": "7b528e894d1eb57f625e3e84aedb2bdef83f64e7cc90dfcd1bfff3d2c4479f4d",
-  "velikost": 930284,
+  "verze": "2.8.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.2.zip",
+  "sha256": "3ddc46f6c3e2e7f09d2f450f90df7b5d4abf3edabf86e88cc077c8850eabeb9d",
+  "velikost": 938309,
   "poznamky": {
-   "cs": "• Databáze: výběr jako ve Finderu – tažení myší, ⌘/Shift-klik, ⌘A, Esc, Delete.\n• „Přidat fotky podle názvů“: viktor_budinsky.jpg se uloží k Viktoru Budínskému.\n• Sport klubu se hráčům propíše jako skupina; kratší okno „Co je nového“.",
-   "en": "• Database: Finder-like selection – drag, ⌘/Shift-click, ⌘A, Esc, Delete.\n• “Add photos by file names”: viktor_budinsky.jpg goes to Viktor Budínský.\n• A club's sport becomes its players' group; shorter “What's new”.",
-   "sk": "• Databáza: výber ako vo Finderi – ťahanie, ⌘/Shift-klik, ⌘A, Esc, Delete.\n• „Pridať fotky podľa názvov“: viktor_budinsky.jpg → Viktor Budínský.\n• Šport klubu sa hráčom prepíše ako skupina.",
-   "hu": "• Adatbázis: kijelölés mint a Finderben – húzás, ⌘/Shift-kattintás, ⌘A, Esc, Delete.\n• „Fotók fájlnév alapján”: viktor_budinsky.jpg → Viktor Budínský.\n• A klub sportága a játékosok csoportja lesz."
+   "cs": "• Přidat fotky podle názvů: hráči, kteří v databázi nejsou, se založí rovnou do týmu – jméno jde opravit, číslo dresu z názvu 23_jmeno_prijmeni.jpg.\n• Opakovaný import fotky nezdvojí, ani když je fotka zmenšená nebo od kolegy.\n• Po uložení tlačítko Vrátit; noví hráči mají v Databázi značku Nový.",
+   "en": "• Add photos by file names: people not in the database are added straight to the team – edit the name, jersey number from 23_first_last.jpg.\n• Importing again never duplicates a photo, even a resized one or one from a colleague.\n• Undo right after saving; new players are marked New in the Database.",
+   "sk": "• Pridať fotky podľa názvov: hráči, ktorí v databáze nie sú, sa založia rovno do tímu – meno sa dá opraviť, číslo dresu z názvu 23_meno_priezvisko.jpg.\n• Opakovaný import fotku nezdvojí, ani zmenšenú, ani od kolegu.\n• Po uložení tlačidlo Vrátiť; noví hráči majú v Databáze značku Nový.",
+   "hu": "• Fotók fájlnév alapján: aki nincs az adatbázisban, rögtön bekerül a csapatba – a név javítható, mezszám a 23_nev.jpg névből.\n• Az újbóli importálás nem duplikál fotót, kicsinyítettet vagy kollégától kapottat sem.\n• Mentés után Visszavonás; az új játékosok Új jelölést kapnak."
   }
  },
  "vydano": "2026-12-23",
  "historie": [
+  {
+   "verze": "2.8.2",
+   "datum": "2026-12-23",
+   "poznamky": {
+    "cs": "• Přidat fotky podle názvů: hráči, kteří v databázi nejsou, se založí rovnou do týmu – jméno jde opravit, číslo dresu z názvu 23_jmeno_prijmeni.jpg.\n• Opakovaný import fotky nezdvojí, ani když je fotka zmenšená nebo od kolegy.\n• Po uložení tlačítko Vrátit; noví hráči mají v Databázi značku Nový.",
+    "en": "• Add photos by file names: people not in the database are added straight to the team – edit the name, jersey number from 23_first_last.jpg.\n• Importing again never duplicates a photo, even a resized one or one from a colleague.\n• Undo right after saving; new players are marked New in the Database.",
+    "sk": "• Pridať fotky podľa názvov: hráči, ktorí v databáze nie sú, sa založia rovno do tímu – meno sa dá opraviť, číslo dresu z názvu 23_meno_priezvisko.jpg.\n• Opakovaný import fotku nezdvojí, ani zmenšenú, ani od kolegu.\n• Po uložení tlačidlo Vrátiť; noví hráči majú v Databáze značku Nový.",
+    "hu": "• Fotók fájlnév alapján: aki nincs az adatbázisban, rögtön bekerül a csapatba – a név javítható, mezszám a 23_nev.jpg névből.\n• Az újbóli importálás nem duplikál fotót, kicsinyítettet vagy kollégától kapottat sem.\n• Mentés után Visszavonás; az új játékosok Új jelölést kapnak."
+   }
+  },
   {
    "verze": "2.8.1",
    "datum": "2026-12-23",
@@ -432,18 +442,8 @@
     "sk": "• Súpiska zo zápisu: nová História súpisiek – každá uložená súpiska aj s náhľadom zápisu; Otvoriť ju vráti na úpravu.\n• Pri kontrole je vedľa tabuľky náhľad pôvodného zápisu, zápis sa dá aj pretiahnuť.",
     "hu": "• Keret jegyzőkönyvből: új Keretek előzményei – minden mentett keret a jegyzőkönyv előnézetével; a Megnyitás visszahozza szerkesztésre.\n• Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet, és a fájlt az oldalra is húzhatod."
    }
-  },
-  {
-   "verze": "2.0.7",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Vzhled: tlačítka vedle polí a výběrů mají stejnou výšku, přepínač jazyků má písmena na středu, akce v tabulce klubů jsou jednotné, prázdný výběr skupin u sdílených osob je opravený.\n• Upravit popisek: Uložit popisek a Zpět jsou stále po ruce dole, i u dlouhého formuláře.\n• Nastavení začíná tvými údaji; Nahlásit problém je níž, O aplikaci na konci. Když ti správce odpoví, Nastavení tě rovnou posune na Moje hlášení.",
-    "en": "• Look: buttons next to fields and selects have the same height, the language switch is centred, club table actions are consistent, the empty group select for shared people is fixed.\n• Edit caption: Save caption and Back stay at hand at the bottom, even on the long form.\n• Settings starts with your details; Report a problem is lower, About at the end. When an administrator replies, Settings scrolls straight to My reports.",
-    "sk": "• Vzhľad: tlačidlá vedľa polí majú rovnakú výšku, prepínač jazykov je na strede, akcie v tabuľke klubov sú jednotné.\n• Upraviť popis: Uložiť popis a Späť sú stále dole po ruke.\n• Nastavenia začínajú tvojimi údajmi; Nahlásiť problém je nižšie.",
-    "hu": "• Megjelenés: a mezők melletti gombok azonos magasságúak, a nyelvváltó középre igazított, a klubtáblázat műveletei egységesek.\n• Képaláírás szerkesztése: a Mentés és a Vissza mindig kéznél van alul.\n• A Beállítások a saját adataiddal kezdődik; a Hiba bejelentése lejjebb került."
-   }
   }
  ],
- "sekvence": 1798042368,
- "podpis": "w5UrHx0/8OihPi9HO8Dt9F4WfZcCwxvo4UPH184oY+ppaOFLfgRHp7gFfTxJUklmmTsoMwHTeJLpbWOdAmi7AA=="
+ "sekvence": 1798047885,
+ "podpis": "2pdTZZiz97aFmvK81duiYEmIqkJ/aAmPVUKBR0ynOTG06+v65q0qYESXpv7+yIb6e55wr4R3ogFlI+NnxU6lDg=="
 }
