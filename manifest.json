@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.2.zip",
-  "sha256": "3ddc46f6c3e2e7f09d2f450f90df7b5d4abf3edabf86e88cc077c8850eabeb9d",
-  "velikost": 938309,
+  "verze": "2.8.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.3.zip",
+  "sha256": "2becbbd87be1fbe493f194be1a7443120a7ba479c6ad9bfcd606f33b2b0743cc",
+  "velikost": 942408,
   "poznamky": {
-   "cs": "• Přidat fotky podle názvů: hráči, kteří v databázi nejsou, se založí rovnou do týmu – jméno jde opravit, číslo dresu z názvu 23_jmeno_prijmeni.jpg.\n• Opakovaný import fotky nezdvojí, ani když je fotka zmenšená nebo od kolegy.\n• Po uložení tlačítko Vrátit; noví hráči mají v Databázi značku Nový.",
-   "en": "• Add photos by file names: people not in the database are added straight to the team – edit the name, jersey number from 23_first_last.jpg.\n• Importing again never duplicates a photo, even a resized one or one from a colleague.\n• Undo right after saving; new players are marked New in the Database.",
-   "sk": "• Pridať fotky podľa názvov: hráči, ktorí v databáze nie sú, sa založia rovno do tímu – meno sa dá opraviť, číslo dresu z názvu 23_meno_priezvisko.jpg.\n• Opakovaný import fotku nezdvojí, ani zmenšenú, ani od kolegu.\n• Po uložení tlačidlo Vrátiť; noví hráči majú v Databáze značku Nový.",
-   "hu": "• Fotók fájlnév alapján: aki nincs az adatbázisban, rögtön bekerül a csapatba – a név javítható, mezszám a 23_nev.jpg névből.\n• Az újbóli importálás nem duplikál fotót, kicsinyítettet vagy kollégától kapottat sem.\n• Mentés után Visszavonás; az új játékosok Új jelölést kapnak."
+   "cs": "• Fotky podle názvů ve tvaru 34_Jméno_Příjmení.jpg vyplní číslo dresu i hráčům, kteří už v databázi jsou (jiné číslo jen po zaškrtnutí) – a tím i do Exportu pro PM.\n• Nové v menu ⋯ u klubu: Exportovat fotky tváří – uloží je jako 34_Jméno_Příjmení.jpg.\n• Karta klubu počítá i lidi bez čísla – už nevyjde „Pozná podle tváře 37 z 31“.",
+   "en": "• Photos named 34_First_Last.jpg now set the jersey number also for players already in the database (a different number only when ticked) – and so in the Export for PM.\n• New in a club's ⋯ menu: Export face photos – saved as 34_First_Last.jpg.\n• Club cards count people without a number too – no more “37 of 31”.",
+   "sk": "• Fotky v tvare 34_Meno_Priezvisko.jpg vyplnia číslo dresu aj hráčom, ktorí už v databáze sú (iné číslo len po zaškrtnutí) – a tým aj do Exportu pre PM.\n• Nové v menu ⋯ pri klube: Exportovať fotky tvárí ako 34_Meno_Priezvisko.jpg.\n• Karta klubu počíta aj ľudí bez čísla – už nevyjde „37 z 31“.",
+   "hu": "• A 34_Név.jpg nevű fotók a már meglévő játékosoknál is beállítják a mezszámot (eltérőt csak bejelölve) – így a PM-exportban is.\n• Új a klub ⋯ menüjében: Arcfotók exportálása 34_Név.jpg formában.\n• A klubkártya a mezszám nélkülieket is számolja – nincs több „37 / 31”."
   }
  },
  "vydano": "2026-12-23",
  "historie": [
+  {
+   "verze": "2.8.3",
+   "datum": "2026-12-23",
+   "poznamky": {
+    "cs": "• Fotky podle názvů ve tvaru 34_Jméno_Příjmení.jpg vyplní číslo dresu i hráčům, kteří už v databázi jsou (jiné číslo jen po zaškrtnutí) – a tím i do Exportu pro PM.\n• Nové v menu ⋯ u klubu: Exportovat fotky tváří – uloží je jako 34_Jméno_Příjmení.jpg.\n• Karta klubu počítá i lidi bez čísla – už nevyjde „Pozná podle tváře 37 z 31“.",
+    "en": "• Photos named 34_First_Last.jpg now set the jersey number also for players already in the database (a different number only when ticked) – and so in the Export for PM.\n• New in a club's ⋯ menu: Export face photos – saved as 34_First_Last.jpg.\n• Club cards count people without a number too – no more “37 of 31”.",
+    "sk": "• Fotky v tvare 34_Meno_Priezvisko.jpg vyplnia číslo dresu aj hráčom, ktorí už v databáze sú (iné číslo len po zaškrtnutí) – a tým aj do Exportu pre PM.\n• Nové v menu ⋯ pri klube: Exportovať fotky tvárí ako 34_Meno_Priezvisko.jpg.\n• Karta klubu počíta aj ľudí bez čísla – už nevyjde „37 z 31“.",
+    "hu": "• A 34_Név.jpg nevű fotók a már meglévő játékosoknál is beállítják a mezszámot (eltérőt csak bejelölve) – így a PM-exportban is.\n• Új a klub ⋯ menüjében: Arcfotók exportálása 34_Név.jpg formában.\n• A klubkártya a mezszám nélkülieket is számolja – nincs több „37 / 31”."
+   }
+  },
   {
    "verze": "2.8.2",
    "datum": "2026-12-23",
@@ -432,18 +442,8 @@
     "sk": "• Modely rozpoznávania: vidno, či sú aktuálne; nové modely sa ponúkajú s tlačidlom Stiahnuť a použiť.\n• Nový voliteľný model EdgeFace Base: 95 % namiesto 88 % pri tvárach z iného uhla. Potrebuje OpenCV 5.\n• Každý stiahnutý model sa overí kontrolným výpočtom.",
     "hu": "• Felismerő modellek: látszik, hogy naprakészek-e; az új modelleket Letöltés és használat gombbal kínálja.\n• Új választható modell, EdgeFace Base: más szögből 95% (SFace 88%). OpenCV 5 kell.\n• Minden letöltött modellt ellenőrző számítás vizsgál."
    }
-  },
-  {
-   "verze": "2.0.8",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Soupiska ze zápisu: nová Historie soupisek – každá uložená soupiska i s náhledem zápisu, soutěží a datem; Otevřít ji vrátí k úpravě a novému uložení pro Photo Mechanic.\n• Při kontrole je vedle tabulky náhled původního zápisu (kliknutím se zvětší), zápis jde na stránku i přetáhnout.",
-    "en": "• Roster from match sheet: new Roster history – every saved roster with a preview of the sheet, competition and date; Open brings it back for editing and saving for Photo Mechanic again.\n• While checking, the original sheet is shown next to the table (click to enlarge); you can also drag the sheet onto the page.",
-    "sk": "• Súpiska zo zápisu: nová História súpisiek – každá uložená súpiska aj s náhľadom zápisu; Otvoriť ju vráti na úpravu.\n• Pri kontrole je vedľa tabuľky náhľad pôvodného zápisu, zápis sa dá aj pretiahnuť.",
-    "hu": "• Keret jegyzőkönyvből: új Keretek előzményei – minden mentett keret a jegyzőkönyv előnézetével; a Megnyitás visszahozza szerkesztésre.\n• Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet, és a fájlt az oldalra is húzhatod."
-   }
   }
  ],
- "sekvence": 1798047885,
- "podpis": "2pdTZZiz97aFmvK81duiYEmIqkJ/aAmPVUKBR0ynOTG06+v65q0qYESXpv7+yIb6e55wr4R3ogFlI+NnxU6lDg=="
+ "sekvence": 1798050220,
+ "podpis": "zfjjmuRkJaqPxjKHBMB06R++vC90KjOT9/hh1Xl4yshWRk68P1SggLRJp8OnGo2kJBc/3cqTcOz3rC4vt4GpCQ=="
 }
