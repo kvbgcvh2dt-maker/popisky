@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.9",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.9.zip",
-  "sha256": "1a267d493c7f07bc47abfa732901674b4d83e15a5722ca2aec6b42847a327d94",
-  "velikost": 916658,
+  "verze": "2.7.10",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.10.zip",
+  "sha256": "9801fc72bf0ce70ca4cd2bb523ca429c5772440b61e415d6c9893c7f5504b912",
+  "velikost": 917295,
   "poznamky": {
-   "cs": "• Databáze → úprava osoby: nové tlačítko „Proč ho program nepozná?“. Projde všechny fotky, kde je člověk určený, zkusí ho na nich poznat znovu a řekne proč ne (málo podobné fotky tváře, člověk mimo skupinu akce, plete si ho s někým, zapamatovaný omyl, z přiřazení se neučil…) a co s tím.\n• Program se teď učí i z ručně určené tváře, která se jeho fotkám zatím jen málo podobá (jiné světlo, úhel, maska) – právě z ní se potřebuje naučit. Neučí se jen z jasně odlišné tváře (helma, cizí člověk), z boku a malé.\n• Kontrola: další fotka se načítá dopředu, po „Fotka je v pořádku“ je hned na obrazovce.\n• Úprava osoby: fotky tváře, které program přidal sám z Kontroly, mají štítek „Kontrola“; vysvětlení, co patří do „Naučeno z popsaných fotek“.",
-   "en": "• Database → edit person: new “Why isn't he recognised?” button – re-tests all photos where the person is identified and explains why not and what to do.\n• The program now learns from a hand-identified face that is still only a little similar to his photos (different light, angle, make-up). It skips only clearly different faces (helmet, another person), side views and small faces.\n• Review: the next photo is preloaded.\n• Edit person: face photos the program added from Review have a “Review” label.",
-   "sk": "• Databáza: tlačidlo „Prečo ho program nespozná?“ s rozborom a radami.\n• Program sa učí aj z ručne určenej tváre, ktorá sa jeho fotkám zatiaľ málo podobá.\n• Kontrola: ďalšia fotka sa načíta dopredu.\n• Úprava osoby: fotky tváre pridané z Kontroly majú štítok „Kontrola“.",
-   "hu": "• Adatbázis: „Miért nem ismeri fel?” gomb elemzéssel és tanácsokkal.\n• A program a kézzel azonosított, még kevéssé hasonló arcból is tanul.\n• Ellenőrzés: a következő fotó előre betöltődik.\n• Személy szerkesztése: az Ellenőrzésből hozzáadott arcfotók „Ellenőrzés” címkét kapnak."
+   "cs": "• Popisek se zapisuje i do pole EXIF ImageDescription. Některé redakční portály čtou popis právě odtud – když chybí (Lightroom Classic 16.1 ho při exportu nezapisuje), ukážou místo popisu Title.",
+   "en": "• The caption is also written to EXIF ImageDescription – some newsroom portals read it first and show the Title when it is missing (Lightroom Classic 16.1 no longer writes it on export).",
+   "sk": "• Popis sa zapisuje aj do poľa EXIF ImageDescription – niektoré redakčné portály ho čítajú ako prvé.",
+   "hu": "• A képaláírás az EXIF ImageDescription mezőbe is bekerül – egyes szerkesztőségi portálok először ezt olvassák."
   }
  },
- "vydano": "2026-12-22",
+ "vydano": "2026-12-23",
  "historie": [
+  {
+   "verze": "2.7.10",
+   "datum": "2026-12-23",
+   "poznamky": {
+    "cs": "• Popisek se zapisuje i do pole EXIF ImageDescription. Některé redakční portály čtou popis právě odtud – když chybí (Lightroom Classic 16.1 ho při exportu nezapisuje), ukážou místo popisu Title.",
+    "en": "• The caption is also written to EXIF ImageDescription – some newsroom portals read it first and show the Title when it is missing (Lightroom Classic 16.1 no longer writes it on export).",
+    "sk": "• Popis sa zapisuje aj do poľa EXIF ImageDescription – niektoré redakčné portály ho čítajú ako prvé.",
+    "hu": "• A képaláírás az EXIF ImageDescription mezőbe is bekerül – egyes szerkesztőségi portálok először ezt olvassák."
+   }
+  },
   {
    "verze": "2.7.9",
    "datum": "2026-12-22",
@@ -432,18 +442,8 @@
     "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
     "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
    }
-  },
-  {
-   "verze": "2.0.4",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Oprava: sport klubu odhadnutý podle hráčů („Hokej ?“) nešel potvrdit – výběr stejného sportu nic neuložil. Teď je u klubu vidět „Hokej – odhad“, potvrdíš ho tlačítkem ✓ nebo výběrem sportu a nad tabulkou je Potvrdit všechny odhady.",
-    "en": "• Fix: a club sport guessed from players (“Ice hockey ?”) couldn't be confirmed. Now it shows “Ice hockey – guess”; confirm it with ✓, by choosing a sport, or with Confirm all guesses.",
-    "sk": "• Oprava: odhadnutý šport klubu sa nedal potvrdiť. Teraz ho potvrdíš ✓ alebo tlačidlom Potvrdiť všetky odhady.",
-    "hu": "• Javítás: a becsült sportágat nem lehetett megerősíteni. Most ✓-gel vagy az Összes megerősítése gombbal."
-   }
   }
  ],
- "sekvence": 1797979247,
- "podpis": "quArk6YPY3Xta5KCT3hG7LE/zw3FX6JwPDx4MVJiGymJLxqZoxfOz9vQQz2AVbYUSjEL+vAvafpbmAT+ir7xAA=="
+ "sekvence": 1798022213,
+ "podpis": "iOGhz9AdEPGDCdbfwkd2T/xDb+rJNmCTu4zqU5ryTS/EFgOpmm2k5oKJcuIdvQWoNnuTzc7TqFPeie033AKODg=="
 }

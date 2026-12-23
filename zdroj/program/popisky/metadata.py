@@ -252,7 +252,10 @@ class ExifTool:
                 if k == "prava":
                     args += ["-XMP-xmpRights:Marked=True"]
         if popisek is not None:
-            args += [f"-IPTC:Caption-Abstract={iptc_hodnota('Caption-Abstract', popisek)}", f"-XMP-dc:Description={popisek}"]
+            # + EXIF:ImageDescription: redakční portály ho čtou jako první a když chybí, vezmou Title
+            # (Lightroom Classic 16.1 ho při exportu přestal zapisovat; starý text v něm by jinak zůstal)
+            args += [f"-IPTC:Caption-Abstract={iptc_hodnota('Caption-Abstract', popisek)}", f"-XMP-dc:Description={popisek}",
+                     f"-EXIF:ImageDescription={popisek}"]
         if osoby is not None:
             # více přiřazení v jednom příkazu = seznam se nahradí přesně těmito jmény (bez duplicit)
             if osoby:

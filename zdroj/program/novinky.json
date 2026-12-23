@@ -1,5 +1,18 @@
 [
  {
+  "verze": "2.7.10",
+  "datum": "2026-12-23",
+  "poznamky": {
+   "cs": "• Popisek se zapisuje i do pole EXIF ImageDescription. Některé redakční portály čtou popis právě odtud – když chybí (Lightroom Classic 16.1 ho při exportu nezapisuje), ukážou místo popisu Title.",
+   "en": "• The caption is also written to EXIF ImageDescription – some newsroom portals read it first and show the Title when it is missing (Lightroom Classic 16.1 no longer writes it on export).",
+   "sk": "• Popis sa zapisuje aj do poľa EXIF ImageDescription – niektoré redakčné portály ho čítajú ako prvé.",
+   "hu": "• A képaláírás az EXIF ImageDescription mezőbe is bekerül – egyes szerkesztőségi portálok először ezt olvassák."
+  },
+  "spravci": {
+   "cs": "• metadata.ExifTool.zapis: s popiskem i -EXIF:ImageDescription (UTF-8, výchozí charset exiftoolu). Portál Deníku: EXIF:ImageDescription → jinak Title; LR Classic 16.1 ho neexportuje, starý text z LR by jinak zůstal. Title program dál nemění. Test test_92."
+  }
+ },
+ {
   "verze": "2.7.9",
   "datum": "2026-12-22",
   "poznamky": {

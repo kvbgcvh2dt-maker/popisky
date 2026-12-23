@@ -224,6 +224,8 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Popisek pro redakční portály (2.7.10):** program zapisuje popisek do IPTC Caption-Abstract, XMP Description i EXIF ImageDescription (některé portály čtou jen to poslední a jinak ukážou Title). Pole Title program nemění.
+
 **Proč ho program nepozná? (2.7.9):** v Databázi v úpravě osoby. Program projde všechny fotky, kde je člověk určený, zkusí ho na nich poznat znovu a řekne proč ne a co s tím (doplnit fotku tváře, přidat do skupiny akce, zkontrolovat podobného člověka…).
 
 **Rychlé ukládání (2.7.8):** popisek se do fotky zapisuje na pozadí, takže můžeš hned pokračovat další fotkou (i když jsou fotky na NASu). Před zavřením programu se všechno dopíše. Automatická synchronizace s kolegy počká, dokud v Kontrole pracuješ.
