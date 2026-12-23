@@ -88,7 +88,6 @@ def zaznamenej(jmeno, z, do, cislo="", sport="", z_cislo=""):
         return None
     d = {"id": secrets.token_hex(8), "jmeno": _txt(jmeno), "z": _txt(z), "do": _txt(do),
          "cislo": str(cislo or "").strip()[:3], "sport": _txt(sport, 80), "kdo": kdo,
-         **({"z_cislo": str(z_cislo).strip()[:3]} if str(z_cislo or "").strip() else {}),   # pro vrácení (2.8.4)
          "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if not platny(d) or normalizuj(d["z"]) == normalizuj(d["do"]):
         return None
@@ -101,6 +100,10 @@ def zaznamenej(jmeno, z, do, cislo="", sport="", z_cislo=""):
     with _zamek():
         s = _stav()
         s.setdefault("prestupy", {})[d["id"]] = d
+        if str(z_cislo or "").strip().isdigit():
+            # původní číslo pro „Vrátit“ jen u mě – v souboru přestupu by ho starší verze u kolegů
+            # zahodily a soubor by se v repozitáři přepisoval pořád dokola
+            s.setdefault("prestupy_z_cislo", {})[d["id"]] = str(z_cislo).strip()[:3]
         s.setdefault("k_odeslani", {})[cesta(d)] = json.dumps(d, ensure_ascii=False)
         s["prestupy_videne"] = max(str(s.get("prestupy_videne", "")), d["kdy"])     # svoje není třeba hlásit
         _uloz(s)
@@ -125,7 +128,7 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
                                      for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
                     znam[d["id"]]["prijato"] = time.strftime("%Y-%m-%dT%H:%M:%S")   # kdy přišel (ne kdy tvrdí)
                     if str(d.get("z_cislo") or "").isdigit():
-                        znam[d["id"]]["z_cislo"] = str(d["z_cislo"])[:3]
+                        s.setdefault("prestupy_z_cislo", {})[d["id"]] = str(d["z_cislo"])[:3]
                 n += 1
                 hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
                           a=d.get("z") or "—", b=d.get("do") or "—"))
@@ -157,6 +160,13 @@ def platne():
 
 def proved_vse():
     """U každého hráče platí jeho nejnovější přestup – provede se, kde ještě není (idempotentní)."""
+    with _zamek():
+        st = _stav()
+        if "prestupy_provedene" not in st:
+            # první spuštění 2.8.4: přestupy přijaté starší verzí už byly provedené – jejich číslo nesmí
+            # přepsat číslo, které hráč dostal později (hráče, který v cílovém klubu ještě není, to neovlivní)
+            st["prestupy_provedene"] = {pid: 1 for pid in st.get("prestupy", {})}
+            _uloz(st)
     n = 0
     for d in platne().values():
         try:

@@ -44,9 +44,12 @@ def test_stary_prestup_a_import_bez_rucniho_odebrani():
         "kdo": "Lukáš Kaboň", "kdy": "2026-10-01T10:00:00"}
     PR._uloz(s)
     PR.proved_vse()
-    import_kodu("A9\tPetr Hrac z Áčka", "HC A.txt")
+    r = import_kodu("A9\tPetr Hrac z Áčka", "HC A.txt")
     PR.proved_vse()
-    assert "Petr Hrac" in _sp("HC A"), f"hráč zmizel z nově importované soupisky: {_sp('HC A')}"
+    # 2.8.4 (review R): hráč, který z HC A přestoupil a v HC B pořád je, se souborem z PM nevrátí
+    # (starý soubor by ho nechal ve dvou klubech) – import ho ohlásí, zpět ho vrátí tlačítko Přestup…
+    assert "Petr Hrac" in _sp("HC B") and "Petr Hrac" not in _sp("HC A"), (_sp("HC A"), _sp("HC B"))
+    assert r[0]["prestoupili"] == ["Petr Hrac"], r
 
 
 def test_stara_oprava_cisla_neprepise_novou_soupisku():

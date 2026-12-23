@@ -153,7 +153,7 @@ def nacti_stav():
         return {}
 
 
-STAV_ZAMEK = threading.RLock()
+STAV_ZAMEK = N.ZAMEK_DB          # 2.8.4: stejný zámek jako zápisy databáze – dva zámky v opačném pořadí by se zablokovaly
 _MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba", "info_format", "moje_info_sha", "posledni_nahrani")
 
 
@@ -626,7 +626,7 @@ def _samooprava(soubory, maly_json):
         fr = s.setdefault("k_odeslani", {})
         overene = s.setdefault("overene_soubory", {})
         doplneno, stazeno = 0, 0
-        polozky = [(PR.cesta(d), {k: v for k, v in d.items() if k != "prijato"})       # „prijato“ je jen moje evidence
+        polozky = [(PR.cesta(d), {k: v for k, v in d.items() if k not in ("prijato", "z_cislo") or (k == "z_cislo" and d.get("podpis"))})   # „prijato“, „z_cislo“ jen moje evidence
                    for d in s.get("prestupy", {}).values() if PR.platny(d)]
         polozky += [(O.cesta_opravy(o), o) for o in s.get("opravy", {}).values()
                     if isinstance(o, dict) and o.get("kdy") and o.get("id")]

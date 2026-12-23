@@ -332,6 +332,7 @@ CR_SLOZKA = EXPORT / "Code replacements"
 AKTUALNI_ZAPAS = "_Aktuální zápas"
 _CR = {"casovac": None}
 _CR_ZAMEK = __import__("threading").Lock()
+_CR_CASOVAC = __import__("threading").Lock()   # 2.8.4: jen pro časovač – nesmí čekat na databázi
 
 
 def obnov_cr():
@@ -340,12 +341,11 @@ def obnov_cr():
     v Photo Mechanicu stačí soubory jednou vybrat. Vrátí seznam souborů."""
     from . import sporty as SPT
     from .databaze import Databaze
-    with _CR_ZAMEK:
+    from .nastaveni import ZAMEK_DB
+    with ZAMEK_DB, _CR_ZAMEK:                 # 2.8.4: pořadí vždy databáze → CR (jinak by se mohly zablokovat)
         try:
             from .kody import srovnej
-            from .nastaveni import ZAMEK_DB
-            with ZAMEK_DB:
-                srovnej()
+            srovnej()
         except Exception:
             pass
         zk = nacti_zkratky()
@@ -401,7 +401,7 @@ def obnov_cr():
 def obnov_cr_pozdeji(za=2.0):
     """Po změně (zkratka, soupiska, klub, synchronizace) – víc změn rychle za sebou = jedno přepsání."""
     import threading
-    with _CR_ZAMEK:
+    with _CR_CASOVAC:
         if _CR["casovac"]:
             _CR["casovac"].cancel()
 

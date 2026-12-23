@@ -110,6 +110,17 @@ def _klub_se_stejnymi_hraci(osoby, min_shoda=0.5):
 
 
 # ------------------------------------------------------------------ import
+def _je_v_klubu(jmeno, klub, vsechny):
+    from .databaze import nacti_soupisku
+    kk, k = klic_nazvu(klub), normalizuj(jmeno)
+    for p in (SOUPISKY.glob("*.csv") if SOUPISKY.exists() else []):
+        if klic_nazvu(p.stem) == kk and any(normalizuj(j) == k for _c, j, _p in nacti_soupisku(p)):
+            return True
+    return any(klic_nazvu(kl) == kk and any(isinstance(o, dict) and normalizuj(o.get("jmeno", "")) == k
+                                             for o in zaz.get("osoby", []))
+               for kl, zaz in vsechny.items() if isinstance(zaz, dict))
+
+
 def import_kodu(text, nazev_souboru="kódy"):
     """Code Replacements -> soupisky + kódy. Klub se spojí s existujícím klubem stejného názvu (i bez diakritiky).
     Vrátí [{klub, hracu, predpona, bez_cisla, spojeno}]."""
@@ -179,6 +190,21 @@ def import_kodu(text, nazev_souboru="kódy"):
             if jm and jm != o["jmeno"]:
                 o["pm"] = _oprav_jmeno_v_textu(o["pm"], jm, o.get("pripona", ""), dict(o, jmeno=jm))
                 o["jmeno"] = jm
+        # 2.8.4: hráč, který z tohoto klubu přestoupil a v klubu už není, se starým souborem z PM nevrátí
+        # (zpět do klubu ho vrátí tlačítko Přestup…)
+        try:
+            from .prestupy import platne as _platne_prestupy
+            _pr = _platne_prestupy()
+        except Exception:
+            _pr = {}
+        kk_klub, odesli = klic_nazvu(klub), []
+        for o in list(osoby):
+            d = _pr.get(normalizuj(o["jmeno"]))
+            if (d and klic_nazvu(o["jmeno"]) not in klubovi and klic_nazvu(d.get("z", "")) == kk_klub
+                    and d.get("do") and klic_nazvu(d.get("do", "")) != kk_klub
+                    and _je_v_klubu(o["jmeno"], d["do"], vsechny)):         # přestup pořád platí (hráč tam je)
+                osoby.remove(o)
+                odesli.append(o["jmeno"])
         stavajici = {c: (j, po) for c, j, po in (nacti_soupisku(p) if p.exists() else [])}
         nove_jmena = {normalizuj(o["jmeno"]) for o in osoby}
         stavajici = {c: v for c, v in stavajici.items() if normalizuj(v[0]) not in nove_jmena}
@@ -204,7 +230,8 @@ def import_kodu(text, nazev_souboru="kódy"):
         hotove_kluby.add(klub)
         oznac_mistni(klub, [o["jmeno"] for o in osoby])
         vytvoreno.append({"klub": klub, "hracu": sum(1 for o in osoby if o["cislo"]), "predpona": pred,
-                          "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev)})
+                          "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev),
+                          "prestoupili": odesli})
     uloz_zkratky(zkratky)
     uloz(vsechny)
     return vytvoreno
@@ -476,12 +503,20 @@ def srovnej():
     for kl, hr in soup.items():
         for _c, j, _p in hr:
             kde.setdefault(normalizuj(j), set()).add(kl)
+    po_klici = {}
+    for kl in soup:
+        po_klici.setdefault(klic_nazvu(kl), kl)
     zmena = False
     for klub, zaz in vsechny.items():
         if not isinstance(zaz, dict):
             continue
-        rad = {normalizuj(j): (str(c), j) for c, j, _p in soup.get(klub, [])}
-        pred = str(zkr.get(klub) or "").strip()
+        # soupiska klubu i pod jiným zápisem názvu (bez diakritiky, NFD z Finderu) – jinak by se jeho hráči
+        # považovali za „přestoupivší“ a přišli o funkci a text pro PM
+        sk = klub if klub in soup else po_klici.get(klic_nazvu(klub))
+        if sk is None:
+            continue                                       # klub bez soupisky: kódy nechat, jak jsou
+        rad = {normalizuj(j): (str(c), j) for c, j, _p in soup.get(sk, [])}
+        pred = str(zkr.get(klub) or zkr.get(sk) or "").strip()
         nove, videne = [], set()
         for o in zaz.get("osoby", []):
             if not isinstance(o, dict) or not str(o.get("jmeno") or "").strip():
@@ -495,11 +530,14 @@ def srovnej():
             puv = dict(o)
             if k in rad:
                 c, j = rad[k]
+                stare_c = str(o.get("cislo") or "")
                 o["jmeno"], o["cislo"] = j, c
                 if pred:
                     o["kod"], o["pred"] = f"{pred}{c}", pred
+                elif stare_c != c:
+                    o["kod"] = ""                          # klub bez zkratky: starý kód k novému číslu nepatří
             elif str(o.get("cislo") or "").strip():
-                if kde.get(k, set()) - {klub}:
+                if {x for x in kde.get(k, set()) if klic_nazvu(x) != klic_nazvu(klub)}:
                     zmena = True
                     continue                               # přestoupil – patří do kódů nového klubu
                 o["cislo"], o["kod"] = "", ""

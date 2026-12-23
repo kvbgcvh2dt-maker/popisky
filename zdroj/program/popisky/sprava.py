@@ -1496,11 +1496,22 @@ def _zapomenute_soubor():
     return NAUCENE / "zapomenute.json"
 
 
+def _nfc_klice(d, spoj=lambda a, b: a + b if isinstance(a, list) and isinstance(b, list) else a):
+    """2.8.4: klíče osob uložené staršími verzemi s rozloženou diakritikou (NFD) → stejný klíč jako normalizuj()."""
+    if all(normalizuj(k) == k for k in d):
+        return d
+    out = {}
+    for k, v in d.items():
+        nk = normalizuj(k)
+        out[nk] = spoj(out[nk], v) if nk in out else v
+    return out
+
+
 def nacti_zapomenute():
     """{klíč osoby: [dhash výřezu]} – naučené tváře, které fotograf zapomněl (Zapomenout)."""
     try:
         d = json.loads(_zapomenute_soubor().read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
+        return _nfc_klice(d) if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
 
@@ -1641,7 +1652,7 @@ def _titulni_soubor():
 def nacti_titulni():
     try:
         d = json.loads(_titulni_soubor().read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
+        return _nfc_klice(d) if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
 

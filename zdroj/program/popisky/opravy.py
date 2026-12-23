@@ -7,6 +7,7 @@
 - Každá oprava má autora a čas → historie; správce ji může vrátit.
 """
 import json
+from collections import Counter
 import secrets
 import time
 
@@ -475,18 +476,28 @@ def _proved_strukturu(typ, d, jen_od_kolegu=None):
         from . import prestupy as PR
         kdy_opravy = str(d.get("_kdy") or "")
         prestupy_ = PR.platne() if kdy_opravy else {}
+        puvodni = list(radky)
+        zmenene = []
         for jmeno, cislo in d["hraci"]:
             k = normalizuj(jmeno)
             i = next((i for i, (_c, j, _p) in enumerate(radky) if normalizuj(j) == k), None)
             if i is None or str(radky[i][0]) == cislo or not cislo:
                 continue
-            # 2.8.4: číslo, které už má jiný hráč, nepřepisovat (dva hráči se stejným číslem = špatné jméno v PM)
-            if any(c == cislo and normalizuj(j) != k for c, j, _p in radky):
-                continue
             # moje pozdější změna (import CR, úprava) nebo pozdější přestup hráče má přednost před starou opravou
             if kdy_opravy and (mistni_kdy(klub, jmeno) > kdy_opravy or str((prestupy_.get(k) or {}).get("kdy", "")) > kdy_opravy):
                 continue
-            radky[i] = (cislo, radky[i][1], radky[i][2]); zmena = True
+            radky[i] = (cislo, radky[i][1], radky[i][2]); zmenene.append(i)
+        # 2.8.4: obsazenost se posuzuje až po celé opravě – prohození čísel (12 ↔ 15) projde; číslo, které by
+        # nakonec měli dva hráči, se nezmění (dva hráči se stejným číslem = špatné jméno v PM)
+        for _ in range(len(zmenene) + 1):
+            pocet = Counter(str(c) for c, _j, _p in radky if str(c))
+            vratit = [i for i in zmenene if pocet[str(radky[i][0])] > 1]
+            if not vratit:
+                break
+            for i in vratit:
+                radky[i] = puvodni[i]
+                zmenene.remove(i)
+        zmena = bool(zmenene)
         if zmena:
             S._zapis_soupisku(klub, radky)
     return True

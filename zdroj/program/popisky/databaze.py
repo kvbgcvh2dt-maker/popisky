@@ -505,6 +505,18 @@ def nacti_naucene(model_id=None):
                 for z in g.values():
                     for t in ("plus", "minus"):
                         z[t] = [e for e in z[t] if getattr(e, "ndim", 0) == 1 and e.shape[0] == d and np.all(np.isfinite(e))]
+            # 2.8.4: klíče uložené staršími verzemi s rozloženou diakritikou (NFD z Finderu) → NFC, jinak by se
+            # naučené tváře těchto lidí po aktualizaci nenašly; stejný člověk pod oběma zápisy se spojí
+            if any(normalizuj(k) != k for k in g):
+                spojene = {}
+                for k, z in g.items():
+                    nk = normalizuj(k)
+                    if nk in spojene:
+                        spojene[nk]["plus"] += z["plus"]
+                        spojene[nk]["minus"] += z["minus"]
+                    else:
+                        spojene[nk] = z
+                g = spojene
             return g
         except Exception:
             pass
