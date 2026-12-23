@@ -20,6 +20,17 @@ def _otevri_import(pg, soubory, klub="FC Banik Ostrava"):
     fc.value.set_files(soubory); pg.wait_for_timeout(700)
 
 
+def _cekej_toast(pg, text, limit=30):
+    """Čeká, až lišta dole ukáže výsledek (pod zátěží ukládání trvá déle)."""
+    import time
+    konec = time.time() + limit
+    while time.time() < konec:
+        if text in pg.inner_text("#toast"):
+            return pg.inner_text("#toast")
+        pg.wait_for_timeout(250)
+    return pg.inner_text("#toast")
+
+
 def test_novi_hraci(tmp_path):
     from playwright.sync_api import sync_playwright
     _priprav()
@@ -49,15 +60,15 @@ def test_novi_hraci(tmp_path):
             pg.locator("#dlg tr.fpj-novy").filter(has_text="7_ondrej_novy.jpg").locator("input[type=checkbox]").uncheck()
             pg.wait_for_timeout(150)
             assert "(3)" in dlg.locator(".btns .btn.pri").inner_text()
-            pg.click("#dlg .btn.pri"); pg.wait_for_timeout(4000)
-            toast = pg.inner_text("#toast")
+            pg.click("#dlg .btn.pri")
+            toast = _cekej_toast(pg, "Vrátit")
             assert "Založeno nových hráčů: 3" in toast and "Vrátit" in toast, toast
             # podruhé stejné fotky: všichni už jsou v databázi, nic nového, nic se nezdvojí
             _otevri_import(pg, soubory[:4])
             assert pg.locator("#dlg tr.fpj-novy").count() == 0
             assert "Matouš Bábka" in pg.inner_text("#dlg")
-            pg.click("#dlg .btn.pri"); pg.wait_for_timeout(3000)
-            assert "4 už tam byly" in pg.inner_text("#toast"), pg.inner_text("#toast")
+            pg.click("#dlg .btn.pri")
+            t = _cekej_toast(pg, "4 už tam byly"); assert "4 už tam byly" in t, t
             assert not chyby, chyby
             b.close()
     finally:
@@ -85,14 +96,14 @@ def test_cislo_a_vratit(tmp_path):
             pg.click('nav a[data-p="db"]'); pg.wait_for_timeout(900)
             _otevri_import(pg, [str(tmp_path / "17_matej_chalus.jpg")])
             assert pg.input_value("#dlg .fpj-j") == "Matěj Chalus"
-            pg.click("#dlg .btn.pri"); pg.wait_for_timeout(3000)
+            pg.click("#dlg .btn.pri"); _cekej_toast(pg, "Vrátit")
             assert "17;Matěj Chalus" in (N.SOUPISKY / "FC Banik Ostrava.csv").read_text(encoding="utf-8")
             assert len(S.fotky_osoby("Matěj Chalus")) == 1
             osoba("Petr Stary", "Politici", DATA / "obama.jpg")
             r = pg.evaluate("()=>api('/api/sprava',{op:'zrus_zalozene',jmena:['Petr Stary']})")
             assert r.get("smazano") == 0                       # Vrátit smí jen hráče, které import právě založil
-            pg.click("#toast button"); pg.wait_for_timeout(1500)
-            assert "odebraní" in pg.inner_text("#toast")
+            pg.click("#toast button")
+            assert "odebraní" in _cekej_toast(pg, "odebraní")
             b.close()
     finally:
         srv.shutdown()

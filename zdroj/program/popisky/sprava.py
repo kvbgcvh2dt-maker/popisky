@@ -855,6 +855,64 @@ def zaloz_z_importu(osoby):
     return zalozeno, chyby
 
 
+def cisla_z_importu(osoby):
+    """2.8.3: číslo dresu z názvu fotky (34_Jmeno_Prijmeni.jpg) u hráčů, kteří v databázi už jsou.
+    osoby: [{jmeno, cislo}] – hráč musí být v klubu; obsazené číslo se nepřepíše (chyba). Vrací ([jména], [chyby])."""
+    db = Databaze()
+    zmeneno, chyby = [], []
+    for x in list(osoby)[:500]:
+        jm = str(x.get("jmeno") or "")
+        cislo = re.sub(r"\D", "", str(x.get("cislo") or ""))[:3]
+        o = db.osoba(jm)
+        try:
+            if not o or not cislo:
+                raise Chyba(_("Osobu {o} jsem v databázi nenašel.", o=jm))
+            if not o.klub:
+                raise Chyba(_("{o} není v žádném klubu – číslo dresu nejde uložit.", o=o.jmeno))
+            if str(o.cislo or "") == str(int(cislo)):
+                continue
+            uloz_osobu(o.jmeno, {"klub": o.klub, "cislo": str(int(cislo))}, cast=("klub", "cislo"))
+            zmeneno.append(o.jmeno)
+        except Chyba as e:
+            chyby.append({"jmeno": jm, "chyba": str(e)})
+    return zmeneno, chyby
+
+
+def _nazev_exportu(jmeno, cislo):
+    zaklad = re.sub(r"[\\/:*?\"<>|]+", "", " ".join(str(jmeno).split())).replace(" ", "_") or "osoba"
+    return f"{int(cislo)}_{zaklad}" if str(cislo or "").isdigit() else zaklad
+
+
+def export_fotek_klubu(klub):
+    """2.8.3: titulní fotka tváře každého člověka klubu do export/Fotky tváří/<klub>/ jako 34_Jmeno_Prijmeni.jpg
+    (bez čísla Jmeno_Prijmeni.jpg) – stejný formát, jaký umí „Přidat fotky podle názvů“. Kopie, originály zůstávají."""
+    from .databaze import vyrezy_osoby
+    from .pm import EXPORT
+    k = _najdi_klub(str(klub or "").strip())
+    if not k:
+        raise Chyba(_("Klub {k} neexistuje – nejdřív ho vytvoř.", k=klub))
+    cil = EXPORT / "Fotky tváří" / _cisty(k)
+    cil.mkdir(parents=True, exist_ok=True)
+    db, titulni = Databaze(), nacti_titulni()
+    hotovo, bez_fotky, pouzite = 0, [], set()
+    for kl, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
+        if o.klub != k:
+            continue
+        foto, vyrez = titulni_foto(kl, o, titulni)
+        src = Path(o.slozka) / foto if foto else next((f for f in vyrezy_osoby(kl, "plus") if f.stem == vyrez), None) if vyrez else None
+        if not src or not Path(src).is_file():
+            bez_fotky.append(o.jmeno)
+            continue
+        nazev = _nazev_exportu(o.jmeno, o.cislo)
+        i, jmeno_souboru = 2, nazev + Path(src).suffix.lower()
+        while jmeno_souboru.casefold() in pouzite:
+            jmeno_souboru = f"{nazev}-{i}{Path(src).suffix.lower()}"; i += 1
+        pouzite.add(jmeno_souboru.casefold())
+        shutil.copy2(src, cil / jmeno_souboru)
+        hotovo += 1
+    return {"slozka": str(cil), "pocet": hotovo, "bez_fotky": bez_fotky}
+
+
 def importuj_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
     """Přidá fotku tváře k člověku, pokud ji už nemá (POST /api/sprava op=pridej_fotku)."""
     uz = None if box else stejna_fotka(jmeno, data)

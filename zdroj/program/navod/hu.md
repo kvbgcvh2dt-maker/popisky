@@ -132,6 +132,8 @@ A személy szerkesztésekor a tisztség alatt nyitható ki a **Tisztség más ny
 
 **Fotók fájlnév alapján és új játékosok (2.8.2):** az Adatbázisban a *Fotók hozzáadása fájlnév alapján* (vagy a klub ⋯ menüje) a névvel elnevezett fotókat (viktor_budinsky.jpg, ékezetek nélkül vagy vezetéknév_keresztnév sorrendben is) a személyekhez rendeli, és arcfotóként menti. Akik nincsenek az adatbázisban, előre kitöltött névvel jelennek meg, és rögtön a fent kiválasztott csapatba kerülnek. A név elején álló szám mezszám lesz (23_matous_babka.jpg). A név kattintással javítható; a *név ellenőrzése* azt jelenti, hogy a fájlnévben nem voltak ékezetek. Ugyanazt a fotót a program kétszer nem adja hozzá – kicsinyítve vagy kollégától kapva sem. Mentés után az alsó sávban *Visszavonás* gomb van.
 
+**Mezszámok és fotóexport (2.8.3):** a név elején álló szám (34_Név.jpg) a már meglévő játékosoknál is beállítja a mezszámot – ha nincs, automatikusan; ha más, csak a *… mezszámra* bejelölése után; a klub másik játékosának számát nem írja felül. A szám ezután a *PM-exportban* is megjelenik. A klub ⋯ menüjében *Arcfotók exportálása*: mindenki címfotója az *export/Fotky tváří/<klub>* mappába kerül 34_Név.jpg formában. A mappa duplikátumok nélkül újra importálható.
+
 ---
 
 ## 5. Képaláírás szerkesztése

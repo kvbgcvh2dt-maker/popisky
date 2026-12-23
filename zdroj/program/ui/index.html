@@ -493,7 +493,7 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .toast.akce{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 20px}
 .fpj-tym{gap:10px;margin:10px 0 8px;align-items:center}.fpj-tym label{color:var(--text2);font-size:13px;white-space:nowrap}.fpj-tym select{flex:1}
 .fpj-n{display:flex;gap:8px;align-items:center}.fpj-n input{flex:1;min-width:0;padding:4px 8px}
-.fpj-b{white-space:nowrap;margin:0}
+.fpj-b{white-space:nowrap;margin:0}.fpj-c{font-size:12px;color:var(--text2);white-space:nowrap;margin-left:6px}.fpj-c input{vertical-align:-2px}
 .hint{font-size:12px;color:var(--text2);line-height:1.6}
 .hint code{font:11.5px ui-monospace,Menlo,monospace;background:var(--field);padding:1px 6px;border-radius:6px}
 /* --- doplňky: správa databáze, dialogy, jazyk --- */
@@ -2595,6 +2595,14 @@ fpj_zkontrolovat_tt:["Jméno je z názvu souboru a nemusí mít správnou diakri
 fpj_cislo:["č. {c}","#{c}","č. {c}","{c}. sz."],
 fpj_ulozit_zaloz:["Uložit a založit nové hráče ({n})","Save and add new players ({n})","Uložiť a založiť nových hráčov ({n})","Mentés és új játékosok felvétele ({n})"],
 fpj_zalozeno:["Založeno nových hráčů: {n}.","New players added: {n}.","Založení noví hráči: {n}.","Új játékosok: {n}."],
+fpj_c_dopln:["doplní č. {c}","adds #{c}","doplní č. {c}","{c}. mezszám hozzáadása"],
+fpj_c_zmen:["změnit na č. {c} (dosud {d})","change to #{c} (now #{d})","zmeniť na č. {c} (doteraz {d})","{c}. mezszámra (eddig {d})"],
+fpj_c_obsazeno:["č. {c} má {o}","#{c} belongs to {o}","č. {c} má {o}","{c}. mezszám: {o}"],
+fpj_c_obsazeno_tt:["Číslo z názvu souboru už má jiný hráč klubu – nic se nezmění.","Another player of the club already has this number – nothing changes.","Číslo z názvu súboru už má iný hráč klubu – nič sa nezmení.","Ezt a mezszámot már a klub egy másik játékosa viseli – nem változik semmi."],
+fpj_cisla:["Čísla dresů: {n}.","Jersey numbers: {n}.","Čísla dresov: {n}.","Mezszámok: {n}."],
+kl_export_fotek:["Exportovat fotky tváří","Export face photos","Exportovať fotky tvárí","Arcfotók exportálása"],
+kl_export_fotek_ok:["Uloženo {n} fotek jako 34_Jméno_Příjmení.jpg.","Saved {n} photos as 34_First_Last.jpg.","Uložených {n} fotiek ako 34_Meno_Priezvisko.jpg.","{n} fotó mentve 34_Név.jpg formában."],
+kl_export_bez:["{n} lidí zatím nemá fotku.","{n} people have no photo yet.","{n} ľudí zatiaľ nemá fotku.","{n} embernek még nincs fotója."],
 fpj_vratit:["Vrátit","Undo","Vrátiť","Visszavonás"],
 fpj_vraceno:["Noví hráči jsou odebraní.","The new players were removed.","Noví hráči sú odobratí.","Az új játékosok törölve."],
 nastavit_sport:["Nastavit sport…","Set sport…","Nastaviť šport…","Sportág beállítása…"],
@@ -3648,12 +3656,19 @@ async function fotkyPodleJmen(klub){
   const vyber=await new Promise(ok=>{const i=document.createElement("input"); i.type="file"; i.multiple=true; i.accept="image/jpeg,image/png,.jpg,.jpeg,.png";
     i.onchange=()=>ok([...i.files]); i.oncancel=()=>ok([]); i.click()});
   if(!vyber.length)return;
-  const rad=vyber.map(f=>{const r={f,...fpjNajdi(f.name,klub)}; if(r.stav==="nic"){r.novy=fpjNoveJmeno(f.name); if(!r.novy.jmeno)r.novy=null} return r});
+  const rad=vyber.map(f=>{const r={f,...fpjNajdi(f.name,klub)}; if(r.stav==="nic"){r.novy=fpjNoveJmeno(f.name); if(!r.novy.jmeno)r.novy=null}
+    const c=fpjRozeber(f.name).cislo;                      // 2.8.3: číslo z názvu i u hráče, který už v databázi je
+    if(r.stav==="ok"&&c&&r.o.klub&&String(r.o.cislo||"")!==c){const jiny=DB.osoby.find(o=>o.klub===r.o.klub&&String(o.cislo||"")===c&&o.jmeno!==r.o.jmeno);
+      r.cis={nove:c,stare:String(r.o.cislo||""),jiny:jiny?jiny.jmeno:""}}
+    return r});
   const nOk=rad.filter(r=>r.stav==="ok").length, nNovi=rad.filter(r=>r.novy).length;
   /* tým pro nové: klub, odkud se importuje; jinak klub většiny nalezených hráčů */
   let tym=klub||""; if(!tym){const p={}; rad.forEach(r=>{if(r.o&&r.o.klub)p[r.o.klub]=(p[r.o.klub]||0)+1}); tym=Object.keys(p).sort((a,b)=>p[b]-p[a])[0]||""}
   const kluby=DB.kluby.map(k=>k.nazev).sort((a,b)=>a.localeCompare(b));
-  const volba=r=>r.stav==="ok"?`<b>${esc(r.o.jmeno)}</b>${r.o.klub?` <span class="hint">${esc(r.o.klub)}</span>`:""}`
+  const cisTag=r=>!r.cis?"":r.cis.jiny?` <span class="tag w fpj-b" title="${esc(t_raw("fpj_c_obsazeno_tt"))}">${esc(t_raw("fpj_c_obsazeno",{c:r.cis.nove,o:r.cis.jiny}))}</span>`
+    :!r.cis.stare?` <span class="tag g fpj-b">${esc(t_raw("fpj_c_dopln",{c:r.cis.nove}))}</span>`
+    :` <label class="fpj-c"><input type="checkbox" class="fpj-cz"> ${esc(t_raw("fpj_c_zmen",{c:r.cis.nove,d:r.cis.stare}))}</label>`;
+  const volba=r=>r.stav==="ok"?`<b>${esc(r.o.jmeno)}</b>${r.o.klub?` <span class="hint">${esc(r.o.klub)}</span>`:""}${cisTag(r)}`
     :r.stav==="vic"?`<select class="fpj-v"><option value="">${t("fpj_vyber")}</option>${r.kand.map(o=>`<option value="${esc(o.jmeno)}">${esc(o.jmeno)}${o.klub?" – "+esc(o.klub):""}</option>`).join("")}</select>`
     :r.novy?`<div class="fpj-n"><input type="text" class="fpj-j" value="${esc(r.novy.jmeno)}" aria-label="${esc(t_raw("col_jmeno"))}">
         <span class="fpj-b tag ${r.novy.jista?"g":"w"}" ${r.novy.jista?"":`title="${esc(t_raw("fpj_zkontrolovat_tt"))}"`}>${esc(t_raw(r.novy.jista?"fpj_novy":"fpj_zkontrolovat"))}${r.novy.cislo?" · "+esc(t_raw("fpj_cislo",{c:r.novy.cislo})):""}</span></div>`
@@ -3670,7 +3685,8 @@ async function fotkyPodleJmen(klub){
     ["|",{t:t("zrusit"),v:false},{t:btnTxt(nNovi),cls:"pri",v:true,fn:d=>{const ts=d.querySelector("#fpjTym"); tym=ts?ts.value:tym;
       d.querySelectorAll("tr[data-i]").forEach(tr=>{const r=rad[+tr.dataset.i];
       r.chci=tr.querySelector("input[type=checkbox]").checked; const sv=tr.querySelector(".fpj-v"); if(sv&&sv.value){r.o=DB.osoby.find(o=>o.jmeno===sv.value); r.chci=true}
-      const jj=tr.querySelector(".fpj-j"); if(r.novy&&jj)r.novy.jmeno=jj.value.trim()})}}]);
+      const jj=tr.querySelector(".fpj-j"); if(r.novy&&jj)r.novy.jmeno=jj.value.trim();
+      const cz=tr.querySelector(".fpj-cz"); r.cisChci=!!(r.chci&&r.cis&&!r.cis.jiny&&(r.cis.stare?cz&&cz.checked:true))})}}]);
   if(!ok)return;
   /* 1) založit nové hráče (jedním požadavkem), 2) uložit fotky */
   let zalozeno=[], chyby=[];
@@ -3680,12 +3696,15 @@ async function fotkyPodleJmen(klub){
       const sp=(DB.kluby.find(k=>k.nazev===tym)||{}).sport||"";
       for(const r of novi){const j=zalozeno.find(z=>bezDiakr(z).replace(/\s+/g," ")===bezDiakr(r.novy.jmeno).replace(/\s+/g," "));
         if(j)r.o={jmeno:j,klub:tym,skupina:sp}}}catch(e){toast(e.message);return}}
+  let cisel=0; const cz=rad.filter(r=>r.cisChci&&r.o).map(r=>({jmeno:r.o.jmeno,cislo:r.cis.nove}));
+  if(cz.length){try{const x=await api("/api/sprava",{op:"cisla_z_importu",osoby:cz}); cisel=(x.zmeneno||[]).length;
+      (x.chyby||[]).forEach(c=>chyby.push(c.jmeno+": "+c.chyba))}catch(e){chyby.push(e.message)}}
   const prac=rad.filter(r=>r.chci&&r.o); let hotovo=0, stejne=0;
   for(const r of prac){try{toast(t_raw("fpj_ukladam",{a:hotovo+stejne+1,b:prac.length}));
       const f=await ctiSoubor(r.f,false); const sp=(DB.kluby.find(k=>k.nazev===r.o.klub)||{}).sport;
       const x=await api("/api/sprava",{op:"pridej_fotku",jmeno:r.o.jmeno,nazev:r.f.name,data:f.data,skupina:r.o.skupina||sp||""});
       if(x.stejna)stejne++; else hotovo++}catch(e){chyby.push(r.f.name+": "+e.message)}}
-  const txt=(zalozeno.length?t_raw("fpj_zalozeno",{n:zalozeno.length})+" ":"")+t_raw("fpj_hotovo",{n:hotovo})+(stejne?" "+t_raw("fpj_stejne",{n:stejne}):"")+(chyby.length?" "+t_raw("fpj_chyby",{n:chyby.length}):"");
+  const txt=(zalozeno.length?t_raw("fpj_zalozeno",{n:zalozeno.length})+" ":"")+(cisel?t_raw("fpj_cisla",{n:cisel})+" ":"")+t_raw("fpj_hotovo",{n:hotovo})+(stejne?" "+t_raw("fpj_stejne",{n:stejne}):"")+(chyby.length?" "+t_raw("fpj_chyby",{n:chyby.length}):"");
   if(chyby.length)console.warn(chyby);
   await nactiDb();
   if(zalozeno.length)toastAkce(txt,t_raw("fpj_vratit"),async()=>{try{await api("/api/sprava",{op:"zrus_zalozene",jmena:zalozeno});toast(t_raw("fpj_vraceno"));nactiDb()}catch(e){toast(e.message)}});
@@ -3729,7 +3748,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
       <div class="kl-pm"><span>${esc(t_raw("kl_pm"))}</span><input type="text" class="zk${stretZk(k).length?" dup":""}" value="${esc(zk)}" ${stretZk(k).length?`title="${esc(t_raw("kl_zk_stret",{z:zk,k:stretZk(k).join(", ")}))}"`:""}><span class="hint kd">${esc(z+zk+"17"+z)}</span></div>
       <div class="kl-akce"><button class="btn sm" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="exp">${t("export_pm")}</button>
         <button class="btn sm ghost kl-vice" title="${esc(t_raw("kl_vice"))}">&#8943;</button>
-        <div class="kl-menu"><button class="btn sm ghost" data-a="fpj">${t("fpj_tl")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
+        <div class="kl-menu"><button class="btn sm ghost" data-a="fpj">${t("fpj_tl")}</button><button class="btn sm ghost" data-a="expf">${t("kl_export_fotek")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;gap:12px;align-items:center"><span class="hint" style="flex:1;margin:0">${t("cr_auto")}</span>
      <button class="btn sm ghost" onclick="api('/api/otevrit',{co:'cr'}).catch(e=>toast(e.message))">${t("cr_slozka")}</button><button class="btn sm pri" onclick="exportKody()">${fs.value!=="*"&&fs.value?esc(t_raw("export_vse_sport",{s:skupinaNazev(fs.value)})):t("export_vse")}</button></div>`);
@@ -3752,6 +3771,9 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
       if(a==="hraci")klOtevriSoupisku(k);
       if(a==="exp")exportKody([tr]);
       if(a==="fpj")fotkyPodleJmen(k);
+      if(a==="expf")try{const r=await api("/api/sprava",{op:"export_fotek_klubu",klub:k});
+        toast(t_raw("kl_export_fotek_ok",{n:r.pocet})+(r.bez_fotky&&r.bez_fotky.length?" "+t_raw("kl_export_bez",{n:r.bez_fotky.length}):""));
+        if(r.pocet)api("/api/otevrit",{cesta:r.slozka}).catch(()=>{})}catch(e){toast(e.message)}
       if(a==="sluc")slucDialog("klub",k,DB.kluby.map(x=>x.nazev),(DB.podobne_kluby||[]).filter(p=>p.includes(k)).map(p=>p[0]===k?p[1]:p[0])[0]);
       if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),k); if(n)try{await api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
     });

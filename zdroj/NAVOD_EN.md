@@ -134,6 +134,8 @@ When editing a person, open **Role in other languages and name form** below the 
 
 **Photos by file names and new players (2.8.2):** in the Database, *Add photos by file names* (or the ⋯ menu of a club) matches photos named after people (viktor_budinsky.jpg, also without accents or surname_first-name) and saves them as face photos. People who are not in the database are shown with a pre-filled name and added straight to the team selected at the top. A number at the start of the name becomes the jersey number (23_matous_babka.jpg). Click a name to correct it; *check name* means the file name had no accents. The same photo is never added twice – not even resized or received from a colleague. Right after saving, the bar at the bottom offers *Undo*.
 
+**Jersey numbers and photo export (2.8.3):** a number at the start of the name (34_First_Last.jpg) also sets the number of players already in the database – added automatically when they have none, changed only when you tick *change to #…*, never taken from another player of the club. It then appears in the *Export for PM*. A club's ⋯ menu has *Export face photos*: each person's title photo is saved to *export/Fotky tváří/<club>* as 34_First_Last.jpg (without a number First_Last.jpg). The folder can be imported again without duplicates.
+
 ---
 
 ## 5. Edit caption

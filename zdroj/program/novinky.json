@@ -3,16 +3,16 @@
   "verze": "2.8.3",
   "datum": "2026-12-23",
   "poznamky": {
-   "cs": "• Karta klubu počítá i lidi bez čísla (trenéři, realizační tým) – už nevyjde „Pozná podle tváře 37 z 31“.",
-   "en": "• Club cards also count people without a number (coaches, staff) – no more “Recognises 37 of 31”.",
-   "sk": "• Karta klubu počíta aj ľudí bez čísla (tréneri, realizačný tím) – už nevyjde „Spozná 37 z 31“.",
-   "hu": "• A klubkártya a mezszám nélküli embereket (edzők, stáb) is számolja – nincs több „37 / 31”."
+   "cs": "• Fotky podle názvů ve tvaru 34_Jméno_Příjmení.jpg vyplní číslo dresu i hráčům, kteří už v databázi jsou (jiné číslo jen po zaškrtnutí) – a tím i do Exportu pro PM.\n• Nové v menu ⋯ u klubu: Exportovat fotky tváří – uloží je jako 34_Jméno_Příjmení.jpg.\n• Karta klubu počítá i lidi bez čísla – už nevyjde „Pozná podle tváře 37 z 31“.",
+   "en": "• Photos named 34_First_Last.jpg now set the jersey number also for players already in the database (a different number only when ticked) – and so in the Export for PM.\n• New in a club's ⋯ menu: Export face photos – saved as 34_First_Last.jpg.\n• Club cards count people without a number too – no more “37 of 31”.",
+   "sk": "• Fotky v tvare 34_Meno_Priezvisko.jpg vyplnia číslo dresu aj hráčom, ktorí už v databáze sú (iné číslo len po zaškrtnutí) – a tým aj do Exportu pre PM.\n• Nové v menu ⋯ pri klube: Exportovať fotky tvárí ako 34_Meno_Priezvisko.jpg.\n• Karta klubu počíta aj ľudí bez čísla – už nevyjde „37 z 31“.",
+   "hu": "• A 34_Név.jpg nevű fotók a már meglévő játékosoknál is beállítják a mezszámot (eltérőt csak bejelölve) – így a PM-exportban is.\n• Új a klub ⋯ menüjében: Arcfotók exportálása 34_Név.jpg formában.\n• A klubkártya a mezszám nélkülieket is számolja – nincs több „37 / 31”."
   },
   "spravci": {
-   "cs": "• prehled(): klub má navíc `vsech` = všichni lidé s o.klub == klub (≥ pocet = hráči s číslem v soupisce). Karta: „N hráčů v soupisce + M bez čísla“, kl_pozna a lišta počítají ze `vsech`, „+N dalších“ taky. Dřív s_tvari počítal i lidi bez čísla z kódů PM / zápisu, jmenovatel jen soupisku. Test test_98.",
-   "en": "• prehled(): club gets `vsech` (all people of the club); card shows roster + without number, recognition bar from `vsech`. Test test_98.",
-   "sk": "• prehled(): klub má `vsech` (všetci ľudia klubu); karta a lišta počítajú z neho. Test test_98.",
-   "hu": "• prehled(): a klub `vsech` mezője (a klub minden embere); a kártya és a sáv ebből számol. Teszt test_98."
+   "cs": "• prehled(): klub má navíc `vsech` = všichni lidé s o.klub == klub (≥ pocet = hráči s číslem v soupisce). Karta: „N hráčů v soupisce + M bez čísla“, kl_pozna a lišta počítají ze `vsech`, „+N dalších“ taky. Dřív s_tvari počítal i lidi bez čísla z kódů PM / zápisu, jmenovatel jen soupisku. Test test_98.\n• Import podle názvů: u nalezených hráčů v klubu `r.cis` (číslo z fpjRozeber): bez čísla → doplní se samo (.tag.g), jiné → zaškrtávátko .fpj-cz „změnit na č. X (dosud Y)“, číslo jiného hráče klubu → .tag.w, nic se nemění. op cisla_z_importu → S.cisla_z_importu (uloz_osobu cast klub+cislo; z kódů bez čísla se hráč přesune do soupisky) + O.zaznamenej_dresy (jako ruční změna – kolegům). Toast „Čísla dresů: N.“\n• op export_fotek_klubu → S.export_fotek_klubu: titulní fotka (titulni_foto: vybraná / první / naučený výřez) do export/Fotky tváří/<klub>/ jako 34_Jmeno_Prijmeni.jpg, bez čísla Jmeno_Prijmeni.jpg, kolize -2; vrací slozka, pocet, bez_fotky; UI otevře složku (/api/otevrit cesta). Zpětný import téže složky nic nezdvojí ani nezmění. Test test_99 (i CR export T34).",
+   "en": "• prehled(): club gets `vsech` (all people of the club); card shows roster + without number, recognition bar from `vsech`. Test test_98.\n• Import: number for existing players (auto when missing, checkbox when different, never over another player's number) via op cisla_z_importu (+ zaznamenej_dresy). op export_fotek_klubu → export/Fotky tváří/<club>/34_First_Last.jpg. Test test_99.",
+   "sk": "• prehled(): klub má `vsech` (všetci ľudia klubu); karta a lišta počítajú z neho. Test test_98.\n• Import: číslo aj pre existujúcich hráčov (op cisla_z_importu + zaznamenej_dresy); op export_fotek_klubu → export/Fotky tváří/<klub>/. Test test_99.",
+   "hu": "• prehled(): a klub `vsech` mezője (a klub minden embere); a kártya és a sáv ebből számol. Teszt test_98.\n• Import: mezszám a meglévő játékosoknak is (op cisla_z_importu + zaznamenej_dresy); op export_fotek_klubu → export/Fotky tváří/<klub>/. Teszt test_99."
   }
  },
  {

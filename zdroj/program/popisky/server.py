@@ -1689,6 +1689,15 @@ class Handler(BaseHTTPRequestHandler):
                             nove.oznac(j)                         # značka „nový“ – zmizí po úpravě v Databázi
                             ZALOZENO_IMPORTEM.add(j)
                         r = {"zalozeno": zal, "chyby": chy}
+                    elif op == "cisla_z_importu":            # 2.8.3: číslo dresu z 34_Jmeno_Prijmeni.jpg u existujících hráčů
+                        jm_ = [str(x.get("jmeno") or "") for x in d.get("osoby") or []]
+                        pred_dresy = O.snimek_dresu(jm_)
+                        zm_, chy_ = S.cisla_z_importu(d.get("osoby") or [])
+                        r = {"zmeneno": zm_, "chyby": chy_}
+                        if zm_:
+                            r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(zm_))
+                    elif op == "export_fotek_klubu":         # 2.8.3: fotky tváří klubu jako 34_Jmeno_Prijmeni.jpg
+                        r = S.export_fotek_klubu(str(d.get("klub") or ""))
                     elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
                         jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
                         r = {"smazano": S.smaz_osoby(jm) if jm else 0}

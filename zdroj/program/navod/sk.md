@@ -132,6 +132,8 @@ V úprave osoby je pod funkciou rozbaľovacia časť **Funkcia v ďalších jazy
 
 **Fotky podľa názvov súborov a noví hráči (2.8.2):** v Databáze *Pridať fotky podľa názvov* (alebo menu ⋯ pri klube) priradí fotky pomenované menom (viktor_budinsky.jpg, aj bez diakritiky alebo priezvisko_meno) a uloží ich ako fotky tváre. Ľudia, ktorí v databáze nie sú, sa ukážu s predvyplneným menom a založia sa rovno do tímu vybraného hore. Číslo na začiatku názvu sa uloží ako číslo dresu (23_matous_babka.jpg). Meno sa dá opraviť kliknutím; *skontrolovať meno* znamená, že názov súboru nemal diakritiku. Rovnakú fotku program nepridá dvakrát – ani zmenšenú, ani od kolegu. Hneď po uložení ponúkne lišta dole *Vrátiť*.
 
+**Čísla dresov a export fotiek (2.8.3):** číslo na začiatku názvu (34_Meno_Priezvisko.jpg) sa vyplní aj hráčom, ktorí už v databáze sú – ak číslo nemajú, doplní sa samo; iné číslo sa zmení len po zaškrtnutí *zmeniť na č. …*; číslo iného hráča klubu sa neprepíše. Číslo sa potom objaví aj v *Exporte pre PM*. V menu ⋯ pri klube je *Exportovať fotky tvárí* – titulná fotka každého človeka sa uloží do *export/Fotky tváří/<klub>* ako 34_Meno_Priezvisko.jpg. Priečinok sa dá znova importovať bez duplicít.
+
 ---
 
 ## 5. Upraviť popis
