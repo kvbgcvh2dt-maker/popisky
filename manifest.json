@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.7.10",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.7.10.zip",
-  "sha256": "9801fc72bf0ce70ca4cd2bb523ca429c5772440b61e415d6c9893c7f5504b912",
-  "velikost": 917295,
+  "verze": "2.8.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.0.zip",
+  "sha256": "6fc2969753dc8a15f8c2bbdc137bf439cfacbc7e2ba43f205dd991afa04ddcda",
+  "velikost": 924347,
   "poznamky": {
-   "cs": "• Popisek se zapisuje i do pole EXIF ImageDescription. Některé redakční portály čtou popis právě odtud – když chybí (Lightroom Classic 16.1 ho při exportu nezapisuje), ukážou místo popisu Title.",
-   "en": "• The caption is also written to EXIF ImageDescription – some newsroom portals read it first and show the Title when it is missing (Lightroom Classic 16.1 no longer writes it on export).",
-   "sk": "• Popis sa zapisuje aj do poľa EXIF ImageDescription – niektoré redakčné portály ho čítajú ako prvé.",
-   "hu": "• A képaláírás az EXIF ImageDescription mezőbe is bekerül – egyes szerkesztőségi portálok először ezt olvassák."
+   "cs": "• Zkratky klubů pro PM po sportech: hokej i fotbal můžou mít stejné písmeno (např. O). Kódy v popisku platí jen pro týmy nebo sport akce, Kvalita databáze hlásí jen stejné písmeno v jednom sportu (červeně orámované pole u klubu) a „Exportovat všechny“ uloží soubor pro každý sport.\n• Soubory pro Photo Mechanic se aktualizují samy: ve složce export/Code replacements je soubor pro každý sport a každý klub. Změna zkratky (V → VV), čísla dresu nebo soupisky je přepíše sama – v PM je stačí jednou vybrat (tlačítko „Ukázat soubory pro PM“ v Kluby a týmy).\n• Každý klub a skupina má vlastní barvu (dřív mohly mít dva kluby stejnou).\n• Soubor „_Aktuální zápas“ v export/Code replacements obsahuje jen týmy naposledy uložené akce – v PM stačí zapnout jen ten a kódy ostatních klubů se nepletou.\n• Když mají dva vybrané týmy akce stejnou zkratku pro PM, Upravit popisek na to upozorní.",
+   "en": "• Club PM letters per sport: hockey and football may share a letter (e.g. O). Codes in a caption apply only to the event's teams or sport, Database quality reports only the same letter within one sport, and “Export all” saves one file per sport.\n• Photo Mechanic files update themselves in export/Code replacements (one per sport and per club) after a letter, number or roster change – select them in PM once.\n• Every club and group has its own colour.\n• The “_Aktuální zápas” file holds only the teams of the last saved event – enable just this one in PM.\n• Edit caption warns when two selected teams share a PM letter.",
+   "sk": "• Skratky klubov pre PM po športoch: hokej aj futbal môžu mať rovnaké písmeno. Kódy platia len pre tímy alebo šport akcie, export po športoch.\n• Súbory pre PM sa aktualizujú samy (export/Code replacements).\n• Každý klub a skupina má vlastnú farbu.\n• Súbor „_Aktuální zápas“ obsahuje len tímy naposledy uloženej akcie.\n• Upozornenie, keď majú dva tímy akcie rovnakú skratku.",
+   "hu": "• PM-klubrövidítések sportáganként: a jégkorong és a foci használhatja ugyanazt a betűt. A kódok csak az esemény csapataira vagy sportágára érvényesek, export sportáganként.\n• A PM-fájlok maguktól frissülnek (export/Code replacements).\n• Minden klubnak és csoportnak saját színe van.\n• Az „_Aktuální zápas” fájl csak a legutóbb mentett esemény csapatait tartalmazza.\n• Figyelmeztetés, ha két csapat azonos PM-betűt használ."
   }
  },
  "vydano": "2026-12-23",
  "historie": [
+  {
+   "verze": "2.8.0",
+   "datum": "2026-12-23",
+   "poznamky": {
+    "cs": "• Zkratky klubů pro PM po sportech: hokej i fotbal můžou mít stejné písmeno (např. O). Kódy v popisku platí jen pro týmy nebo sport akce, Kvalita databáze hlásí jen stejné písmeno v jednom sportu (červeně orámované pole u klubu) a „Exportovat všechny“ uloží soubor pro každý sport.\n• Soubory pro Photo Mechanic se aktualizují samy: ve složce export/Code replacements je soubor pro každý sport a každý klub. Změna zkratky (V → VV), čísla dresu nebo soupisky je přepíše sama – v PM je stačí jednou vybrat (tlačítko „Ukázat soubory pro PM“ v Kluby a týmy).\n• Každý klub a skupina má vlastní barvu (dřív mohly mít dva kluby stejnou).\n• Soubor „_Aktuální zápas“ v export/Code replacements obsahuje jen týmy naposledy uložené akce – v PM stačí zapnout jen ten a kódy ostatních klubů se nepletou.\n• Když mají dva vybrané týmy akce stejnou zkratku pro PM, Upravit popisek na to upozorní.",
+    "en": "• Club PM letters per sport: hockey and football may share a letter (e.g. O). Codes in a caption apply only to the event's teams or sport, Database quality reports only the same letter within one sport, and “Export all” saves one file per sport.\n• Photo Mechanic files update themselves in export/Code replacements (one per sport and per club) after a letter, number or roster change – select them in PM once.\n• Every club and group has its own colour.\n• The “_Aktuální zápas” file holds only the teams of the last saved event – enable just this one in PM.\n• Edit caption warns when two selected teams share a PM letter.",
+    "sk": "• Skratky klubov pre PM po športoch: hokej aj futbal môžu mať rovnaké písmeno. Kódy platia len pre tímy alebo šport akcie, export po športoch.\n• Súbory pre PM sa aktualizujú samy (export/Code replacements).\n• Každý klub a skupina má vlastnú farbu.\n• Súbor „_Aktuální zápas“ obsahuje len tímy naposledy uloženej akcie.\n• Upozornenie, keď majú dva tímy akcie rovnakú skratku.",
+    "hu": "• PM-klubrövidítések sportáganként: a jégkorong és a foci használhatja ugyanazt a betűt. A kódok csak az esemény csapataira vagy sportágára érvényesek, export sportáganként.\n• A PM-fájlok maguktól frissülnek (export/Code replacements).\n• Minden klubnak és csoportnak saját színe van.\n• Az „_Aktuální zápas” fájl csak a legutóbb mentett esemény csapatait tartalmazza.\n• Figyelmeztetés, ha két csapat azonos PM-betűt használ."
+   }
+  },
   {
    "verze": "2.7.10",
    "datum": "2026-12-23",
@@ -432,18 +442,8 @@
     "sk": "• Popísať znova (zápis priamo do fotiek): použije šablónu z prvého zápisu, popis sa naozaj aktualizuje a staré mená zmiznú z kľúčových slov.\n• Kontrola: keď si popis upravil v Photo Mechanicu, vymenia sa len mená. Mená z pôvodného popisu po oprave nevypadnú.\n• Hráč alebo rečník pred plnou tribúnou už nie je „publikum“.\n• Osoba zmazaná správcom a založená znova sa ku kolegom opäť dostane (správca dostane návrh).",
     "hu": "• Újrafeliratozás (közvetlenül a fotókba): az első futás sablonját használja, így a felirat tényleg frissül, a régi nevek kikerülnek a kulcsszavakból.\n• Ellenőrzés: ha a feliratot Photo Mechanicban módosítottad, csak a nevek cserélődnek. Az eredeti felirat nevei nem tűnnek el.\n• Játékos vagy szónok a teli lelátó előtt már nem „közönség” fotó.\n• A kezelő által törölt, majd újra létrehozott személy ismét eljut a kollégákhoz (a kezelő javaslatot kap)."
    }
-  },
-  {
-   "verze": "2.0.5",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Hlášení problémů má stavy (Odesláno, Přijato, Řeší se, Opravuje se, Vyřešeno) a zprávy: správce může kolegovi odpovědět a změnit stav, kolega to uvidí v Nastavení → Moje hlášení (s tečkou a upozorněním) a může odpovědět zpátky. Vyřešené hlášení se uloží do historie i s celou konverzací.",
-    "en": "• Problem reports now have a status (Sent, Received, In progress, Being fixed, Solved) and messages: the administrator can reply and change the status, the colleague sees it in Settings → My reports (with a dot and a notice) and can reply back. Solved reports go to history with the whole conversation.",
-    "sk": "• Hlásenia problémov majú stavy (Odoslané, Prijaté, Rieši sa, Opravuje sa, Vyriešené) a správy: správca môže kolegovi odpovedať a zmeniť stav, kolega to uvidí v Nastavenia → Moje hlásenia a môže odpovedať späť. Vyriešené hlásenie sa uloží do histórie aj s konverzáciou.",
-    "hu": "• A hibabejelentéseknek állapota (Elküldve, Fogadva, Folyamatban, Javítás alatt, Megoldva) és üzenetei vannak: a kezelő válaszolhat és állapotot válthat, a kolléga a Beállítások → Bejelentéseim részben látja, és visszaírhat. A megoldott bejelentés a beszélgetéssel együtt az előzményekbe kerül."
-   }
   }
  ],
- "sekvence": 1798022213,
- "podpis": "iOGhz9AdEPGDCdbfwkd2T/xDb+rJNmCTu4zqU5ryTS/EFgOpmm2k5oKJcuIdvQWoNnuTzc7TqFPeie033AKODg=="
+ "sekvence": 1798038242,
+ "podpis": "JGEwlpHBNvHnjayaX4mj9GDN1UIDY1xnBOUxGvk0vZ5ygx3roZn2Mcy45MgAbgLF1/j28W14ul3n2LNO6/TBAA=="
 }

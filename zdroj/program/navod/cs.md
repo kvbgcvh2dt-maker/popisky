@@ -224,6 +224,8 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Zkratky klubů ve více sportech (2.8.0):** písmeno pro PM musí být jedinečné jen v rámci sportu – hokejový i fotbalový klub můžou mít obě „O“. Program kódy v popisku hledá jen u týmů akce (nebo u klubů sportu akce), Kvalita databáze hlásí jen stejné písmeno v jednom sportu a „Exportovat všechny“ uloží soubor pro každý sport. V Photo Mechanicu měj zapnutý soubor sportu, který právě fotíš (nebo jen soubory dvou týmů zápasu). Soubory pro PM se samy udržují aktuální ve složce **export/Code replacements** (pro každý sport a ve složce Kluby pro každý klub) – změna zkratky, čísla nebo soupisky je přepíše, v PM je stačí jednou vybrat. Tlačítko *Ukázat soubory pro PM* je v Kluby a týmy. Nejjednodušší je mít v PM zapnutý jen soubor **_Aktuální zápas** – obsahuje jen týmy naposledy uložené akce. Když mají dva týmy akce stejné písmeno, Upravit popisek na to upozorní.
+
 **Popisek pro redakční portály (2.7.10):** program zapisuje popisek do IPTC Caption-Abstract, XMP Description i EXIF ImageDescription (některé portály čtou jen to poslední a jinak ukážou Title). Pole Title program nemění.
 
 **Proč ho program nepozná? (2.7.9):** v Databázi v úpravě osoby. Program projde všechny fotky, kde je člověk určený, zkusí ho na nich poznat znovu a řekne proč ne a co s tím (doplnit fotku tváře, přidat do skupiny akce, zkontrolovat podobného člověka…).

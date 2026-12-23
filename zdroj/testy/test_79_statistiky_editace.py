@@ -138,4 +138,6 @@ def test_kvalita_stejny_kod_pm():
     import_kodu("K12\tJan Kodovy\tHC Kody\nK13\tKarel Kodovy\tHC Kody\n", "a.txt")
     import_kodu("K12\tPetr Kodovy\tHC Jine Kody\n", "b.txt")
     r = KV.kontrola()
-    assert any(x["typ"] == "stejny_kod" and x["detail"] == "K12" for x in r["nalezy"]), [x for x in r["nalezy"] if "Kodovy" in x["jmeno"]]
+    # 2.7.11: dva kluby jednoho sportu se stejným písmenem = jedna zpráva „stejná zkratka klubů“ (místo stejný kód u hráčů)
+    assert any((x["typ"] == "stejny_kod" and x["detail"] == "K12") or (x["typ"] == "stejna_zkratka" and x["detail"] == "K")
+               for x in r["nalezy"]), [x for x in r["nalezy"] if "Kod" in x["jmeno"]]

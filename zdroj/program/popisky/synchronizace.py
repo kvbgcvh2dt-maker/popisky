@@ -777,6 +777,11 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         stav["cizi"] = sorted(cizi & _soubory_db())
         _uloz_sync_cast(stav)
         O.znovu_strukturu(nove_kluby)                            # … starý / smazaný klub, skupinu, stranu, staré číslo dresu
+        try:                                           # soupisky / zkratky od kolegů → soubory pro PM
+            from .pm import obnov_cr_pozdeji
+            obnov_cr_pozdeji(2.0)
+        except Exception:
+            pass
         O.konvergence()                                # … nebo osobu pod starým jménem (souběžné přejmenování)
         from . import prestupy as PR
         PR.proved_vse()                                # … i hráče ve starém klubu (kolega přestup ještě nemá)

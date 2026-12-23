@@ -143,6 +143,7 @@ _T = {
     '{n}× ho blokuje zapamatované „Není to on“ – v Databázi u něj zkontroluj naučené omyly.': ('{n}× blocked by a remembered “Not him” – check his learned mistakes in Database.', '{n}× ho blokuje zapamätané „Nie je to on“ – skontroluj naučené omyly.', '{n}× egy megjegyzett „Nem ő” blokkolja – ellenőrizd a tanult tévedéseket.'),
     'Jeho tváře na fotkách se málo podobají jeho fotkám tváře (světlo, úhel, maska) – pomůže přidat fotku tváře z podobné akce.': ('His faces in the photos look little like his face photos (light, angle, make-up) – adding a face photo from a similar event helps.', 'Jeho tváre na fotkách sa málo podobajú jeho fotkám tváre – pomôže pridať fotku z podobnej akcie.', 'Arcai kevéssé hasonlítanak az arcfotóira – segít egy hasonló eseményről származó arcfotó.'),
     '{n} jeho fotek tváře je nepovedených (zátylek, rozmazané) a nepoužívají se.': ('{n} of his face photos are poor (back of head, blurred) and are not used.', '{n} jeho fotiek tváre je nepodarených a nepoužívajú sa.', '{n} arcfotója rossz (tarkó, elmosódott), nem használja.'),
+    'bez sportu': ('no sport', 'bez športu', 'sportág nélkül'),
     'Napiš zprávu.': ('Write a message.', 'Napíš správu.', 'Írj üzenetet.'),
     'Hlášení nenalezeno.': ('Report not found.', 'Hlásenie nenájdené.', 'A bejelentés nem található.'),
     'Přestup nenalezen.': ('Transfer not found.', 'Prestup nenájdený.', 'Átigazolás nem található.'),

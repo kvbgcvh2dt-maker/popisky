@@ -259,6 +259,14 @@ SYNC = _Sync()
 POMALE_S = 2.0
 
 
+def _zkratky_pm():
+    try:
+        from .pm import nacti_zkratky
+        return nacti_zkratky()
+    except Exception:
+        return {}
+
+
 def _prepocet_bezi():
     try:
         from . import kontrola as K
@@ -1102,6 +1110,7 @@ class Handler(BaseHTTPRequestHandler):
                 db = Databaze()
                 self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
+                            "zkratky": _zkratky_pm(),
                             "oblibene_akce": _oblibene_akce(),
                             "nove_lide": _pocet_novych(),
                             "hlaseni_moje_nove": _hlaseni_moje_nove(),
@@ -1360,6 +1369,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path.startswith(("/api/kontrola", "/api/sprava", "/api/uceni")):
             PRACE["posledni"] = time.time()
+        if u.path.startswith(("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/export_kody", "/api/soupiska", "/api/akce")):
+            try:                                   # soubory pro PM (export/Code replacements) se po změně přepíšou samy
+                from .pm import obnov_cr_pozdeji
+                obnov_cr_pozdeji(3.0)
+            except Exception:
+                pass
         if u.path == "/api/db_nahrat":
             return self._db_nahrat()
         if u.path == "/api/zaloha/nahrat":
@@ -1429,6 +1444,10 @@ class Handler(BaseHTTPRequestHandler):
                 mapa = {"databaze": N.DATABAZE, "tvare": N.TVARE, "soupisky": N.SOUPISKY, "ke_smazani": KE_SMAZANI,
                         "zalohy": ZALOHY,
                         "hotovo": N.HOTOVO, "vstup": N.VSTUP, "akce": N.AKCE}
+                if d.get("co") == "cr":                       # soubory pro PM, které se samy aktualizují
+                    from .pm import obnov_cr, CR_SLOZKA
+                    obnov_cr()
+                    mapa["cr"] = CR_SLOZKA
                 cil = mapa.get(d.get("co"))
                 if d.get("co") == "hotovo" and d.get("akce"):
                     cil = (N.HOTOVO / str(d["akce"])).resolve()
@@ -1511,9 +1530,21 @@ class Handler(BaseHTTPRequestHandler):
                 pary = [(t["klub"], t["zkratka"].strip()) for t in d.get("kluby", []) if t.get("zkratka", "").strip()]
                 if not pary:
                     return self._json({"chyba": _("Chybí zkratka.")}, 400)
-                cil = export_kodu(pary)
-                _ukaz_soubor(cil)
-                self._json({"ok": True, "cesta": str(cil), "soubor": cil.name})
+                # víc sportů = soubor pro každý sport (stejné písmeno v hokeji a fotbale se v PM nepřepíše)
+                from . import sporty as SPT
+                from . import databaze as _DBM
+                db_ = _DBM.Databaze()
+                mapa_ = SPT.nacti_kluby()
+                po_sportech = {}
+                for kl, zk in pary:
+                    po_sportech.setdefault(SPT.sport_klubu(kl, db_, mapa_)[0] or "", []).append((kl, zk))
+                if len(po_sportech) == 1 or len(pary) == 1:
+                    cile = [export_kodu(pary)]
+                else:
+                    cile = [export_kodu(p, nazev=(sp or _("bez sportu"))) for sp, p in sorted(po_sportech.items())]
+                _ukaz_soubor(cile[0])
+                self._json({"ok": True, "cesta": str(cile[0]), "soubor": ", ".join(c.name for c in cile),
+                            "soubory": [c.name for c in cile]})
             elif u.path == "/api/zrusit_nacteni":
                 # „Načíst a rozpoznat“ bez zápisu: zahodit výsledky; záznamy jen načtených fotek zmizí i z Kontroly
                 from . import kontrola as K

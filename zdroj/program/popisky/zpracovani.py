@@ -833,7 +833,8 @@ class Popisovac:
         """Jména (nebo kódy) v popisku, který už ve fotce je, přiřadí neznámým tvářím.
         Vrátí klíče osob z popisku, které se nepodařilo přiřadit žádné tváři (do popisku se zapíšou i tak)."""
         from .kody import najdi_v_textu
-        zminene = najdi_v_textu(text, self.db, {k for k, _ in self.tymy} or None)
+        from .kody import kluby_akce
+        zminene = najdi_v_textu(text, self.db, {k for k, _ in self.tymy} or kluby_akce(self.akce, self.db))
         if not zminene:
             return []
         zname = {s["osoba"] for s in subjekty if s.get("osoba")}
@@ -1243,10 +1244,24 @@ def naucit(hlaseni=print):
         if len(z[typ]) > n["MAX_NAUCENYCH"]:
             prepocitat.add(klic)         # limit: nejstarší výřezy i otisky pryč (_prepocitej_naucene)
 
+    _ka = {}
+
+    def _kluby_akce_zaznamu(zaznam):
+        """Kódy PM jen z klubů akce / sportu akce (stejné písmeno v hokeji a fotbale se nesplete)."""
+        nazev = zaznam.get("akce") or ""
+        if nazev not in _ka:
+            from .kody import kluby_akce
+            try:
+                p = N.AKCE / f"{nazev}.txt"
+                _ka[nazev] = kluby_akce(N.nacti_akci(p), db) if nazev and p.exists() else None
+            except Exception:
+                _ka[nazev] = None
+        return _ka[nazev]
+
     def jmena_ve_fotce(zaznam, meta):
         """Finální jména podle fotky: z popisku (celé jméno i jiné podoby, s hranicí slova, kódy PM)
         a z Person Shown. Pořadí podle popisku, jinak podle Person Shown."""
-        z_textu = najdi_v_textu(meta.get("popisek") or "", db)
+        z_textu = najdi_v_textu(meta.get("popisek") or "", db, _kluby_akce_zaznamu(zaznam))
         if z_textu:
             return z_textu                      # popisek je to, co fotograf opravuje – platí přednostně
         # v popisku jména nejsou: buď je fotograf smazal (program je tam psal), nebo popisek jména nikdy

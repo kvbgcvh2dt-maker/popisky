@@ -69,9 +69,17 @@ def kontrola():
             out.append({"klic": k, "typ": typ, "jmeno": jmeno, "detail": detail, "vaha": vaha})
 
     cisla, kody = {}, {}
+    mapa_kl = SPT.nacti_kluby()
+    sport_kl = {}
+
+    def sport(o):                                  # kód pro PM musí být jedinečný jen v rámci sportu
+        kl = (o.klub or "").strip()
+        if kl not in sport_kl:
+            sport_kl[kl] = N.normalizuj(SPT.sport_klubu(kl, db, mapa_kl)[0] or "") if kl else ""
+        return sport_kl[kl] or N.normalizuj(o.skupina or "")
     for k, o in db.osoby.items():
         if str(o.kod or "").strip():
-            kody.setdefault(str(o.kod).strip().upper(), []).append(o)
+            kody.setdefault((sport(o), str(o.kod).strip().upper()), []).append(o)
         duvod = _problem_jmena(o.jmeno)
         if duvod:
             pridej("jmeno", o.jmeno, duvod, 2 if duvod != "jedno_slovo" else 0)
@@ -91,8 +99,23 @@ def kontrola():
         if len(lide) > 1:
             jm = sorted(x.jmeno for x in lide)
             pridej("stejne_cislo", " · ".join(jm), f"{lide[0].klub}|{c}", 2, klic=f"stejne_cislo|{lide[0].klub}|{c}|{'|'.join(jm)}")
-    for kod, lide in kody.items():                 # kód pro Photo Mechanic (B12) smí mít jen jeden člověk
+    # dva kluby JEDNOHO sportu se stejným písmenem pro PM = jedna srozumitelná zpráva místo desítek „stejný kód“
+    from .pm import nacti_zkratky
+    pismena = {}
+    for kl, zk in nacti_zkratky().items():
+        if (zk or "").strip() and (N.SOUPISKY / f"{kl}.csv").exists():
+            sp = N.normalizuj(SPT.sport_klubu(kl, db, mapa_kl)[0] or "")
+            pismena.setdefault((sp, zk.strip().upper()), []).append(kl)
+    stret = set()
+    for (sp, zk), kls in pismena.items():
+        if len(kls) > 1:
+            kls = sorted(kls)
+            stret |= {(sp, x) for x in kls}
+            pridej("stejna_zkratka", " · ".join(kls), zk, 2, klic=f"stejna_zkratka|{sp}|{zk}|{'|'.join(kls)}")
+    for (sp, kod), lide in kody.items():           # kód pro Photo Mechanic (B12) smí mít v jednom sportu jen jeden člověk
         if len(lide) > 1:
+            if all((sp, (x.klub or "").strip()) in stret for x in lide) and len({x.klub for x in lide}) > 1:
+                continue                           # vysvětluje to „stejná zkratka klubů“ výše
             jm = sorted(x.jmeno for x in lide)
             pridej("stejny_kod", " · ".join(jm), kod, 2, klic=f"stejny_kod|{kod}|{'|'.join(jm)}")
     out.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))

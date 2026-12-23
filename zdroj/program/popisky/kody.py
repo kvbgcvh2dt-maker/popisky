@@ -291,6 +291,32 @@ def _vzor_jmena(jmeno):
     return re.compile(r"(?<![0-9a-z])" + r"\s+".join(slova) + r"(?![0-9a-z])") if slova else None
 
 
+def kluby_sportu(sporty, db=None):
+    """Kluby, jejichž sport je mezi zadanými (hokej i fotbal můžou mít stejné písmeno pro PM – nepletou se,
+    protože akce hledá jen kódy svého sportu)."""
+    from . import sporty as SPT
+    chci = {normalizuj(s) for s in sporty or [] if s}
+    if not chci:
+        return set()
+    mapa = SPT.nacti_kluby()
+    vse = set(nacti()) | set(mapa) | (set(db.soupisky) if db is not None else set())
+    return {k for k in vse if normalizuj(SPT.sport_klubu(k, db, mapa)[0] or "") in chci}
+
+
+def kluby_akce(akce, db=None):
+    """Kluby, jejichž kódy pro PM v akci platí: týmy akce, jinak kluby sportu akce (skupiny akce, které jsou sport).
+    None = akce bez týmů i sportu (všechny kluby; stejný kód u dvou klubů se pak nepoužije)."""
+    if akce is None:
+        return None
+    tymy = {k for k, _b in (getattr(akce, "tymy", None) or [])}
+    if tymy:
+        return tymy
+    from . import sporty as SPT
+    typy = SPT.nacti_typy()
+    sp = [s for s in (getattr(akce, "skupiny", None) or []) if SPT.je_sport(s, typy)]
+    return kluby_sportu(sp, db) or None
+
+
 def najdi_v_textu(text, db, kluby=None):
     """Osoby zmíněné v hotovém popisku (celé jméno, nebo kód z Photo Mechanicu, např. =V12= nebo V12).
     kluby: omezení kódů na kluby akce. Vrátí [klíč osoby] v pořadí výskytu v textu."""

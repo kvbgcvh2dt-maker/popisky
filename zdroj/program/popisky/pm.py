@@ -283,7 +283,7 @@ def smaz_muj_popisek():
 
 
 # ------------------------------------------------------------ code replacements
-def export_kodu(kluby_zkratky):
+def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True):
     """kluby_zkratky: [(klub, zkratka)]. Vrátí cestu k .txt souboru."""
     EXPORT.mkdir(exist_ok=True)
     from .nastaveni import nacti_nastaveni
@@ -304,13 +304,97 @@ def export_kodu(kluby_zkratky):
         for o in z_pm:                    # původní texty a kódy z Photo Mechanicu (i trenéři bez čísla)
             kod = o["kod"] if o.get("cislo") is None or not o.get("cislo") else f"{zkr}{o['cislo']}"
             radky.append(f"{kod}\t{o.get('pm') or o['jmeno']}\t{klub}")
-    z = nacti_zkratky()
-    z.update(dict(kluby_zkratky))
-    uloz_zkratky(z)
-    nazev = kluby_zkratky[0][0] if len(kluby_zkratky) == 1 else "soupisky"
-    cil = EXPORT / f"{_bezpecny_nazev(nazev)} – code replacements.txt"
-    cil.write_text("\n".join(radky) + "\n", encoding="utf-8")
+    if ulozit_zkratky:
+        z = nacti_zkratky()
+        z.update(dict(kluby_zkratky))
+        uloz_zkratky(z)
+    nazev = nazev or (kluby_zkratky[0][0] if len(kluby_zkratky) == 1 else "soupisky")
+    cil = (slozka or EXPORT) / f"{_bezpecny_nazev(nazev)} – code replacements.txt"
+    obsah = "\n".join(radky) + "\n"
+    try:
+        if cil.exists() and cil.read_text(encoding="utf-8") == obsah:
+            return cil                      # beze změny – PM nemusí nic znovu načítat
+    except OSError:
+        pass
+    tmp = cil.with_name(cil.name + ".tmp")
+    tmp.write_text(obsah, encoding="utf-8")
+    tmp.replace(cil)                        # PM nikdy nenačte rozepsaný soubor
     return cil
+
+
+# ------------------------------------------------------------ soubory pro PM, které se samy aktualizují
+CR_SLOZKA = EXPORT / "Code replacements"
+AKTUALNI_ZAPAS = "_Aktuální zápas"
+_CR = {"casovac": None}
+_CR_ZAMEK = __import__("threading").Lock()
+
+
+def obnov_cr():
+    """Ve složce export/Code replacements udržuje soubor pro každý sport a pro každý klub s aktuálními
+    zkratkami a soupiskami. Změna zkratky (V → VV), čísla dresu nebo soupisky se do nich promítne sama –
+    v Photo Mechanicu stačí soubory jednou vybrat. Vrátí seznam souborů."""
+    from . import sporty as SPT
+    from .databaze import Databaze
+    with _CR_ZAMEK:
+        zk = nacti_zkratky()
+        kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv"))
+        if not kluby:
+            return []
+        CR_SLOZKA.mkdir(parents=True, exist_ok=True)
+        (CR_SLOZKA / "Kluby").mkdir(exist_ok=True)
+        db = Databaze()
+        mapa = SPT.nacti_kluby()
+        po_sportech, chci = {}, set()
+        for kl in kluby:
+            z = (zk.get(kl) or "").strip()
+            if not z:
+                continue
+            po_sportech.setdefault(SPT.sport_klubu(kl, db, mapa)[0] or "", []).append((kl, z))
+            chci.add(CR_SLOZKA / "Kluby" / f"{_bezpecny_nazev(kl)} – code replacements.txt")
+            export_kodu([(kl, z)], slozka=CR_SLOZKA / "Kluby", ulozit_zkratky=False)
+        for sp, pary in po_sportech.items():
+            nazev = sp or "Bez sportu"
+            chci.add(CR_SLOZKA / f"{_bezpecny_nazev(nazev)} – code replacements.txt")
+            export_kodu(pary, nazev=nazev, slozka=CR_SLOZKA, ulozit_zkratky=False)
+        # „Aktuální zápas“: jen dva (nebo víc) týmy naposledy uložené akce s týmy – v PM stačí mít zapnutý
+        # jen tenhle jeden soubor a kódy ostatních klubů se nepletou
+        akt = CR_SLOZKA / f"{AKTUALNI_ZAPAS} – code replacements.txt"
+        try:
+            akce = sorted((p for p in N.seznam_akci()), key=lambda p: p.stat().st_mtime, reverse=True)
+            for p in akce:
+                a = N.nacti_akci(p)
+                pary = [(k, (zk.get(k) or "").strip()) for k, _b in a.tymy if (zk.get(k) or "").strip()]
+                if pary:
+                    radky_n = export_kodu(pary, nazev=AKTUALNI_ZAPAS, slozka=CR_SLOZKA, ulozit_zkratky=False)
+                    chci.add(radky_n)
+                    break
+        except Exception:
+            pass
+        for f in list(CR_SLOZKA.glob("* – code replacements.txt")) + list((CR_SLOZKA / "Kluby").glob("* – code replacements.txt")):
+            if f not in chci:                 # smazaný / přejmenovaný klub nebo sport
+                f.unlink(missing_ok=True)
+        return sorted(chci)
+
+
+def obnov_cr_pozdeji(za=2.0):
+    """Po změně (zkratka, soupiska, klub, synchronizace) – víc změn rychle za sebou = jedno přepsání."""
+    import threading
+    with _CR_ZAMEK:
+        if _CR["casovac"]:
+            _CR["casovac"].cancel()
+
+        def beh():
+            try:
+                obnov_cr()
+            except Exception as e:  # noqa: BLE001
+                try:
+                    from . import diagnostika as DG
+                    DG.zapis_vyjimku("soubory pro PM", e)
+                except Exception:
+                    pass
+        _CR["casovac"] = threading.Timer(za, beh)
+        _CR["casovac"].daemon = True
+        _CR["casovac"].start()
 
 
 _KOD = re.compile(r"^([^\d\s]*)(\d{1,3})$")

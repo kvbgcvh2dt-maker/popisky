@@ -171,6 +171,11 @@ def main():
     srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
     from popisky import kontrola as _K
     _K.ZAPIS["na_pozadi"] = True              # Kontrola: zápis do fotek na pozadí – okno nečeká na disk / NAS
+    try:                                      # soubory pro PM (export/Code replacements) aktuální hned po startu
+        from popisky.pm import obnov_cr_pozdeji
+        obnov_cr_pozdeji(10.0)
+    except Exception:
+        pass
     url = f"http://127.0.0.1:{port}/?k={SRV.SPUSTECI_KLIC}"
     threading.Thread(target=po_startu, daemon=True).start()
     try:
