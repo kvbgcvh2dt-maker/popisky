@@ -262,7 +262,10 @@ def prehled():
         "skupiny": [{"nazev": k, "pocet": v, "typ": SP.typ_skupiny(k, typy),
                      "klubu": sum(1 for x in sport.values() if x[0] and normalizuj(x[0]) == normalizuj(k))}
                     for k, v in sorted(skupiny.items(), key=lambda kv: kv[0].casefold())],
-        "kluby": [{"nazev": k, "pocet": v, "zkratka": zkr.get(k, ""), **_autor_klubu(k, db, autori, sdil),
+        # pocet = hráči s číslem v soupisce; vsech = všichni lidé klubu (i bez čísla – trenéři, realizační tým, hráči
+        # bez čísla z importu). „Pozná podle tváře“ se počítá ze všech, jinak vycházelo „37 z 31“ (2.8.3).
+        "kluby": [{"nazev": k, "pocet": v, "vsech": max(v, sum(1 for o in osoby if o["klub"] == k)),
+                   "zkratka": zkr.get(k, ""), **_autor_klubu(k, db, autori, sdil),
                    "sport": sport[k][0], "sport_odhad": sport[k][1],
                    "s_tvari": sum(1 for o in osoby if o["klub"] == k and (o["fotek"] or o["nauceno"]))}
                   for k, v in sorted(kluby.items(), key=lambda kv: kv[0].casefold())],

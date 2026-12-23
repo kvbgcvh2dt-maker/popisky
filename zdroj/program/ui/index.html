@@ -2358,6 +2358,7 @@ gk_bez:["bez fotky", "no photo", "bez fotky", "nincs fotó"],
 gk_fotek1:["1 fotka", "1 photo", "1 fotka", "1 fotó"],
 gk_fotek2:["{n} fotky", "{n} photos", "{n} fotky", "{n} fotó"],
 kl_hracu:["{n} hráčů v soupisce", "{n} players on the roster", "{n} hráčov v súpiske", "{n} játékos a keretben"],
+kl_bez_cisla:["{n} bez čísla", "{n} without a number", "{n} bez čísla", "{n} mezszám nélkül"],
 kl_dalsich:["+{n} dalších", "+{n} more", "+{n} ďalších", "+{n} további"],
 kl_hracu_bez_fotek:["{n} hráčů zatím bez fotky", "{n} players without a photo yet", "{n} hráčov zatiaľ bez fotky", "{n} játékos még fotó nélkül"],
 kl_pozna:["Pozná podle tváře {a} z {b}", "Recognises by face {a} of {b}", "Spozná podľa tváre {a} z {b}", "Arc alapján felismer: {a} / {b}"],
@@ -3717,14 +3718,14 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
   const zkKlubu=k=>(k.zkratka||zkratka(k.nazev)||"").trim().toUpperCase();
   const stretZk=k=>DB.kluby.filter(x=>x.nazev!==k.nazev&&(x.sport||"")===(k.sport||"")&&zkKlubu(x)&&zkKlubu(x)===zkKlubu(k)).map(x=>x.nazev);
   $("#dbKluby").innerHTML=banner+(!kluby.length?`<div class="empty">${t("prazdne")}</div>`:`<div class="kl-mriz">${kluby.map(k=>{const zk=k.zkratka||zkratka(k.nazev), barva=barvaZNazvu(k.nazev);
-     const hr=hraciKlubu(k.nazev), sf=hr.filter(o=>o.foto).slice(0,6), pr=k.pocet?Math.round(100*k.s_tvari/k.pocet):0, vel=hr.reduce((a,o)=>a+(o.velikost||0),0);
-     const mini=sf.map(o=>`<img loading="lazy" alt="" title="${esc(o.jmeno)}" src="/api/foto?jmeno=${encodeURIComponent(o.jmeno)}&soubor=${encodeURIComponent(o.foto)}">`).join("")+(k.pocet>sf.length?`<em>${esc(t_raw(sf.length?"kl_dalsich":"kl_hracu_bez_fotek",{n:k.pocet-sf.length}))}</em>`:"");
+     const hr=hraciKlubu(k.nazev), sf=hr.filter(o=>o.foto).slice(0,6), vs=k.vsech||k.pocet, pr=vs?Math.round(100*Math.min(k.s_tvari,vs)/vs):0, vel=hr.reduce((a,o)=>a+(o.velikost||0),0);
+     const mini=sf.map(o=>`<img loading="lazy" alt="" title="${esc(o.jmeno)}" src="/api/foto?jmeno=${encodeURIComponent(o.jmeno)}&soubor=${encodeURIComponent(o.foto)}">`).join("")+(vs>sf.length?`<em>${esc(t_raw(sf.length?"kl_dalsich":"kl_hracu_bez_fotek",{n:vs-sf.length}))}</em>`:"");
      return `<div class="kl" data-k="${esc(k.nazev)}" style="--k:${barva}">
       <div class="kl-h"><div style="min-width:0;align-self:center"><b title="${esc(k.nazev)}">${esc(k.nazev)}</b></div>${selSport(k)}</div>
-      <div class="kl-meta"><small>${esc(t_raw("kl_hracu",{n:k.pocet}))} · ${velikostTxt(vel)}</small>${klAutor(k)}</div>
+      <div class="kl-meta"><small>${esc(t_raw("kl_hracu",{n:k.pocet}))}${vs>k.pocet?" + "+esc(t_raw("kl_bez_cisla",{n:vs-k.pocet})):""} · ${velikostTxt(vel)}</small>${klAutor(k)}</div>
       <div class="kl-mini">${mini}</div>
       <div class="kl-bar"><i style="width:${pr}%;background:${pr>=70?"linear-gradient(90deg,#30d158,#1fa77a)":pr>=30?"#ff9f0a":"#ff453a"}"></i></div>
-      <small class="kl-poz">${esc(t_raw("kl_pozna",{a:k.s_tvari,b:k.pocet}))}${k.pocet&&pr<70?" – "+esc(t_raw("kl_dopln")):""}</small>
+      <small class="kl-poz">${esc(t_raw("kl_pozna",{a:Math.min(k.s_tvari,vs),b:vs}))}${vs&&pr<70?" – "+esc(t_raw("kl_dopln")):""}</small>
       <div class="kl-pm"><span>${esc(t_raw("kl_pm"))}</span><input type="text" class="zk${stretZk(k).length?" dup":""}" value="${esc(zk)}" ${stretZk(k).length?`title="${esc(t_raw("kl_zk_stret",{z:zk,k:stretZk(k).join(", ")}))}"`:""}><span class="hint kd">${esc(z+zk+"17"+z)}</span></div>
       <div class="kl-akce"><button class="btn sm" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="exp">${t("export_pm")}</button>
         <button class="btn sm ghost kl-vice" title="${esc(t_raw("kl_vice"))}">&#8943;</button>

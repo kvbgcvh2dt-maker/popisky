@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 23. 12. 2026, verze 2.8.2)
+# Popisky – předávací protokol (stav 23. 12. 2026, verze 2.8.3)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.8.2 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.8.3 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -152,6 +152,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.8.0: zkratky klubů pro PM po sportech (kody.kluby_akce, kvalita stejna_zkratka, export po sportech). Test test_93.
 - 2.8.1: krátké novinky; výběr v Databázi jako ve Finderu (vyberSeznamu); sport klubu → skupina hráčů; fotky podle názvů souborů. Testy test_94, test_95. **PRAVIDLO:** „poznamky“ = nejvýš 3 krátké body (1 řádek, bez techniky); vše technické jen do „spravci“ (v okně sbalené).
 - 2.8.2: import fotek podle názvů zakládá chybějící hráče (`S.zaloz_z_importu`, op `zaloz_z_importu`/`zrus_zalozene`, `server.ZALOZENO_IMPORTEM`, `toastAkce` s Vrátit, značka `nove.oznac`); číslo dresu z `23_jmeno_prijmeni.jpg` (`fpjRozeber`); jméno z názvu `fpjNoveJmeno` (slovník křestních jmen `FPJ_DIAKR_TXT` – načítá se líně, protože `bezDiakr` je `const` níž v souboru; jméno Lukáš v něm být nesmí – test_29); hráč bez čísla jde do klubu jako trenér (`_do_klubu_bez_cisla`), obsazené číslo se vynechá. Duplicity: `S.importuj_fotku` → `stejna_fotka` → `_stejny_obraz` (dhash 256 b celé fotky ≤ 12, výřezu tváře jako `kompakt.zmensi` ≤ 24; tatáž fotka ≤ 13, jiná fotka téhož člověka > 100). Testy test_96, test_97 (test_95 upraven).
+- 2.8.3: karta klubu – `prehled()` vrací u klubu `vsech` (všichni lidé klubu včetně lidí bez čísla); „Pozná podle tváře“, lišta a „+N dalších“ počítají ze `vsech`, text „N hráčů v soupisce + M bez čísla“ (dřív „37 z 31“). Test test_98.
 
 ## Správa z mobilu – jak to funguje
 

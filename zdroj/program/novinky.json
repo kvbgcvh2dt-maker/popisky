@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.8.3",
+  "datum": "2026-12-23",
+  "poznamky": {
+   "cs": "• Karta klubu počítá i lidi bez čísla (trenéři, realizační tým) – už nevyjde „Pozná podle tváře 37 z 31“.",
+   "en": "• Club cards also count people without a number (coaches, staff) – no more “Recognises 37 of 31”.",
+   "sk": "• Karta klubu počíta aj ľudí bez čísla (tréneri, realizačný tím) – už nevyjde „Spozná 37 z 31“.",
+   "hu": "• A klubkártya a mezszám nélküli embereket (edzők, stáb) is számolja – nincs több „37 / 31”."
+  },
+  "spravci": {
+   "cs": "• prehled(): klub má navíc `vsech` = všichni lidé s o.klub == klub (≥ pocet = hráči s číslem v soupisce). Karta: „N hráčů v soupisce + M bez čísla“, kl_pozna a lišta počítají ze `vsech`, „+N dalších“ taky. Dřív s_tvari počítal i lidi bez čísla z kódů PM / zápisu, jmenovatel jen soupisku. Test test_98.",
+   "en": "• prehled(): club gets `vsech` (all people of the club); card shows roster + without number, recognition bar from `vsech`. Test test_98.",
+   "sk": "• prehled(): klub má `vsech` (všetci ľudia klubu); karta a lišta počítajú z neho. Test test_98.",
+   "hu": "• prehled(): a klub `vsech` mezője (a klub minden embere); a kártya és a sáv ebből számol. Teszt test_98."
+  }
+ },
+ {
   "verze": "2.8.2",
   "datum": "2026-12-23",
   "poznamky": {
