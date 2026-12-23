@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.3.zip",
-  "sha256": "2becbbd87be1fbe493f194be1a7443120a7ba479c6ad9bfcd606f33b2b0743cc",
-  "velikost": 942408,
+  "verze": "2.8.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.4.zip",
+  "sha256": "eeb437d85939d93fc39fc56286fa6bdaaf1e0c1a7d4ca1fd0e42a0301363d261",
+  "velikost": 957764,
   "poznamky": {
-   "cs": "• Fotky podle názvů ve tvaru 34_Jméno_Příjmení.jpg vyplní číslo dresu i hráčům, kteří už v databázi jsou (jiné číslo jen po zaškrtnutí) – a tím i do Exportu pro PM.\n• Nové v menu ⋯ u klubu: Exportovat fotky tváří – uloží je jako 34_Jméno_Příjmení.jpg.\n• Karta klubu počítá i lidi bez čísla – už nevyjde „Pozná podle tváře 37 z 31“.",
-   "en": "• Photos named 34_First_Last.jpg now set the jersey number also for players already in the database (a different number only when ticked) – and so in the Export for PM.\n• New in a club's ⋯ menu: Export face photos – saved as 34_First_Last.jpg.\n• Club cards count people without a number too – no more “37 of 31”.",
-   "sk": "• Fotky v tvare 34_Meno_Priezvisko.jpg vyplnia číslo dresu aj hráčom, ktorí už v databáze sú (iné číslo len po zaškrtnutí) – a tým aj do Exportu pre PM.\n• Nové v menu ⋯ pri klube: Exportovať fotky tvárí ako 34_Meno_Priezvisko.jpg.\n• Karta klubu počíta aj ľudí bez čísla – už nevyjde „37 z 31“.",
-   "hu": "• A 34_Név.jpg nevű fotók a már meglévő játékosoknál is beállítják a mezszámot (eltérőt csak bejelölve) – így a PM-exportban is.\n• Új a klub ⋯ menüjében: Arcfotók exportálása 34_Név.jpg formában.\n• A klubkártya a mezszám nélkülieket is számolja – nincs több „37 / 31”."
+   "cs": "• Kódy pro PM jsou vždy podle soupisky: nové číslo, opravené jméno i zkratka klubu se propíšou hned (i u trenérů); import CR nic nesmaže.\n• Nové tlačítko Přestup… u hráče i pro vybrané: nový klub, číslo s kontrolou obsazenosti, náhled kódu a Vrátit.\n• Velká kontrola databáze: staré přestupy a čísla už nepřepíšou novou soupisku, nic se neztratí ani při souběžné práci.",
+   "en": "• PM codes always follow the roster: a new number, corrected name or club abbreviation applies at once (coaches too); importing a CR file deletes nothing.\n• New Transfer… button for a player or a selection: new club, number with a taken-check, code preview and Undo.\n• Big database check: old transfers and numbers no longer overwrite a new roster, nothing is lost when working in parallel.",
+   "sk": "• Kódy pre PM sú vždy podľa súpisky: nové číslo, opravené meno aj skratka klubu sa prepíšu hneď (aj u trénerov); import CR nič nezmaže.\n• Nové tlačidlo Prestup… pri hráčovi aj pre vybraných: nový klub, číslo s kontrolou, náhľad kódu a Vrátiť.\n• Veľká kontrola databázy: staré prestupy a čísla už neprepíšu novú súpisku.",
+   "hu": "• A PM-kódok mindig a keret szerint: az új mezszám, javított név és klubrövidítés azonnal érvényes (edzőknél is); a CR-import semmit nem töröl.\n• Új Átigazolás… gomb játékosnál és kijelölésnél: új klub, foglalt mezszám jelzése, kódelőnézet, Visszavonás.\n• Nagy adatbázis-ellenőrzés: régi átigazolások és mezszámok nem írják felül az új keretet."
   }
  },
  "vydano": "2026-12-23",
  "historie": [
+  {
+   "verze": "2.8.4",
+   "datum": "2026-12-23",
+   "poznamky": {
+    "cs": "• Kódy pro PM jsou vždy podle soupisky: nové číslo, opravené jméno i zkratka klubu se propíšou hned (i u trenérů); import CR nic nesmaže.\n• Nové tlačítko Přestup… u hráče i pro vybrané: nový klub, číslo s kontrolou obsazenosti, náhled kódu a Vrátit.\n• Velká kontrola databáze: staré přestupy a čísla už nepřepíšou novou soupisku, nic se neztratí ani při souběžné práci.",
+    "en": "• PM codes always follow the roster: a new number, corrected name or club abbreviation applies at once (coaches too); importing a CR file deletes nothing.\n• New Transfer… button for a player or a selection: new club, number with a taken-check, code preview and Undo.\n• Big database check: old transfers and numbers no longer overwrite a new roster, nothing is lost when working in parallel.",
+    "sk": "• Kódy pre PM sú vždy podľa súpisky: nové číslo, opravené meno aj skratka klubu sa prepíšu hneď (aj u trénerov); import CR nič nezmaže.\n• Nové tlačidlo Prestup… pri hráčovi aj pre vybraných: nový klub, číslo s kontrolou, náhľad kódu a Vrátiť.\n• Veľká kontrola databázy: staré prestupy a čísla už neprepíšu novú súpisku.",
+    "hu": "• A PM-kódok mindig a keret szerint: az új mezszám, javított név és klubrövidítés azonnal érvényes (edzőknél is); a CR-import semmit nem töröl.\n• Új Átigazolás… gomb játékosnál és kijelölésnél: új klub, foglalt mezszám jelzése, kódelőnézet, Visszavonás.\n• Nagy adatbázis-ellenőrzés: régi átigazolások és mezszámok nem írják felül az új keretet."
+   }
+  },
   {
    "verze": "2.8.3",
    "datum": "2026-12-23",
@@ -432,18 +442,8 @@
     "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
     "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
    }
-  },
-  {
-   "verze": "2.0.9",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Modely rozpoznávání: je vidět, jestli jsou aktuální a kdy se to kontrolovalo; nové modely se nabízejí s přesností, licencí a velikostí a tlačítkem Stáhnout a použít.\n• Nový volitelný model EdgeFace Base: tvář z jiného úhlu pozná správně v 95 % (SFace 88 %). Potřebuje OpenCV 5.\n• Každý stažený model se ověří kontrolním výpočtem – když by na počítači počítal špatně, nepoužije se.",
-    "en": "• Recognition models: shows whether they are up to date and when this was checked; new models are offered with accuracy, licence, size and a Download and use button.\n• New optional model EdgeFace Base: recognises a face from another angle correctly in 95% (SFace 88%). Needs OpenCV 5.\n• Every downloaded model is verified by a check computation – if it would compute incorrectly on the computer, it is not used.",
-    "sk": "• Modely rozpoznávania: vidno, či sú aktuálne; nové modely sa ponúkajú s tlačidlom Stiahnuť a použiť.\n• Nový voliteľný model EdgeFace Base: 95 % namiesto 88 % pri tvárach z iného uhla. Potrebuje OpenCV 5.\n• Každý stiahnutý model sa overí kontrolným výpočtom.",
-    "hu": "• Felismerő modellek: látszik, hogy naprakészek-e; az új modelleket Letöltés és használat gombbal kínálja.\n• Új választható modell, EdgeFace Base: más szögből 95% (SFace 88%). OpenCV 5 kell.\n• Minden letöltött modellt ellenőrző számítás vizsgál."
-   }
   }
  ],
- "sekvence": 1798050220,
- "podpis": "zfjjmuRkJaqPxjKHBMB06R++vC90KjOT9/hh1Xl4yshWRk68P1SggLRJp8OnGo2kJBc/3cqTcOz3rC4vt4GpCQ=="
+ "sekvence": 1798057695,
+ "podpis": "Woq/X5dGgsbxX4pRuZIVifTjHSZ2GS+ZMpcVZHxXV6EX4PmF2RNC3rglJWgAjSz+3ym9Y1k/3rhoa93IPJBoAw=="
 }
