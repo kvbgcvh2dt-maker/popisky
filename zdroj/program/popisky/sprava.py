@@ -743,6 +743,45 @@ def fotky_s_pocty(jmeno):
     return {"fotky": fotky_osoby(jmeno), "tvari": pocty_tvari(s) if s else {}}
 
 
+def _importy():
+    p = DATABAZE / ".mezipamet" / "importy_fotek.json"
+    try:
+        return p, json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return p, {}
+
+
+def stejna_fotka(jmeno, data: bytes):
+    """Název fotky tváře, která už u člověka vznikla z TÉHOŽ souboru (import podle názvů dvakrát), jinak None.
+    Uložená fotka bývá zmenšená / oříznutá na tvář, proto se pamatuje otisk (sha) původního souboru."""
+    import hashlib
+    s = _slozka_osoby(jmeno)
+    if not s:
+        return None
+    _p, idx = _importy()
+    zaz = idx.get(hashlib.sha256(data).hexdigest())
+    if zaz and normalizuj(zaz[0]) == normalizuj(jmeno) and (s / zaz[1]).exists():
+        return zaz[1]
+    for f in s.iterdir():
+        try:
+            if f.is_file() and f.stat().st_size == len(data) and f.read_bytes() == data:
+                return f.name
+        except OSError:
+            continue
+    return None
+
+
+def zapamatuj_import(jmeno, data: bytes, soubor):
+    import hashlib
+    p, idx = _importy()
+    idx[hashlib.sha256(data).hexdigest()] = [jmeno, soubor]
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        N.zapis_atomicky(p, json.dumps(idx, ensure_ascii=False))
+    except Exception:
+        pass
+
+
 def pridej_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
     s = _slozka_osoby(jmeno)
     if not s:

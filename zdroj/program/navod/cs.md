@@ -224,6 +224,10 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 ## 7. Kontrola
 
+**Fotky podle názvů souborů (2.8.1):** v Databázi tlačítko *Přidat fotky podle názvů* (nebo v menu ⋯ u klubu). Vyber fotky pojmenované jménem (viktor_budinsky.jpg, i bez diakritiky nebo příjmení_jméno) – program je přiřadí lidem se stejným jménem, ukáže přehled ke kontrole a uloží je jako fotky tváře. Když je stejné jméno ve dvou klubech, přednost má klub, odkud importuješ. Stejné fotky podruhé nepřidá.
+
+**Výběr v Databázi (2.8.1):** osoby, kluby i strany jde vybírat jako ve Finderu – tažením myší, ⌘-klikem (přidat/odebrat), Shift-klikem (rozsah), ⌘A (vše), Esc (zrušit výběr). Delete smaže vybrané (po potvrzení), Enter upraví vybrané. Když klubu nastavíš sport (např. Fotbal), hráči klubu dostanou tento sport i jako skupinu.
+
 **Zkratky klubů ve více sportech (2.8.0):** písmeno pro PM musí být jedinečné jen v rámci sportu – hokejový i fotbalový klub můžou mít obě „O“. Program kódy v popisku hledá jen u týmů akce (nebo u klubů sportu akce), Kvalita databáze hlásí jen stejné písmeno v jednom sportu a „Exportovat všechny“ uloží soubor pro každý sport. V Photo Mechanicu měj zapnutý soubor sportu, který právě fotíš (nebo jen soubory dvou týmů zápasu). Soubory pro PM se samy udržují aktuální ve složce **export/Code replacements** (pro každý sport a ve složce Kluby pro každý klub) – změna zkratky, čísla nebo soupisky je přepíše, v PM je stačí jednou vybrat. Tlačítko *Ukázat soubory pro PM* je v Kluby a týmy. Nejjednodušší je mít v PM zapnutý jen soubor **_Aktuální zápas** – obsahuje jen týmy naposledy uložené akce. Když mají dva týmy akce stejné písmeno, Upravit popisek na to upozorní.
 
 **Popisek pro redakční portály (2.7.10):** program zapisuje popisek do IPTC Caption-Abstract, XMP Description i EXIF ImageDescription (některé portály čtou jen to poslední a jinak ukážou Title). Pole Title program nemění.

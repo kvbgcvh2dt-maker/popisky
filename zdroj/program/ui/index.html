@@ -351,6 +351,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 #kFotky{user-select:none;-webkit-user-select:none;position:relative}
 #kFotky .it.sel{outline:3px solid var(--accent,#0a84ff);outline-offset:-3px;box-shadow:0 0 0 3px rgba(10,132,255,.25)}
 #kFotky .it.sel .img::after{content:"";position:absolute;inset:0;background:rgba(10,132,255,.18)}
+#dbLaso{position:fixed;border:1.5px solid #0a84ff;background:rgba(10,132,255,.14);border-radius:4px;pointer-events:none;z-index:50;display:none}
+.kl.vyb{outline:2.5px solid var(--accent);outline-offset:-1px}
+#p-db .tbl tr[data-s].vyb td{background:var(--sel)}
 #kLaso{position:fixed;border:1.5px solid #0a84ff;background:rgba(10,132,255,.14);border-radius:4px;pointer-events:none;z-index:50;display:none}
 #kVyberLista{position:sticky;bottom:0;z-index:20;display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:14px;
   background:var(--glass-strong);border:1px solid var(--edge);box-shadow:0 8px 28px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -571,6 +574,7 @@ input[type=number]{-moz-appearance:textfield}
 .du-tab{width:100%;border-collapse:collapse;font-size:13px}.du-tab td{padding:5px 4px;border-bottom:1px solid var(--edge2)}
 .du-rady{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
 #eFotky .z-kon{position:absolute;left:5px;bottom:5px;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:600;color:#fff;background:rgba(10,132,255,.85)}
+.nov-sp{margin-top:8px}.nov-sp summary{cursor:pointer;font-size:12.5px;color:var(--text3)}.nov-sp>div{font-size:12px;color:var(--text2);margin-top:6px}
 .tym-zk-pozor{color:#ff9f0a;font-weight:600}
 .kl-pm input.zk.dup{border-color:#ff453a;box-shadow:0 0 0 2px rgba(255,69,58,.25)}
 .k-jenjm-info{cursor:default;background:rgba(10,132,255,.10)}
@@ -975,6 +979,7 @@ nav a .badge.on{display:block}
           <div style="flex:1"></div>
           <button class="btn sm" id="btnOznacVse" onclick="oznacVse()" data-t="oznacit_vse"></button>
           <div class="seg db-pohled" id="dbPohled"><a data-po="mrizka" onclick="dbPohled('mrizka')" data-t="db_mrizka"></a><a data-po="tabulka" onclick="dbPohled('tabulka')" data-t="db_tabulka"></a></div>
+          <button class="btn sm" onclick="fotkyPodleJmen()" data-t="fpj_tl"></button>
           <button class="btn sm pri" onclick="editOsoba(null)" data-t="pridat_osobu"></button>
         </div>
         <div class="db-pozor" id="dbPozor" style="display:none"></div>
@@ -993,6 +998,13 @@ nav a .badge.on{display:block}
       </div>
 
       <div id="tab-kluby" style="display:none">
+        <div class="selbar" id="klSelbar"><b id="klSelPocet"></b>
+          <button class="btn sm" onclick="klVybraneExport()" data-t="export_pm"></button>
+          <select id="klSelSport" style="width:auto" onchange="klVybraneSport(this)"></select>
+          <button class="btn sm dng" onclick="klVybraneSmaz()" data-t="smazat"></button>
+          <div style="flex:1"></div>
+          <button class="btn sm ghost" onclick="SEZ.kluby.zrus()" data-t="zrusit_vyber"></button>
+        </div>
         <div class="toolbar">
           <button class="btn sm pri" onclick="novyKlub()" data-t="novy_klub"></button>
           <select id="fSportKlub" onchange="kresliKluby()" style="width:auto"></select>
@@ -1013,6 +1025,11 @@ nav a .badge.on{display:block}
       </div>
 
       <div id="tab-strany" style="display:none">
+        <div class="selbar" id="stSelbar"><b id="stSelPocet"></b>
+          <button class="btn sm dng" onclick="stVybraneSmaz()" data-t="smazat"></button>
+          <div style="flex:1"></div>
+          <button class="btn sm ghost" onclick="SEZ.strany.zrus()" data-t="zrusit_vyber"></button>
+        </div>
         <div class="toolbar"><span class="hint" data-t="strany_hint"></span></div>
         <div class="card" id="dbStrany"></div>
       </div>
@@ -2552,6 +2569,21 @@ k_jen_jmeno_profil:["Program tu vidí tvář z boku, skloněnou nebo helmu – d
 cr_auto:["Soubory pro Photo Mechanic se samy aktualizují ve složce export/Code replacements. Nejjednodušší: v PM zapni jen „_Aktuální zápas“ – obsahuje jen týmy naposledy uložené akce, takže se kódy jiných klubů nepletou. Pro každý sport a klub jsou tam i samostatné soubory. Změna zkratky, čísla nebo soupisky je přepíše sama.","Photo Mechanic files update themselves in export/Code replacements. Simplest: enable only “_Aktuální zápas” in PM – it holds only the teams of the last saved event, so other clubs' codes never clash. Per-sport and per-club files are there too.","Súbory pre PM sa aktualizujú samy v export/Code replacements. Najjednoduchšie: v PM zapni len „_Aktuální zápas“ – obsahuje len tímy naposledy uloženej akcie.","A PM-fájlok maguktól frissülnek az export/Code replacements mappában. Legegyszerűbb: a PM-ben csak az „_Aktuální zápas” fájlt kapcsold be – csak a legutóbb mentett esemény csapatait tartalmazza."],
 cr_slozka:["Ukázat soubory pro PM","Show PM files","Ukázať súbory pre PM","PM-fájlok megjelenítése"],
 tymy_zk_stret:["Pozor: {k} mají stejnou zkratku pro PM „{z}“ – kódy hráčů by se pletly. V Databázi → Kluby a týmy jednomu z nich zkratku změň.","Warning: {k} share the PM letter “{z}” – player codes would clash. Change one of them in Database → Clubs & teams.","Pozor: {k} majú rovnakú skratku pre PM „{z}“. Jednému ju zmeň.","Figyelem: {k} azonos PM-betűt („{z}”) használ. Az egyiknél változtasd meg."],
+novinky_technicke:["Technické podrobnosti (pro správce)","Technical details (for admins)","Technické podrobnosti (pre správcov)","Technikai részletek (kezelőknek)"],
+sport_hraci_presunuti:["Uloženo – {n} hráčů má teď skupinu {s}","Saved – {n} players now have group {s}","Uložené – {n} hráčov má skupinu {s}","Mentve – {n} játékos csoportja most {s}"],
+fpj_tl:["Přidat fotky podle názvů","Add photos by file names","Pridať fotky podľa názvov","Fotók hozzáadása fájlnév alapján"],
+fpj_h:["Fotky tváří podle názvů souborů","Face photos by file names","Fotky tvárí podľa názvov súborov","Arcfotók fájlnév alapján"],
+fpj_info:["Našel jsem {a} z {b} lidí podle názvu souboru (např. viktor_budinsky.jpg = Viktor Budínský). Zkontroluj a ulož.","Matched {a} of {b} files to people by file name (e.g. viktor_budinsky.jpg = Viktor Budínský). Check and save.","Našiel som {a} z {b} ľudí podľa názvu súboru.","{b} fájlból {a} személyt találtam a fájlnév alapján."],
+fpj_vyber:["vyber – víc lidí se stejným jménem","choose – several people with this name","vyber – viac ľudí s rovnakým menom","válassz – több azonos nevű"],
+fpj_nenalezen:["v databázi není","not in database","v databáze nie je","nincs az adatbázisban"],
+fpj_ulozit:["Uložit fotky","Save photos","Uložiť fotky","Fotók mentése"],
+fpj_ukladam:["Ukládám {a}/{b}…","Saving {a}/{b}…","Ukladám {a}/{b}…","Mentés {a}/{b}…"],
+fpj_hotovo:["Přidáno {n} fotek tváří.","Added {n} face photos.","Pridaných {n} fotiek.","{n} arcfotó hozzáadva."],
+fpj_stejne:["{n} už tam byly.","{n} were already there.","{n} tam už boli.","{n} már megvolt."],
+fpj_chyby:["{n} se nepodařilo.","{n} failed.","{n} sa nepodarilo.","{n} nem sikerült."],
+nastavit_sport:["Nastavit sport…","Set sport…","Nastaviť šport…","Sportág beállítása…"],
+q_smaz_kluby:["Smazat {n} klubů?","Delete {n} clubs?","Zmazať {n} klubov?","Töröl {n} klubot?"],
+q_smaz_strany:["Smazat {n} stran? (lidem se jen odebere strana)","Delete {n} parties? (only removed from people)","Zmazať {n} strán?","Töröl {n} pártot?"],
 kv_t_stejna_zkratka:["Stejná zkratka klubů","Same club letter","Rovnaká skratka klubov","Azonos klubrövidítés"],
 kv_stejna_zkratka_d:["v jednom sportu mají kluby stejné písmeno pro PM ({k}) – kódy hráčů by se v PM přepisovaly. V jiném sportu stejné písmeno nevadí.","clubs of one sport share the PM letter ({k}) – player codes would overwrite each other in PM. The same letter in another sport is fine.","v jednom športe majú kluby rovnaké písmeno pre PM ({k}). V inom športe nevadí.","egy sportágon belül azonos PM-betű ({k}). Más sportágban nem gond."],
 kl_zk_stret:["Písmeno {z} už má v tomto sportu {k} – v PM by se kódy hráčů přepisovaly. Zvol jiné (v jiném sportu stejné písmeno nevadí).","Letter {z} is already used by {k} in this sport – player codes would clash in PM. Choose another (same letter in another sport is fine).","Písmeno {z} už má v tomto športe {k}. Zvoľ iné.","A(z) {z} betűt ebben a sportágban már {k} használja. Válassz mást."],
@@ -3249,7 +3281,8 @@ function prepniTab(x){TAB=x;document.querySelectorAll("#dbTabs a").forEach(b=>b.
   ["osoby","kluby","skupiny","strany","sdileni"].forEach(k=>$("#tab-"+k).style.display=k===x?"":"none"); if(x==="sdileni"){nactiSync();nactiSpravu()}}
 async function nactiDb(){DB=await api("/api/prehled"); $("#znakKodu").value=DB.znak_kodu||"=";
   const jm=new Set(DB.osoby.map(o=>o.jmeno)); [...VYBER].forEach(j=>{if(!jm.has(j))VYBER.delete(j)}); kresliDb(); nactiVelikost();}
-function kresliDb(){if(!DB)return; filtry(); kresliOsoby(); kresliKluby(); kresliSkupiny(); kresliStrany(); kresliSdileni();}
+function kresliDb(){if(!DB)return; filtry(); kresliOsoby(); kresliKluby(); kresliSkupiny(); kresliStrany(); kresliSdileni();
+  if(typeof SEZ!=="undefined"){SEZ.kluby.kresli(); SEZ.strany.kresli()}}
 function filtry(){const nast=(id,vse,hodn)=>{const s=$(id),cur=s.options.length?s.value:"*";
   s.innerHTML=`<option value="*">${t(vse)}</option><option value="">${t("bez")}</option>`+hodn.map(h=>`<option>${esc(h)}</option>`).join("");
   s.value=[...s.options].some(o=>o.value===cur)?cur:"*";};
@@ -3477,6 +3510,109 @@ async function hromadneDlg(){const jm=[...VYBER]; if(!jm.length)return;
 async function smazVybrane(){const jm=[...VYBER]; if(!jm.length||!await potvrd(t("q_smaz_osoby",{n:jm.length})))return;
   const r=await api("/api/sprava",{op:"smaz_osoby",jmena:jm}); VYBER.clear(); toastSdileni(r,"smazano"); nactiDb();}
 
+// ====== Databáze: výběr jako ve Finderu – ⌘/Ctrl-klik přidá/odebere, Shift-klik vybere rozsah, tažení myší (laso),
+//        ⌘A vše, Esc zruší, Delete/Backspace smaže vybrané (s potvrzením), Enter otevře / upraví vybrané
+const DB_LASO=(()=>{const d=document.createElement("div"); d.id="dbLaso"; document.body.appendChild(d); return d})();
+function vyberSeznamu(cfg){
+  const S=cfg.set, o={kotva:null, poLasu:false};
+  const prvky=()=>[...cfg.oblast().querySelectorAll(cfg.sel)];
+  const kresli=()=>{prvky().forEach(el=>el.classList.toggle(cfg.trida||"vyb",S.has(cfg.klic(el)))); cfg.zmena&&cfg.zmena()};
+  o.zrus=()=>{S.clear(); o.kotva=null; kresli()};
+  o.vse=()=>{(cfg.vse?cfg.vse():prvky().map(cfg.klic)).forEach(k=>S.add(k)); kresli()};
+  o.kresli=kresli;
+  const aktivni=()=>$("#p-db").classList.contains("on")&&TAB===cfg.tab&&!$("#ovl").classList.contains("on");
+  /* klik s ⌘/Ctrl/Shift = výběr (původní akce karty – otevření – se nespustí); klik hned po lasu se ignoruje */
+  document.addEventListener("click",e=>{if(!aktivni())return; const el=e.target.closest(cfg.sel);
+    if(!el||!cfg.oblast().contains(el))return;
+    if(o.poLasu){o.poLasu=false; e.preventDefault(); e.stopPropagation(); return}
+    if(e.target.closest("button,input,select,textarea,a,label,.kl-menu,.gk-chk,td.c"))return;
+    if(!(e.metaKey||e.ctrlKey||e.shiftKey))return;
+    e.preventDefault(); e.stopPropagation(); const k=cfg.klic(el);
+    if(e.shiftKey&&o.kotva!==null){const vs=prvky().map(cfg.klic), a=vs.indexOf(o.kotva), b=vs.indexOf(k);
+      if(a>=0&&b>=0){if(!(e.metaKey||e.ctrlKey))S.clear(); vs.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>S.add(x))}}
+    else{S.has(k)?S.delete(k):S.add(k); o.kotva=k}
+    kresli()},true);
+  /* laso: táhnout jde z prázdného místa i přes karty / řádky (od 6 px pohybu) */
+  let st=null;
+  const tah=e=>{if(!st)return; if(!st.tahne&&Math.hypot(e.clientX-st.x,e.clientY-st.y+ (st.sc0-st.scEl.scrollTop))<6)return; st.tahne=true;
+    const y0=st.y-(st.scEl.scrollTop-st.sc0), L=Math.min(st.x,e.clientX), R=Math.max(st.x,e.clientX), T=Math.min(y0,e.clientY), B=Math.max(y0,e.clientY);
+    Object.assign(DB_LASO.style,{display:"block",left:L+"px",top:T+"px",width:(R-L)+"px",height:(B-T)+"px"});
+    S.clear(); st.puvodni.forEach(k=>S.add(k));
+    prvky().forEach(el=>{const r=el.getBoundingClientRect(); if(r.left<R&&r.right>L&&r.top<B&&r.bottom>T)S.add(cfg.klic(el))}); kresli()};
+  const konec=()=>{if(!st)return; if(st.tahne)o.poLasu=true; setTimeout(()=>{o.poLasu=false},0); st=null; DB_LASO.style.display="none";
+    document.removeEventListener("mousemove",tah); document.removeEventListener("mouseup",konec)};
+  document.addEventListener("mousedown",e=>{if(e.button!==0||!aktivni())return; const ob=cfg.oblast(); if(!ob||!ob.contains(e.target))return;
+    if(e.target.closest("button,input,select,textarea,a,label,.kl-menu,.gk-chk,td.c,th,.dalsi-radky"))return;
+    const scEl=$("#p-db").closest("main")||document.scrollingElement;
+    st={x:e.clientX,y:e.clientY,sc0:scEl.scrollTop,scEl,tahne:false,puvodni:new Set(e.metaKey||e.ctrlKey||e.shiftKey?S:[])};
+    e.preventDefault(); document.addEventListener("mousemove",tah); document.addEventListener("mouseup",konec)});
+  /* klávesy – jen když se nepíše do pole */
+  document.addEventListener("keydown",e=>{if(!aktivni())return; const t0=e.target;
+    if(t0&&(t0.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t0.tagName)))return;
+    if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==="a"){e.preventDefault(); o.vse(); return}
+    if(e.key==="Escape"&&S.size){e.preventDefault(); o.zrus(); return}
+    if((e.key==="Delete"||e.key==="Backspace")&&S.size&&cfg.smaz){e.preventDefault(); cfg.smaz(); return}
+    if(e.key==="Enter"&&S.size&&cfg.otevri){e.preventDefault(); cfg.otevri()}});
+  return o}
+const KLVYBER=new Set(), STVYBER=new Set();
+const SEZ={
+  osoby:vyberSeznamu({tab:"osoby",set:VYBER,oblast:()=>$("#dbOsoby"),sel:"tr[data-j],.gk[data-j]",klic:el=>el.dataset.j,
+    vse:()=>OS_SEZNAM.map(o=>o.jmeno),                     // ⌘A = všichni vyfiltrovaní (i ještě nezobrazení)
+    zmena:()=>{document.querySelectorAll("#dbOsoby tr[data-j]").forEach(tr=>{const c=tr.querySelector("input"); if(c)c.checked=VYBER.has(tr.dataset.j)});
+      document.querySelectorAll("#dbOsoby .gk[data-j]").forEach(g=>{const c=g.querySelector(".gk-chk"); if(c)c.classList.toggle("on",VYBER.has(g.dataset.j))});
+      const m=$("#gkMriz"); if(m)m.classList.toggle("vyber",VYBER.size>0); aktualizujVyber()},
+    smaz:()=>smazVybrane(), otevri:()=>hromadneDlg()}),
+  kluby:vyberSeznamu({tab:"kluby",set:KLVYBER,oblast:()=>$("#dbKluby"),sel:".kl[data-k]",klic:el=>el.dataset.k,zmena:()=>klVyberLista(),
+    smaz:()=>klVybraneSmaz(), otevri:()=>{if(KLVYBER.size===1)klOtevriSoupisku([...KLVYBER][0])}}),
+  strany:vyberSeznamu({tab:"strany",set:STVYBER,oblast:()=>$("#dbStrany"),sel:"tr[data-s]",klic:el=>el.dataset.s,zmena:()=>stVyberLista(),
+    smaz:()=>stVybraneSmaz()})};
+function klVyberLista(){const jm=new Set((DB&&DB.kluby||[]).map(k=>k.nazev)); [...KLVYBER].forEach(k=>{if(!jm.has(k))KLVYBER.delete(k)});
+  $("#klSelbar").classList.toggle("on",KLVYBER.size>0); $("#klSelPocet").textContent=t("vybrano",{n:KLVYBER.size});
+  $("#klSelSport").innerHTML=`<option value="__">${t("nastavit_sport")}</option><option value="">${t("bez_sportu")}</option>`+SPORTY().map(x=>`<option value="${esc(x.nazev)}">${esc(skupinaNazev(x.nazev))}</option>`).join("")}
+function stVyberLista(){const jm=new Set((DB&&DB.strany||[]).map(k=>k.nazev)); [...STVYBER].forEach(k=>{if(!jm.has(k))STVYBER.delete(k)});
+  $("#stSelbar").classList.toggle("on",STVYBER.size>0); $("#stSelPocet").textContent=t("vybrano",{n:STVYBER.size})}
+function klVybraneExport(){const rows=[...document.querySelectorAll("#dbKluby .kl[data-k]")].filter(r=>KLVYBER.has(r.dataset.k)); if(rows.length)exportKody(rows)}
+async function klVybraneSport(sel){const sp=sel.value; sel.value="__"; if(sp==="__")return;
+  try{let n=0; for(const k of KLVYBER){const r=await api("/api/sprava",{op:"sport_klubu",klub:k,sport:sp}); n+=r.presunuto||0}
+    toast(n?t_raw("sport_hraci_presunuti",{n,s:skupinaNazev(sp)}):t("ulozeno")); nactiDb()}catch(e){toast(e.message)}}
+async function klVybraneSmaz(){const kl=[...KLVYBER]; if(!kl.length)return; let iH=false;
+  const ok=await dialog(`<h2>${esc(t("q_smaz_kluby",{n:kl.length}))}</h2><p class="hint">${esc(kl.join(", "))}</p><label class="chk" style="margin-top:12px"><input type="checkbox" id="dHr">${t("i_hrace")}</label>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{iH=d.querySelector("#dHr").checked}}]);
+  if(!ok)return; try{for(const k of kl)await api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH}); KLVYBER.clear(); toast(t("smazano")); nactiDb(); nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+async function stVybraneSmaz(){const st=[...STVYBER]; if(!st.length||!await potvrd(t("q_smaz_strany",{n:st.length}),`<p class="hint">${esc(st.join(", "))}</p>`))return;
+  try{for(const s of st)await api("/api/sprava",{op:"smaz_stranu",nazev:s}); STVYBER.clear(); toast(t("smazano")); nactiDb()}catch(e){toast(e.message)}}
+
+// ====== Fotky podle názvů souborů: viktor_budinsky.jpg → Viktor Budínský (bez diakritiky, _ - . i obrácené pořadí)
+function fpjKlic(n){return bezDiakr(String(n||"")).toLowerCase().replace(/\.[a-z0-9]{2,5}$/,"").replace(/[_\-.]+/g," ")
+  .replace(/\s*\(?\d{1,3}\)?$/,"").replace(/\s+/g," ").trim()}
+function fpjNajdi(nazev,klub){const k=fpjKlic(nazev); if(!k)return {stav:"nic"};
+  const slova=k.split(" "), obr=slova.length>1?[...slova.slice(1),slova[0]].join(" "):k, obr2=slova.length>1?[slova[slova.length-1],...slova.slice(0,-1)].join(" "):k;
+  let kand=DB.osoby.filter(o=>{const j=fpjKlic(o.jmeno); return j===k||j===obr||j===obr2});
+  if(kand.length>1&&klub){const vk=kand.filter(o=>o.klub===klub); if(vk.length)kand=vk}     // stejné jméno ve dvou klubech → klub, odkud importuješ
+  return kand.length===1?{stav:"ok",o:kand[0]}:kand.length>1?{stav:"vic",kand}:{stav:"nic"}}
+async function fotkyPodleJmen(klub){
+  const vyber=await new Promise(ok=>{const i=document.createElement("input"); i.type="file"; i.multiple=true; i.accept="image/jpeg,image/png,.jpg,.jpeg,.png";
+    i.onchange=()=>ok([...i.files]); i.oncancel=()=>ok([]); i.click()});
+  if(!vyber.length)return;
+  const rad=vyber.map(f=>({f,...fpjNajdi(f.name,klub)}));
+  const nOk=rad.filter(r=>r.stav==="ok").length;
+  const volba=r=>r.stav==="ok"?`<b>${esc(r.o.jmeno)}</b>${r.o.klub?` <span class="hint">${esc(r.o.klub)}</span>`:""}`
+    :r.stav==="vic"?`<select class="fpj-v"><option value="">${t("fpj_vyber")}</option>${r.kand.map(o=>`<option value="${esc(o.jmeno)}">${esc(o.jmeno)}${o.klub?" – "+esc(o.klub):""}</option>`).join("")}</select>`
+    :`<span class="hint" style="color:#ff9f0a">${t("fpj_nenalezen")}</span>`;
+  const ok=await dialog(`<h2>${t("fpj_h")}</h2><p class="hint">${esc(t_raw("fpj_info",{a:nOk,b:rad.length}))}</p>
+    <div style="max-height:52vh;overflow:auto"><table class="tbl fpj"><tbody>${rad.map((r,i)=>`<tr data-i="${i}"><td class="c"><input type="checkbox" ${r.stav==="ok"?"checked":""} ${r.stav==="nic"?"disabled":""}></td>
+      <td>${esc(r.f.name)}</td><td>→</td><td>${volba(r)}</td></tr>`).join("")}</tbody></table></div>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("fpj_ulozit"),cls:"pri",v:true,fn:d=>{d.querySelectorAll("tr[data-i]").forEach(tr=>{const r=rad[+tr.dataset.i];
+      r.chci=tr.querySelector("input").checked; const sv=tr.querySelector(".fpj-v"); if(sv&&sv.value){r.o=DB.osoby.find(o=>o.jmeno===sv.value); r.chci=true}})}}]);
+  if(!ok)return;
+  const prac=rad.filter(r=>r.chci&&r.o); let hotovo=0, stejne=0, chyby=[];
+  for(const r of prac){try{toast(t_raw("fpj_ukladam",{a:hotovo+1,b:prac.length}));
+      const f=await ctiSoubor(r.f,false); const sp=(DB.kluby.find(k=>k.nazev===r.o.klub)||{}).sport;
+      const x=await api("/api/sprava",{op:"pridej_fotku",jmeno:r.o.jmeno,nazev:r.f.name,data:f.data,skupina:r.o.skupina||sp||""});
+      if(x.stejna)stejne++; else hotovo++}catch(e){chyby.push(r.f.name+": "+e.message)}}
+  toast(t_raw("fpj_hotovo",{n:hotovo})+(stejne?" "+t_raw("fpj_stejne",{n:stejne}):"")+(chyby.length?" "+t_raw("fpj_chyby",{n:chyby.length}):""));
+  if(chyby.length)console.warn(chyby); nactiDb()}
+
 // --- kluby
 function zkratka(k){const sl=k.split(/\s+/).filter(w=>!/^(HC|FC|SK|MFK|FK|TJ|AC|BK|HK|SC|1\.)$/i.test(w));return((sl[0]||k)[0]||"x").toLowerCase()}
 /* jen správce: kdo klub vytvořil (od 2.7.5 zaznamenáno), u starších klubů kdo sdílí jeho hráče */
@@ -3515,7 +3651,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
       <div class="kl-pm"><span>${esc(t_raw("kl_pm"))}</span><input type="text" class="zk${stretZk(k).length?" dup":""}" value="${esc(zk)}" ${stretZk(k).length?`title="${esc(t_raw("kl_zk_stret",{z:zk,k:stretZk(k).join(", ")}))}"`:""}><span class="hint kd">${esc(z+zk+"17"+z)}</span></div>
       <div class="kl-akce"><button class="btn sm" data-a="hraci">${t("hraci")}</button><button class="btn sm ghost" data-a="exp">${t("export_pm")}</button>
         <button class="btn sm ghost kl-vice" title="${esc(t_raw("kl_vice"))}">&#8943;</button>
-        <div class="kl-menu"><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
+        <div class="kl-menu"><button class="btn sm ghost" data-a="fpj">${t("fpj_tl")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;gap:12px;align-items:center"><span class="hint" style="flex:1;margin:0">${t("cr_auto")}</span>
      <button class="btn sm ghost" onclick="api('/api/otevrit',{co:'cr'}).catch(e=>toast(e.message))">${t("cr_slozka")}</button><button class="btn sm pri" onclick="exportKody()">${fs.value!=="*"&&fs.value?esc(t_raw("export_vse_sport",{s:skupinaNazev(fs.value)})):t("export_vse")}</button></div>`);
@@ -3526,7 +3662,8 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
     /* klik kamkoli na kartu (mimo tlačítka a pole) = soupiska všech lidí klubu */
     tr.onclick=e=>{if(e.target.closest("button,select,input,a,.kl-menu,label"))return; klOtevriSoupisku(k)};
     tr.querySelector(".kl-vice").onclick=e=>{e.stopPropagation(); const m=tr.querySelector(".kl-menu"), bylo=m.classList.contains("on"); document.querySelectorAll(".kl-menu.on").forEach(x=>x.classList.remove("on")); m.classList.toggle("on",!bylo)};
-    tr.querySelector("select.sp").onchange=async e=>{try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:e.target.value});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
+    tr.querySelector("select.sp").onchange=async e=>{try{const r=await api("/api/sprava",{op:"sport_klubu",klub:k,sport:e.target.value});
+      toast(r.presunuto?t_raw("sport_hraci_presunuti",{n:r.presunuto,s:skupinaNazev(e.target.value)}):t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
     const ok=tr.querySelector(".sp-ok"); if(ok)ok.onclick=async()=>{const kl=DB.kluby.find(x=>x.nazev===k);
       try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:kl.sport});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
     inp.oninput=()=>tr.querySelector(".kd").textContent=z+inp.value.trim()+"17"+z;
@@ -3536,6 +3673,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
     tr.querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
       if(a==="hraci")klOtevriSoupisku(k);
       if(a==="exp")exportKody([tr]);
+      if(a==="fpj")fotkyPodleJmen(k);
       if(a==="sluc")slucDialog("klub",k,DB.kluby.map(x=>x.nazev),(DB.podobne_kluby||[]).filter(p=>p.includes(k)).map(p=>p[0]===k?p[1]:p[0])[0]);
       if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),k); if(n)try{await api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
     });
@@ -4183,7 +4321,9 @@ async function nahrajMujPopisek(inp){const f0=inp.files[0];inp.value="";if(!f0)r
     toast(t("muj_ulozen")+(dop.length?" "+t("muj_doplneno",{v:dop.join(", ")}):""))}catch(e){toast(e.message)}}
 async function obnovMujPopisek(){try{const r=await api("/api/muj_popisek/obnovit",{});ukazMujPopisek(r.muj_popisek);toast(t("ulozeno"))}catch(e){toast(e.message)}}
 function novinkyHtml(seznam){return seznam.map(h=>{const p=h.poznamky||{}; const txt=p[LANG]||p.cs||"";
-  return `<h3 style="margin:14px 0 6px">${t("novinky_verze",{v:esc(h.verze)})}${h.datum?` <span class="hint">· ${esc(h.datum)}</span>`:""}</h3><div style="white-space:pre-wrap;line-height:1.5">${esc(txt)}</div>`}).join("")}
+  const sp=h.spravci?(h.spravci[LANG]||h.spravci.cs||""):"";        /* technické podrobnosti jen pro správce, sbalené */
+  return `<h3 style="margin:14px 0 6px">${t("novinky_verze",{v:esc(h.verze)})}${h.datum?` <span class="hint">· ${esc(h.datum)}</span>`:""}</h3><div style="white-space:pre-wrap;line-height:1.5">${esc(txt)}</div>
+    ${sp?`<details class="nov-sp"><summary>${t("novinky_technicke")}</summary><div style="white-space:pre-wrap;line-height:1.45">${esc(sp)}</div></details>`:""}`}).join("")}
 async function ukazNovinky(vse){let r; try{r=await api("/api/novinky")}catch(e){return}
   const seznam=vse?r.historie:r.novinky; if(!seznam||!seznam.length)return;
   /* novinky už ukázalo okno „Stažena nová verze“ před restartem – podruhé je neukazovat */

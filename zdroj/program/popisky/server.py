@@ -652,13 +652,11 @@ def _novinky_vse():
     for h in d:
         pozn = dict(h.get("poznamky") or {})
         sp = h.get("spravci") or {}
-        if spravce and sp:
-            for j, t in sp.items():
-                zaklad = str(pozn.get(j) or "").strip()
-                pozn[j] = (zaklad + "\n" if zaklad else "") + str(t)
         h2 = {k: v for k, v in h.items() if k != "spravci"}
         h2["poznamky"] = pozn
-        if any(str(v).strip() for v in pozn.values()):
+        if spravce and sp:                 # technické podrobnosti zvlášť – v okně jsou sbalené
+            h2["spravci"] = {j: str(t) for j, t in sp.items()}
+        if any(str(v).strip() for v in pozn.values()) or h2.get("spravci"):
             vysledek.append(h2)
     return vysledek
 
@@ -1716,8 +1714,14 @@ class Handler(BaseHTTPRequestHandler):
                         r = dict(r) if isinstance(r, dict) else {"vysledek": r}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                     elif op == "pridej_fotku":
-                        r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], base64.b64decode(d["data"]), d.get("skupina"),
-                                                      box=_box(d.get("box")))}
+                        data_ = base64.b64decode(d["data"])
+                        uz_ = None if d.get("box") else S.stejna_fotka(d["jmeno"], data_)
+                        if uz_:
+                            r = {"soubor": uz_, "stejna": True}
+                        else:
+                            r = {"soubor": S.pridej_fotku(d["jmeno"], d["nazev"], data_, d.get("skupina"), box=_box(d.get("box")))}
+                            if not d.get("box"):
+                                S.zapamatuj_import(d["jmeno"], data_, r["soubor"])
                     elif op == "tvare_fotky":
                         r = {"tvare": S.tvare_na_fotce(base64.b64decode(d["data"])) if d.get("data")
                              else S.tvare_na_fotce(jmeno=str(d["jmeno"]), soubor=str(d["soubor"]))}
@@ -1783,6 +1787,19 @@ class Handler(BaseHTTPRequestHandler):
                         S.nastav_sport_klubu(str(d.get("klub") or ""), str(d.get("sport") or "")); r = {}
                         r["sdileni"] = O.zaznamenej("klub", {"akce": "sport", "klub": str(d.get("klub") or ""),
                                                              "sport": str(d.get("sport") or "")})
+                        # hráči klubu dostanou sport klubu jako skupinu (Fotbal → skupina Fotbal), rozešle se jako úprava osob
+                        sport_ = str(d.get("sport") or "").strip()
+                        if sport_:
+                            from .databaze import normalizuj as _nz
+                            from . import databaze as _DBM2
+                            sk_ = (S._najdi_skupinu(sport_) or sport_)
+                            hraci_ = [o.jmeno for o in _DBM2.Databaze().osoby.values()
+                                      if _nz(o.klub or "") == _nz(str(d.get("klub") or "")) and _nz(o.skupina or "") != _nz(sk_)]
+                            if hraci_:
+                                pred_ = O.snimek_udaju(hraci_)
+                                rh_ = S.hromadne(hraci_, {"skupina": sk_})
+                                O.zaznamenej_upravy(pred_)
+                                r["presunuto"] = rh_.get("upraveno", 0)
                     elif op == "typ_skupiny":
                         S.nastav_typ_skupiny(str(d.get("skupina") or ""), str(d.get("typ") or "")); r = {}
                         r["sdileni"] = O.zaznamenej("skupina", {"akce": "typ", "skupina": str(d.get("skupina") or ""),

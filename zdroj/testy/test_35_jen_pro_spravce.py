@@ -17,8 +17,9 @@ def test_novinky_pro_spravce_jen_spravcum(monkeypatch):
     assert not any("Statistiky pro správce" in h["poznamky"]["cs"] for h in vse.values())
     _role(monkeypatch, True)
     vse = {h["verze"]: h for h in server._novinky_vse()}
-    assert "mobil" in vse["1.8.0"]["poznamky"]["cs"].lower()
-    assert any("Statistiky pro správce" in h["poznamky"]["cs"] for h in vse.values())
+    # 2.8.0: technické podrobnosti pro správce jdou zvlášť (v okně sbalené pod „Technické podrobnosti“)
+    assert "mobil" in vse["1.8.0"]["spravci"]["cs"].lower()
+    assert any("Statistiky pro správce" in (h.get("spravci") or {}).get("cs", "") for h in vse.values())
 
 
 def test_navod_cast_pro_spravce(monkeypatch):

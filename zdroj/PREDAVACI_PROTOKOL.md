@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.8.0)
+# Popisky – předávací protokol (stav 22. 12. 2026, verze 2.8.1)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.8.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.8.1 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -150,6 +150,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.7.10: popisek i do EXIF:ImageDescription (portál Deníku jinak ukazuje Title). Test test_92.
 **ČÍSLOVÁNÍ VERZÍ (přání Lukáše, od 23. 12. 2026):** každá číslice jen 0–9: 2.8.0, 2.8.1 … 2.8.9 → 2.9.0 … 2.9.9 → 3.0.0. Nikdy 2.x.10. (Omylem vydaná 2.7.10 je výjimka; 2.8.0 je číselně vyšší.)
 - 2.8.0: zkratky klubů pro PM po sportech (kody.kluby_akce, kvalita stejna_zkratka, export po sportech). Test test_93.
+- 2.8.1: krátké novinky; výběr v Databázi jako ve Finderu (vyberSeznamu); sport klubu → skupina hráčů; fotky podle názvů souborů. Testy test_94, test_95. **PRAVIDLO:** „poznamky“ = nejvýš 3 krátké body (1 řádek, bez techniky); vše technické jen do „spravci“ (v okně sbalené).
 
 ## Správa z mobilu – jak to funguje
 
