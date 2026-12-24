@@ -46,7 +46,9 @@ class Uloha:
     def stav(self, od_log=0, od_vys=0):
         with self.zamek:
             return {"bezi": self.bezi, "typ": self.typ, "hotovo": self.hotovo, "celkem": self.celkem,
-                    "hlida": self.hlida, "log": self.log[od_log:], "vysledky": self.vysledky[od_vys:],
+                    # review 5: kopie – odpověď se serializuje mimo zámek a obnova přehledu (pod zámkem) mezitím
+                    # mění tytéž slovníky („dictionary changed size during iteration“)
+                    "hlida": self.hlida, "log": self.log[od_log:], "vysledky": [dict(v) for v in self.vysledky[od_vys:]],
                     "nauceno": getattr(self, "nauceno", {"tvari": 0, "osoby": []}),
                     "pocet_log": len(self.log), "pocet_vys": len(self.vysledky)}
 
@@ -113,6 +115,7 @@ class _LRU:
     def __init__(self, max_bajtu=24 * 1024 * 1024):
         from collections import OrderedDict
         self.d, self.max, self.bajtu, self.z = OrderedDict(), max_bajtu, 0, threading.Lock()
+        self.posledni = {}           # (cesta, px) -> klíč nejnovějšího náhledu té fotky
 
     def get(self, k):
         with self.z:
@@ -125,14 +128,33 @@ class _LRU:
         with self.z:
             if k in self.d:
                 return
+            # audit 4 G: klíč náhledu = (cesta, velikost souboru, čas změny, px). Po zápisu do fotky (Popsat po
+            # Načíst, Kontrola) je starý náhled téže fotky jen mrtvá váha – vytlačoval by platné náhledy jiných fotek
+            if isinstance(k, tuple) and len(k) == 4:
+                stary = self.posledni.pop((k[0], k[3]), None)
+                if stary is not None and stary in self.d:
+                    self.bajtu -= len(self.d.pop(stary))
+                self.posledni[(k[0], k[3])] = k
             self.d[k] = v
             self.bajtu += len(v)
             while self.bajtu > self.max and self.d:
                 _k, s = self.d.popitem(last=False)
                 self.bajtu -= len(s)
+                if isinstance(_k, tuple) and len(_k) == 4 and self.posledni.get((_k[0], _k[3])) == _k:
+                    del self.posledni[(_k[0], _k[3])]
 
 
-_NAHLEDY = _LRU()
+# Audit 4 G: náhledy seznamu (360 px fotky ve výsledcích, 220 px fotky osob, výřezy) mají vlastní mezipaměť –
+# 1500 fotek × ~30 kB = ~45 MB; dřív 24 MB pro všechno, takže při 1500 fotkách polovina náhledů vypadla
+# a při rolování lišty výsledků se 45Mpx fotky dekódovaly znovu (~0,1–0,3 s každá, po dvou). Velké náhledy
+# otevřené fotky v Kontrole (1600 px, ~330 kB) jdou do zvláštní mezipaměti: 70 otevřených fotek dřív
+# vytlačilo všechny náhledy seznamu.
+_NAHLEDY = _LRU(max_bajtu=64 * 1024 * 1024)
+_NAHLEDY_VELKE = _LRU(max_bajtu=32 * 1024 * 1024)
+
+
+def _mezipamet_nahledu(velikost):
+    return _NAHLEDY_VELKE if velikost >= 1000 else _NAHLEDY
 POVOLENE_NAHLEDY = set()
 POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlížeče se po zavření karty sám ukončí)     # cesty popsaných fotek, jejichž náhled smí okno zobrazit
 
@@ -451,13 +473,46 @@ def _je_aktualizace():
     return bool(nove.get("aplikace") or nove.get("modely"))
 
 
+_PREHLED_PORADI = {"n": 0, "id": {}}     # review 5: pořadí obnov přehledu – id záznamu -> pořadí poslední zapsané obnovy
+
+
+def obnov_prehled(zmizele=False, jen_id=None):
+    """Přehled „Popsat fotky“ podle aktuálních záznamů -> kopie položek pro odpověď.
+    Audit 4 G: záznamy (1500 JSONů), databáze (1300 osob) a existence fotek (NAS) se čtou MIMO zámek přehledu.
+    Dřív pod ním: popis na pozadí (každá fotka zapisuje výsledek pod tímtéž zámkem) i dotaz na průběh
+    (okno každých 0,7 s) stály, dokud se celý přehled nepřečetl – lišta s fotkami se „zasekávala“.
+    Pod zámkem se teď jen přepíšou hodnoty položek (a vyřadí fotky, které zmizely z disku)."""
+    from . import kontrola as K
+    with ULOHA.zamek:
+        _PREHLED_PORADI["n"] += 1
+        poradi = _PREHLED_PORADI["n"]
+        kopie = [v for v in ULOHA.vysledky if jen_id is None or v.get("id") == jen_id]
+    pryc = set()
+    if zmizele:                      # fotky, které mezitím zmizely z disku (přesunuté, smazané), z přehledu vypadnou
+        pryc = {id(v) for v in kopie if v.get("cesta") and not Path(v["cesta"]).exists()}
+    zmeny = K.zmeny_vysledku([v for v in kopie if id(v) not in pryc])
+    with ULOHA.zamek:                # kopie drží položky naživu – id() se mezitím nemůže použít znovu
+        if pryc:
+            ULOHA.vysledky = [v for v in ULOHA.vysledky if id(v) not in pryc]
+        # review 5: celé čtení trvá sekundy; když mezitím novější obnova (uložení v Kontrole) zapsala tutéž
+        # fotku, starší hodnoty ji nesmí přepsat
+        posl = _PREHLED_PORADI["id"]
+        if len(posl) > 50000:
+            posl.clear()
+        for v, nove in zmeny:
+            if posl.get(v.get("id"), 0) > poradi:
+                continue
+            posl[v.get("id")] = poradi
+            v.update(nove)
+        return [dict(v) for v in ULOHA.vysledky] if jen_id is None else None
+
+
 def _prepocet(akce_nazev, krome):
     from . import kontrola as K
     try:
         while True:
             K.prepocitej_akci(akce_nazev, krome)
-            with ULOHA.zamek:
-                K.obnov_vysledky(ULOHA.vysledky)
+            obnov_prehled()
             # během přepočtu fotograf určil dalšího člověka -> projít fotky ještě jednou s novými tvářemi
             dalsi = K.PREPOCET.pop("znovu", None)
             if not dalsi or ULOHA.bezi:
@@ -477,6 +532,14 @@ def _sync_brzy():
         threading.Thread(target=_sdileni_beh, daemon=True).start()
 
 
+def _duplicity_bez_zamku():
+    """Hledání duplicit jen čte (stejně jako GET /api/sprava_sdileni) – při prvním otevření může počítat otisky
+    tváří i desítky sekund; s drženým ZAMEK_DB by mezitím čekalo každé uložení v Databázi (2.8.6)."""
+    from .duplicity import najdi
+    from .kontrola import _bez_zamku_db
+    return _bez_zamku_db(najdi)
+
+
 def _sprava_sdileni(d):
     """Akce na záložce Správa (správci, návrhy, historie, sloučení duplicit)."""
     import base64 as b64
@@ -487,7 +550,7 @@ def _sprava_sdileni(d):
     if akce == "nejsou_stejni":
         from .duplicity import najdi as duplicity, nejsou_stejni
         nejsou_stejni(str(d.get("a", "")), str(d.get("b", "")))
-        return {"ok": True, **O.prehled(), "duplicity": duplicity()}
+        return {"ok": True, **O.prehled(), "duplicity": _duplicity_bez_zamku()}
     if not S.nastaveno():
         raise ValueError(_("Sdílení není nastavené – otevři Databáze → Sdílení."))
     try:
@@ -579,14 +642,14 @@ def _sprava_sdileni(d):
             n = PR.zrus_od(str(d.get("kdo", "")), str(d.get("od", "")))
             _sync_brzy()
             from .duplicity import najdi as duplicity
-            return {"ok": True, **O.prehled(), "duplicity": duplicity(), "zruseno_prestupu": n}
+            return {"ok": True, **O.prehled(), "duplicity": _duplicity_bez_zamku(), "zruseno_prestupu": n}
         else:
             raise ValueError(_("Neplatný požadavek."))
     except SP.ChybaSpravcu as e:
         raise ValueError(str(e))
     _sync_brzy()
     from .duplicity import najdi as duplicity
-    return {"ok": True, **O.prehled(), "duplicity": duplicity()}
+    return {"ok": True, **O.prehled(), "duplicity": _duplicity_bez_zamku()}
 
 
 ROZLOZENI = N.KOREN / ".aktualizace" / "rozlozeni.json"
@@ -848,11 +911,22 @@ def _databaze():
     return {"osoby": osoby, "soupisky": soupisky, "skupiny": db.skupiny()}
 
 
+class _JenKluby:
+    """Názvy klubů (soupisky) a skupiny bez načtení celé databáze. Databaze() čte složky a osoba.txt všech
+    ~1300 osob (na Macu desítky až stovky ms) – /api/stav a /api/akce (každý výběr popisku na obrazovce
+    Popsat fotky) z ní potřebují jen názvy klubů a skupin (audit 4 G). Stejné pořadí i hledání jako Databaze."""
+    skupiny = Databaze.skupiny
+    najdi_klub = Databaze.najdi_klub
+
+    def __init__(self):
+        from . import databaze as D
+        self.soupisky = {p.stem: None for p in sorted(D.SOUPISKY.glob("*.csv"))} if D.SOUPISKY.exists() else {}
+
+
 def _akce_dict(a: N.Akce):
     # tým uložený pod starším zápisem názvu (jiná velikost písmen, bez diakritiky) = klub, jak je teď v databázi
     try:
-        from .databaze import Databaze
-        db = Databaze() if a.tymy else None
+        db = _JenKluby() if a.tymy else None
         tymy = [(db.najdi_klub(k) or k, b) for k, b in a.tymy] if db else []
     except Exception:
         tymy = list(a.tymy)
@@ -1035,13 +1109,14 @@ class Handler(BaseHTTPRequestHandler):
             self._hlavicky()
             self.end_headers()
             return
-        b = _NAHLEDY.get(klic)
+        mp = _mezipamet_nahledu(velikost)
+        b = mp.get(klic)
         if b is None:
             with (_DEKODOVANI_VELKE if velikost >= 1000 else _DEKODOVANI):   # nejvýš 2 najednou – nesmí brát CPU popisování fotek
-                b = _NAHLEDY.get(klic) or _vyrob_nahled(p, st, velikost)
+                b = mp.get(klic) or _vyrob_nahled(p, st, velikost)
             if b is None:
                 return self._json({"chyba": "nelze načíst"}, 404)
-            _NAHLEDY.put(klic, b)
+            mp.put(klic, b)
         self._jpeg(b, etag)
 
     def _jpeg(self, b, etag=None):
@@ -1119,7 +1194,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b)
             elif u.path == "/api/stav":
-                db = Databaze()
+                db = _JenKluby()                  # jen skupiny a kluby – ne celá databáze (audit 4 G)
                 self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
                             "zkratky": _zkratky_pm(),
@@ -1154,6 +1229,8 @@ class Handler(BaseHTTPRequestHandler):
                 fot = K.seznam(q.get("akce")) if q.get("akce") else vse
                 if q.get("jen") == "1":
                     fot = [x for x in fot if x["kontrola"]]
+                if q.get("pocty") == "1":            # jen počty po akcích (odznak v menu) – bez seznamu fotek (audit 4 G)
+                    fot = []
                 self._json({"fotky": fot[:3000], "akce": K.akce_se_zaznamy(vse)})
             elif u.path == "/api/kontrola/hromadne":
                 from . import kontrola as K
@@ -1226,12 +1303,8 @@ class Handler(BaseHTTPRequestHandler):
                 POSLEDNI_ZNAMKA = time.time()
                 self._json({"ok": True})
             elif u.path == "/api/vysledky":
-                from . import kontrola as K
-                with ULOHA.zamek:
-                    # fotky, které mezitím zmizely z disku (přesunuté, smazané), z přehledu vypadnou
-                    ULOHA.vysledky = [v for v in ULOHA.vysledky if not v.get("cesta") or Path(v["cesta"]).exists()]
-                    K.obnov_vysledky(ULOHA.vysledky)
-                    self._json({"vysledky": list(ULOHA.vysledky)})
+                # fotky, které mezitím zmizely z disku, vypadnou; čte se mimo zámek přehledu (audit 4 G)
+                self._json({"vysledky": obnov_prehled(zmizele=True)})
             elif u.path == "/api/kontrola/prepocet":
                 from . import kontrola as K
                 self._json(dict(K.PREPOCET))
@@ -1410,7 +1483,8 @@ class Handler(BaseHTTPRequestHandler):
                 a = N.Akce(nazev=nazev, popisek=N.normalizuj_znacky(str(d.get("popisek", ""))),
                            format_jmena=N.normalizuj_format(str(d.get("format_jmena") or "")) or "{jmeno} ({popis})",
                            zleva=d.get("zleva", "(zleva)"), spojka=d.get("spojka") or "a", skupiny=d.get("skupiny") or ["vše"],
-                           tymy=[(t["klub"], t.get("barva", "")) for t in d.get("tymy", []) if t.get("klub")],
+                           tymy=list({t["klub"]: (t["klub"], t.get("barva", "")) for t in d.get("tymy", [])
+                                  if t.get("klub")}.values())[:2],     # 2.8.6: zápas = nejvýš dva týmy
                            klicova_slova=d.get("klicova_slova", []),
                            prepsat_popisek=bool(d.get("prepsat_popisek", True)),
                            jazyk=str(d.get("jazyk") or "") if str(d.get("jazyk") or "") in ("cs", "sk", "en", "hu", "ap") else "",
@@ -1699,7 +1773,7 @@ class Handler(BaseHTTPRequestHandler):
                         try:                              # moje změna – starší přestup / oprava čísla ji nepřepíše
                             from .kody import oznac_mistni
                             from .databaze import Databaze as _DBm
-                            _om = _DBm().osoba(r["jmeno"])
+                            _om = _DBm(tvare=False).osoba(r["jmeno"])     # jen klub (audit 6 S)
                             if _om and _om.klub:
                                 oznac_mistni(_om.klub, [r["jmeno"]])
                         except Exception:
@@ -2244,8 +2318,7 @@ class Handler(BaseHTTPRequestHandler):
                         r = K.uloz(d["id"], d.get("prirazeni", []))
                 except K.ChybaKontroly as e:
                     return self._json({"chyba": str(e)}, 400)
-                with ULOHA.zamek:
-                    K.obnov_vysledky([v for v in ULOHA.vysledky if v.get("id") == d["id"]])
+                obnov_prehled(jen_id=d["id"])          # mimo zámek přehledu (audit 4 G)
                 # nově naučené tváře hned zkus najít i na ostatních fotkách ke kontrole z této akce
                 # „Fotka je v pořádku“ potvrzuje tváře (číslo dresu / popisek) – i to jsou nově naučené tváře
                 nauc = any(p.get("co") in ("osoba", "nova", "potvrdit") for p in d.get("prirazeni", [])) \
@@ -2301,8 +2374,9 @@ class Handler(BaseHTTPRequestHandler):
                 from . import kontrola as K
                 ids = [str(i) for i in (d.get("ids") or [])][:5000]
                 n = K.naplanuj_odebrat(ids, presunout=bool(d.get("presunout")))
+                pryc = set(ids)                        # audit 4 G: dřív set(ids) znovu pro každou položku (1500 × 5000)
                 with ULOHA.zamek:
-                    ULOHA.vysledky = [v for v in ULOHA.vysledky if v.get("id") not in set(ids)]
+                    ULOHA.vysledky = [v for v in ULOHA.vysledky if v.get("id") not in pryc]
                 self._json({"ok": True, "odebrano": n})
             elif u.path == "/api/zaloha":
                 from . import zaloha as Z
@@ -2455,8 +2529,7 @@ def spust_server(port=0):
         from . import kontrola as _K
 
         def _po_hromadne():
-            with ULOHA.zamek:
-                ULOHA.vysledky = _K.obnov_vysledky(ULOHA.vysledky)
+            obnov_prehled()               # mimo zámek přehledu (audit 4 G)
         _K.PO_HROMADNE[0] = _po_hromadne
         _K.spust_hromadne()
         _K.obnov_zapisy()                 # zápisy do fotek z Kontroly, které se při minulém zavření nestihly

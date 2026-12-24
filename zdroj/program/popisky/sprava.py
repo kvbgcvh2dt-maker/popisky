@@ -219,6 +219,18 @@ def prehled():
     from .nove import nacti as _nove
     nove_lide = _nove()
     titulni = nacti_titulni()
+    # audit 6 S: bez Path.relative_to a zbytečných stat() u každé z ~1500 fotek / 1300 osob (prehled se volá po
+    # každé změně v Databázi). Výsledek stejný: cesta „pod“ DATABAZE se pozná podle textu (relative_to je taky
+    # jen textové), složka výřezů se hledá na disku jen u osob, jejichž název (bez ohledu na velikost písmen
+    # a NFC/NFD) ve složce výřezů je.
+    import os as _os
+    _pred = str(DATABAZE).rstrip(_os.sep) + _os.sep
+    from .databaze import VYREZY as _VYR
+    try:
+        _vyrezy = {N.normalizuj(p.name) for p in _VYR.iterdir()} if _VYR.is_dir() else set()
+    except OSError:
+        _vyrezy = None                                  # nejde přečíst – postaru u každé osoby
+    from .databaze import slozka_vyrezu as _sv
     osoby = []
     for k, o in sorted(db.osoby.items(), key=lambda kv: kv[1].jmeno.casefold()):
         velikost, od_kolegu = 0, 0
@@ -229,15 +241,15 @@ def prehled():
                         velikost += f.stat().st_size
                 except OSError:
                     pass
-        for f in o.reference:
-            try:
-                if str(Path(f).relative_to(DATABAZE)) in cizi:
+        if cizi:
+            for f in o.reference:
+                sf = str(f)
+                if sf.startswith(_pred) and sf[len(_pred):] in cizi:
                     od_kolegu += 1
-            except ValueError:
-                pass
         vlastnich = len(o.reference) - od_kolegu
-        foto, vyrez = titulni_foto(k, o, titulni)          # náhled do galerie (vybraný fotografem, jinak první)
-        plus_vyrezu = _pocet_vyrezu(k, "plus")
+        ma_vyrezy = _vyrezy is None or N.normalizuj(_sv(k).name) in _vyrezy
+        foto, vyrez = titulni_foto(k, o, titulni, ma_vyrezy)   # náhled do galerie (vybraný fotografem, jinak první)
+        plus_vyrezu = _pocet_vyrezu(k, "plus") if ma_vyrezy else None
         osoby.append({
             "foto": foto, "vyrez": vyrez,
             "jmeno": o.jmeno, "skupina": o.skupina, "klub": o.klub, "cislo": o.cislo, "kod": o.kod,
@@ -392,7 +404,7 @@ def uloz_osobu(puvodni, d, cast=None):
     zobr_klub = None
     if stare:
         from .databaze import Databaze as _DBz
-        _oz = _DBz().osoba(stare)
+        _oz = _DBz(tvare=False).osoba(stare)          # jen klub – bez čtení všech složek s fotkami (audit 6 S)
         zobr_klub = (_oz.klub if _oz else None) or (stare_kluby[0][0] if stare_kluby else next(iter(sorted(kluby_v_kodech)), None))
     # přestup do klubu jiného sportu: skupina = sport nového klubu, pokud byla sportem starého klubu (Hokej → Fotbal)
     if novy_klub and stare and zobr_klub and novy_klub != zobr_klub and sport_klubu:
@@ -1840,14 +1852,16 @@ def _pocet_vyrezu(klic, typ):
     return len(list(d.glob("*.jpg"))) if d.exists() else 0
 
 
-def titulni_foto(klic, o, titulni=None):
-    """-> (soubor fotky tváře, id naučeného výřezu): vybraná titulní, jinak první fotka tváře, jinak první naučená tvář."""
+def titulni_foto(klic, o, titulni=None, ma_vyrezy=True):
+    """-> (soubor fotky tváře, id naučeného výřezu): vybraná titulní, jinak první fotka tváře, jinak první naučená tvář.
+    ma_vyrezy=False: volající ví, že osoba složku výřezů nemá (prehled)."""
     from .databaze import vyrezy_osoby
     volba = (titulni if titulni is not None else nacti_titulni()).get(klic) or {}
-    vlastni = [Path(f).name for f in o.reference if o.slozka and Path(f).parent == Path(o.slozka)]
+    sl = Path(o.slozka) if o.slozka else None
+    vlastni = [Path(f).name for f in o.reference if sl is not None and Path(f).parent == sl]
     if volba.get("f") in vlastni:
         return volba["f"], ""
-    plus = [f.stem for f in vyrezy_osoby(klic, "plus")]
+    plus = [f.stem for f in vyrezy_osoby(klic, "plus")] if ma_vyrezy else []
     if volba.get("v") in plus:
         return "", volba["v"]
     if vlastni:

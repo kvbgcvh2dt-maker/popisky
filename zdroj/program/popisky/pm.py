@@ -283,14 +283,16 @@ def smaz_muj_popisek():
 
 
 # ------------------------------------------------------------ code replacements
-def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True):
-    """kluby_zkratky: [(klub, zkratka)]. Vrátí cestu k .txt souboru."""
+def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True, _srovnano=False):
+    """kluby_zkratky: [(klub, zkratka)]. Vrátí cestu k .txt souboru.
+    _srovnano: kódy už srovnal volající pod stejným zámkem (obnov_cr) – nesrovnávat znovu."""
     EXPORT.mkdir(exist_ok=True)
-    try:                                      # 2.8.4: kódy podle soupisek (číslo, jméno) – nikdy staré
-        from .kody import srovnej
-        srovnej()
-    except Exception:
-        pass
+    if not _srovnano:
+        try:                                  # 2.8.4: kódy podle soupisek (číslo, jméno) – nikdy staré
+            from .kody import srovnej
+            srovnej()
+        except Exception:
+            pass
     from .nastaveni import nacti_nastaveni
     z = nacti_nastaveni()["ZNAK_KODU"] or "="
     prvni = kluby_zkratky[0][1] if kluby_zkratky else "v"
@@ -355,61 +357,82 @@ def obnov_cr():
     from .databaze import Databaze
     from .nastaveni import ZAMEK_DB
     with ZAMEK_DB, _CR_ZAMEK:                 # 2.8.4: pořadí vždy databáze → CR (jinak by se mohly zablokovat)
+        # audit 6 S: kódy se srovnají jednou (dokud se mění) – dřív ještě dvakrát u každého z ~35 souborů
+        # (v export_kodu a po něm v pod_zamkem), ~0,7 s držení zámku databáze 3 s po každé změně ve správě.
+        # Zápis souborů CR kódy ani soupisky nemění, další srovnání by nic nezměnila.
         try:
             from .kody import srovnej
-            srovnej()
-        except Exception:
-            pass
-        zk = nacti_zkratky()
-        kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv"))
-        if not kluby:
-            return []
-        CR_SLOZKA.mkdir(parents=True, exist_ok=True)
-        (CR_SLOZKA / "Kluby").mkdir(exist_ok=True)
-        db = Databaze()
-        mapa = SPT.nacti_kluby()
-        po_sportech, chci = {}, set()
-        for kl in kluby:
-            z = (zk.get(kl) or "").strip()
-            if not z:
-                continue
-            po_sportech.setdefault(SPT.sport_klubu(kl, db, mapa)[0] or "", []).append((kl, z))
-            chci.add(CR_SLOZKA / "Kluby" / f"{_bezpecny_nazev(kl)} – code replacements.txt")
-            export_kodu([(kl, z)], slozka=CR_SLOZKA / "Kluby", ulozit_zkratky=False)
-        for sp, pary in po_sportech.items():
-            nazev = sp or "Bez sportu"
-            # 2.8.4: dva kluby jednoho sportu se stejnou zkratkou by v souboru sportu měly stejné kódy (O12 dvakrát →
-            # PM napíše náhodně jednoho z hráčů). Do souboru sportu jde jen první; druhý je ve svém souboru klubu
-            # a Kvalita databáze hlásí, že je potřeba zkratku změnit.
-            videne, bez_stretu = set(), []
-            for kl, z in sorted(pary):
-                if z.upper() in videne:
-                    continue
-                videne.add(z.upper())
-                bez_stretu.append((kl, z))
-            pary = bez_stretu
-            chci.add(CR_SLOZKA / f"{_bezpecny_nazev(nazev)} – code replacements.txt")
-            export_kodu(pary, nazev=nazev, slozka=CR_SLOZKA, ulozit_zkratky=False)
-        # „Aktuální zápas“: jen dva (nebo víc) týmy naposledy uložené akce s týmy – v PM stačí mít zapnutý
-        # jen tenhle jeden soubor a kódy ostatních klubů se nepletou
-        akt = CR_SLOZKA / f"{AKTUALNI_ZAPAS} – code replacements.txt"
-        try:
-            akce = sorted((p for p in N.seznam_akci()), key=lambda p: p.stat().st_mtime, reverse=True)
-            for p in akce:
-                a = N.nacti_akci(p)
-                # tým akce i pod starším zápisem názvu (bez diakritiky / jiná velikost písmen) = klub z databáze
-                tymy_ = list(dict.fromkeys(db.najdi_klub(k) or k for k, _b in a.tymy))
-                pary = [(k, (zk.get(k) or "").strip()) for k in tymy_ if (zk.get(k) or "").strip()]
-                if pary:
-                    radky_n = export_kodu(pary, nazev=AKTUALNI_ZAPAS, slozka=CR_SLOZKA, ulozit_zkratky=False)
-                    chci.add(radky_n)
+            for _i in range(5):
+                if not srovnej():
                     break
         except Exception:
             pass
-        for f in list(CR_SLOZKA.glob("* – code replacements.txt")) + list((CR_SLOZKA / "Kluby").glob("* – code replacements.txt")):
-            if f not in chci:                 # smazaný / přejmenovaný klub nebo sport
-                f.unlink(missing_ok=True)
-        return sorted(chci)
+        _hl = getattr(N._HLOUBKA, "n", 0)
+        N._HLOUBKA.n = _hl + 1                # export_kodu (pod_zamkem) pak srovnej nevolá
+        try:
+            return _obnov_cr_telo(SPT, Databaze, _hl)
+        finally:
+            N._HLOUBKA.n = _hl
+
+
+def _obnov_cr_telo(SPT, Databaze, _hl):
+    _zapsano = []
+
+    def export_kodu(*a, **k):                 # jako dřív: každý zápis souborů CR = změna pro synchronizaci
+        if _hl == 0 and not _zapsano:
+            N.zaznamenej_zmenu()
+        _zapsano.append(1)
+        return globals()["export_kodu"](*a, _srovnano=True, **k)
+    zk = nacti_zkratky()
+    kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv"))
+    if not kluby:
+        return []
+    CR_SLOZKA.mkdir(parents=True, exist_ok=True)
+    (CR_SLOZKA / "Kluby").mkdir(exist_ok=True)
+    db = Databaze()
+    mapa = SPT.nacti_kluby()
+    po_sportech, chci = {}, set()
+    for kl in kluby:
+        z = (zk.get(kl) or "").strip()
+        if not z:
+            continue
+        po_sportech.setdefault(SPT.sport_klubu(kl, db, mapa)[0] or "", []).append((kl, z))
+        chci.add(CR_SLOZKA / "Kluby" / f"{_bezpecny_nazev(kl)} – code replacements.txt")
+        export_kodu([(kl, z)], slozka=CR_SLOZKA / "Kluby", ulozit_zkratky=False)
+    for sp, pary in po_sportech.items():
+        nazev = sp or "Bez sportu"
+        # 2.8.4: dva kluby jednoho sportu se stejnou zkratkou by v souboru sportu měly stejné kódy (O12 dvakrát →
+        # PM napíše náhodně jednoho z hráčů). Do souboru sportu jde jen první; druhý je ve svém souboru klubu
+        # a Kvalita databáze hlásí, že je potřeba zkratku změnit.
+        videne, bez_stretu = set(), []
+        for kl, z in sorted(pary):
+            if z.upper() in videne:
+                continue
+            videne.add(z.upper())
+            bez_stretu.append((kl, z))
+        pary = bez_stretu
+        chci.add(CR_SLOZKA / f"{_bezpecny_nazev(nazev)} – code replacements.txt")
+        export_kodu(pary, nazev=nazev, slozka=CR_SLOZKA, ulozit_zkratky=False)
+    # „Aktuální zápas“: jen dva (nebo víc) týmy naposledy uložené akce s týmy – v PM stačí mít zapnutý
+    # jen tenhle jeden soubor a kódy ostatních klubů se nepletou
+    akt = CR_SLOZKA / f"{AKTUALNI_ZAPAS} – code replacements.txt"
+    try:
+        akce = sorted((p for p in N.seznam_akci()), key=lambda p: p.stat().st_mtime, reverse=True)
+        for p in akce:
+            a = N.nacti_akci(p)
+            # tým akce i pod starším zápisem názvu (bez diakritiky / jiná velikost písmen) = klub z databáze
+            tymy_ = list(dict.fromkeys(db.najdi_klub(k) or k for k, _b in a.tymy))
+            pary = [(k, (zk.get(k) or "").strip()) for k in tymy_ if (zk.get(k) or "").strip()]
+            if pary:
+                radky_n = export_kodu(pary, nazev=AKTUALNI_ZAPAS, slozka=CR_SLOZKA, ulozit_zkratky=False)
+                chci.add(radky_n)
+                break
+    except Exception:
+        pass
+    for f in list(CR_SLOZKA.glob("* – code replacements.txt")) + list((CR_SLOZKA / "Kluby").glob("* – code replacements.txt")):
+        if f not in chci:                 # smazaný / přejmenovaný klub nebo sport
+            f.unlink(missing_ok=True)
+    return sorted(chci)
 
 
 def obnov_cr_pozdeji(za=2.0):

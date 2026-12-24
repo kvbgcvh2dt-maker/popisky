@@ -56,8 +56,9 @@ def test_popsat_fotky_dalsi_moznosti_a_hotove_kroky(stranka):
     pg.click("#psVice>summary"); pg.wait_for_timeout(100)
     assert pg.is_visible("#psViceN") and not pg.is_visible("label:has(#hlidat)")
     # po načtení je hlavní jen jedno tlačítko
-    pg.evaluate("""(()=>{document.querySelector('#res').innerHTML='<div class="it"><span class="b w"></span><span class="b nac"></span></div>'; dalsiKroky()})()""")
+    # audit 5 V: „Další kroky“ se počítají z dat výsledků (RES_KARTY), ne z prvků v mřížce
+    pg.evaluate("""(()=>{resVyprazdni(); pridejVysledek({soubor:'a.jpg',cesta:'/x/a.jpg',jmena:[],kontrola:['x'],nacteno:true}); dalsiKroky()})()""")
     assert pg.evaluate("document.querySelectorAll('#dalsiKroky .btn.pri').length") == 1
     assert pg.evaluate("document.querySelector('#dkKontrola').classList.contains('pri')")
-    pg.evaluate("""(()=>{document.querySelector('#res').innerHTML='<div class="it"><span class="b nac"></span></div>'; dalsiKroky()})()""")
+    pg.evaluate("""(()=>{resVyprazdni(); pridejVysledek({soubor:'a.jpg',cesta:'/x/a.jpg',jmena:[],kontrola:[],nacteno:true}); dalsiKroky()})()""")
     assert pg.evaluate("[...document.querySelectorAll('#dalsiKroky .btn.pri')].filter(b=>b.offsetParent).map(b=>b.id)") == ["dkPopsat"]

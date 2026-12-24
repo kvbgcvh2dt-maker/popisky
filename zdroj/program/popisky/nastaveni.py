@@ -1,5 +1,6 @@
 """Cesty, nastavení a čtení souborů akcí."""
 import os
+import functools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -317,7 +318,10 @@ def normalizuj_format(text):
     return _ZNACKA_JMENA.sub(zam, text)
 
 
+@functools.lru_cache(maxsize=1 << 16)
 def normalizuj(s: str) -> str:
+    """Klíč jména (NFC, bez nadbytečných mezer, casefold). Audit 6 S: mezipaměť – správa databáze volá
+    normalizuj statisíckrát na stejná jména (soupisky, kódy PM, složky osob); funkce je čistá."""
     import unicodedata
     # NFC: macOS posílá názvy souborů s rozloženou diakritikou (NFD) – „Vít“ z Finderu = „Vít“ z klávesnice (2.8.4)
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip().casefold()

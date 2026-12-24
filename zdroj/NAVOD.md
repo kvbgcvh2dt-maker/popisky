@@ -164,7 +164,7 @@ Příklad: `Modernizace areálu Tatra Trucks, <DATUM>, <MESTO>. [[Na snímku <JM
 - **Koho program čeká:** skupiny (Politici, Hokej…) nebo všichni. Tváře se ale porovnávají se **všemi** lidmi v databázi: lidi ze skupin popisku zapíše při běžné shodě, ostatní (třeba politika na fotbale) jen při velmi jisté shodě, jinak je nabídne v Kontrole.
 - **Přepsat stávající popisek:** text z foťáku nebo starý popisek se nahradí; popisek z Photo Mechanicu se značkou `<JMENA>` se jen doplní.
 
-**Čísla dresů (sport):** přepínač v kartě Týmy a čísla dresů. U týmových sportů (hokej, fotbal, volejbal, para hokej) ho zapni a přidej oba týmy; u individuálních sportů, politiky, reportáže a ostatních akcí ho nech vypnutý. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), naber ji **kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě.
+**Čísla dresů (sport):** přepínač v kartě Týmy a čísla dresů. U týmových sportů (hokej, fotbal, volejbal, para hokej) ho zapni a přidej oba týmy; u individuálních sportů, politiky, reportáže a ostatních akcí ho nech vypnutý. Barva dresu rozhoduje, když stejné číslo mají oba týmy: vyber ji ze seznamu, klikni na **kolečko** (libovolný odstín), naber ji **kapátkem** z fotky, nebo nech **Automaticky** – program se ji naučí sám z hráčů, které pozná jistě. Zápas má vždy nejvýš dva týmy – po výběru obou tlačítko *Přidat tým* zmizí (2.8.6).
 
 **Tečka na konci:** když popisek končí jmény (*… Ostrava. Jména*), tečku za ně psát nemusíš – program ji doplní sám. Když ji napíšeš a na fotce nikoho nepozná, nezůstanou na konci dvě.
 

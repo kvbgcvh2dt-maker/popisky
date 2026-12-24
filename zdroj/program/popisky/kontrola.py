@@ -1043,18 +1043,27 @@ def vysledek_ze_zaznamu(z, db=None):
     return out
 
 
-def obnov_vysledky(vysledky):
-    """Přepíše položky přehledu podle aktuálních záznamů (po kontrole / přepočtu)."""
+def zmeny_vysledku(vysledky):
+    """Aktuální stav položek přehledu podle záznamů – nic nemění: [(položka, nové hodnoty)].
+    Audit 4 G: čte se mimo zámek přehledu (server.ULOHA.zamek), pod ním se jen přepíšou hodnoty."""
     db = None                       # audit 3 F: databáze jednou pro celý přehled (dřív pro každou fotku znovu –
-    for v in vysledky:              # 1500 fotek × 1300 osob = minuta pod zámkem přehledu, okno i Kontrola stály)
+    out = []                        # 1500 fotek × 1300 osob = minuta pod zámkem přehledu, okno i Kontrola stály)
+    for v in vysledky:
         if not v.get("id"):
             continue
         try:
             if db is None:
                 db = Databaze()
-            v.update(vysledek_ze_zaznamu(nacti(v["id"]), db))
+            out.append((v, vysledek_ze_zaznamu(nacti(v["id"]), db)))
         except Exception:
             continue
+    return out
+
+
+def obnov_vysledky(vysledky):
+    """Přepíše položky přehledu podle aktuálních záznamů (po kontrole / přepočtu)."""
+    for v, nove in zmeny_vysledku(vysledky):
+        v.update(nove)
     return vysledky
 
 

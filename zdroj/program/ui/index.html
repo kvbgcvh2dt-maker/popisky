@@ -97,6 +97,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .btn.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--accent)}
 .btn.sm{padding:4px 11px;font-size:12px}
 .btn[disabled]{opacity:.45;pointer-events:none}
+#dlg[data-busy]{cursor:progress}
 .path{flex:1;min-width:200px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text2);
   padding:8px 12px;border-radius:11px;background:var(--field);border:1px solid var(--edge);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* přepínač */
@@ -342,6 +343,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .stats b{color:var(--text);font-size:15px;margin-right:3px}
 /* výsledky */
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+#res{overflow-anchor:none}
+#res .it{contain-intrinsic-size:auto var(--it-h,320px)}   /* audit 5 V: odhad výšky ještě nevykreslené karty = změřená výška karet (resOdhadVysky) */
 .it{border-radius:16px;overflow:hidden;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:0 4px 16px rgba(0,0,0,.07);animation:in .3s ease}
 .it{content-visibility:auto;contain-intrinsic-size:auto 320px}.it .img{aspect-ratio:3/2;background:rgba(0,0,0,.35) center/contain no-repeat;position:relative}
 .it .img .b{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;
@@ -893,7 +896,7 @@ nav a .badge.on{display:block}
           <div id="aDresyBox" style="display:none">
           <p class="hint" data-t="tymy_hint"></p>
           <div id="aTymy"></div>
-          <button class="btn sm" onclick="pridejTym()" data-t="pridat_tym"></button>
+          <button class="btn sm" id="aPridatTym" onclick="pridejTym()" data-t="pridat_tym"></button>
           <p class="hint tym-zk-pozor" id="aTymyZk" style="display:none"></p>
           <p class="hint" id="bezSoupisek" style="display:none" data-t="bez_soupisek"></p>
           </div></div>
@@ -2818,7 +2821,8 @@ function prelozStranku(){document.documentElement.lang=LANG; setTimeout(()=>{try
 document.querySelectorAll("#lang a").forEach(a=>a.onclick=async()=>{LANG=a.dataset.l;try{localStorage.setItem("lang",LANG)}catch(e){}
   prelozStranku(); api("/api/nastaveni",{klic:"JAZYK",hodnota:LANG}).catch(()=>{}); infoAkce(); nahled(); if(DB)kresliDb();
   stavMini(BEZI); syncMini(); nactiSync();                                     // i texty skládané skriptem v novém jazyce
-  const ak=document.querySelector("nav a[data-p].on"); if(ak&&ak.dataset.p!=="akce"&&ak.dataset.p!=="popsat")ukaz(ak.dataset.p);});
+  const ak=document.querySelector("nav a[data-p].on"); if(ak&&ak.dataset.p!=="akce"&&ak.dataset.p!=="popsat")ukaz(ak.dataset.p);
+  if(ak&&ak.dataset.p==="popsat"&&!BEZI)obnovVysledky();});        // review 5: karty výsledků v novém jazyce (podpis karty obsahuje jazyk)
 
 // =================================================================== ZÁKLAD
 const $=s=>document.querySelector(s);
@@ -2877,9 +2881,16 @@ function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#
     $("#ovl").classList.remove("on"); res(b.v)});
   const f=d.querySelector("input[type=text]"); if(f)setTimeout(()=>{if(!d.contains(document.activeElement))f.focus()},50);})}
 const zavriDlg=()=>$("#ovl").classList.remove("on");
-async function potvrd(text,extra="",ano=null,cls="red"){return await dialog(`<h2>${esc(text)}</h2>${extra}`,["|",{t:t("zrusit"),v:false},{t:ano||t("smazat"),cls,v:true}])}
-async function zeptej(nadpis,hodnota=""){let val=null;await dialog(`<h2>${esc(nadpis)}</h2><input type="text" id="dlgIn" value="${esc(hodnota)}" style="margin-top:12px">`,
-  ["|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:d=>{val=d.querySelector("#dlgIn").value.trim();}}]);return val||null}
+/* audit 6 U: akce se provede uvnitř okna – tlačítka jsou do odpovědi serveru vypnutá (zpětná vazba, žádné dvojí odeslání),
+   při chybě okno zůstane otevřené s hláškou; okno se zavře až po úspěchu */
+async function vOkne(akce){try{await akce(); return true}catch(e){toast(e.message); return false}}
+async function potvrd(text,extra="",ano=null,cls="red",akce=null){return await dialog(`<h2>${esc(text)}</h2>${extra}`,["|",{t:t("zrusit"),v:false},{t:ano||t("smazat"),cls,v:true,fn:akce?async()=>{if(!await vOkne(akce))return false}:null}])}
+async function zeptej(nadpis,hodnota="",akce=null){let val=null;await dialog(`<h2>${esc(nadpis)}</h2><input type="text" id="dlgIn" value="${esc(hodnota)}" style="margin-top:12px">`,
+  ["|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{val=d.querySelector("#dlgIn").value.trim(); if(akce&&val&&!await vOkne(()=>akce(val))){val=null;return false}}}]);return val||null}
+/* tlačítko mimo okno (Správa, Kvalita…): do odpovědi serveru vypnuté, druhé kliknutí se ignoruje;
+   tlKliku = tlačítko, na které se právě kliklo (funkce volaná přímo z onclick), jinak null */
+const tlKliku=()=>{const ev=window.event; return ev&&ev.type==="click"&&ev.target&&ev.target.closest?ev.target.closest("button"):null};
+async function sTlacitkem(b,fn){if(b&&b.disabled)return; if(b)b.disabled=true; try{return await fn()}finally{if(b)b.disabled=false}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#dlg").dataset.busy)zavriDlg(); if(e.key==="Enter"&&$("#ovl").classList.contains("on")&&e.target.id==="dlgIn")$("#dlg .btn.pri").click()});
 
 // =================================================================== POPSAT
@@ -2923,18 +2934,29 @@ let NANECISTO=false;
 async function spustit(nanecisto){const a=$("#selAkce").value; if(!a){toast(t("need_akce"));return}
   NANECISTO=!!nanecisto; const lbl=document.querySelector('#sHot + [data-t]'); if(lbl){lbl.dataset.t=NANECISTO?"st_nacteno":"st_popsano"; lbl.innerHTML=t(lbl.dataset.t)}
   try{await api("/api/spustit",{akce:a,vstup:VSTUP,hlidat:!NANECISTO&&$("#hlidat").checked,znovu:$("#znovu").checked,na_miste:$("#naMiste").checked,nanecisto:NANECISTO})}catch(e){toast(e.message);return}
-  $("#res").innerHTML="";RES_KARTY.clear();$("#log").textContent="";odLog=0;odVys=0;t0=Date.now();ok=0;kon=0;bezi(true);sleduj();}
+  resVyprazdni();$("#log").textContent="";odLog=0;odVys=0;t0=Date.now();bezi(true);sleduj();}
 function bezi(b){BEZI=b;document.querySelector(".kroky").style.display=b?"none":"";$("#btnStop").style.display=b?"":"none";$("#btnUcit").disabled=b;$("#btnAkt").disabled=b;stavMini(b)}
 async function zastavit(){await api("/api/zastavit",{});toast(t("stopping"))}
-function sleduj(){clearInterval(timer);timer=setInterval(async()=>{let s;try{s=await api(`/api/prubeh?od_log=${odLog}&od_vys=${odVys}`)}catch(e){return}
+/* audit 4 H: dotaz na průběh nikdy dvakrát souběžně (pomalá odpověď = další tik se přeskočí, ne nakupí);
+   řádky logu se skládají do jednoho textu a posouvá se jednou za tik (dřív vynucené rozvržení po každém řádku) */
+let SLEDUJ_CEKA=0, SLEDUJ_GEN=0, SLEDUJ_DOTAZ=0, SLEDUJ_PLATNE_OD=0;   /* review 5: každý dotaz má pořadí – platí jen odpověď
+   na poslední odeslaný (po 15 s pojistce by pozdní starší odpověď vrátila odLog zpět = zdvojený log a staré počty);
+   SLEDUJ_PLATNE_OD zneplatní dotazy odeslané před obnovou přehledu (obnovVysledky) */
+function zmenText(el,v){v=String(v); if(el&&el.textContent!==v)el.textContent=v}     // beze změny se stránka nesahá (žádné zbytečné překreslení)
+function sleduj(){clearInterval(timer); const gen=++SLEDUJ_GEN; SLEDUJ_CEKA=0; timer=setInterval(async()=>{if(SLEDUJ_CEKA&&Date.now()-SLEDUJ_CEKA<15000)return; SLEDUJ_CEKA=Date.now(); let s; const dotaz=++SLEDUJ_DOTAZ;
+  try{s=await api(`/api/prubeh?od_log=${odLog}&od_vys=${odVys}`)}catch(e){return}finally{if(gen===SLEDUJ_GEN&&dotaz===SLEDUJ_DOTAZ)SLEDUJ_CEKA=0}
+  if(gen!==SLEDUJ_GEN)return;            // mezitím začal nový běh (spustit/naučit) – stará odpověď se zahodí
+  if(dotaz!==SLEDUJ_DOTAZ||dotaz<SLEDUJ_PLATNE_OD)return;   // pozdní odpověď po pojistce / z doby před obnovou přehledu
   odLog=s.pocet_log;odVys=s.pocet_vys;
-  s.log.forEach(l=>{const x=`${l.t}  ${l.text}\n`; if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x; else {const lg=$("#log"); lg.appendChild(document.createTextNode(x)); while(lg.childNodes.length>3000)lg.removeChild(lg.firstChild); lg.scrollTop=1e9}});
-  s.vysledky.forEach(pridejVysledek);
-  $("#sHot").textContent=s.hotovo; $("#sOk").textContent=ok; $("#sKon").textContent=kon;
+  if(s.log.length){const x=s.log.map(l=>`${l.t}  ${l.text}\n`).join("");
+    if(s.typ==="uceni")$("#logUceni").textContent+=x; else if(s.typ==="aktualizace")$("#logAkt").textContent+=x; else if(s.typ==="model")$("#logModely").textContent+=x;
+    else {const lg=$("#log"); s.log.forEach(l=>lg.appendChild(document.createTextNode(`${l.t}  ${l.text}\n`))); while(lg.childNodes.length>3000)lg.removeChild(lg.firstChild); lg.scrollTop=1e9}}
+  pridejVysledky(s.vysledky);
+  zmenText($("#sHot"),s.hotovo); zmenText($("#sOk"),ok); zmenText($("#sKon"),kon);
   {const n=s.nauceno||{tvari:0,osoby:[]}; $("#sNauc").style.display=n.tvari?"":"none";
    if(n.tvari){$("#sNaucN").textContent=n.osoby.length; $("#sNaucT").textContent=t_raw("st_nauceno").replace("{t}",n.tvari);
      $("#sNauc").title=t_raw("st_nauceno_tt")+" "+n.osoby.slice(0,30).join(", ")+(n.osoby.length>30?"…":"")}}
-  $("#bar").style.width=(s.celkem?Math.round(100*s.hotovo/s.celkem):(s.bezi?3:0))+"%";
+  {const w=(s.celkem?Math.round(100*s.hotovo/s.celkem):(s.bezi?3:0))+"%", br=$("#bar"); if(br.style.width!==w)br.style.width=w}
   if(s.typ==="popis"&&s.hotovo)$("#sCas").textContent=s.hlida&&s.bezi?t("hlidam"):((Date.now()-t0)/1000).toFixed(0)+" s";
   if(!s.bezi){clearInterval(timer);bezi(false); if(s.typ==="popis"){toast(t(NANECISTO?"toast_nacteno":"toast_hotovo",{n:s.hotovo}));dalsiKroky()} if(s.typ==="uceni"){nactiDb();nactiUceni(true)} if(s.typ==="aktualizace"||s.typ==="model")nactiNastaveni()}},700)}
 function souhrnProblemu(arr){const n=new Map(); arr.forEach(x=>n.set(x,(n.get(x)||0)+1));
@@ -2942,20 +2964,65 @@ function souhrnProblemu(arr){const n=new Map(); arr.forEach(x=>n.set(x,(n.get(x)
 async function ulozPublikum(){const v=Math.max(0,Math.round(+$("#publikumOd").value||0)); $("#publikumOd").value=v;
   try{await api("/api/nastaveni",{klic:"PUBLIKUM_OD",hodnota:v}); if(STAV)STAV.publikum_od=v; toast(t("ulozeno"))}catch(e){toast(e.message)}}
 let RES_KARTY=new Map();      // jedna karta na fotku – stejný výsledek přijde i dvakrát (obnovení seznamu během zpracování)
-function pridejVysledek(v){if(v.preskoceno)return; const klic=v.cesta||v.id||v.soubor;
-  if(klic&&RES_KARTY.has(klic)){const st=RES_KARTY.get(klic); if(st.kon)kon--; else ok--; st.el.remove(); RES_KARTY.delete(klic)}
-  const k=v.kontrola&&v.kontrola.length; if(v.chyba||k)kon++;else ok++;
-  const d=document.createElement("div");d.className="it";
+/* audit 4 H: karty se skládají mimo stránku (DocumentFragment) a vloží se najednou; náhledy se zaregistrují až potom
+   audit 5 V: stav karty (OK / ke kontrole / chyba / jen načtená) drží data v RES_KARTY, ne DOM – počty a „Další kroky“
+   se počítají z dat; výsledek bez klíče dostane vlastní klíč (dřív se nepočítal); víc karet naráz = jedno parsování HTML;
+   vložení nahoru během běhu nezmění, kam se uživatel dívá (pozice rolování se dorovná o výšku nových řádků) */
+let RES_BEZ_KLICE=0;
+function resStav(v){const k=!!(v.kontrola&&v.kontrola.length); return {kon:!!(v.chyba||k), nac:!!v.nacteno, err:!!v.chyba}}
+function resPocty(){let n=0, nac=0, chyb=0, okk=0; RES_KARTY.forEach(st=>{if(st.kon)n++; else okk++; if(st.nac)nac++; if(st.err)chyb++}); return {kon:n, ok:okk, nac, chyb}}
+function pridejVysledek(v,cil,odlozene,hotova){if(v.preskoceno)return;
+  if(!cil){let d=null; resDrzPohled(()=>{const x=[]; pridejVysledek(v,$("#res"),x,hotova); d=x[0]}); if(d)lazyBg(d); if(RES_KARTY.size<30)resOdhadVysky(); return}
+  const klic=v.cesta||v.id||v.soubor||("\u0000"+(++RES_BEZ_KLICE));
+  if(RES_KARTY.has(klic)){const st=RES_KARTY.get(klic); if(st.kon)kon--; else ok--; st.el.remove(); RES_KARTY.delete(klic)}
+  const s=resStav(v); if(s.kon)kon++;else ok++;
+  const d=hotova||kartaVysledku(v);
+  RES_KARTY.set(klic,{el:d,podpis:resPodpis(v),...s});
+  cil.prepend(d); if(odlozene)odlozene.push(d); else lazyBg(d);}
+function resPodpis(v){return LANG+"\u0001"+JSON.stringify(v)}
+function kartaHtml(v){const k=v.kontrola&&v.kontrola.length;
   const src=v.chyba?"":v.cesta?`/api/nahled?cesta=${encodeURIComponent(v.cesta)}`:`/api/nahled?akce=${encodeURIComponent(v.akce)}&soubor=${encodeURIComponent(v.soubor)}`;
   const typy=v.typy||[];
-  d.innerHTML=`<div class="img" ${src?`data-bg="${esc(src)}"`:""}><span class="b ${k||v.chyba?"w":v.publikum?"pub":""}">${v.chyba?t("b_err"):k?t("b_kon"):v.publikum?t("b_publikum"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
+  return `<div class="it"><div class="img" ${src?`data-bg="${esc(src)}"`:""}><span class="b ${k||v.chyba?"w":v.publikum?"pub":""}">${v.chyba?t("b_err"):k?t("b_kon"):v.publikum?t("b_publikum"):"OK"}</span>${v.nacteno?`<span class="b nac">${t("b_nacteno")}</span>`:""}</div>
    <div class="tx"><div class="fn">${esc(v.soubor)}</div>
-   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${esc(kZnacka((v.kody||[])[i],(v.cisla||[])[i]))} · ${esc(v.zdroje[i])}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
+   <div class="nm">${v.chyba?esc(v.chyba):(v.jmena||[]).length?v.jmena.map((j,i)=>`<span class="tag ${typy[i]==="cislo"?"":"g"}" title="${esc(t(typy[i]==="cislo"?"tag_cislo":"tag_tvar"))}">${esc(j)}${esc(kZnacka((v.kody||[])[i],(v.cisla||[])[i]))} · ${esc((v.zdroje||[])[i]||"")}</span>`).join(""):`<span class="hint">${t("nikdo")}</span>`}</div>
    ${k?`<div class="pr">${souhrnProblemu(v.kontrola)}</div>`:""}
-   ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div>`;
-  if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}}
-  if(klic)RES_KARTY.set(klic,{el:d,kon:!!(v.chyba||k)});
-  $("#res").prepend(d); lazyBg(d);}
+   ${v.popisek?`<div class="cap">${esc(v.popisek)}</div>`:""}</div></div>`}
+function kartaOziv(d,v){if(v.id){d.style.cursor="pointer";d.onclick=()=>{ukaz("kontrola");kOtevri(v.id)}} return d}
+function kartaVysledku(v){const tp=document.createElement("template"); tp.innerHTML=kartaHtml(v); return kartaOziv(tp.content.firstElementChild,v)}
+/* nové karty nahoře: když je začátek mřížky odrolovaný nad okraj okna, posune se pohled o výšku přidaného obsahu,
+   takže karta, na kterou se uživatel dívá, zůstane na místě (WebKit ukotvení rolování nemá, Chromium ho pro #res
+   má vypnuté přes overflow-anchor:none, aby se neposouvalo dvakrát) */
+let RES_KOTVA=null;     // karta, na kterou se uživatel dívá; drží se mezi tiky, dokud sám nezaroluje (jinak by se pohled posouval po kouscích)
+function resDrzPohled(fn){const res=$("#res"), m=res.closest("main"); let kotva=null, pred=0;
+  if(m&&res.offsetParent&&m.scrollTop>0){const mt=m.getBoundingClientRect().top;
+    if(res.getBoundingClientRect().top<mt){
+      if(RES_KOTVA&&RES_KOTVA.el.isConnected&&RES_KOTVA.el.parentNode===res&&Math.abs(m.scrollTop-RES_KOTVA.st)<2)kotva=RES_KOTVA.el;
+      else for(const c of res.children){const r=c.getBoundingClientRect(); if(r.bottom>mt){kotva=c; break}}
+      if(kotva)pred=kotva.getBoundingClientRect().top}}
+  fn();
+  if(kotva&&kotva.isConnected){const o=kotva.getBoundingClientRect().top-pred; if(o)m.scrollTop+=o; RES_KOTVA={el:kotva,st:m.scrollTop}} else RES_KOTVA=null}
+/* více výsledků najednou: jedno vložení do stránky a jedno parsování HTML místo stovek */
+function pridejVysledky(arr){if(!arr||!arr.length)return; const pl=arr.filter(v=>!v.preskoceno); if(!pl.length)return;
+  if(pl.length===1){pridejVysledek(pl[0]);return}
+  const tp=document.createElement("template"); tp.innerHTML=pl.map(kartaHtml).join("");
+  const el=[...tp.content.children], f=document.createDocumentFragment(), nove=[];
+  resDrzPohled(()=>{pl.forEach((v,i)=>pridejVysledek(v,f,nove,kartaOziv(el[i],v))); $("#res").prepend(f)});
+  nove.forEach(d=>{if(d.isConnected)lazyBg(d)}); resOdhadVysky()}
+/* odhad výšky karty pro content-visibility: dosud nevykreslené karty zabírají odhad; když je odhad jiný než skutečnost,
+   při rolování nahoru se obsah nad oknem natahuje a pohled poskakuje (WebKit nemá ukotvení rolování) a posuvník mění délku.
+   Odhad = medián výšky vykreslených karet v okně; přepočítá se po přidání karet a při změně šířky mřížky. */
+let RES_ODHAD_T=0, RES_SIRKA=0, RES_ODHAD_CEKA=false;
+function resOdhadVysky(){cancelAnimationFrame(RES_ODHAD_T); RES_ODHAD_T=requestAnimationFrame(()=>setTimeout(()=>{const res=$("#res"); if(!res||!res.offsetParent){RES_ODHAD_CEKA=true; return}
+  const m=res.closest("main")||document.documentElement, mr=m.getBoundingClientRect(), h=[];
+  for(const c of res.children){const r=c.getBoundingClientRect(); if(r.top>mr.bottom)break; if(r.bottom>mr.top&&r.height>0)h.push(r.height); if(h.length>=24)break}
+  RES_ODHAD_CEKA=!h.length; if(!h.length)return; h.sort((a,b)=>a-b); const v=Math.round(h[h.length>>1]), puv=parseFloat(res.style.getPropertyValue("--it-h"))||0;
+  if(Math.abs(v-puv)>3)res.style.setProperty("--it-h",v+"px")},0))}
+if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width); if(w&&w!==RES_SIRKA){RES_SIRKA=w; resOdhadVysky()}});
+  const r0=document.getElementById("res"); if(r0){ro.observe(r0); const m0=r0.closest("main");
+    /* karty nebyly v okně (stránka skrytá / mřížka pod okrajem) – změří se, až k nim uživatel doroluje */
+    if(m0)m0.addEventListener("scroll",()=>{if(RES_ODHAD_CEKA){RES_ODHAD_CEKA=false; resOdhadVysky()}},{passive:true})}}
+function resVyprazdni(){RES_OBNOVA++; $("#res").textContent=""; RES_KARTY.clear(); RES_KOTVA=null; ok=0; kon=0}
 
 // =================================================================== AKCE
 // --- značky v popisku: <JMENA> / %JMENA% / #JMENA# (program rozumí všem, uvnitř se ukládá %JMENA%)
@@ -3000,7 +3067,7 @@ function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new
   $("#aJazyk").value=a.jazyk||""; Object.values(STALA_POLE).forEach(id=>$("#"+id).value=""); dalsiDoFormulare(a.dalsi);
   $("#aDresy").checked=a.dresy??((a.tymy||[]).length>0);
   mojeDoFormulare();
-  $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; dresyZmena(false);
+  $("#aTymy").innerHTML=""; (a.tymy||[]).forEach(x=>pridejTym(x)); tymyLimit(); $("#bezSoupisek").style.display=STAV.kluby.length?"none":""; dresyZmena(false);
   ["mesto","kraj","zeme","zdroj"].forEach(hvezda); nahled(); nactiSablony();}
 async function upravAkci(){await nactiStav($("#selAkce").value); const n=$("#selAkce").value; await nactiOblibene();
   KONCEPT_ZAKLAD=null; vyplnEditor(n?await api("/api/akce?nazev="+encodeURIComponent(n)):{}); KONCEPT_ZAKLAD=n||"";
@@ -3023,7 +3090,9 @@ async function novaAkce(){await nactiStav($("#selAkce").value); await nactiSablo
   const obnoveno=await konceptObnov(""); ukaz("akce"); if(obnoveno)return;
   const z=m.zastupce||"Popis akce"; if($("#aPopisek").value.includes(z))setTimeout(()=>edVyber(z),50)}
 const jeHex=v=>/^#[0-9a-f]{6}$/i.test(v||"");
-function pridejTym(x={}){const d=document.createElement("div");d.className="team";
+function tymyLimit(){const b=$("#aPridatTym"); if(b)b.style.display=$("#aTymy").children.length>=2?"none":""}   // zápas = nejvýš dva týmy
+function pridejTym(x={}){if($("#aTymy").children.length>=2){tymyLimit();return}
+  const d=document.createElement("div");d.className="team";
   /* „HC Vítkovice ridera“ z dřívějška = klub „HC Vítkovice Ridera“ (jiná velikost písmen / diakritika) – žádná dvojitá položka */
   if(x.klub&&!STAV.kluby.includes(x.klub)){const kan=STAV.kluby.find(k=>bezDiakr(k).replace(/\s+/g," ").trim()===bezDiakr(x.klub).replace(/\s+/g," ").trim()); if(kan)x={...x,klub:kan}}
   const kluby=STAV.kluby.includes(x.klub)||!x.klub?STAV.kluby:[x.klub,...STAV.kluby];
@@ -3050,8 +3119,8 @@ function pridejTym(x={}){const d=document.createElement("div");d.className="team
   const sw=()=>{const v=sel.value; swl.classList.toggle("auto",!v); const c=BARVY[v]?BARVY[v][4]:(jeHex(v)?v:"");
     swl.style.background=c; if(c)inp.value=c.length===7?c.toLowerCase():"#808080"};
   sel.onchange=sw; inp.oninput=()=>nastav(inp.value); d.querySelector(".kap").onclick=()=>kapatko(nastav);
-  d.querySelector(".x").onclick=()=>{d.remove(); tymyZkratky()}; d.querySelector(".tk").addEventListener("change",tymyZkratky);
-  sw(); $("#aTymy").appendChild(d); tymyZkratky()}
+  d.querySelector(".x").onclick=()=>{d.remove(); tymyZkratky(); tymyLimit()}; d.querySelector(".tk").addEventListener("change",tymyZkratky);
+  sw(); $("#aTymy").appendChild(d); tymyZkratky(); tymyLimit()}
 /* týmy akce = jen jejich kódy pro PM platí; když mají dva týmy stejné písmeno, kódy by se pletly → upozornit */
 function tymyZkratky(){const el=$("#aTymyZk"); if(!el)return; const zk=(STAV&&STAV.zkratky)||{};
   const tymy=[...document.querySelectorAll("#aTymy .tk")].map(s=>s.value).filter(Boolean), po={};
@@ -3167,8 +3236,25 @@ function kartaOsoby(o){const ini=o.jmeno.split(/\s+/).map(x=>x[0]||"").join("").
   const radek2=o.popis||skupinaNazev(o.skupina)||"", spodek=o.klub||o.strana||"";
   return `<div class="gk ${VYBER.has(o.jmeno)?"vyb":""} ${o.novy?"novy":""}" data-j="${esc(o.jmeno)}" style="--k:${k}"><div class="gk-f">${img}${st}${o.cislo?`<span class="gk-c">#${esc(o.cislo)}</span>`:""}<span class="gk-chk ${VYBER.has(o.jmeno)?"on":""}" role="checkbox" title="${esc(t_raw("gk_vybrat"))}"></span></div>
     <div class="gk-i"><b title="${esc(o.jmeno)}">${esc(o.jmeno)}</b><small>${esc(radek2)}</small><div class="gk-k">${spodek?`<i style="background:${k}"></i><span>${esc(spodek)}</span>`:`<span class="muted">${o.puvod==="sdilene"?esc(t_raw("puvod_tag_sdilene")):""}</span>`}<em>${velikostTxt(o.velikost)}</em></div></div></div>`}
+/* audit 6 U: po každé změně (uložení, přestup, přejmenování klubu…) se galerie kreslila celá znovu – 200 karet, nové <img>
+   (WebKit je znovu ověřuje na serveru) a skok obrázků. Karta, jejíž HTML se nezměnilo, teď zůstane (i s načtenou fotkou);
+   nové / změněné karty se vytvoří jedním vložením. Stav výběru se srovná podle VYBER (mění se i bez překreslení). */
+let GK_KARTY=new Map();
 function kresliGalerii(zobr,zbyva){const el=$("#dbOsoby");
-  el.innerHTML=`<div class="gk-mriz ${VYBER.size?"vyber":""}" id="gkMriz">${zobr.map(kartaOsoby).join("")}</div>${zbyva>0?`<div class="dalsi-radky"><button class="btn sm" id="osDalsi">${t("zobrazit_dalsi",{n:Math.min(OS_KROK,zbyva),z:zbyva})}</button></div>`:""}`;
+  let m=$("#gkMriz");
+  if(!m||m.parentNode!==el){el.innerHTML=`<div class="gk-mriz" id="gkMriz"></div>`; m=$("#gkMriz"); GK_KARTY=new Map()}
+  m.classList.toggle("vyber",VYBER.size>0);
+  const nove=new Map(), uzly=new Array(zobr.length), chybi=[];
+  zobr.forEach((o,i)=>{const h=kartaOsoby(o), c=GK_KARTY.get(o.jmeno);
+    if(c&&c.h===h&&c.el.parentNode===m&&!nove.has(o.jmeno)){uzly[i]=c.el; nove.set(o.jmeno,c)} else chybi.push([i,h,o.jmeno])});
+  if(chybi.length){const tp=document.createElement("template"); tp.innerHTML=chybi.map(x=>x[1]).join(""); const ch=[...tp.content.children];
+    chybi.forEach(([i,h,j],k)=>{uzly[i]=ch[k]; if(!nove.has(j))nove.set(j,{h,el:ch[k]})})}
+  const ted=m.children; let stejne=ted.length===uzly.length; for(let i=0;stejne&&i<uzly.length;i++)if(ted[i]!==uzly[i])stejne=false;
+  if(!stejne)m.replaceChildren(...uzly);
+  GK_KARTY=nove;
+  uzly.forEach(g=>{const on=VYBER.has(g.dataset.j); g.classList.toggle("vyb",on); const c=g.querySelector(".gk-chk"); if(c)c.classList.toggle("on",on)});
+  let dr=el.querySelector(":scope > .dalsi-radky"); if(dr)dr.remove();
+  if(zbyva>0)el.insertAdjacentHTML("beforeend",`<div class="dalsi-radky"><button class="btn sm" id="osDalsi">${t("zobrazit_dalsi",{n:Math.min(OS_KROK,zbyva),z:zbyva})}</button></div>`);
   const dal=$("#osDalsi"); if(dal)dal.onclick=()=>{OS_LIMIT+=OS_KROK; kresliOsoby()};
   $("#gkMriz").oncontextmenu=e=>e.preventDefault();      // žádná systémová nabídka (AutoFill…) nad kartami
   $("#gkMriz").onclick=e=>{const g=e.target.closest(".gk"); if(!g)return; const j=g.dataset.j;
@@ -3355,8 +3441,15 @@ let TAB="osoby"; const VYBER=new Set();
 document.querySelectorAll("#dbTabs a").forEach(a=>a.onclick=()=>prepniTab(a.dataset.tab));
 function prepniTab(x){TAB=x;document.querySelectorAll("#dbTabs a").forEach(b=>b.classList.toggle("on",b.dataset.tab===x));
   ["osoby","kluby","skupiny","strany","sdileni"].forEach(k=>$("#tab-"+k).style.display=k===x?"":"none"); if(x==="sdileni"){nactiSync();nactiSpravu()}}
-async function nactiDb(){DB=await api("/api/prehled"); $("#znakKodu").value=DB.znak_kodu||"=";
-  const jm=new Set(DB.osoby.map(o=>o.jmeno)); [...VYBER].forEach(j=>{if(!jm.has(j))VYBER.delete(j)}); kresliDb(); nactiVelikost();}
+/* audit 6 U: víc nactiDb() najednou (uložení + nactiStav + toast Vrátit…) = jeden běh; kdo přijde během načítání,
+   dostane ještě jedno načtení po něm (vidí i svou změnu), ale ne tři souběžné 340kB přehledy a tři překreslení */
+let DB_BEH=null, DB_ZNOVU=false;
+function nactiDb(){if(DB_BEH){DB_ZNOVU=true; return DB_BEH}
+  DB_BEH=(async()=>{try{do{DB_ZNOVU=false; DB=await api("/api/prehled"); $("#znakKodu").value=DB.znak_kodu||"=";
+      const jm=new Set(DB.osoby.map(o=>o.jmeno)); [...VYBER].forEach(j=>{if(!jm.has(j))VYBER.delete(j)});
+      if(!DB_ZNOVU){kresliDb(); nactiVelikost().catch(()=>{})}}while(DB_ZNOVU)}
+    finally{DB_BEH=null}})();
+  return DB_BEH}
 function kresliDb(){if(!DB)return; filtry(); kresliOsoby(); kresliKluby(); kresliSkupiny(); kresliStrany(); kresliSdileni();
   if(typeof SEZ!=="undefined"){SEZ.kluby.kresli(); SEZ.strany.kresli()}}
 function filtry(){const nast=(id,vse,hodn)=>{const s=$(id),cur=s.options.length?s.value:"*";
@@ -3512,7 +3605,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
         const dalsi=fotky.find(f=>!smazane.includes(f)&&(tvari[f]||0)>1); if(dalsi)vyberTvar({f:dalsi})}catch(e){toast(e.message); vt.querySelectorAll("button").forEach(x=>x.disabled=false); $("#vtOk").textContent=t_raw("vyber_tvar_ok")}};
     vt.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const tl=[]; if(jmeno)tl.push({t:t("du_tl"),cls:"ghost",fn:()=>{diagnozaUceni(jmeno); return false}});
-  if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); if(await potvrd(t("q_smaz_osoby",{n:1}))){const r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]});VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
+  if(jmeno)tl.push({t:t("smazat_osobu"),cls:"dng",fn:async()=>{zavriDlg(); let r; if(await potvrd(t("q_smaz_osoby",{n:1}),"",null,"red",async()=>{r=await api("/api/sprava",{op:"smaz_osoby",jmena:[jmeno]})})){VYBER.delete(jmeno);toastSdileni(r,"smazano");nactiDb()} return false}});
   tl.push("|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:async d=>{
     const nevybrana=nove.find(n=>n.tvare&&n.tvare.length>1&&!n.box);
     if(nevybrana){toast(t("vyber_tvar_chybi",{f:esc(nevybrana.nazev)})); vyberTvar({n:nevybrana}); return false}
@@ -3560,7 +3653,7 @@ async function prestupDlg(jmena){const lide=(jmena||[]).map(j=>DB.osoby.find(o=>
   const z=DB.znak_kodu||"=", kodKlubu=k=>{const kl=DB.kluby.find(x=>x.nazev===k); return kl?String(kl.zkratka||zkratka(kl.nazev)).toUpperCase():""};
   const radky=lide.map((o,i)=>`<tr data-i="${i}"><td><b>${esc(o.jmeno)}</b><div class="hint">${esc(o.klub||t_raw("no_klub"))}${o.cislo?" · "+esc(t_raw("fpj_cislo",{c:o.cislo})):""}${o.kod?` · ${esc(z+o.kod+z)}`:""}</div></td>
      <td style="width:90px"><input type="text" class="pr-c" inputmode="numeric" maxlength="3" value="${esc(o.cislo||"")}" aria-label="${esc(t_raw("col_cislo"))}"></td><td class="pr-s hint"></td></tr>`).join("");
-  let hotovo=null;
+  let hotovo=null, r=null;
   setTimeout(()=>{const d=$("#dlg"); if(!d)return; const sel=d.querySelector("#prKl");
     const upd=()=>{const kl=sel.value, vstupy=[...d.querySelectorAll(".pr-c")];
       vstupy.forEach((inp,i)=>{const o=lide[i], c=inp.value.replace(/\D/g,""), st=inp.closest("tr").querySelector(".pr-s");
@@ -3578,13 +3671,14 @@ async function prestupDlg(jmena){const lide=(jmena||[]).map(j=>DB.osoby.find(o=>
     <label class="f" for="prKl">${t("pr_klub")}</label><select id="prKl"><option value="">${t("pr_vyber")}</option>${volbaKlubu("")}</select>
     <div style="max-height:46vh;overflow:auto;margin-top:12px"><table class="tbl"><tbody>${radky}</tbody></table></div>
     <p class="hint" style="margin-top:8px">${t("pr_hint")}</p>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("pr_provest"),cls:"pri",v:true,fn:d=>{const kl=d.querySelector("#prKl").value;
+    ["|",{t:t("zrusit"),v:false},{t:t("pr_provest"),cls:"pri",v:true,fn:async d=>{const kl=d.querySelector("#prKl").value;
       if(!kl){toast(t("pr_chyba_klub"));return false}                   // okno zůstane otevřené
-      hotovo=lide.map((o,i)=>({jmeno:o.jmeno,klub:kl,cislo:d.querySelectorAll(".pr-c")[i].value.replace(/\D/g,"")}))}}]);
-  if(!ok||!hotovo)return;
-  try{const r=await api("/api/sprava",{op:"prestup",osoby:hotovo});
-    const txt=t_raw("pr_hotovo",{n:(r.hotovo||[]).length})+((r.chyby||[]).length?" "+r.chyby.map(c=>c.chyba).join(" "):"");
-    await nactiDb(); if(typeof kresliOsoby==="function")kresliOsoby();
+      const os=lide.map((o,i)=>({jmeno:o.jmeno,klub:kl,cislo:d.querySelectorAll(".pr-c")[i].value.replace(/\D/g,"")}));
+      if(!await vOkne(async()=>{r=await api("/api/sprava",{op:"prestup",osoby:os})}))return false;   // audit 6 U: čeká se v okně
+      hotovo=os}}]);
+  if(!ok||!hotovo||!r)return;
+  try{const txt=t_raw("pr_hotovo",{n:(r.hotovo||[]).length})+((r.chyby||[]).length?" "+r.chyby.map(c=>c.chyba).join(" "):"");
+    await nactiDb();
     if((r.hotovo||[]).length)toastAkce(txt,t_raw("fpj_vratit"),async()=>{try{await api("/api/sprava",{op:"prestup",osoby:r.puvodni});toast(t_raw("pr_vraceno"));nactiDb()}catch(e){toast(e.message)}});
     else toast(txt)}catch(e){toast(e.message)}}
 async function hromadneDlg(){const jm=[...VYBER]; if(!jm.length)return;
@@ -3616,8 +3710,8 @@ async function hromadneDlg(){const jm=[...VYBER]; if(!jm.length)return;
   const d=$("#dlg"); if(spol("skupina"))d.querySelector("#hSk").value=spol("skupina"); if(spol("klub")!==null&&spol("klub"))d.querySelector("#hKl").value=spol("klub");
   if(spol("strana"))d.querySelector("#hSt").value=spol("strana"); if(spol("popis"))d.querySelector("#hPo").value=spol("popis");
   await ceka}
-async function smazVybrane(){const jm=[...VYBER]; if(!jm.length||!await potvrd(t("q_smaz_osoby",{n:jm.length})))return;
-  const r=await api("/api/sprava",{op:"smaz_osoby",jmena:jm}); VYBER.clear(); toastSdileni(r,"smazano"); nactiDb();}
+async function smazVybrane(){const jm=[...VYBER]; let r; if(!jm.length||!await potvrd(t("q_smaz_osoby",{n:jm.length}),"",null,"red",async()=>{r=await api("/api/sprava",{op:"smaz_osoby",jmena:jm})}))return;
+  VYBER.clear(); toastSdileni(r,"smazano"); nactiDb();}
 
 // ====== Databáze: výběr jako ve Finderu – ⌘/Ctrl-klik přidá/odebere, Shift-klik vybere rozsah, tažení myší (laso),
 //        ⌘A vše, Esc zruší, Delete/Backspace smaže vybrané (s potvrzením), Enter otevře / upraví vybrané
@@ -3691,10 +3785,13 @@ async function klVybraneSport(sel){const sp=sel.value; sel.value="__"; if(sp==="
     toast(n?t_raw("sport_hraci_presunuti",{n,s:skupinaNazev(sp)}):t("ulozeno")); nactiDb()}catch(e){toast(e.message)}}
 async function klVybraneSmaz(){const kl=[...KLVYBER]; if(!kl.length)return; let iH=false;
   const ok=await dialog(`<h2>${esc(t("q_smaz_kluby",{n:kl.length}))}</h2><p class="hint">${esc(kl.join(", "))}</p><label class="chk" style="margin-top:12px"><input type="checkbox" id="dHr">${t("i_hrace")}</label>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{iH=d.querySelector("#dHr").checked}}]);
-  if(!ok)return; try{for(const k of kl)await api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH}); KLVYBER.clear(); toast(t("smazano")); nactiDb(); nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
-async function stVybraneSmaz(){const st=[...STVYBER]; if(!st.length||!await potvrd(t("q_smaz_strany",{n:st.length}),`<p class="hint">${esc(st.join(", "))}</p>`))return;
-  try{for(const s of st)await api("/api/sprava",{op:"smaz_stranu",nazev:s}); STVYBER.clear(); toast(t("smazano")); nactiDb()}catch(e){toast(e.message)}}
+    ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:async d=>{iH=d.querySelector("#dHr").checked;
+      const ok2=await vOkne(async()=>{for(const k of kl)await api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH})});
+      if(!ok2){nactiDb(); return false}}}]);       // část klubů mohla být smazaná – seznam obnovit
+  if(!ok)return; KLVYBER.clear(); toast(t("smazano")); nactiDb(); nactiStav($("#selAkce").value)}
+async function stVybraneSmaz(){const st=[...STVYBER]; if(!st.length||!await potvrd(t("q_smaz_strany",{n:st.length}),`<p class="hint">${esc(st.join(", "))}</p>`,null,"red",
+    async()=>{try{for(const s of st)await api("/api/sprava",{op:"smaz_stranu",nazev:s})}catch(e){nactiDb(); throw e}}))return;
+  STVYBER.clear(); toast(t("smazano")); nactiDb()}
 
 // ====== Fotky podle názvů souborů: viktor_budinsky.jpg → Viktor Budínský (bez diakritiky, _ - . i obrácené pořadí)
 // 2.8.2: číslo dresu na začátku názvu (23_matous_babka.jpg), hráči „v databázi není“ se založí rovnou do týmu.
@@ -3870,11 +3967,12 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
         toast(t_raw("kl_export_fotek_ok",{n:r.pocet})+(r.bez_fotky&&r.bez_fotky.length?" "+t_raw("kl_export_bez",{n:r.bez_fotky.length}):""));
         if(r.pocet)api("/api/otevrit",{cesta:r.slozka}).catch(()=>{})}catch(e){toast(e.message)}
       if(a==="sluc")slucDialog("klub",k,DB.kluby.map(x=>x.nazev),(DB.podobne_kluby||[]).filter(p=>p.includes(k)).map(p=>p[0]===k?p[1]:p[0])[0]);
-      if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),k); if(n)try{await api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+      if(a==="ren"){if(await zeptej(t("novy_nazev_sloucit"),k,n=>api("/api/sprava",{op:"prejmenuj_klub",stary:k,novy:n}))){toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}}
     });
     const del=tr.querySelector('[data-a="del"]'); del.onclick=async()=>{let iH=false;
-      const ok=await dialog(`<h2>${esc(t("q_smaz_klub",{k}))}</h2><label class="chk" style="margin-top:12px"><input type="checkbox" id="dHr">${t("i_hrace")}</label>`,["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{iH=d.querySelector("#dHr").checked}}]);
-      if(ok){await api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH});toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}};});}
+      const ok=await dialog(`<h2>${esc(t("q_smaz_klub",{k}))}</h2><label class="chk" style="margin-top:12px"><input type="checkbox" id="dHr">${t("i_hrace")}</label>`,["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:async d=>{iH=d.querySelector("#dHr").checked;
+        if(!await vOkne(()=>api("/api/sprava",{op:"smaz_klub",nazev:k,i_hrace:iH})))return false}}]);
+      if(ok){toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}};});}
 async function slucDialog(typ,zdroj,vse,navrh){const jine=vse.filter(x=>x!==zdroj); if(!jine.length){toast(t("neni_s_cim"));return}
   let cil=null, smer="do";
   setTimeout(()=>{const sc=$("#slCil");if(sc)sc.onchange=()=>{$("#slSmerCil").textContent=sc.value}},30);
@@ -3883,15 +3981,18 @@ async function slucDialog(typ,zdroj,vse,navrh){const jine=vse.filter(x=>x!==zdro
     <label class="f" style="margin-top:12px">${t("sloucit_nazev")}</label>
     <select id="slSmer"><option value="do" id="slSmerCil">${esc(navrh&&jine.includes(navrh)?navrh:jine[0])}</option><option value="z">${esc(zdroj)}</option></select>
     <p class="hint" style="margin-top:10px">${t("sloucit_hint_"+typ)}</p>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("sloucit"),cls:"pri",v:true,fn:d=>{cil=d.querySelector("#slCil").value;smer=d.querySelector("#slSmer").value}}]);
+    ["|",{t:t("zrusit"),v:false},{t:t("sloucit"),cls:"pri",v:true,fn:async d=>{cil=d.querySelector("#slCil").value;smer=d.querySelector("#slSmer").value;
+      const [z,c]=smer==="z"?[cil,zdroj]:[zdroj,cil];
+      if(!await vOkne(()=>api("/api/sprava",{op:"sluc",typ,zdroj:z,cil:c}))){cil=null;return false}}}]);   // audit 6 U: čeká se v okně
   if(!ok||!cil)return;
   const [z,c]=smer==="z"?[cil,zdroj]:[zdroj,cil];
-  try{await api("/api/sprava",{op:"sluc",typ,zdroj:z,cil:c});toast(t("sloucit_ok",{a:z,b:c}));await nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+  toast(t("sloucit_ok",{a:z,b:c})); nactiDb(); nactiStav($("#selAkce").value)}
 async function novyKlub(){let n="",sp="";const fs=$("#fSportKlub")?$("#fSportKlub").value:"";
   const ok=await dialog(`<h2>${t("novy_klub_h")}</h2><label class="f">${t("nazev_klubu")}</label><input type="text" id="nkNazev">
     <label class="f">${t("col_sport")}</label><select id="nkSport"><option value="">${t("bez_sportu")}</option>${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===fs?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("")}</select>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:d=>{n=d.querySelector("#nkNazev").value.trim();sp=d.querySelector("#nkSport").value}}]);
-  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:async d=>{n=d.querySelector("#nkNazev").value.trim();sp=d.querySelector("#nkSport").value;
+      if(n&&!await vOkne(()=>api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp}))){n="";return false}}}]);
+  if(ok&&n){nactiDb();nactiStav($("#selAkce").value)}}
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
 async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,true);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,text:f.data});
   toast(r.vytvoreno.map(v=>`${v.klub} (${v.hracu}${v.bez_cisla?" + "+v.bez_cisla+" "+t("bez_cisla"):""})${v.spojeno?" ✓ "+t("spojeno_s_klubem"):""}${(v.prestoupili||[]).length?" · "+t_raw("kod_prestoupili",{n:v.prestoupili.length}):""}`).join(", "));await nactiDb();await nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
@@ -3935,11 +4036,12 @@ function kresliSkupiny(){const sk=[...DB.skupiny].sort((a,b)=>PORADI_TYPU[a.typ|
     tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fSkupina").value=s;kresliOsoby()}
     if(a==="sluc")slucDialog("skupina",s,DB.skupiny.map(x=>x.nazev));
-    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+    if(a==="ren"){if(await zeptej(t("novy_nazev_sloucit"),s,n=>api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n}))){toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}}
     if(a==="del"){let cil="";const jine=DB.skupiny.filter(x=>x.nazev!==s);const pocet=DB.skupiny.find(x=>x.nazev===s).pocet;
       const ok=await dialog(`<h2>${esc(t("q_smaz_skupinu",{s}))}</h2>${pocet?`<label class="f">${t("presun_lidi")}</label><select id="dCil">${jine.map(x=>`<option>${esc(x.nazev)}</option>`).join("")}<option value="">${t("smazat_i_lidi")}</option></select>`:""}`,
-        ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{const c=d.querySelector("#dCil");cil=c?c.value:""}}]);
-      if(ok)try{await api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil});toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}})});}
+        ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:async d=>{const c=d.querySelector("#dCil");cil=c?c.value:"";
+          if(!await vOkne(()=>api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil})))return false}}]);
+      if(ok){toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}}})});}
 async function novaSkupina(){let n="",typ="jine";
   const ok=await dialog(`<h2>${t("nova_skupina_h")}</h2><label class="f">${t("nazev_skupiny")}</label><input type="text" id="nsNazev">
     <label class="f">${t("col_typ")}</label><select id="nsTyp">${["tym","jednotlivci","jine"].map(x=>`<option value="${x}" ${x==="jine"?"selected":""}>${t("typ_"+x)}</option>`).join("")}</select>`,
@@ -3950,8 +4052,8 @@ function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="
   $("#dbStrany").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fStrana").value=s;kresliOsoby()}
     if(a==="sluc")slucDialog("strana",s,DB.strany.map(x=>x.nazev));
-    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
-    if(a==="del"&&await potvrd(t("q_smaz_stranu",{s})))try{await api("/api/sprava",{op:"smaz_stranu",nazev:s});toast(t("smazano"));nactiDb()}catch(e){toast(e.message)}})});}
+    if(a==="ren"){if(await zeptej(t("novy_nazev_sloucit"),s,n=>api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n}))){toast(t("ulozeno"));nactiDb()}}
+    if(a==="del"&&await potvrd(t("q_smaz_stranu",{s}),"",null,"red",()=>api("/api/sprava",{op:"smaz_stranu",nazev:s}))){toast(t("smazano"));nactiDb()}})});}
 
 // --- sdílení databáze
 function kresliSdileni(){const chips=(id,hodn,nazev=x=>x)=>{const box=$(id);const pred=new Set([...box.querySelectorAll(".chip[data-v]:not(.on)")].map(c=>c.dataset.v));
@@ -4196,21 +4298,38 @@ function kpPruh(el,text,h,c,pozn){const pr=c?Math.round(100*h/c):0;
 function sledujPrepocet(){clearTimeout(PREP_T); const krok=async()=>{let s; try{s=await api("/api/kontrola/prepocet")}catch(e){return}
   $("#kPrepocet").style.display=s.bezi?"":"none"; if(s.bezi){kpPruh($("#kPrepocet"),t_raw("k_prepocet",{h:s.hotovo,c:s.celkem}),s.hotovo,s.celkem,t_raw("k_prepocet_pozor")); PREP_T=setTimeout(krok,900); return}
   if(s.celkem)toast(t("k_prepocet_hotovo",{o:s.opraveno,c:s.celkem}));
-  if($("#kDetail").style.display==="none")nactiKontrolu(); else api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
+  if($("#kDetail").style.display==="none")nactiKontrolu(); else api("/api/kontrola/seznam?jen=1&pocty=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
   if(!BEZI)obnovVysledky();}; PREP_T=setTimeout(krok,600);}
 async function zrusitNacteni(){if(!(await potvrd(t("dk_zrusit_q"),"",t("dk_zahodit"))))return;
-  try{await api("/api/zrusit_nacteni",{}); $("#res").innerHTML="";RES_KARTY.clear(); ok=0; kon=0; ["#sHot","#sOk","#sKon"].forEach(x=>$(x).textContent="0");
+  try{await api("/api/zrusit_nacteni",{}); resVyprazdni(); ["#sHot","#sOk","#sKon"].forEach(x=>$(x).textContent="0");
     $("#sCas").textContent=""; if($("#bar"))$("#bar").style.width="0"; dalsiKroky(); toast(t("dk_zruseno"));
-    api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{})}catch(e){toast(e.message)}}
-async function obnovVysledky(rucne){let r; try{r=await api("/api/vysledky")}catch(e){return}
-  $("#res").innerHTML="";RES_KARTY.clear(); ok=0; kon=0; r.vysledky.forEach(pridejVysledek); $("#sOk").textContent=ok; $("#sKon").textContent=kon;
+    api("/api/kontrola/seznam?jen=1&pocty=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{})}catch(e){toast(e.message)}}
+/* audit 4 H: návrat na Popsat fotky (i gestem zpět) dřív pokaždé zahodil a znovu postavil všech ~1500 karet
+   (0,3–1 s zamrzlé okno). Teď se porovná, co server poslal, s tím, co je vidět: stejné karty zůstanou,
+   změněné se vymění na místě; celé se seznam staví jen, když se změnilo pořadí nebo přibyly fotky. */
+let RES_OBNOVA=0;
+async function obnovVysledky(rucne){const gen=++RES_OBNOVA; let r; try{r=await api("/api/vysledky")}catch(e){return}
+  if(gen!==RES_OBNOVA)return;             // mezitím přišla novější obnova (nebo Zrušit načtení / nový běh – resVyprazdni)
+  /* review 5: během běhu je přehled starší než karty, které mezitím přidal průběh – přestavění by je smazalo
+     a odVys už by byl za nimi. Průběh proto naváže na přehled (stejný seznam na serveru) a dotaz v letu se zahodí. */
+  if(BEZI){odVys=r.vysledky.length; SLEDUJ_PLATNE_OD=SLEDUJ_DOTAZ+1}
+  const mapa=new Map(), poradi=[]; let bezKlice=false;
+  r.vysledky.forEach(v=>{if(v.preskoceno)return; const k=v.cesta||v.id||v.soubor; if(!k){bezKlice=true;return}
+    if(mapa.has(k))poradi.splice(poradi.indexOf(k),1); mapa.set(k,v); poradi.push(k)});
+  const res=$("#res"), stare=[...RES_KARTY.keys()];
+  const stejne=!bezKlice&&res.children.length===RES_KARTY.size&&stare.length===poradi.length&&poradi.every((k,i)=>k===stare[i]);
+  if(stejne){ok=0; kon=0;
+    poradi.forEach(k=>{const v=mapa.get(k), st=RES_KARTY.get(k), p=resPodpis(v), kk=!!(v.chyba||(v.kontrola&&v.kontrola.length)); if(kk)kon++; else ok++;
+      if(st.podpis===p)return; const d=kartaVysledku(v); st.el.replaceWith(d); RES_KARTY.set(k,{el:d,podpis:p,...resStav(v)}); lazyBg(d)})}
+  else{resVyprazdni(); pridejVysledky(r.vysledky)}
+  $("#sOk").textContent=ok; $("#sKon").textContent=kon;
   dalsiKroky(); if(rucne)toast(t("obnoveno"));}
-function dalsiKroky(){const n=[...document.querySelectorAll("#res .it .b.w")].length, nac=document.querySelectorAll("#res .it .b.nac").length;
+function dalsiKroky(){const P=resPocty(), n=P.kon, nac=P.nac;      // z dat (RES_KARTY), ne z DOM
   $("#dalsiKroky").style.display=(n||nac)&&!BEZI?"":"none";
   $("#dkTitul").textContent=nac?t("dk_nacteno",{c:nac,n}):t("dk_titul",{n}); $("#dkKontrola").textContent=t("dk_kontrola",{n});
   $("#dkKontrola").style.display=n?"":"none"; $("#dkPopsat").style.display=nac?"":"none";
   $("#dkPopsat").classList.toggle("pri",!n); $("#dkPopsat").classList.toggle("ghost",!!n); $("#dkZrusit").style.display=nac?"":"none";   // hlavní je vždy jen jedno tlačítko
-  const chyb=[...document.querySelectorAll("#res .it .b.w")].filter(b=>b.textContent===t_raw("b_err")).length; $("#dkDiag").style.display=chyb?"":"none";
+  $("#dkDiag").style.display=P.chyb?"":"none";
   $("#dalsiKroky .hint").innerHTML=t(nac?"dk_hint_nacteno":"dk_hint");}
 async function dkPrepocitat(){const a=$("#selAkce").value; try{await api("/api/kontrola/prepocitat",{akce:a}); toast(t("dk_hledam")); sledujPrepocet()}catch(e){toast(e.message)}}
 async function kDoDiag(){try{const r=await api("/api/diag_fotka",{id:KDET.id});toast(t("k_diag_ok",{n:r.pocet}))}catch(e){toast(e.message)}}
@@ -4578,8 +4697,11 @@ async function mobAkce(akce,potvrdit){
   try{kresliMobil(await api("/api/mobil",{akce}))}catch(e){toast(e.message)}}
 async function mobKopiruj(){const o=$("#mobObsah").dataset.odkaz; if(!o)return; try{await navigator.clipboard.writeText(o); toast(t("mob_zkopirovano"))}catch(e){toast(e.message)}}
 async function nactiSpravu(){try{SPR=await api("/api/sprava_sdileni")}catch(e){toast(e.message);return} kresliSpravu()}
-async function spAkce(d,potvrzeni){if(potvrzeni&&!await dialog(`<h2>${esc(potvrzeni)}</h2>`,["|",{t:t("zrusit"),v:false},{t:t("ano"),cls:"pri",v:true}]))return;
-  try{SPR=await api("/api/sprava_sdileni",d); kresliSpravu(); toast(t(d.akce==="zadost"?"sp_zadost_odeslana":"sp_ok")); hlidejRoli()}catch(e){toast(e.message)}}
+async function spAkce(d,potvrzeni){const b=tlKliku(); if(b&&b.disabled)return;
+  const proved=async()=>{SPR=await api("/api/sprava_sdileni",d)};
+  if(potvrzeni){if(!await dialog(`<h2>${esc(potvrzeni)}</h2>`,["|",{t:t("zrusit"),v:false},{t:t("ano"),cls:"pri",v:true,fn:async()=>{if(!await vOkne(proved))return false}}]))return}
+  else{try{await sTlacitkem(b,proved)}catch(e){toast(e.message);return}}
+  kresliSpravu(); toast(t(d.akce==="zadost"?"sp_zadost_odeslana":"sp_ok")); hlidejRoli()}
 function spravceMenu(){const ano=!!(STAV&&STAV.spravce); $("#navSprava").style.display=ano?"":"none";
   $("#badgeEdit").classList.toggle("on",ano&&(STAV.k_vyrizeni||0)>0);}
 function kresliPrestupy(r){const p=r.prestupy||[];
@@ -4683,7 +4805,7 @@ function kresliKvalitu(){if(!KV)return; const pocty={}; KV.nalezy.forEach(x=>poc
     :`<p class="hint">${t("kv_nic")}</p>`;
   edPocty()}
 function naKluby(){ukaz("db"); const a=document.querySelector('#dbTabs a[data-tab="kluby"]'); if(a)a.click()}
-async function kvVPoradku(k){try{KV=await api("/api/kvalita/v_poradku",{klic:k}); kresliKvalitu()}catch(e){toast(e.message)}}
+async function kvVPoradku(k){try{await sTlacitkem(tlKliku(),async()=>{KV=await api("/api/kvalita/v_poradku",{klic:k})}); kresliKvalitu()}catch(e){toast(e.message)}}
 /* záloha celé sdílené databáze z GitHubu (u hlavního správce jednou denně) */
 let ZR=null;
 async function nactiZalohyRepa(){try{ZR=await api("/api/zaloha_repa")}catch(e){return} kresliZalohyRepa()}
@@ -4754,8 +4876,11 @@ function spPopis(o){const d=o.data||{};
   if(!o.data&&o.popis)return o.popis;
   return {prejmenovat:t("sp_t_prejm",{a:d.z,b:d.na}),sloucit:t("sp_t_slouc",{a:d.z,b:d.do}),smazat_osobu:t("sp_t_smaz",{a:d.jmeno}),smazat_tvar:t("sp_t_tvar",{a:d.jmeno}),zrusit:t("sp_t_zrus"),vycistit_naucene:t("sp_t_vycistit",{a:d.jmeno})}[o.typ]||o.popis||o.typ}
 async function spPem(inp){const f=inp.files[0]; inp.value=""; if(!f)return; try{const x=await ctiSoubor(f,false); await spAkce({akce:"hlavni",pem:x.data})}catch(e){toast(e.message)}}
-async function spSloucit(z,d){if(!await dialog(`<h2>${esc(t("sp_q_sloucit",{z,d}))}</h2><p class="hint">${t("sp_sloucit_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("sp_sloucit"),cls:"pri",v:true}]))return;
-  try{const r=await api("/api/sprava",{op:"slouc_osoby",z,do:d}); toast(t(r.sdileni==="oprava"?"sp_opraveno_vsem":r.sdileni==="navrh"?"sp_odeslano_navrh":"sp_ok")); await nactiSpravu(); nactiDb()}catch(e){toast(e.message)}}
+async function spSloucit(z,d){let r=null;
+  if(!await dialog(`<h2>${esc(t("sp_q_sloucit",{z,d}))}</h2><p class="hint">${t("sp_sloucit_hint")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("sp_sloucit"),cls:"pri",v:true,
+    fn:async()=>{if(!await vOkne(async()=>{r=await api("/api/sprava",{op:"slouc_osoby",z,do:d})}))return false}}])||!r)return;
+  /* audit 6 U: Databáze hned (dřív čekala na celý přehled Správy i s hledáním duplicit), Správa souběžně */
+  toast(t(r.sdileni==="oprava"?"sp_opraveno_vsem":r.sdileni==="navrh"?"sp_odeslano_navrh":"sp_ok")); nactiDb(); nactiSpravu()}
 function toastSdileni(r,zaklad){toast(t(r&&r.sdileni==="oprava"?"sp_opraveno_vsem":r&&r.sdileni==="navrh"?"sp_odeslano_navrh":zaklad))}
 // --- nesdílené osoby
 let NESD=[];
@@ -5193,10 +5318,10 @@ setInterval(()=>{fetch("/api/zije",{credentials:"same-origin"}).catch(()=>{})},2
 (async()=>{initKarty(); await nactiRozlozeni(); await nactiStav(); let ul=null; try{ul=localStorage.getItem("lang")}catch(e){}
   LANG=(STAV.jazyk&&LI[STAV.jazyk]!==undefined)?STAV.jazyk:(ul&&LI[ul]!==undefined?ul:"cs"); prelozStranku(); infoAkce();
   $("#badgeAkt").classList.toggle("on",!!STAV.aktualizace); $("#badgeHl").classList.toggle("on",!!STAV.hlaseni_moje_nove); HL_NOVE=STAV.hlaseni_moje_nove||0;
-  api("/api/kontrola/seznam?jen=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
+  api("/api/kontrola/seznam?jen=1&pocty=1").then(r=>$("#badgeKon").classList.toggle("on",r.akce.some(a=>a.ke_kontrole>0))).catch(()=>{});
   jazykDoFormulare();
   if(!STAV.pruvodce)setTimeout(async()=>{await zeptejSeNaJazyk(); pruvodce()},400); else setTimeout(async()=>{await zeptejSeNaJazyk(); await zeptejSeNaMoje(); await ukazNovinky(); setTimeout(hlidejRoli,3000); setTimeout(hlidejAktualizace,8000)},600);
-  const s=await api("/api/prubeh");if(s.bezi){bezi(true);sleduj()}})();
+  const s=await api("/api/prubeh?od_log=999999999&od_vys=999999999");if(s.bezi){bezi(true);sleduj()}})();   /* jen stav – výsledky si sleduj() načte samo (dřív 1500 výsledků navíc) */
 </script>
 </body>
 </html>

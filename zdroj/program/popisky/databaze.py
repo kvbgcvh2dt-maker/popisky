@@ -290,9 +290,12 @@ def _stary_pickle(p: Path):
 
 
 class Databaze:
-    def __init__(self):
+    def __init__(self, tvare=True):
+        """tvare=False (audit 6 S): bez složek s fotkami – jen soupisky a kódy PM. Stačí, když jde jen o klub
+        a číslo osoby (klub se určuje jen ze soupisek a kódů); 1300 složek se pak nemusí číst při každém uložení."""
         self.osoby: dict[str, Osoba] = {}      # klíč = normalizované jméno
         self.soupisky: dict[str, list] = {}    # klub -> [(cislo, jmeno, post)]
+        self._tvare = tvare
         self.nacti()
 
     # ------------------------------------------------------------ načtení
@@ -300,7 +303,7 @@ class Databaze:
         self.osoby.clear()
         self.soupisky.clear()
         jp = self.jazyk = jazyk_popisku()
-        if TVARE.exists():
+        if TVARE.exists() and getattr(self, "_tvare", True):
             for skup in sorted(p for p in TVARE.iterdir() if p.is_dir() and not p.name.startswith(".")):
                 for oso in sorted(p for p in skup.iterdir() if p.is_dir() and not p.name.startswith(".")):
                     info = cti_info(oso, jp)
@@ -328,13 +331,16 @@ class Databaze:
                     o = self.osoby.get(normalizuj(jmeno))
                     if o and not o.kod and pred:
                         o.kod = f"{pred}{cislo}"
+            v_soupisce = {}                     # klub -> normalizovaná jména (dřív se soupiska procházela pro každý kód)
             for klub, zaz in nacti_kody().items():
                 for z in zaz.get("osoby", []) if isinstance(zaz, dict) else []:
                     if not z.get("jmeno"):
                         continue
                     o = self._osoba(z["jmeno"])
                     if not o.klub:
-                        na_soup = any(normalizuj(j) == normalizuj(z["jmeno"]) for _c, j, _p in self.soupisky.get(klub, []))
+                        if klub not in v_soupisce:
+                            v_soupisce[klub] = {normalizuj(j) for _c, j, _p in self.soupisky.get(klub, [])}
+                        na_soup = normalizuj(z["jmeno"]) in v_soupisce[klub]
                         # číslo jen ze soupisky (2.8.4) – staré číslo z kódů by dalo špatný kód
                         o.klub, o.cislo = klub, (z.get("cislo", "") if na_soup else "")
                         if not na_soup and z.get("cislo"):
@@ -381,9 +387,10 @@ class Databaze:
         return self.osoby.get(normalizuj(jmeno))
 
     # ------------------------------------------------------------ galerie
-    def reference_embeddingy(self, model, hlaseni=None):
+    def reference_embeddingy(self, model, hlaseni=None, jen=None):
         """Spočítá (a uloží do mezipaměti) otisky referenčních fotek.
-        Vrací dict klíč osoby -> matice, a seznam problémů."""
+        Vrací dict klíč osoby -> matice, a seznam problémů.
+        jen = množina klíčů osob (audit 6 S): spočítá jen je, mezipaměť ostatních zůstane, jak byla."""
         cache = {}
         try:
             if CACHE_SOUBOR.exists():
@@ -399,6 +406,8 @@ class Databaze:
         nova, vysledek, problemy = {}, {}, []
         self.nove_naucene = {"tvari": 0, "osoby": []}          # nově naučené referenční tváře v tomhle běhu
         for k, o in self.osoby.items():
+            if jen is not None and k not in jen:
+                continue
             embs, vice = [], []
             for i, f in enumerate(list(o.reference)):
                 if not f.exists():
@@ -448,6 +457,10 @@ class Databaze:
                     embs.append(np.asarray(e, np.float32))
             if embs:
                 vysledek[k] = np.stack(embs)
+        if jen is not None:
+            if all(cache.get(k) is z for k, z in nova.items()):
+                return vysledek, problemy          # nic nového – mezipaměť se nepřepisuje
+            nova = {**cache, **nova}
         try:
             meta, embs = [], []
             for klic, z in nova.items():
