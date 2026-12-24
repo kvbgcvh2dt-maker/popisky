@@ -208,8 +208,11 @@ def import_kodu(text, nazev_souboru="kódy"):
         stavajici = {c: (j, po) for c, j, po in (nacti_soupisku(p) if p.exists() else [])}
         nove_jmena = {normalizuj(o["jmeno"]) for o in osoby}
         stavajici = {c: v for c, v in stavajici.items() if normalizuj(v[0]) not in nove_jmena}
+        vytlaceni = []                    # audit 2 A: číslo dostal jiný hráč – dosavadní zůstane v klubu bez čísla
         for o in osoby:
             if o["cislo"]:
+                if o["cislo"] in stavajici:
+                    vytlaceni.append(stavajici[o["cislo"]])
                 stavajici[o["cislo"]] = (o["jmeno"], o["post"])
         _zapis_soupisku(klub, [(c, j, po) for c, (j, po) in stavajici.items()])
         pripony = Counter(o["pripona"] for o in osoby if o["pripona"])
@@ -224,6 +227,9 @@ def import_kodu(text, nazev_souboru="kódy"):
                        if isinstance(x, dict) and normalizuj(x.get("jmeno", "")) not in nk]
             vsechny[klub] = {"pripona": pripony.most_common(1)[0][0] if pripony else vsechny.get(klub, {}).get("pripona", ""),
                              "osoby": nove + zustava}
+        zname = {normalizuj(x.get("jmeno", "")) for x in vsechny[klub]["osoby"] if isinstance(x, dict)}
+        vsechny[klub]["osoby"] += [{"kod": "", "cislo": "", "jmeno": j, "post": po, "pm": ""}
+                                   for j, po in vytlaceni if normalizuj(j) not in zname]
         if pred and not zkratky_puvodni.get(klub) and (klub not in hotove_kluby or len(pred) < len(zkratky.get(klub, pred + "xx"))):
             zkratky[klub] = pred                    # u více předpon téhož klubu platí ta nejkratší (hráči);
                                                     # zkratku, kterou klub už má, import nepřepíše (2.8.4)
@@ -231,7 +237,7 @@ def import_kodu(text, nazev_souboru="kódy"):
         oznac_mistni(klub, [o["jmeno"] for o in osoby])
         vytvoreno.append({"klub": klub, "hracu": sum(1 for o in osoby if o["cislo"]), "predpona": pred,
                           "bez_cisla": sum(1 for o in osoby if not o["cislo"]), "spojeno": bool(existujici and existujici != nazev),
-                          "prestoupili": odesli})
+                          "prestoupili": odesli, "zdroj": nazev})
     uloz_zkratky(zkratky)
     uloz(vsechny)
     return vytvoreno
@@ -339,10 +345,16 @@ def _prejmenuj_klub_v_akcich(stary, novy):
                 f.write_text(json.dumps(d), encoding="utf-8")
         except Exception:
             pass
+    try:                                       # i v mých šablonách a v rozpracovaném popisku (audit 2)
+        from . import sablony as SB
+        SB.prepis_nazev("tymy", stary, novy)
+    except Exception:
+        pass
 
 
 # ------------------------------------------------------------------ jména a kódy v textu popisku
-def _vzor_jmena(jmeno):
+@__import__("functools").lru_cache(maxsize=16384)   # audit 3 F: 1300 osob > cache modulu re (512) – jinak se pro
+def _vzor_jmena(jmeno):                              # každou fotku všechny vzory kompilovaly znovu
     slova = [re.escape(s) for s in bez_diakritiky(jmeno).casefold().split()]
     return re.compile(r"(?<![0-9a-z])" + r"\s+".join(slova) + r"(?![0-9a-z])") if slova else None
 
@@ -393,6 +405,9 @@ def najdi_v_textu(text, db, kluby=None):
     kody = {}
     from .pm import nacti_zkratky
     _zkr = nacti_zkratky()
+    if kluby:                       # audit 2 A: tým akce i pod jiným zápisem názvu (bez diakritiky, velikost písmen)
+        _kk = {klic_nazvu(k) for k in kluby}
+        kluby = {k for k in set(nacti()) | set(_zkr) | set(db.soupisky) if klic_nazvu(k) in _kk} or set(kluby)
     for klub, zaz in nacti().items():
         if kluby and klub not in kluby:
             continue

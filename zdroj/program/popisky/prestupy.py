@@ -230,13 +230,50 @@ def presun(jmeno, do, cislo="", sport=""):
         S._do_klubu_bez_cisla(cil, jmeno_ok, None, post)
 
 
+def _cilovy_klub(d):
+    """Cílový klub přestupu dnes (audit 2 A): klub mohl být po přestupu přejmenován, sloučen s jiným nebo smazán.
+    Vrátí název existujícího klubu, název, který se smí založit, nebo None = přestup už neprovádět
+    (jinak by starý přestup při každé synchronizaci znovu založil přejmenovaný / smazaný klub)."""
+    from . import sprava as S
+    from .kody import klic_nazvu
+    do = d.get("do") or ""
+    k = S._najdi_klub(do)
+    if k:
+        return k
+    s = _stav()
+    vse = list(s.get("opravy", {}).values()) + list(s.get("moje_navrhy", {}).values())
+    zrusene = {o["data"].get("id") for o in vse if isinstance(o, dict) and o.get("typ") == "zrusit"
+               and isinstance(o.get("data"), dict)}
+    kl = sorted((o for o in vse if isinstance(o, dict) and o.get("typ") == "klub" and o.get("id") not in zrusene
+                 and isinstance(o.get("data"), dict)), key=lambda o: (str(o.get("kdy", "")), str(o.get("id", ""))))
+    ted = do
+    for o in kl:
+        dd = o["data"]
+        a = dd.get("akce")
+        if a in ("prejmenovat", "sloucit") and klic_nazvu(dd.get("z", "")) == klic_nazvu(ted):
+            ted = str(dd.get("na") or dd.get("do") or ted)
+        elif a == "smazat" and klic_nazvu(dd.get("nazev", "")) == klic_nazvu(ted) \
+                and str(o.get("kdy", "")) >= str(d.get("kdy", "")):
+            return None                                  # klub po přestupu smazán – nezakládat znovu
+    k = S._najdi_klub(ted)
+    if k:
+        return k
+    if d.get("id") in s.get("prestupy_provedene", {}):
+        return None                                      # už provedený přestup klub znovu nezakládá
+    return ted
+
+
 def proved(d):
     """Provede jeden přestup, pokud hráč u mě je a ještě není tam, kam přestoupil. Vrací True při změně."""
     from . import sprava as S
     v_csv, v_kodech = _kluby_osoby(d["jmeno"])
     if not v_csv and not v_kodech and not S._slozka_osoby(d["jmeno"]):
         return False                                     # hráče u sebe nemám – přijde s daty kolegy
-    cil = (S._najdi_klub(d["do"]) or d["do"]) if d.get("do") else ""
+    cil = _cilovy_klub(d) if d.get("do") else ""
+    if cil is None:
+        _proveden(d["id"])
+        return False
+    d = dict(d, do=cil) if cil else d
     kluby = set(v_csv) | v_kodech
     if cil and kluby == {cil}:
         # hráč už v klubu je (třeba přestup tam a zpět): nové číslo z přestupu jen poprvé (2.8.4) –
@@ -286,8 +323,11 @@ def vrat(pid):
     if not d:
         raise ValueError(_("Přestup nenalezen."))
     z_cislo = d.get("z_cislo") or _stav().get("prestupy_z_cislo", {}).get(pid, "")
-    presun(d["jmeno"], d.get("z", ""), z_cislo)                       # i s původním číslem (2.8.4)
-    return zaznamenej(d["jmeno"], d.get("do", ""), d.get("z", ""), z_cislo, z_cislo=d.get("cislo", ""))
+    # původní klub mohl být mezitím přejmenován / sloučen (audit 2 A) – vrátit do jeho dnešního názvu
+    z = (_cilovy_klub({"do": d.get("z", ""), "kdy": d.get("kdy", "")}) or d.get("z", "")) if d.get("z") else ""
+    do = (_cilovy_klub({"do": d.get("do", ""), "kdy": d.get("kdy", "")}) or d.get("do", "")) if d.get("do") else ""
+    presun(d["jmeno"], z, z_cislo)                                     # i s původním číslem (2.8.4)
+    return zaznamenej(d["jmeno"], do, z, z_cislo, z_cislo=d.get("cislo", ""))
 
 
 def zrus_od(kdo="", od=""):

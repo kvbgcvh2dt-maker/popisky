@@ -76,6 +76,16 @@ def zmensi(p: Path, img=None, tvare=None, model=None) -> Path:
     tmp.replace(cil)
     if cil != p:
         p.unlink(missing_ok=True)
+        try:                                   # převzatá od kolegy zůstane převzatá; titulní fotka jde s ní (audit 2 B)
+            from .synchronizace import presun_cizi
+            presun_cizi([(p, cil)])
+        except Exception:
+            pass
+        try:
+            from .sprava import _titulni_prejmenuj
+            _titulni_prejmenuj(p, cil)
+        except Exception:
+            pass
     return cil
 
 

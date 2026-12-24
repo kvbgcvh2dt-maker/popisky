@@ -122,6 +122,7 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
             z.writestr(f"{zaklad}/osoba.txt", text_info({"strana": o.strana, "popisy": o.popisy, "jmena": o.jmena}))
             pocty["osob"] += 1
             vlastnich = 0
+            pouzite = set()                                # 0.jpg a 0.png → v balíčku obě jako .jpg (audit 2 B)
             for f in o.reference:
                 if str(Path(f)) in vynechat:
                     continue
@@ -134,7 +135,14 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                     img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
                 ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])
                 if ok:
-                    z.writestr(f"{zaklad}/{Path(f).stem}.jpg", buf.tobytes())
+                    nazev_f = f"{Path(f).stem}.jpg"
+                    if nazev_f.casefold() in pouzite:
+                        nazev_f = f"{Path(f).stem}-{Path(f).suffix.lstrip('.').lower()}.jpg"
+                        i = 2
+                        while nazev_f.casefold() in pouzite:
+                            nazev_f = f"{Path(f).stem}-{i}.jpg"; i += 1
+                    pouzite.add(nazev_f.casefold())
+                    z.writestr(f"{zaklad}/{nazev_f}", buf.tobytes())
                     pocty["fotek"] += 1
                     vlastnich += 1
             if len(pocty["seznam"]) < 5000:            # přehled pro správce (i z mobilu): jméno, skupina, fotky, údaje
@@ -243,11 +251,13 @@ def _bezpecna_fotka(data: bytes):
     return buf.tobytes() if ok else None
 
 
-def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
+def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, strana=None):
     """Spočítá (a s provest=True provede) sloučení balíčku do mé databáze.
     prevod(jmeno) -> nové jméno / None (smazaná osoba) a zahodit_tvar(jmeno, dhash) uplatní opravy správců,
-    aby se přejmenované, sloučené nebo smazané věci od kolegů nevracely."""
+    aby se přejmenované, sloučené nebo smazané věci od kolegů nevracely; strana(text) -> platný název strany
+    ("" = smazaná)."""
     prevod = prevod or (lambda j: j)
+    strana = strana or (lambda t: t)
     _zt = zahodit_tvar or (lambda j, h, typ="foto": False)
 
     def zahodit_tvar(j, h, typ="foto"):
@@ -286,11 +296,15 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
             continue
         lok = db.osoby.get(k)
         info = o["info"] or prazdne_info()
+        if info.get("strana"):
+            info = dict(info, strana=strana(info["strana"]) or "")      # smazaná / přejmenovaná strana (audit 2 B)
         if lok and lok.slozka:
             slozka = lok.slozka
             lok_info = cti_info(slozka)
         else:
-            skup = lok.skupina if (lok and lok.skupina) else lok_skupiny.get(normalizuj(o["skupina"]), o["skupina"] or S.VYCHOZI_SKUPINA)
+            skup = lok.skupina if (lok and lok.skupina) else (
+                lok_skupiny.get(normalizuj(o["skupina"])) or (S._najdi_skupinu(o["skupina"]) if o["skupina"] else None)
+                or o["skupina"] or S.VYCHOZI_SKUPINA)       # „Hokéj“ od kolegy = můj „Hokej“ (audit 2 B)
             if normalizuj(skup) not in lok_skupiny:
                 lok_skupiny[normalizuj(skup)] = skup
                 r["skupiny"].append(skup)
@@ -452,8 +466,9 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None):
         zk = nacti_zkratky()
         for k, v in imp.items():
             klub = S._najdi_klub(k) or _cisty(k)
-            if klub not in zk and isinstance(v, str):
-                zk[klub] = v[:5]
+            from .pm import cista_zkratka
+            if klub not in zk and isinstance(v, str) and cista_zkratka(v):
+                zk[klub] = cista_zkratka(v)
                 r["zkratky"] += 1
         if provest and r["zkratky"]:
             uloz_zkratky(zk)

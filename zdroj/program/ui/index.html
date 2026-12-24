@@ -371,7 +371,7 @@ details summary{cursor:default;color:var(--text2);font-weight:600;font-size:12px
 .seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(120,120,128,.16);margin-bottom:14px}
 .seg a{padding:5px 16px;border-radius:999px;font-weight:600;font-size:12.5px;cursor:default;color:var(--text2)}
 .seg a.on{background:var(--glass-strong);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.12)}
-.team{display:grid;grid-template-columns:1fr 150px 28px 34px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.team{display:grid;grid-template-columns:1fr 150px 28px 34px auto 30px;gap:8px;align-items:center;margin-bottom:8px}
 .it .img{position:relative}.it .odeb{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s;font-size:12px}.it:hover .odeb{opacity:1}.it .odeb:hover{background:var(--bad)}
 .it .b.nac{left:auto;right:auto;top:auto;bottom:8px;right:8px;background:rgba(10,132,255,.9);color:#fff}
 .path.klik{cursor:pointer;transition:border-color .15s}.path.klik:hover{border-color:var(--accent)}
@@ -579,6 +579,8 @@ input[type=number]{-moz-appearance:textfield}
 .du-rady{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
 #eFotky .z-kon{position:absolute;left:5px;bottom:5px;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:600;color:#fff;background:rgba(10,132,255,.85)}
 .nov-sp{margin-top:8px}.nov-sp summary{cursor:pointer;font-size:12.5px;color:var(--text3)}.nov-sp>div{font-size:12px;color:var(--text2);margin-top:6px}
+.team .tcr{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text3);white-space:nowrap}
+.team .tcr input{width:46px;padding:5px 6px;text-align:center;font-weight:600}
 .tym-zk-pozor{color:#ff9f0a;font-weight:600}
 .kl-pm input.zk.dup{border-color:#ff453a;box-shadow:0 0 0 2px rgba(255,69,58,.25)}
 .k-jenjm-info{cursor:default;background:rgba(10,132,255,.10)}
@@ -2574,8 +2576,20 @@ du_co:["Co s tím","What to do","Čo s tým","Teendő"],
 du_vse_ok:["Vypadá to dobře – program by ho poznal.","Looks good – the program would recognise him.","Vyzerá to dobre.","Rendben van."],
 k_jen_jmeno_profil:["Program tu vidí tvář z boku, skloněnou nebo helmu – doporučuje nechat zaškrtnuté: jméno se zapíše, ale neučí se z ní.","The program sees a side view, tilted face or helmet here – it recommends keeping this ticked: the name is written but not learned.","Program tu vidí tvár z boku, sklonenú alebo helmu – odporúča nechať zaškrtnuté.","Oldalnézet, lehajtott arc vagy sisak – ajánlott bejelölve hagyni."],
 cr_auto:["Soubory pro Photo Mechanic se samy aktualizují ve složce export/Code replacements. Nejjednodušší: v PM zapni jen „_Aktuální zápas“ – obsahuje jen týmy naposledy uložené akce, takže se kódy jiných klubů nepletou. Pro každý sport a klub jsou tam i samostatné soubory. Změna zkratky, čísla nebo soupisky je přepíše sama.","Photo Mechanic files update themselves in export/Code replacements. Simplest: enable only “_Aktuální zápas” in PM – it holds only the teams of the last saved event, so other clubs' codes never clash. Per-sport and per-club files are there too.","Súbory pre PM sa aktualizujú samy v export/Code replacements. Najjednoduchšie: v PM zapni len „_Aktuální zápas“ – obsahuje len tímy naposledy uloženej akcie.","A PM-fájlok maguktól frissülnek az export/Code replacements mappában. Legegyszerűbb: a PM-ben csak az „_Aktuální zápas” fájlt kapcsold be – csak a legutóbb mentett esemény csapatait tartalmazza."],
+pis_tl:["Přidělit jedinečná písmena…","Assign unique letters…","Prideliť jedinečné písmená…","Egyedi betűk kiosztása…"],
+pis_h:["Jedinečná písmena pro PM (CR)","Unique PM (CR) letters","Jedinečné písmená pre PM (CR)","Egyedi PM (CR) betűk"],
+pis_hint:["Každý klub dostane jedno písmeno, jedinečné v rámci sportu (hokejový a fotbalový klub můžou mít stejné). Písmeno, které přepíšeš, zůstane a ostatní se přepočítají. Změna platí všude a pro kolegy.","Each club gets one letter, unique within its sport (a hockey and a football club may share one). Letters you type are kept and the rest is recalculated. Applies everywhere and for colleagues.","Každý klub dostane jedno písmeno, jedinečné v rámci športu. Písmeno, ktoré prepíšeš, zostane a ostatné sa prepočítajú.","Minden klub egy betűt kap, sportágon belül egyedit. Az általad beírt betű marad, a többit újraszámolja."],
+pis_nyni:["Nyní","Now","Teraz","Most"],
+pis_nove:["Nově","New","Nové","Új"],
+pis_stret:["Červeně označené zkratky se pletou s jiným klubem stejného sportu (nebo s klubem bez sportu) – kódy v PM by byly stejné. Zadej jiné písmeno.","Letters marked red clash with another club of the same sport (or a club without sport) – PM codes would be identical. Type another letter.","Červeno označené skratky sa pletú s iným klubom rovnakého športu – kódy v PM by boli rovnaké. Zadaj iné písmeno.","A pirossal jelölt betűk ütköznek egy másik, azonos sportágú klubbal – a PM-kódok egyeznének. Írj be másik betűt."],
+pis_bez:["Bez sportu","No sport","Bez športu","Nincs sport"],
+pis_pouzit:["Použít písmena","Apply letters","Použiť písmená","Betűk alkalmazása"],
+pis_hotovo:["Změněno zkratek: {n}","Letters changed: {n}","Zmenené skratky: {n}","Módosított betűk: {n}"],
 cr_slozka:["Ukázat soubory pro PM","Show PM files","Ukázať súbory pre PM","PM-fájlok megjelenítése"],
-tymy_zk_stret:["Pozor: {k} mají stejnou zkratku pro PM „{z}“ – kódy hráčů by se pletly. V Databázi → Kluby a týmy jednomu z nich zkratku změň.","Warning: {k} share the PM letter “{z}” – player codes would clash. Change one of them in Database → Clubs & teams.","Pozor: {k} majú rovnakú skratku pre PM „{z}“. Jednému ju zmeň.","Figyelem: {k} azonos PM-betűt („{z}”) használ. Az egyiknél változtasd meg."],
+tym_cr_t:["Zkratka klubu pro Photo Mechanic (code replacements). Platí pro klub ve všech akcích, v souborech pro PM i u kolegů.","Club letter for Photo Mechanic code replacements. Applies to the club in all events, PM files and for colleagues.","Skratka klubu pre PM. Platí pre klub vo všetkých akciách, v súboroch pre PM aj u kolegov.","A klub PM-rövidítése. Minden eseményben, a PM-fájlokban és a kollégáknál is érvényes."],
+tym_cr_zadna:["bez zkratky","no letter","bez skratky","nincs"],
+tym_cr_ulozeno:["Zkratka {z} uložena pro klub {k} – platí všude (akce, soubory pro PM, kolegové).","Letter {z} saved for {k} – applies everywhere (events, PM files, colleagues).","Skratka {z} uložená pre {k} – platí všade.","{z} rövidítés mentve: {k} – mindenhol érvényes."],
+tymy_zk_stret:["Pozor: {k} mají stejnou zkratku pro PM „{z}“ – kódy hráčů by se pletly. Jednomu z nich ji změň v poli CR vedle týmu.","Warning: {k} share the PM letter “{z}” – player codes would clash. Change one of them in the CR field next to the team.","Pozor: {k} majú rovnakú skratku pre PM „{z}“. Jednému ju zmeň v poli CR pri tíme.","Figyelem: {k} azonos PM-betűt („{z}”) használ. Az egyiknél változtasd meg a csapat melletti CR mezőben."],
 novinky_technicke:["Technické podrobnosti (pro správce)","Technical details (for admins)","Technické podrobnosti (pre správcov)","Technikai részletek (kezelőknek)"],
 sport_hraci_presunuti:["Uloženo – {n} hráčů má teď skupinu {s}","Saved – {n} players now have group {s}","Uložené – {n} hráčov má skupinu {s}","Mentve – {n} játékos csoportja most {s}"],
 fpj_tl:["Přidat fotky podle názvů","Add photos by file names","Pridať fotky podľa názvov","Fotók hozzáadása fájlnév alapján"],
@@ -2837,8 +2851,9 @@ function histZapis(st,nahrad){if(HIST_TICHO)return; const k=JSON.stringify(st); 
 function aktStranka(){const el=document.querySelector(".page.on"); return el?el.id.slice(2):""}
 setTimeout(()=>{if(HIST_AKT===null)histZapis({p:aktStranka()})},0);     /* první krok historie = úvodní stránka */
 window.addEventListener("popstate",e=>{const st=e.state||{}; HIST_AKT=JSON.stringify(st); HIST_TICHO=true;
-  try{if($("#ovl").classList.contains("on")&&typeof zavriDlg==="function")zavriDlg();
-    if(st.p&&st.p!==aktStranka())ukaz(st.p);
+  try{if($("#ovl").classList.contains("on")&&!$("#dlg").dataset.busy){$("#ovl").classList.remove("on"); const r=DLG_RES; DLG_RES=null; if(r)r(undefined)}   /* = Zrušit (jako Esc) */
+    if(st.p==="akce"&&st.p!==aktStranka()){ukaz("akce"); akceZpetObnov()}
+    else if(st.p&&st.p!==aktStranka())ukaz(st.p);
     if(st.p==="kontrola"){const det=$("#kDetail")&&$("#kDetail").style.display!=="none";
       if(st.foto){if(!det||!KDET||KDET.id!==st.foto)kOtevri(st.foto)} else if(det)kZpetVnitrni()}}
   finally{HIST_TICHO=false}});
@@ -2854,7 +2869,7 @@ document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.datase
 let DLG_RES=null;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ovl").classList.contains("on")&&!$("#dlg").dataset.busy){e.preventDefault();e.stopImmediatePropagation();
   $("#ovl").classList.remove("on"); const r=DLG_RES; DLG_RES=null; if(r)r(undefined)}},true);
-function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg");d.classList.remove("siroky");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
+function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg");d.classList.remove("siroky","tour");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
   $("#ovl").classList.add("on"); d.querySelectorAll(".btns button").forEach(el=>el.onclick=async()=>{const b=tlacitka[+el.dataset.i];
     if(d.dataset.busy)return;
     if(b.fn){d.dataset.busy="1"; const vse=d.querySelectorAll(".btns button"); vse.forEach(x=>x.disabled=true);
@@ -2865,7 +2880,7 @@ const zavriDlg=()=>$("#ovl").classList.remove("on");
 async function potvrd(text,extra="",ano=null,cls="red"){return await dialog(`<h2>${esc(text)}</h2>${extra}`,["|",{t:t("zrusit"),v:false},{t:ano||t("smazat"),cls,v:true}])}
 async function zeptej(nadpis,hodnota=""){let val=null;await dialog(`<h2>${esc(nadpis)}</h2><input type="text" id="dlgIn" value="${esc(hodnota)}" style="margin-top:12px">`,
   ["|",{t:t("zrusit")},{t:t("ulozit"),cls:"pri",fn:d=>{val=d.querySelector("#dlgIn").value.trim();}}]);return val||null}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")zavriDlg(); if(e.key==="Enter"&&$("#ovl").classList.contains("on")&&e.target.id==="dlgIn")$("#dlg .btn.pri").click()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#dlg").dataset.busy)zavriDlg(); if(e.key==="Enter"&&$("#ovl").classList.contains("on")&&e.target.id==="dlgIn")$("#dlg .btn.pri").click()});
 
 // =================================================================== POPSAT
 function krokText(){const el=$("#krok1Text"); if(!el)return; const sl=(VSTUP||"").split("/").filter(Boolean).pop()||"vstup";
@@ -2990,6 +3005,15 @@ function vyplnEditor(a){$("#akceTitul").textContent=a.nazev?t("a_edit"):t("a_new
 async function upravAkci(){await nactiStav($("#selAkce").value); const n=$("#selAkce").value; await nactiOblibene();
   KONCEPT_ZAKLAD=null; vyplnEditor(n?await api("/api/akce?nazev="+encodeURIComponent(n)):{}); KONCEPT_ZAKLAD=n||"";
   await konceptObnov(KONCEPT_ZAKLAD); ukaz("akce")}
+/* návrat do editoru gestem zpět: mezitím se v Databázi mohl přejmenovat / sloučit / smazat klub nebo skupina –
+   editor by jinak uložil název, který už neexistuje. Server přepsal akci i rozpracovaný popisek, tak se načte znovu. */
+async function akceZpetObnov(){try{const z=KONCEPT_ZAKLAD; await nactiStav($("#selAkce").value);
+  const kl=[...$("#aTymy").querySelectorAll(".tk")].map(x=>x.value).filter(Boolean);
+  const sk=[...$("#aSkupiny").querySelectorAll(".chip.on")].map(c=>c.dataset.s).filter(x=>x!=="vše");
+  if(z===null||(kl.every(k=>STAV.kluby.includes(k))&&sk.every(x=>STAV.skupiny.includes(x)))){$("#bezSoupisek").style.display=STAV.kluby.length?"none":""; tymyZkratky(); return}
+  clearTimeout(KONCEPT_T); KONCEPT_ZAKLAD=null;
+  if(z){vyplnEditor(await api("/api/akce?nazev="+encodeURIComponent(z))); KONCEPT_ZAKLAD=z; await konceptObnov(z)}
+  else{KONCEPT_ZAKLAD=""; if(!await konceptObnov(""))await novaAkce()}}catch(e){}}
 async function novaAkce(){await nactiStav($("#selAkce").value); await nactiSablony();
   if(SAB_VYCHOZI){let d=null; try{d=await api("/api/sablona?nazev="+encodeURIComponent(SAB_VYCHOZI))}catch(e){}
     if(d){await nactiOblibene(); KONCEPT_ZAKLAD=null; vyplnEditor({...d,nazev:""}); KONCEPT_ZAKLAD=""; const obn=await konceptObnov(""); ukaz("akce"); if(!obn)setTimeout(()=>$("#aEditor").focus(),80); return}}
@@ -3007,7 +3031,19 @@ function pridejTym(x={}){const d=document.createElement("div");d.className="team
   d.innerHTML=`<select class="tk">${kluby.map(k=>`<option ${k===x.klub?"selected":""}>${esc(k)}</option>`).join("")||`<option value="">${t("no_klub")}</option>`}</select>
    <select class="tb"><option value="" ${!b0?"selected":""}>${t("barva_auto")}</option>${Object.keys(BARVY).map(b=>`<option value="${b}" ${b===b0?"selected":""}>${esc(barvaNazev(b))}</option>`).join("")}${b0&&!BARVY[b0]?`<option value="${esc(b0)}" selected>${esc(b0.toUpperCase())}</option>`:""}</select>
    <label class="swatch" title="${t("barva_vlastni")}"><input type="color"></label>
-   <div class="kap" title="${t("barva_kapatko")}"></div><div class="x" title="${t("odebrat")}">✕</div>`;
+   <div class="kap" title="${t("barva_kapatko")}"></div>
+   <label class="tcr" title="${esc(t_raw("tym_cr_t"))}">CR <input type="text" class="tz" maxlength="6" spellcheck="false" autocomplete="off"></label><div class="x" title="${t("odebrat")}">✕</div>`;
+  /* zkratka pro PM (CR) = vlastnost KLUBU (jediný zdroj .zkratky.json): změna tady platí ve všech akcích, v souborech pro PM
+     i u kolegů – ukládá se stejnou operací jako v Databázi → Kluby a týmy, do akce se nic neukládá */
+  const tz=d.querySelector(".tz"), tk=d.querySelector(".tk");
+  const ukazZk=()=>{tz.value=(STAV.zkratky||{})[tk.value]||""; tz.placeholder=tk.value?t_raw("tym_cr_zadna"):""};
+  tk.addEventListener("change",ukazZk);
+  tz.onchange=async()=>{const k=tk.value; if(!k)return; const v=tz.value.trim();
+    try{const r=await api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:v}); const nova=(r&&r.zkratka!=null?r.zkratka:v);
+      STAV.zkratky={...(STAV.zkratky||{}),[k]:nova}; if(DB&&DB.kluby){const kl=DB.kluby.find(x=>x.nazev===k); if(kl)kl.zkratka=nova}
+      document.querySelectorAll("#aTymy .team").forEach(r0=>{const s0=r0.querySelector(".tk"), z0=r0.querySelector(".tz"); if(s0&&z0&&s0.value===k)z0.value=nova});
+      tymyZkratky(); toast(t_raw("tym_cr_ulozeno",{z:nova||"–",k}))}catch(e){toast(e.message); ukazZk()}};
+  ukazZk();
   const sel=d.querySelector(".tb"), swl=d.querySelector(".swatch"), inp=swl.querySelector("input");
   const nastav=hex=>{hex=hex.toUpperCase(); let o=[...sel.options].find(o=>o.value.toUpperCase()===hex);
     if(!o){o=document.createElement("option");o.value=hex;o.textContent=hex;sel.appendChild(o)} sel.value=o.value; sw()};
@@ -3022,7 +3058,7 @@ function tymyZkratky(){const el=$("#aTymyZk"); if(!el)return; const zk=(STAV&&ST
   tymy.forEach(k=>{const z=(zk[k]||"").trim().toUpperCase(); if(z)(po[z]=po[z]||[]).push(k)});
   const stret=Object.entries(po).filter(([,ks])=>new Set(ks).size>1);
   el.style.display=stret.length?"":"none";
-  el.innerHTML=stret.map(([z,ks])=>esc(t_raw("tymy_zk_stret",{z,k:[...new Set(ks)].join(" a ")}))).join("<br>")}
+  el.innerHTML=stret.map(([z,ks])=>esc(t_raw("tymy_zk_stret",{z,k:[...new Set(ks)].join(" "+t_raw("spojka_def")+" ")}))).join("<br>")}
 function kapatko(hotovo){let vybrana=null;
   const html=`<h2>${t("kap_title")}</h2><p class="hint">${t("kap_hint")}</p>
     <button class="btn" id="kapVyber">${t("kap_vyber")}</button><input type="file" id="kapSoubor" accept="image/jpeg,image/png" style="display:none">
@@ -3612,12 +3648,17 @@ function vyberSeznamu(cfg){
     Object.assign(DB_LASO.style,{display:"block",left:L+"px",top:T+"px",width:(R-L)+"px",height:(B-T)+"px"});
     S.clear(); st.puvodni.forEach(k=>S.add(k));
     prvky().forEach(el=>{const r=el.getBoundingClientRect(); if(r.left<R&&r.right>L&&r.top<B&&r.bottom>T)S.add(cfg.klic(el))}); kresli()};
-  const konec=()=>{if(!st)return; if(st.tahne)o.poLasu=true; setTimeout(()=>{o.poLasu=false},0); st=null; DB_LASO.style.display="none";
+  const konec=()=>{if(!st)return; if(st.tahne)o.poLasu=true; setTimeout(()=>{o.poLasu=false},0);
+    if(!st.tahne&&st.prazdne&&!st.mod&&S.size)o.zrus();            /* klik do prázdného místa = zrušit výběr (jako Finder) */
+    st=null; DB_LASO.style.display="none";
     document.removeEventListener("mousemove",tah); document.removeEventListener("mouseup",konec)};
   document.addEventListener("mousedown",e=>{if(e.button!==0||!aktivni())return; const ob=cfg.oblast(); if(!ob||!ob.contains(e.target))return;
     if(e.target.closest("button,input,select,textarea,a,label,.kl-menu,.gk-chk,td.c,th,.dalsi-radky"))return;
     const scEl=$("#p-db").closest("main")||document.scrollingElement;
-    st={x:e.clientX,y:e.clientY,sc0:scEl.scrollTop,scEl,tahne:false,puvodni:new Set(e.metaKey||e.ctrlKey||e.shiftKey?S:[])};
+    const mod=e.metaKey||e.ctrlKey||e.shiftKey;
+    st={x:e.clientX,y:e.clientY,sc0:scEl.scrollTop,scEl,tahne:false,puvodni:new Set(mod?S:[]),mod,prazdne:!e.target.closest(cfg.sel)};
+    /* preventDefault (laso nesmí označovat text) by nechal fokus v hledání – ⌘A / Esc / Delete by pak šly do pole */
+    const ae=document.activeElement; if(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))ae.blur();
     e.preventDefault(); document.addEventListener("mousemove",tah); document.addEventListener("mouseup",konec)});
   /* klávesy – jen když se nepíše do pole */
   document.addEventListener("keydown",e=>{if(!aktivni())return; const t0=e.target;
@@ -3805,7 +3846,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
         <div class="kl-menu"><button class="btn sm ghost" data-a="fpj">${t("fpj_tl")}</button><button class="btn sm ghost" data-a="expf">${t("kl_export_fotek")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
    <div class="row" style="margin-top:12px;gap:12px;align-items:center"><span class="hint" style="flex:1;margin:0">${t("cr_auto")}</span>
-     <button class="btn sm ghost" onclick="api('/api/otevrit',{co:'cr'}).catch(e=>toast(e.message))">${t("cr_slozka")}</button><button class="btn sm pri" onclick="exportKody()">${fs.value!=="*"&&fs.value?esc(t_raw("export_vse_sport",{s:skupinaNazev(fs.value)})):t("export_vse")}</button></div>`);
+     <button class="btn sm ghost" onclick="pismenaDlg()">${t("pis_tl")}</button><button class="btn sm ghost" onclick="api('/api/otevrit',{co:'cr'}).catch(e=>toast(e.message))">${t("cr_slozka")}</button><button class="btn sm pri" onclick="exportKody()">${fs.value!=="*"&&fs.value?esc(t_raw("export_vse_sport",{s:skupinaNazev(fs.value)})):t("export_vse")}</button></div>`);
   const pv=$("#spPotvrditVse"); if(pv)pv.onclick=async()=>{try{for(const k of odhady)await api("/api/sprava",{op:"sport_klubu",klub:k.nazev,sport:k.sport});
     toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
   $("#dbKluby").querySelectorAll("[data-pa]").forEach(b=>b.onclick=()=>slucDialog("klub",b.dataset.pa,DB.kluby.map(x=>x.nazev),b.dataset.pb));
@@ -3818,7 +3859,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
     const ok=tr.querySelector(".sp-ok"); if(ok)ok.onclick=async()=>{const kl=DB.kluby.find(x=>x.nazev===k);
       try{await api("/api/sprava",{op:"sport_klubu",klub:k,sport:kl.sport});toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
     inp.oninput=()=>tr.querySelector(".kd").textContent=z+inp.value.trim()+"17"+z;
-    inp.onchange=async()=>{try{await api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:inp.value});
+    inp.onchange=async()=>{try{const rz=await api("/api/sprava",{op:"zkratka_klubu",klub:k,zkratka:inp.value}); if(typeof rz.zkratka==="string"){inp.value=rz.zkratka; tr.querySelector(".kd").textContent=z+rz.zkratka+"17"+z; if(STAV&&STAV.zkratky)STAV.zkratky[k]=rz.zkratka}
       const kl=DB.kluby.find(x=>x.nazev===k); if(kl){kl.zkratka=inp.value.trim(); const st=stretZk(kl);
         inp.classList.toggle("dup",!!st.length); if(st.length)toast(t_raw("kl_zk_stret",{z:inp.value.trim().toUpperCase(),k:st.join(", ")}))}}catch(e){toast(e.message)}};
     tr.querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
@@ -3854,6 +3895,31 @@ async function novyKlub(){let n="",sp="";const fs=$("#fSportKlub")?$("#fSportKlu
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
 async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,true);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,text:f.data});
   toast(r.vytvoreno.map(v=>`${v.klub} (${v.hracu}${v.bez_cisla?" + "+v.bez_cisla+" "+t("bez_cisla"):""})${v.spojeno?" ✓ "+t("spojeno_s_klubem"):""}${(v.prestoupili||[]).length?" · "+t_raw("kod_prestoupili",{n:v.prestoupili.length}):""}`).join(", "));await nactiDb();await nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+async function pismenaDlg(){let pevne={}, navrh, beh=Promise.resolve();
+  const nacti=async()=>{navrh=(await api("/api/sprava",{op:"zkratky_navrh",pevne})).navrh};
+  try{await nacti()}catch(e){toast(e.message);return}
+  const kresli=d=>{const box=d.querySelector("#pisBox"); if(!box)return; let sp=null, h="";
+    navrh.forEach((r,i)=>{if(r.sport!==sp){sp=r.sport; h+=`<tr><td colspan="3" style="padding-top:12px"><b>${esc(r.sport?skupinaNazev(r.sport):t_raw("pis_bez"))}</b></td></tr>`}
+      const zm=r.nove!==String(r.nyni||"");      /* stejně jako server: „t“ → „T“ je změna, „t“ zůstává beze změny */
+      h+=`<tr><td>${esc(r.klub)}</td><td class="hint" style="width:70px">${esc(r.nyni||"–")}</td><td style="width:80px"><input type="text" class="pis-z${r.stret?" stret":""}" data-i="${i}" maxlength="6" value="${esc(r.nove)}" style="width:60px;text-align:center;font-weight:600${zm?";color:var(--accent)":""}${r.stret?";border-color:var(--bad)":pevne[r.klub]?";border-color:var(--accent)":""}"${r.stret?` title="${esc(t_raw("pis_stret"))}"`:""}></td></tr>`});
+    box.innerHTML=`<table class="tbl"><thead><tr><th></th><th>${t("pis_nyni")}</th><th>${t("pis_nove")}</th></tr></thead><tbody>${h}</tbody></table>`;
+    const st=d.querySelector("#pisStret"); if(st)st.style.display=navrh.some(r=>r.stret)?"":"none";
+    box.querySelectorAll(".pis-z").forEach(inp=>inp.onchange=()=>{const r=navrh[+inp.dataset.i]; const v=inp.value.trim();
+      if(v)pevne[r.klub]=v; else delete pevne[r.klub];
+      /* audit 3 E: přepočty jeden po druhém; Použít na ně počká (jinak by se písmeno napsané těsně před kliknutím ztratilo) */
+      beh=beh.then(nacti).then(()=>kresli(d)).catch(e=>toast(e.message))})};
+  setTimeout(()=>{const d=$("#dlg"); if(d&&d.querySelector("#pisBox"))kresli(d)},20);
+  const ok=await dialog(`<h2>${t("pis_h")}</h2><p class="hint">${t("pis_hint")}</p><p class="hint" id="pisStret" style="display:none;color:var(--bad)">${t("pis_stret")}</p><div id="pisBox" style="max-height:56vh;overflow:auto"></div>`,
+    ["|",{t:t("zrusit"),v:false},{t:t("pis_pouzit"),cls:"pri",v:true,fn:async d=>{
+      try{await beh; let zmena=false;
+        d.querySelectorAll(".pis-z").forEach(inp=>{const r=navrh[+inp.dataset.i], v=inp.value.trim(); if(r&&v!==r.nove){zmena=true; if(v)pevne[r.klub]=v; else delete pevne[r.klub]}});
+        if(zmena)await nacti()}catch(e){toast(e.message); return false}}}]);
+  if(!ok)return;
+  try{const r=await api("/api/sprava",{op:"zkratky_hromadne",zkratky:Object.fromEntries(navrh.map(x=>[x.klub,x.nove]))});
+    toast(t_raw("pis_hotovo",{n:r.zmeneno||0})); await nactiStav($("#selAkce").value);
+    /* týmy rozpracované akce (Upravit popisek) ukážou nová písmena a varování o stejných písmenech se přepočítá */
+    document.querySelectorAll("#aTymy .team").forEach(r0=>{const s0=r0.querySelector(".tk"), z0=r0.querySelector(".tz"); if(s0&&z0)z0.value=(STAV.zkratky||{})[s0.value]||""});
+    tymyZkratky(); await nactiDb()}catch(e){toast(e.message)}}
 async function exportKody(rows){rows=rows||[...document.querySelectorAll("#dbKluby .kl[data-k]")];
   const kluby=rows.map(r=>({klub:r.dataset.k,zkratka:r.querySelector(".zk").value}));
   try{const r=await api("/api/export_kody",{kluby});toast((r.soubory||[]).length>1?t_raw("export_po_sportech",{f:r.soubor}):t("ulozeno_do",{f:r.soubor}))}catch(e){toast(e.message)}}
@@ -3869,23 +3935,23 @@ function kresliSkupiny(){const sk=[...DB.skupiny].sort((a,b)=>PORADI_TYPU[a.typ|
     tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fSkupina").value=s;kresliOsoby()}
     if(a==="sluc")slucDialog("skupina",s,DB.skupiny.map(x=>x.nazev));
-    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
+    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_skupinu",stary:s,novy:n});toast(t("ulozeno"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
     if(a==="del"){let cil="";const jine=DB.skupiny.filter(x=>x.nazev!==s);const pocet=DB.skupiny.find(x=>x.nazev===s).pocet;
       const ok=await dialog(`<h2>${esc(t("q_smaz_skupinu",{s}))}</h2>${pocet?`<label class="f">${t("presun_lidi")}</label><select id="dCil">${jine.map(x=>`<option>${esc(x.nazev)}</option>`).join("")}<option value="">${t("smazat_i_lidi")}</option></select>`:""}`,
         ["|",{t:t("zrusit"),v:false},{t:t("smazat"),cls:"red",v:true,fn:d=>{const c=d.querySelector("#dCil");cil=c?c.value:""}}]);
-      if(ok)try{await api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil});toast(t("smazano"));nactiDb()}catch(e){toast(e.message)}}})});}
+      if(ok)try{await api("/api/sprava",{op:"smaz_skupinu",nazev:s,presunout_do:cil});toast(t("smazano"));nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}})});}
 async function novaSkupina(){let n="",typ="jine";
   const ok=await dialog(`<h2>${t("nova_skupina_h")}</h2><label class="f">${t("nazev_skupiny")}</label><input type="text" id="nsNazev">
     <label class="f">${t("col_typ")}</label><select id="nsTyp">${["tym","jednotlivci","jine"].map(x=>`<option value="${x}" ${x==="jine"?"selected":""}>${t("typ_"+x)}</option>`).join("")}</select>`,
     ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:d=>{n=d.querySelector("#nsNazev").value.trim();typ=d.querySelector("#nsTyp").value}}]);
-  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n,typ});nactiDb()}catch(e){toast(e.message)}}
+  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n,typ});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
 function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_strana")}</th><th>${t("col_pocet")}</th><th></th></tr>
   ${DB.strany.map(s=>`<tr data-s="${esc(s.nazev)}"><td><span class="tag">${esc(s.nazev)}</span></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
   $("#dbStrany").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==="show"){prepniTab("osoby");$("#fStrana").value=s;kresliOsoby()}
     if(a==="sluc")slucDialog("strana",s,DB.strany.map(x=>x.nazev));
-    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n){await api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}}
-    if(a==="del"&&await potvrd(t("q_smaz_stranu",{s}))){await api("/api/sprava",{op:"smaz_stranu",nazev:s});toast(t("smazano"));nactiDb()}})});}
+    if(a==="ren"){const n=await zeptej(t("novy_nazev_sloucit"),s);if(n)try{await api("/api/sprava",{op:"prejmenuj_stranu",stary:s,novy:n});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
+    if(a==="del"&&await potvrd(t("q_smaz_stranu",{s})))try{await api("/api/sprava",{op:"smaz_stranu",nazev:s});toast(t("smazano"));nactiDb()}catch(e){toast(e.message)}})});}
 
 // --- sdílení databáze
 function kresliSdileni(){const chips=(id,hodn,nazev=x=>x)=>{const box=$(id);const pred=new Set([...box.querySelectorAll(".chip[data-v]:not(.on)")].map(c=>c.dataset.v));
@@ -3918,7 +3984,8 @@ async function syncMini(){let r; try{r=await api("/api/sdileni_stav")}catch(e){c
     flash?`✓ ${t("sync_prave")}`:`${r.posledni?t("sync_kratce",{d:casTxt(r.posledni)}):t("sync_ted")}`;
   clearTimeout(syncMini._t); syncMini._t=setTimeout(syncMini,r.bezi?1000:(flash?1500:5000));
   if(!r.bezi&&syncMini._bezelo){syncMini._bezelo=false; obnovMojeHlaseni(); if(r.vysledek){toast(t("sync_hotovo",{o:r.vysledek.nove_osoby,f:r.vysledek.nove_fotky}));
-    if((r.vysledek.nove_osoby||r.vysledek.nove_fotky)&&DB)nactiDb()}}       // nová data od kolegů → hned v seznamu
+    if((r.vysledek.nove_osoby||r.vysledek.nove_fotky||$("#p-db").classList.contains("on"))&&DB)nactiDb();
+    nactiStav().catch(()=>{})}}       /* opravy od správců (přejmenovaný klub, skupina) → aktuální nabídky */       // nová data od kolegů → hned v seznamu
   if(r.bezi)syncMini._bezelo=true;}
 function kresliSyncDb(){const el=$("#dbSync"); if(!el)return; const r=SYNC;
   if(!r||!r.nastaveno){el.innerHTML="";el.className="dbsync";return}
@@ -5076,8 +5143,9 @@ function pruvodce(){let i=0; const d=$("#dlg"); d.classList.add("tour"); $("#ovl
     if(b("#tZpet"))b("#tZpet").onclick=()=>{pruvodceMojeUloz();i--;kresli()}; if(b("#tDal"))b("#tDal").onclick=()=>{pruvodceMojeUloz();i++;kresli()};
     if(b("#tSkip"))b("#tSkip").onclick=konec; if(b("#tKonec"))b("#tKonec").onclick=konec;
     if(b("#tProhl"))b("#tProhl").onclick=()=>{pruvodceMojeUloz();zavri();prohlidka()};};
-  const zavri=()=>{$("#ovl").classList.remove("on");d.classList.remove("tour")};
+  const zavri=()=>{DLG_RES=null;$("#ovl").classList.remove("on");d.classList.remove("tour")};
   const konec=()=>{pruvodceMojeUloz();zavri();pruvodceHotovo()};
+  DLG_RES=()=>{pruvodceMojeUloz();d.classList.remove("tour");pruvodceHotovo()};    /* Esc / gesto zpět = Přeskočit */
   kresli();}
 function pruvodceMoje(){const m=(STAV&&STAV.moje)||{};
   return `<div class="g2" style="text-align:left;margin:10px 0 4px">${[["pmAutor","MOJE_AUTOR","f_autor","ph_autor"],["pmPrava","MOJE_PRAVA","f_prava","ph_prava_pr"],["pmZdroj","MOJE_ZDROJ","f_zdroj","ph_zdroj"]]

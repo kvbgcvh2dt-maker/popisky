@@ -3,7 +3,7 @@ import shutil, sys, os
 from pathlib import Path
 import pytest
 
-ZDROJ = Path("/home/claude/Popisky")
+ZDROJ = Path(os.environ.get("PZDROJ", "/home/claude/Popisky"))   # PZDROJ = vlastní kopie programu (audit)
 KOPIE = Path(os.environ.get("PTEST", "/tmp/ptest")) / "Popisky"   # PTEST = vlastní složka pro souběžné běhy
 DATA = Path("/home/claude/testdata")
 DL = Path("/home/claude/dl")

@@ -124,4 +124,9 @@ def obnov(zip_cesta):
             shutil.move(str(docasna / nazev), str(N.KOREN / nazev))
     shutil.rmtree(docasna, ignore_errors=True)
     N.vytvor_slozky()
+    try:                                     # opravy správců od vytvoření zálohy platí dál (audit 2 B)
+        from .opravy import po_obnove_zalohy
+        po_obnove_zalohy()
+    except Exception:
+        pass
     return pred

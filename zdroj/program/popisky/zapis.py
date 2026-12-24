@@ -686,6 +686,11 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
     if nahrat:
         from .kody import import_kodu
         vysledek["import"] = import_kodu("\n".join(radky_db), cil.name)
+        # audit 2 A: import mohl tým spojit s existujícím klubem (stejní hráči pod jiným názvem) – dál se pracuje
+        # s klubem, kam hráči opravdu šli (sport, týmy akce)
+        from .kody import klic_nazvu
+        kam = {klic_nazvu(x.get("zdroj", "")): x["klub"] for x in vysledek["import"] if x.get("zdroj")}
+        kluby = [kam.get(klic_nazvu(_bezpecny_nazev(k)), k) for k in kluby]
         sport = " ".join(str(sport or "").split())[:80]
         if sport:                                  # kluby ze zápisu patří k vybranému sportu (jen když ho ještě nemají)
             from . import sporty as SP

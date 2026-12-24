@@ -309,6 +309,18 @@ def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True):
         for o in z_pm:                    # původní texty a kódy z Photo Mechanicu (i trenéři bez čísla)
             kod = o["kod"] if o.get("cislo") is None or not o.get("cislo") else f"{zkr}{o['cislo']}"
             radky.append(f"{kod}\t{o.get('pm') or o['jmeno']}\t{klub}")
+    # audit 2: dva kluby se stejným písmenem (např. „_Aktuální zápas“ V × V) by daly stejný kód dvakrát a PM by
+    # vybral náhodně – platí první výskyt, další se zapíše jen jako poznámka (uživatele varuje Upravit popisek a Kvalita)
+    videne, ciste = set(), []
+    for r_ in radky:
+        if r_.startswith("//") or "\t" not in r_:
+            ciste.append(r_); continue
+        k_ = r_.split("\t", 1)[0].casefold()
+        if k_ in videne:
+            ciste.append("// stejný kód už má jiný klub (změň zkratku): " + r_.replace("\t", " – "))
+        else:
+            videne.add(k_); ciste.append(r_)
+    radky = ciste
     if ulozit_zkratky:
         z = nacti_zkratky()
         z.update(dict(kluby_zkratky))
@@ -385,7 +397,9 @@ def obnov_cr():
             akce = sorted((p for p in N.seznam_akci()), key=lambda p: p.stat().st_mtime, reverse=True)
             for p in akce:
                 a = N.nacti_akci(p)
-                pary = [(k, (zk.get(k) or "").strip()) for k, _b in a.tymy if (zk.get(k) or "").strip()]
+                # tým akce i pod starším zápisem názvu (bez diakritiky / jiná velikost písmen) = klub z databáze
+                tymy_ = list(dict.fromkeys(db.najdi_klub(k) or k for k, _b in a.tymy))
+                pary = [(k, (zk.get(k) or "").strip()) for k in tymy_ if (zk.get(k) or "").strip()]
                 if pary:
                     radky_n = export_kodu(pary, nazev=AKTUALNI_ZAPAS, slozka=CR_SLOZKA, ulozit_zkratky=False)
                     chci.add(radky_n)
@@ -426,6 +440,131 @@ def import_kodu(text, nazev_souboru="kódy"):
     """Z code replacement souboru vytvoří soupisky a kódy (viz kody.py)."""
     from .kody import import_kodu as _imp
     return _imp(text, nazev_souboru)
+
+
+def cista_zkratka(z):
+    """Zkratka klubu pro PM (audit 2 A): jen písmena, nejvýš 6. Číslice by se s číslem dresu slily (V1 + 7 = V17
+    = jiný hráč), mezera, tabulátor nebo znak kódu (=) by rozbily soubor pro PM."""
+    return "".join(c for c in str(z or "") if c.isalpha())[:6]
+
+
+_BEZ_PISMEN = set("IOQ")            # I a O se pletou s číslicemi 1 a 0 (=I1=, =O10=), Q se špatně čte
+_SLOVA_NAVIC = {"fc", "fk", "sk", "ac", "hc", "bk", "hk", "mfk", "sfc", "1", "praha", "ridera", "a", "s"}
+
+
+def _kandidati_pismen(klub):
+    """Písmena v pořadí, jak dobře vystihují klub: počáteční písmena výrazných slov (Slavoj Praha → S, P),
+    pak další písmena těchto slov, nakonec zbytek abecedy (bez I, O, Q)."""
+    from .kody import bez_diakritiky
+    slova = [w for w in re.split(r"[^0-9A-Za-z]+", bez_diakritiky(klub).upper()) if w and w.lower() not in _SLOVA_NAVIC
+             and not w.isdigit()] or [bez_diakritiky(klub).upper()]
+    poradi = [w[0] for w in slova] + [c for w in slova for c in w[1:]] + list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    vysl = []
+    for c in poradi:
+        if "A" <= c <= "Z" and c not in _BEZ_PISMEN and c not in vysl:
+            vysl.append(c)
+    return vysl
+
+
+def _prirazeni(cena):
+    """Maďarská metoda: řádek i → sloupec (řádků ≤ sloupců), nejmenší součet cen. O(n²m), pro 26 klubů okamžitě."""
+    n, m = len(cena), len(cena[0])
+    INF = float("inf")
+    u, v, p, way = [0] * (n + 1), [0] * (m + 1), [0] * (m + 1), [0] * (m + 1)
+    for i in range(1, n + 1):
+        p[0], j0 = i, 0
+        minv, used = [INF] * (m + 1), [False] * (m + 1)
+        while True:
+            used[j0] = True
+            i0, delta, j1 = p[j0], INF, 0
+            for j in range(1, m + 1):
+                if not used[j]:
+                    cur = cena[i0 - 1][j - 1] - u[i0] - v[j]
+                    if cur < minv[j]:
+                        minv[j], way[j] = cur, j0
+                    if minv[j] < delta:
+                        delta, j1 = minv[j], j
+            for j in range(m + 1):
+                if used[j]:
+                    u[p[j]] += delta; v[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while j0:
+            j1 = way[j0]; p[j0] = p[j1]; j0 = j1
+    vysl = [0] * n
+    for j in range(1, m + 1):
+        if p[j]:
+            vysl[p[j] - 1] = j - 1
+    return vysl
+
+
+def navrh_zkratek(pevne=None, db=None):
+    """Návrh jedinečných zkratek pro PM (2.8.5): každý klub jedno písmeno, jedinečné v rámci sportu (hokejový
+    a fotbalový klub můžou mít stejné). Klub bez sportu musí být jedinečný úplně. Pevné (zadané uživatelem)
+    zůstanou; současné jednopísmenné zkratky, které se nepletou, taky (i s velikostí písmene – kódy v PM se nemění).
+    Když písmena dojdou, přidá se druhé. Sport jako v souborech pro PM (nastavený, jinak odhad podle hráčů).
+    Vrátí seznam {klub, sport, nyni, nove, stret} seřazený po sportech (bez sportu nakonec); stret = zkratka
+    se plete s jiným klubem (jen když to tak zadal uživatel)."""
+    from . import sporty as SPT
+    if db is None:
+        try:
+            from .databaze import Databaze
+            db = Databaze()                        # audit 3 E: odhad sportu stejně jako obnov_cr a Databáze
+        except Exception:
+            db = None
+    pevne = {k: cista_zkratka(v).upper() for k, v in (pevne or {}).items() if cista_zkratka(v)}
+    kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv") if not p.name.startswith("."))
+    mapa = SPT.nacti_kluby()
+    nazev_sportu = {k: SPT.sport_klubu(k, db, mapa)[0] or "" for k in kluby}
+    sport = {k: normalizuj(v) if v else "" for k, v in nazev_sportu.items()}   # „Fotbal“ = „fotbal“ (jako Kvalita)
+    jmeno_sportu = {}
+    for k in kluby:
+        jmeno_sportu.setdefault(sport[k], nazev_sportu[k])
+    nyni = nacti_zkratky()
+    nove, pouzite = {}, defaultdict(set)          # sport → použitá písmena ("" = bez sportu)
+
+    def volne(sp, z):
+        z = z.upper()
+        if sp:
+            return z not in pouzite[sp] and z not in pouzite[""]
+        return not any(z in u for u in pouzite.values())
+
+    def dej(k, z):
+        nove[k] = z; pouzite[sport[k]].add(z.upper())
+
+    for k in kluby:                                # 1. co zadal uživatel
+        if k in pevne:
+            dej(k, pevne[k])
+    for k in kluby:                                # 2. současné jedno písmeno, pokud se nic neplete
+        z = str(nyni.get(k) or "").strip()
+        if k not in nove and len(z) == 1 and z.isalpha() and z.upper() not in _BEZ_PISMEN and volne(sport[k], z):
+            dej(k, z)
+    zbyva = [k for k in kluby if k not in nove]
+    zbyva.sort(key=lambda k: (sport[k] == "", k))  # kluby bez sportu nakonec (musí se vyhnout všem)
+    kand = {k: _kandidati_pismen(k) for k in zbyva}
+    abc = [c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in _BEZ_PISMEN]
+    for sp in sorted({sport[k] for k in zbyva}, key=lambda x: (x == "", x)):   # 3. po sportech optimální přiřazení
+        ks = [k for k in zbyva if sport[k] == sp]
+        volna = [c for c in abc if volne(sp, c)]
+        jedno = ks[:len(volna)]                     # víc klubů než písmen → zbytek dostane dvě
+        if jedno:
+            cena = [[kand[k].index(c) if c in kand[k] else 100 for c in volna] for k in jedno]
+            for i, j in enumerate(_prirazeni(cena)):
+                dej(jedno[i], volna[j])
+        for k in ks[len(jedno):]:                   # dvě písmena: nejdřív různá (Zlín Bez → ZB, ne ZZ)
+            dvojice = [a + b for a in kand[k] for b in kand[k] if a != b] + [a + a for a in kand[k]]
+            dej(k, next((x for x in dvojice if volne(sp, x)), kand[k][0] * 2))
+    stret = set()
+    for k in kluby:
+        for k2 in kluby:
+            if k != k2 and nove[k].upper() == nove[k2].upper() and (sport[k] == sport[k2] or "" in (sport[k], sport[k2])):
+                stret.add(k)
+    poradi = sorted(kluby, key=lambda k: (sport[k] == "", sport[k], k))
+    return [{"klub": k, "sport": jmeno_sportu[sport[k]], "nyni": str(nyni.get(k) or ""), "nove": nove[k], "stret": k in stret}
+            for k in poradi]
 
 
 def nacti_zkratky():

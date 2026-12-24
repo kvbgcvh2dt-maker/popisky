@@ -159,7 +159,8 @@ def opravene_v_pm(limit=50, max_cteni=300):
             finalni = sorted(poz, key=poz.get)
             program = z.get("nauceno")
             if program is None:
-                program = [s["osoba"] for s in sorted(z.get("subjekty", []), key=lambda s: s.get("x", 0))
+                from .zpracovani import serad_zleva
+                program = [s["osoba"] for s in serad_zleva(z.get("subjekty", []))
                            if s.get("osoba") and s.get("hlavni")]
             if finalni == program or not (finalni or program):
                 z2 = dict(z)

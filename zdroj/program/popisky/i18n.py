@@ -268,6 +268,9 @@ _T = {
                                                          "V súbore som nenašiel popis ani kľúčové slová.",
                                                          "A fájlban nincs képaláírás vagy kulcsszó."),
     "Chybí zkratka.": ("Code prefix missing.", "Chýba skratka.", "Hiányzik a rövidítés."),
+    "Zkratka pro PM smí mít nejvýš 20 znaků, bez mezer.": ("The PM letter can have at most 20 characters, without spaces.",
+                                                          "Skratka pre PM môže mať najviac 20 znakov, bez medzier.",
+                                                          "A PM-rövidítés legfeljebb 20 karakter lehet, szóköz nélkül."),
     "V souboru jsem nenašel kódy s čísly (např. v17 → Jan Novák).":
         ("No numbered codes found (e.g. v17 → Jan Novák).", "V súbore som nenašiel kódy s číslami (napr. v17 → Jan Novák).",
          "Nem találtam számozott kódokat (pl. v17 → Jan Novák)."),

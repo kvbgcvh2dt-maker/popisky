@@ -555,6 +555,8 @@ def uloz_vyrez(klic, typ, vyrez):
     if not ok:
         return None
     d = slozka_vyrezu(klic) / typ
+    from .nastaveni import zaznamenej_zmenu
+    zaznamenej_zmenu()                                 # učení / Kontrola během synchronizace (audit 2 B)
     d.mkdir(parents=True, exist_ok=True)
     p = d / (hashlib.sha1(buf.tobytes(), usedforsecurity=False).hexdigest()[:16] + ".jpg")
     if not p.exists():

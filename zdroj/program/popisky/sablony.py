@@ -96,3 +96,59 @@ def smaz(nazev):
                 _vychozi_soubor().write_text("", encoding="utf-8")
         except OSError:
             pass
+
+
+def _koncept_soubor():
+    return N.KOREN / ".aktualizace" / "koncept.json"       # = server.KONCEPT (rozpracovaný popisek)
+
+
+def _prepis_data(data, pole, stary, novy):
+    """V datech šablony / konceptu přepíše název klubu (pole 'tymy') nebo skupiny (pole 'skupiny'). True = změna."""
+    from .nastaveni import normalizuj
+    if not isinstance(data, dict) or not isinstance(data.get(pole), list):
+        return False
+    st = normalizuj(stary)
+    if pole == "tymy":
+        vys, videno, zmena = [], set(), False
+        for t in data["tymy"]:
+            if isinstance(t, dict) and isinstance(t.get("klub"), str) and normalizuj(t["klub"]) == st:
+                t = {**t, "klub": novy}
+                zmena = True
+            k = t.get("klub") if isinstance(t, dict) else None
+            if k is not None and k in videno:          # sloučení dvou týmů akce do jednoho klubu – jen jednou
+                zmena = True
+                continue
+            videno.add(k)
+            vys.append(t)
+    else:
+        vys, zmena = [], False
+        for s in data["skupiny"]:
+            if isinstance(s, str) and normalizuj(s) == st:
+                s, zmena = novy, True
+            if s not in vys:
+                vys.append(s)
+    if zmena:
+        data[pole] = vys
+    return zmena
+
+
+def prepis_nazev(pole, stary, novy):
+    """Přejmenovaný / sloučený klub ('tymy') nebo skupina ('skupiny') – i v mých šablonách a v rozpracovaném
+    popisku (jinak by se po použití šablony vrátil starý název, který už v databázi není)."""
+    if not stary or not novy or stary == novy:
+        return
+    s = _slozka()
+    for p in sorted(s.glob("*.json")) if s.exists() else []:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if _prepis_data(d, pole, stary, novy):
+                N.zapis_atomicky(p, json.dumps(d, ensure_ascii=False, indent=1))
+        except (OSError, ValueError):
+            pass
+    k = _koncept_soubor()
+    try:
+        d = json.loads(k.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and _prepis_data(d.get("data"), pole, stary, novy):
+            N.zapis_atomicky(k, json.dumps(d, ensure_ascii=False))
+    except (OSError, ValueError):
+        pass

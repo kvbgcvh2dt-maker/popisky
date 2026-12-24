@@ -216,6 +216,16 @@ def _velke_tvare_hlavni(subj):
             s["hlavni"] = True
 
 
+def serad_zleva(subj):
+    """Subjekty zleva doprava podle středu tváře (rámeček „b“, poměrově 0–1). „x“ je střed odhadnuté postavy:
+    u kraje snímku je oříznutá jen z jedné strany, takže velká tvář u okraje „ujela“ ke středu a menší
+    soused vedle ní vyšel v popisku jako první. Starší záznamy bez rámečků se řadí podle „x“."""
+    subj = list(subj)
+    if subj and all(s.get("b") and len(s["b"]) >= 3 for s in subj):
+        return sorted(subj, key=lambda s: (float(s["b"][0]) + float(s["b"][2]) / 2, s.get("x", 0)))
+    return sorted(subj, key=lambda s: s.get("x", 0))
+
+
 def _vzdalenost(a, b, strop=3):
     """Levenshteinova vzdálenost (přečtené písmeno navíc / chybějící / jiné)."""
     if abs(len(a) - len(b)) > strop:
@@ -1017,7 +1027,7 @@ class Popisovac:
                 navic = list(dict.fromkeys(navic + [k for k in podobny.get("z_popisku", []) if k in self.db.osoby]))
                 prevzaty = {"slova_rucne": podobny.get("slova_rucne"), "slova_bez": podobny.get("slova_bez"),
                             "funkce_ok": podobny.get("funkce_ok"), "slova": podobny.get("slova")}
-        hlavni = sorted((s for s in subj if s.get("hlavni") or s.get("osoba")), key=lambda s: s["x"])
+        hlavni = serad_zleva(s for s in subj if s.get("hlavni") or s.get("osoba"))
         klice, problemy = [], []
         for s in hlavni:
             if s.get("problem") and s.get("hlavni"):
@@ -1035,6 +1045,9 @@ class Popisovac:
             problemy.append(text_chybi_funkce(chybi, jf))
         jmena_text = spoj_jmena(jmena, self.akce.zleva, self.akce.spojka)
 
+        strazce = getattr(self, "pred_zapisem", None)
+        if strazce is not None and not strazce(zp):
+            return None                  # přepočet: fotograf fotku mezitím vyřešil v Kontrole – jeho rozhodnutí platí
         if not nanecisto and not self.na_miste:
             shutil.copy2(soubor, cil)
         sablona = None
@@ -1190,6 +1203,24 @@ def soubory_ve_slozce(slozka: Path, vynechat=()):
 
 
 # ================================================================ učení
+def _stopa_zaznamu(zp):
+    st = zp.stat()
+    return (st.st_mtime_ns, st.st_size, st.st_ino)     # zapis_atomicky = nový soubor (jiný inode)
+
+
+def _uloz_zaznam_uceni(zp, zaznam, stopa_z):
+    """Záznam po učení zpět – jen když ho mezitím nikdo nezměnil (Kontrola, zápis na pozadí, přepočet).
+    Jinak by se rozhodnutí fotografa ztratilo; fotka se projde při dalším učení (audit 3 F)."""
+    with N.ZAMEK_DB:
+        try:
+            if _stopa_zaznamu(zp) != stopa_z:
+                return False
+        except OSError:
+            return False
+        N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
+        return True
+
+
 def naucit(hlaseni=print):
     """Projde popsané fotky (podle záznamů), porovná opravené popisky s návrhy a rozšíří galerie.
     Co se z fotky naučilo, si záznam pamatuje (naucene_z) – po další opravě v PM se to nejdřív vrátí,
@@ -1206,6 +1237,7 @@ def naucit(hlaseni=print):
     gal = nacti_naucene(model.id)
     cache_vyrezu = {}
     prepocitat = set()                  # osoby, kterým se vrátilo dřívější učení -> otisky znovu z výřezů
+    pridane = []                        # nové otisky [(klíč, typ, otisk, id výřezu)] – na konci do AKTUÁLNÍ galerie
 
     def vyrez_pro(soubor, emb):
         """Najde ve fotce tvář s daným otiskem a vrátí její 112×112 výřez (pro budoucí modely)."""
@@ -1241,6 +1273,7 @@ def naucit(hlaseni=print):
         z = gal.setdefault(klic, {"jmeno": mapa_jmen.get(klic, klic), "plus": [], "minus": []})
         z[typ].append(np.asarray(emb, dtype=np.float32))
         uloz_vyrez(klic, typ, v)
+        pridane.append((klic, typ, np.asarray(emb, dtype=np.float32), vid))
         if len(z[typ]) > n["MAX_NAUCENYCH"]:
             prepocitat.add(klic)         # limit: nejstarší výřezy i otisky pryč (_prepocitej_naucene)
 
@@ -1275,6 +1308,7 @@ def naucit(hlaseni=print):
     try:
         for zp in sorted(ZAZNAMY.glob("*.json")) if ZAZNAMY.exists() else []:
             try:
+                stopa_z = _stopa_zaznamu(zp)
                 zaznam = json.loads(zp.read_text(encoding="utf-8"))
             except Exception:
                 continue
@@ -1285,6 +1319,9 @@ def naucit(hlaseni=print):
                 continue
             if zaznam.get("m", "sface-2021dec") != model.id:
                 continue                     # záznam z jiného modelu – otisky nejsou porovnatelné
+            from .kontrola import ceka_zapis
+            if zaznam.get("zapis_ceka") or ceka_zapis(soubor):
+                continue                     # Kontrola do fotky ještě zapisuje – ve fotce je starý popisek (omyl by se naučil)
             st = soubor.stat()
             stopa = [st.st_size, st.st_mtime_ns]
             if zaznam.get("nauceno") is not None and zaznam.get("stopa_uceni") == stopa:
@@ -1293,7 +1330,7 @@ def naucit(hlaseni=print):
             finalni = jmena_ve_fotce(zaznam, meta)
             if zaznam.get("nauceno") == finalni:
                 zaznam["stopa_uceni"] = stopa
-                N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
+                _uloz_zaznam_uceni(zp, zaznam, stopa_z)
                 continue
             stat["fotek"] += 1
             # dřívější učení z této fotky vrátit (fotograf mezitím v PM opravil jména)
@@ -1314,7 +1351,7 @@ def naucit(hlaseni=print):
                 zleva = bool(_nacti_akci(p_akce).zleva) if p_akce.exists() else True
             except Exception:
                 pass
-            hlavni_auto = [s["osoba"] for s in sorted(subj, key=lambda s: s["x"]) if s.get("osoba") and s.get("hlavni")]
+            hlavni_auto = [s["osoba"] for s in serad_zleva(subj) if s.get("osoba") and s.get("hlavni")]
             v_poradi = [k for k in finalni if k in hlavni_auto]
             prohozeno = zleva and len(v_poradi) >= 2 and v_poradi != [k for k in hlavni_auto if k in v_poradi]
             vysvetleno = set()
@@ -1322,7 +1359,9 @@ def naucit(hlaseni=print):
             for s in subj:
                 k = s.get("osoba")
                 if k and k in finalni and not (prohozeno and s.get("hlavni")):
-                    pridej(k, "plus", s["emb"], soubor, nauc); vysvetleno.add(k); stat["potvrzeno"] += 1
+                    if not s.get("neuceno"):     # Kontrola: „Jen zapsat jméno“ / profil / nepodobná – jméno ano, učit ne
+                        pridej(k, "plus", s["emb"], soubor, nauc); stat["potvrzeno"] += 1
+                    vysvetleno.add(k)
                 else:
                     # omyl jen u jména, které program do popisku napsal a fotograf ho smazal; správně poznaný
                     # člověk v pozadí v popisku nebyl nikdy – to není omyl
@@ -1334,19 +1373,29 @@ def naucit(hlaseni=print):
             # tváři nepřiřazují: hrozilo by naučit cizí obličej
             nevysvetlena = [k for k in finalni if k not in vysvetleno and k not in (zaznam.get("z_popisku") or [])]
             if nevysvetlena and len(nevysvetlena) == len(zbyle) and (zleva or len(zbyle) == 1):
-                for k, s in zip(nevysvetlena, sorted(zbyle, key=lambda s: s["x"])):
+                for k, s in zip(nevysvetlena, serad_zleva(zbyle)):
+                    if s.get("neuceno"):
+                        continue                 # tvář, ze které se podle Kontroly učit nemá (profil, helma)
                     pridej(k, "plus", s["emb"], soubor, nauc); stat["opraveno"] += 1
             zaznam["nauceno"] = finalni
             zaznam["naucene_z"] = nauc
             zaznam["stopa_uceni"] = stopa
-            N.zapis_atomicky(zp, json.dumps(zaznam, separators=(",", ":")))
+            _uloz_zaznam_uceni(zp, zaznam, stopa_z)
     finally:
         et.zavri()
-    uloz_naucene(gal, model.id)
-    if prepocitat:
-        from .sprava import _prepocitej_naucene
-        for k in prepocitat:
-            _prepocitej_naucene(k, model)
+    # audit 2 B: učení trvá i minuty – galerie načtená na začátku je stará (mezitím Zapomenout tvář, sloučení dat
+    # kolegy, přejmenování). Uložit ji celou by tyto změny tiše vrátilo; do aktuální galerie se jen přidá nové.
+    from .nastaveni import ZAMEK_DB
+    with ZAMEK_DB:
+        g_ted = nacti_naucene(model.id)
+        for klic, typ, emb, vid in pridane:
+            if (slozka_vyrezu(klic) / typ / f"{vid}.jpg").exists():
+                g_ted.setdefault(klic, {"jmeno": mapa_jmen.get(klic, klic), "plus": [], "minus": []})[typ].append(emb)
+        uloz_naucene(g_ted, model.id)
+        if prepocitat:
+            from .sprava import _prepocitej_naucene
+            for k in prepocitat:
+                _prepocitej_naucene(k, model)
     from .statistiky import pricti
     pricti(nauceno=stat["potvrzeno"] + stat["opraveno"] + stat["chyb"])
     hlaseni(_("Prošel jsem {f} nových/opravených fotek: potvrzeno {p}, naučeno z oprav {o}, zapamatované omyly {c}.",

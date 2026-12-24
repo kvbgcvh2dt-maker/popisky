@@ -383,6 +383,14 @@ def jazyk_funkci(jazyk_akce=""):
 import threading as _threading
 ZAMEK_DB = _threading.RLock()     # 2.8.4: jeden zámek pro všechny zápisy databáze (server i synchronizace)
 _HLOUBKA = _threading.local()
+# audit 2 B: počítadlo zápisů databáze mimo vlákno synchronizace – synchronizace podle něj pozná, že fotograf během
+# slučování dat kolegů něco změnil (pak jeho změnu nesmí vydávat za „už nahranou“)
+ZMENY_DB = {"n": 0, "sync": None}
+
+
+def zaznamenej_zmenu():
+    if _threading.get_ident() != ZMENY_DB["sync"]:
+        ZMENY_DB["n"] += 1
 
 
 def pod_zamkem(f):
@@ -395,6 +403,8 @@ def pod_zamkem(f):
         with ZAMEK_DB:
             h = getattr(_HLOUBKA, "n", 0)
             _HLOUBKA.n = h + 1
+            if h == 0:
+                zaznamenej_zmenu()
             try:
                 return f(*a, **k)
             finally:

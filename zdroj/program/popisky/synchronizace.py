@@ -154,7 +154,9 @@ def nacti_stav():
 
 
 STAV_ZAMEK = N.ZAMEK_DB          # 2.8.4: stejný zámek jako zápisy databáze – dva zámky v opačném pořadí by se zablokovaly
-_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "cizi", "nahrany_otisk", "posledni", "chyba", "info_format", "moje_info_sha", "posledni_nahrani")
+# „cizi“ (soubory převzaté od kolegů) tu není: zapisuje se jen pod zámkem databáze (_cizi_pridej, presun_cizi,
+# _cizi_orez) – starší kopie ze začátku synchronizace by přepsala přesun při přejmenování z okna (audit 2 B)
+_MOJE_KLICE = ("repo", "posledni_pokus", "stazeno", "nahrany_otisk", "posledni", "chyba", "info_format", "moje_info_sha", "posledni_nahrani")
 
 
 def _uloz_sync_cast(stav):
@@ -327,6 +329,63 @@ def _soubory_db():
     return out
 
 
+def _cizi():
+    return set(nacti_stav().get("cizi", []))
+
+
+def _cizi_pridej(nove):
+    """Soubory, které právě přinesla data kolegy (volá se pod zámkem databáze)."""
+    if not nove:
+        return
+    with STAV_ZAMEK:
+        st = nacti_stav()
+        st["cizi"] = sorted(set(st.get("cizi", [])) | set(nove))
+        _uloz_stav(st)
+
+
+def _cizi_orez():
+    """Smazané soubory už nesledovat."""
+    with STAV_ZAMEK:
+        st = nacti_stav()
+        c = set(st.get("cizi", []))
+        zbyva = c & _soubory_db()
+        if zbyva != c:
+            st["cizi"] = sorted(zbyva)
+            _uloz_stav(st)
+
+
+def presun_cizi(pary):
+    """Přesun souborů / složek v databázi (přejmenování osoby nebo skupiny, sloučení, zmenšení fotky):
+    převzaté od kolegů zůstanou převzaté i pod novou cestou – jinak by je fotograf nahrál do repa znovu jako
+    svoje a s každým přejmenováním by repozitář rostl. pary: [(stará cesta, nová cesta)] (absolutní)."""
+    mapa = []
+    for a, b in pary:
+        try:
+            ra, rb = str(Path(a).relative_to(N.DATABAZE)), str(Path(b).relative_to(N.DATABAZE))
+        except ValueError:
+            continue
+        if ra != rb:
+            mapa.append((ra, rb))
+    if not mapa:
+        return
+    with STAV_ZAMEK:
+        st = nacti_stav()
+        c = list(st.get("cizi", []))
+        if not c:
+            return
+        nove = []
+        for x in c:
+            for ra, rb in mapa:
+                if x == ra:
+                    x = rb
+                elif x.startswith(ra + "/"):
+                    x = rb + x[len(ra):]
+            nove.append(x)
+        if nove != c:
+            st["cizi"] = sorted(set(nove))
+            _uloz_stav(st)
+
+
 def _otisk_zdroju(cizi):
     """Rychlý otisk mých dat (cesty, velikosti, časy změn) – jestli je co nahrávat."""
     from .databaze import NAUCENE
@@ -360,6 +419,7 @@ def synchronizovat(hlaseni=print, vynutit=False, jen_nahrat=False):
             _pauza(20)                                 # GitHub omezil počet požadavků – chvíli počkat
         raise
     finally:
+        N.ZMENY_DB["sync"] = None
         ZAMEK.release()
 
 
@@ -703,11 +763,13 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     _sprava_faze(repo, vetev, nas, hlaseni)
     stav = nacti_stav()
     stazeno = stav.setdefault("stazeno", {})
-    cizi = set(stav.get("cizi", []))
+    cizi = _cizi()
     nove_kluby = set()                                 # kluby, které vznikly až z dat kolegů (pro opakované smazání)
     souhrn = {"stazeno_od": [], "nove_osoby": 0, "nove_fotky": 0, "nahrano": False, "velikost": 0, "rozdily": []}
 
     # ---------- 1) stáhnout kolegy
+    N.ZMENY_DB["sync"] = threading.get_ident()
+    zmeny_pred = N.ZMENY_DB["n"]                       # dřív než otisk – změna mezi tím = raději nahrát
     otisk_pred = _otisk_zdroju(cizi)
     _c, strom_sha = _hlava(repo, vetev)
     soubory = _strom(repo, strom_sha)
@@ -755,20 +817,24 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             if not ok:
                 hlaseni(_("{c}: neúplná data (kolega možná právě nahrává) – zkusím příště.", c=clen))
                 continue
-            pred = _soubory_db()
-            try:
-                from .opravy import filtr
-                prevod, zahodit_tvar = filtr()
-                from . import sprava as _SPR
-                _SPR.AUTOR_KONTEXT.jmeno = clen        # nové kluby od kolegy = vytvořil je on
+            # audit 2 B: stav před sloučením, sloučení i rozdíl pod jedním zámkem – fotka, kterou fotograf
+            # mezitím přidal v okně, by jinak byla vedená jako převzatá od kolegy a nikdy by se neposlala
+            with N.ZAMEK_DB:
+                pred = _soubory_db()
                 try:
-                    r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
-                finally:
-                    _SPR.AUTOR_KONTEXT.jmeno = None
-            except ChybaSdileni as ex:
-                hlaseni(f"{clen}: {ex}")
-                continue
-            cizi |= _soubory_db() - pred
+                    from .opravy import filtr, filtr_stran
+                    prevod, zahodit_tvar = filtr()
+                    from . import sprava as _SPR
+                    _SPR.AUTOR_KONTEXT.jmeno = clen        # nové kluby od kolegy = vytvořil je on
+                    try:
+                        r = sloucit(zipcesta, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar,
+                                    strana=filtr_stran())
+                    finally:
+                        _SPR.AUTOR_KONTEXT.jmeno = None
+                except ChybaSdileni as ex:
+                    hlaseni(f"{clen}: {ex}")
+                    continue
+                _cizi_pridej(_soubory_db() - pred)
         stazeno[clen] = info.get("otisk")
         souhrn["stazeno_od"].append(clen)
         souhrn["nove_osoby"] += len(r["nove_osoby"])
@@ -779,7 +845,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     if souhrn["stazeno_od"]:
         from . import opravy as O
         O.znovu_upravy()                               # data kolegů mohla přinést starou funkci / stranu
-        stav["cizi"] = sorted(cizi & _soubory_db())
+        _cizi_orez()
         _uloz_sync_cast(stav)
         O.znovu_strukturu(nove_kluby)                            # … starý / smazaný klub, skupinu, stranu, staré číslo dresu
         try:                                           # soupisky / zkratky od kolegů → soubory pro PM
@@ -795,13 +861,15 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             obnov_cr_pozdeji(2.0)                      # CR až po opravách a přestupech (2.8.4)
         except Exception:
             pass
-    cizi &= _soubory_db()                               # smazané soubory už nesledovat
-    stav["cizi"] = sorted(cizi)
+    _cizi_orez()                                        # smazané soubory už nesledovat
     _uloz_sync_cast(stav)
-    # změny, které přinesli jen kolegové (soupisky, doplněné údaje), nejsou důvod znovu nahrávat
-    if souhrn["stazeno_od"] and stav.get("nahrany_otisk") == otisk_pred:
-        stav["nahrany_otisk"] = _otisk_zdroju(cizi)
-        _uloz_sync_cast(stav)
+    # změny, které přinesli jen kolegové (soupisky, doplněné údaje), nejsou důvod znovu nahrávat –
+    # ale jen když fotograf mezitím sám nic nezměnil (audit 2 B: jinak by jeho nová fotka / naučená tvář
+    # platila za nahranou a kolegové by ji nedostali až do jeho další změny)
+    with N.ZAMEK_DB:
+        if souhrn["stazeno_od"] and stav.get("nahrany_otisk") == otisk_pred and N.ZMENY_DB["n"] == zmeny_pred:
+            stav["nahrany_otisk"] = _otisk_zdroju(_cizi())
+            _uloz_sync_cast(stav)
 
     # osoba smazaná správcem, kterou tu někdo založil znovu: zrušit smazání (jinak by ji kolegové nedostali)
     from . import opravy as O2
@@ -809,6 +877,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         _sprava_faze(repo, vetev, nas, hlaseni)             # rovnou odeslat zrušení / návrh
 
     # ---------- 2) nahrát svoje
+    cizi = _cizi()
     otisk = _otisk_zdroju(cizi)
     moje = f"{SLOZKA}/{nas['jmeno']}/"
     moje_v_repu = {k: v for k, v in soubory.items() if k.startswith(moje)}

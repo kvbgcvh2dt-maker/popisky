@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 23. 12. 2026, verze 2.8.4)
+# Popisky – předávací protokol (stav 24. 12. 2026, verze 2.8.5)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.8.4 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.8.5 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -154,6 +154,16 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.8.2: import fotek podle názvů zakládá chybějící hráče (`S.zaloz_z_importu`, op `zaloz_z_importu`/`zrus_zalozene`, `server.ZALOZENO_IMPORTEM`, `toastAkce` s Vrátit, značka `nove.oznac`); číslo dresu z `23_jmeno_prijmeni.jpg` (`fpjRozeber`); jméno z názvu `fpjNoveJmeno` (slovník křestních jmen `FPJ_DIAKR_TXT` – načítá se líně, protože `bezDiakr` je `const` níž v souboru; jméno Lukáš v něm být nesmí – test_29); hráč bez čísla jde do klubu jako trenér (`_do_klubu_bez_cisla`), obsazené číslo se vynechá. Duplicity: `S.importuj_fotku` → `stejna_fotka` → `_stejny_obraz` (dhash 256 b celé fotky ≤ 12, výřezu tváře jako `kompakt.zmensi` ≤ 24; tatáž fotka ≤ 13, jiná fotka téhož člověka > 100). Testy test_96, test_97 (test_95 upraven).
 - 2.8.3: karta klubu – `prehled()` vrací u klubu `vsech` (všichni lidé klubu včetně lidí bez čísla); „Pozná podle tváře“, lišta a „+N dalších“ počítají ze `vsech`, text „N hráčů v soupisce + M bez čísla“ (dřív „37 z 31“). Test test_98.
   Dále 2.8.3: číslo dresu z názvu i u existujících hráčů (`r.cis` v fotkyPodleJmen, op `cisla_z_importu` → `S.cisla_z_importu` + `O.zaznamenej_dresy`; bez čísla doplní samo, jiné jen zaškrtnutím `.fpj-cz`, cizí číslo nikdy) a „Exportovat fotky tváří“ v menu klubu (op `export_fotek_klubu` → `S.export_fotek_klubu`, export/Fotky tváří/<klub>/34_Jmeno_Prijmeni.jpg). Test test_99 (i CR export).
+- 2.8.5: audit 2 (4 agenti A kluby/CR, B databáze/sync, C popisky/Kontrola, D celé UI/server; reporty shrnuty v novinky.json → spravci). Pravidla:
+  - **Zkratka klubu pro PM** má jediný zdroj `soupisky/.zkratky.json`; mění se jen `op zkratka_klubu` (Databáze → Kluby i Upravit popisek → týmy akce, pole `.tz` v `pridejTym`). Server ji čistí `pm.cista_zkratka` (jen písmena, max 6, velikost písmen zůstává), prázdná = smazat; UI převezme vrácenou hodnotu a aktualizuje `STAV.zkratky`, `DB.kluby` a `tymyZkratky()`. Do akce se zkratka neukládá.
+  - **Přidělit jedinečná písmena** (Kluby a týmy): `pm.navrh_zkratek(pevne)` – pevné a ponechané jednopísmenné zkratky, zbytek optimálně po sportech (`_prirazeni`, maďarská metoda; bez I/O/Q; když dojdou, dvě písmena). Server `op zkratky_navrh` / `zkratky_hromadne`.
+  - `pm.export_kodu`: stejný kód dvou klubů se zapíše jen poprvé, další jako poznámka `//` (PM by jinak vybral náhodně).
+  - Přejmenování klubu/skupiny: `sablony.prepis_nazev` + `_prejmenuj_klub_v_akcich` (akce, šablony, naučené barvy dresů); smazání skupiny s přesunem přepíše skupinu v akcích (`_prepis_skupiny_v_akcich`).
+  - Kontrola: zápisy záznamů pod `N.ZAMEK_DB`, nedokončené zápisy do fotek se po startu dopíšou (`obnov_zapisy`).
+  - Synchronizace: čítač `N.ZMENY_DB` (soubory přidané během synchronizace se nahrají příště).
+  - Testy: `conftest.py` bere zdroj z proměnné `PZDROJ` (výchozí /home/claude/Popisky) – agenti tak testují vlastní kopii. Nové testy `test_zz_audit2_*`, `test_101`, `test_102`.
+  - Audit 3 (E písmena, F rozpoznávání): `kontrola._bez_zamku_db` – na zapisovač na pozadí se čeká s uvolněným ZAMEK_DB (jinak 60 s zamrznutí); `obnov_zapisy` nechá zápis na příští start, když chybí disk; `zapis_ceka` drží původní text; `obnov_vysledky` jedna Databaze; `lru_cache` vzorů jmen v kody.
+  - Neopraveno (známé): texty z rozpoznávání zůstanou v jazyce v okamžiku popisu; smazaný klub zůstává v týmech starých akcí; hráč ve dvou klubech dorazí ke kolegovi jen v jednom; osiřelé klíče v `.zkratky.json` po přejmenování.
 - 2.8.4: velký audit zápisu databáze (4 agenti: kódy PM, zápisy/přejmenování, import fotek, přestupy) + nezávislá kontrola oprav (review R). Pravidla:
   - **Soupiska je jediný zdroj čísla dresu.** `kody.srovnej()` srovná .kody.json podle soupisek po každém vnějším zápisu (`nastaveni.pod_zamkem`), při startu, v `export_kodu` a `obnov_cr`; kluby páruje přes `klic_nazvu` (bez diakritiky/NFD), klub z kódů bez soupisky nechá beze změny. Kód = zkratka + číslo; trenérům kód sleduje zkratku (pole `pred`).
   - **Jeden zámek zápisů:** `N.ZAMEK_DB` (RLock); `synchronizace.STAV_ZAMEK` je TENTÝŽ objekt (dva zámky v opačném pořadí = zablokování, review R1). `pm.obnov_cr` bere vždy ZAMEK_DB → `_CR_ZAMEK`; časovač `obnov_cr_pozdeji` má vlastní `_CR_CASOVAC`. Nový zámek nikdy nebrat před ZAMEK_DB.

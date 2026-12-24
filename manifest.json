@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.4.zip",
-  "sha256": "eeb437d85939d93fc39fc56286fa6bdaaf1e0c1a7d4ca1fd0e42a0301363d261",
-  "velikost": 957764,
+  "verze": "2.8.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.5.zip",
+  "sha256": "3c1eeb71c526aa01d9fc692951e625115db1e07bdeba38fa8e6b89ac49fe4e57",
+  "velikost": 978338,
   "poznamky": {
-   "cs": "• Kódy pro PM jsou vždy podle soupisky: nové číslo, opravené jméno i zkratka klubu se propíšou hned (i u trenérů); import CR nic nesmaže.\n• Nové tlačítko Přestup… u hráče i pro vybrané: nový klub, číslo s kontrolou obsazenosti, náhled kódu a Vrátit.\n• Velká kontrola databáze: staré přestupy a čísla už nepřepíšou novou soupisku, nic se neztratí ani při souběžné práci.",
-   "en": "• PM codes always follow the roster: a new number, corrected name or club abbreviation applies at once (coaches too); importing a CR file deletes nothing.\n• New Transfer… button for a player or a selection: new club, number with a taken-check, code preview and Undo.\n• Big database check: old transfers and numbers no longer overwrite a new roster, nothing is lost when working in parallel.",
-   "sk": "• Kódy pre PM sú vždy podľa súpisky: nové číslo, opravené meno aj skratka klubu sa prepíšu hneď (aj u trénerov); import CR nič nezmaže.\n• Nové tlačidlo Prestup… pri hráčovi aj pre vybraných: nový klub, číslo s kontrolou, náhľad kódu a Vrátiť.\n• Veľká kontrola databázy: staré prestupy a čísla už neprepíšu novú súpisku.",
-   "hu": "• A PM-kódok mindig a keret szerint: az új mezszám, javított név és klubrövidítés azonnal érvényes (edzőknél is); a CR-import semmit nem töröl.\n• Új Átigazolás… gomb játékosnál és kijelölésnél: új klub, foglalt mezszám jelzése, kódelőnézet, Visszavonás.\n• Nagy adatbázis-ellenőrzés: régi átigazolások és mezszámok nem írják felül az új keretet."
+   "cs": "• Písmeno pro PM (CR) vidíš a měníš přímo u týmů zápasu; nové tlačítko Přidělit jedinečná písmena dá každému klubu jedno písmeno (v rámci sportu).\n• Přejmenování a sloučení klubů a skupin se propíše všude, i do šablon a rozepsaného popisku.\n• Desítky drobných oprav databáze, synchronizace a Kontroly – nic se neztratí ani nevrátí.",
+   "en": "• See and change the PM (CR) letter right at the event teams; the new Assign unique letters button gives every club one letter (unique within its sport).\n• Renaming and merging clubs and groups now carries over everywhere, templates and the caption draft included.\n• Dozens of small fixes in the database, sync and Review – nothing gets lost or comes back.",
+   "sk": "• Písmeno pre PM (CR) vidíš a meníš priamo pri tímoch zápasu; nové tlačidlo Prideliť jedinečné písmená dá každému klubu jedno písmeno.\n• Premenovanie a zlúčenie klubov a skupín sa prepíše všade, aj do šablón.\n• Desiatky drobných opráv databázy, synchronizácie a Kontroly.",
+   "hu": "• A PM (CR) betűt a mérkőzés csapatainál látod és módosítod; az új Egyedi betűk kiosztása gomb minden klubnak egy betűt ad.\n• A klubok és csoportok átnevezése és összevonása mindenhol érvényesül, a sablonokban is.\n• Több tucat apró javítás az adatbázisban, a szinkronizálásban és az Ellenőrzésben."
   }
  },
- "vydano": "2026-12-23",
+ "vydano": "2026-12-24",
  "historie": [
+  {
+   "verze": "2.8.5",
+   "datum": "2026-12-24",
+   "poznamky": {
+    "cs": "• Písmeno pro PM (CR) vidíš a měníš přímo u týmů zápasu; nové tlačítko Přidělit jedinečná písmena dá každému klubu jedno písmeno (v rámci sportu).\n• Přejmenování a sloučení klubů a skupin se propíše všude, i do šablon a rozepsaného popisku.\n• Desítky drobných oprav databáze, synchronizace a Kontroly – nic se neztratí ani nevrátí.",
+    "en": "• See and change the PM (CR) letter right at the event teams; the new Assign unique letters button gives every club one letter (unique within its sport).\n• Renaming and merging clubs and groups now carries over everywhere, templates and the caption draft included.\n• Dozens of small fixes in the database, sync and Review – nothing gets lost or comes back.",
+    "sk": "• Písmeno pre PM (CR) vidíš a meníš priamo pri tímoch zápasu; nové tlačidlo Prideliť jedinečné písmená dá každému klubu jedno písmeno.\n• Premenovanie a zlúčenie klubov a skupín sa prepíše všade, aj do šablón.\n• Desiatky drobných opráv databázy, synchronizácie a Kontroly.",
+    "hu": "• A PM (CR) betűt a mérkőzés csapatainál látod és módosítod; az új Egyedi betűk kiosztása gomb minden klubnak egy betűt ad.\n• A klubok és csoportok átnevezése és összevonása mindenhol érvényesül, a sablonokban is.\n• Több tucat apró javítás az adatbázisban, a szinkronizálásban és az Ellenőrzésben."
+   }
+  },
   {
    "verze": "2.8.4",
    "datum": "2026-12-23",
@@ -432,18 +442,8 @@
     "sk": "• Modely rozpoznávania: tlačidlo Skontrolovať nové modely.\n• Kontrola: výber popisu a prepínač sú zarovnané v jednom rade.",
     "hu": "• Felismerő modellek: Új modellek keresése gomb.\n• Ellenőrzés: a felirat-választó és a kapcsoló egy sorba igazítva."
    }
-  },
-  {
-   "verze": "2.0.10",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Soupiska ze zápisu: u každého týmu počet hráčů s číslem, dalších lidí a vybraných – pro rychlou kontrolu se zápisem.\n• Náhled kódů pro Photo Mechanic je vpravo nad původním zápisem, výběr sportu je v něm a je menší.\n• Tlačítka pro uložení plavou dole; popisek zápasu se vytváří, jen když ho zaškrtneš.",
-    "en": "• Roster from match sheet: each team shows numbered players, other people and selected – for a quick check against the sheet.\n• The Photo Mechanic code preview is on the right above the original sheet, with a smaller sport picker.\n• Save buttons float at the bottom; the match caption is created only when ticked.",
-    "sk": "• Súpiska zo zápisu: pri každom tíme počet hráčov s číslom, ďalších ľudí a vybraných.\n• Náhľad kódov je vpravo nad pôvodným zápisom, výber športu je v ňom.\n• Tlačidlá plávajú dole; popis zápasu len po zaškrtnutí.",
-    "hu": "• Keret jegyzőkönyvből: csapatonként a mezszámos játékosok, egyéb személyek és kiválasztottak száma.\n• A kódok előnézete jobbra, az eredeti jegyzőkönyv fölé került, benne a sportág.\n• A mentés gombjai lebegnek; a meccs felirata csak bejelölésre készül."
-   }
   }
  ],
- "sekvence": 1798057695,
- "podpis": "Woq/X5dGgsbxX4pRuZIVifTjHSZ2GS+ZMpcVZHxXV6EX4PmF2RNC3rglJWgAjSz+3ym9Y1k/3rhoa93IPJBoAw=="
+ "sekvence": 1798091490,
+ "podpis": "JKY0TPd+tYN+R1DoHajhH8gx0uL0UsaGLbkBu22YnkFD54KkOm8/+LMPXEEqC8ucfcIj5xq51ioe1h+iCrBrCQ=="
 }

@@ -103,7 +103,7 @@ def test_prehled_databaze_puvod_a_velikost():
     osoba("Barack Obama", "Politici", DATA / "obama.jpg", DATA / "obama2.jpg")
     st = S.nacti_stav()
     st["cizi"] = ["tvare/Politici/Joe Biden/0.jpg", "tvare/Politici/Barack Obama/1.jpg"]
-    S._uloz_sync_cast(st)
+    S._uloz_stav(st)             # audit 2 B: „cizi“ už synchronizace neukládá ze své kopie stavu
     p = {o["jmeno"]: o for o in sprava.prehled()["osoby"]}
     assert p["Joe Biden"]["puvod"] == "sdilene" and p["Barack Obama"]["puvod"] == "obe"
     assert p["Joe Biden"]["velikost"] == (DATA / "biden.jpg").stat().st_size

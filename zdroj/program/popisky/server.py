@@ -67,7 +67,10 @@ TOKEN = secrets.token_urlsafe(32)
 # které už cookie má. Jiný uživatel / proces na stejném Macu, který se připojí na 127.0.0.1, TOKEN nezíská.
 SPUSTECI_KLIC = secrets.token_urlsafe(32)
 VYZADOVAT_SPUSTECI_KLIC = True           # testy ho vypínají (conftest), ochranu ověřuje vlastní test
-ZAPISY_DB = ("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/soupiska", "/api/kontrola", "/api/db_nahrat")
+ZAPISY_DB = ("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/soupiska", "/api/kontrola", "/api/db_nahrat",
+             "/api/zmensit", "/api/uceni/pojmenovat", "/api/uceni/skryt")
+# audit 2 B: zmenšení fotek přejmenovává soubory (.png → .jpg) a Učení „Kdo je to?“ zakládá osoby a přidává tváře
+# stejně jako Kontrola – ani jedno nesmí běžet souběžně se slučováním dat kolegů
 ZALOZENO_IMPORTEM = set()      # hráči založení importem fotek v tomto běhu (smí se vrátit tlačítkem Vrátit)
 MAX_TELO = 64 * 1024 * 1024              # JSON požadavky (např. .XMP v base64)
 MAX_NAHRANI = 4 * 1024 ** 3              # import databáze (.zip)
@@ -82,6 +85,15 @@ BEZPECNOSTNI_HLAVICKY = {
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+
+
+def _platna_zkratka(z):
+    """Zkratka klubu pro kódy PM (v, h, vit…): bez mezer a řídicích znaků – tabulátor nebo nový řádek
+    by rozbil soubor Code Replacements; nejvýš 20 znaků (kolegové přijmou z opravy nejvýš 60)."""
+    z = str(z if z is not None else "").strip()
+    if len(z) > 20 or any(c.isspace() or ord(c) < 32 for c in z):
+        raise ValueError(_("Zkratka pro PM smí mít nejvýš 20 znaků, bez mezer."))
+    return z
 
 
 def bezpecna_akce(nazev):
@@ -1380,6 +1392,7 @@ class Handler(BaseHTTPRequestHandler):
         # (okno + synchronizace na pozadí) dřív uměly přepsat soupisku useknutou verzí
         if u.path.startswith(ZAPISY_DB):
             with N.ZAMEK_DB:
+                N.zaznamenej_zmenu()               # audit 2 B: změna z okna během synchronizace se nahraje
                 return self._do_post_telo(u)
         return self._do_post_telo(u)
 
@@ -1536,7 +1549,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": True, "muj_popisek": smaz_muj_popisek()})
             elif u.path == "/api/export_kody":
                 from .pm import export_kodu
-                pary = [(t["klub"], t["zkratka"].strip()) for t in d.get("kluby", []) if t.get("zkratka", "").strip()]
+                from .pm import cista_zkratka
+                pary = [(t["klub"], cista_zkratka(t["zkratka"])) for t in d.get("kluby", []) if cista_zkratka(t.get("zkratka", ""))]
                 if not pary:
                     return self._json({"chyba": _("Chybí zkratka.")}, 400)
                 # víc sportů = soubor pro každý sport (stejné písmeno v hokeji a fotbale se v PM nepřepíše)
@@ -1657,10 +1671,22 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": True})
             elif u.path == "/api/import_kody":
                 from .pm import import_kodu
+                from . import opravy as O
+                try:                                   # audit 2 A: jiné číslo hráče, který v klubu už je → kolegům
+                    pred_dresy = O.snimek_dresu([o.jmeno for o in Databaze().osoby.values() if o.klub])
+                except Exception:
+                    pred_dresy = None
                 vytvoreno = import_kodu(d.get("text", ""), d.get("nazev_souboru", "kódy"))
                 if not vytvoreno:
                     return self._json({"chyba": _("V souboru jsem nenašel kódy s čísly (např. v17 → Jan Novák).")}, 400)
-                self._json({"ok": True, "vytvoreno": vytvoreno})
+                r = {"ok": True, "vytvoreno": vytvoreno}
+                if pred_dresy:
+                    try:
+                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(list(pred_dresy)))
+                    except Exception as e:  # noqa: BLE001
+                        from . import diagnostika as DG
+                        DG.zapis_vyjimku("čísla dresů pro kolegy", e)
+                self._json(r)
             elif u.path == "/api/sprava":
                 from . import sprava as S
                 from . import opravy as O
@@ -1866,11 +1892,38 @@ class Handler(BaseHTTPRequestHandler):
                         S.nastav_typ_skupiny(str(d.get("skupina") or ""), str(d.get("typ") or "")); r = {}
                         r["sdileni"] = O.zaznamenej("skupina", {"akce": "typ", "skupina": str(d.get("skupina") or ""),
                                                                 "typ": str(d.get("typ") or "")})
+                    elif op == "zkratky_navrh":            # 2.8.5: návrh jedinečných písmen pro všechny kluby
+                        from .pm import navrh_zkratek
+                        r = {"navrh": navrh_zkratek(d.get("pevne") or {})}
+                    elif op == "zkratky_hromadne":         # 2.8.5: uložit víc zkratek naráz (každá jako op zkratka_klubu)
+                        from .pm import nacti_zkratky, uloz_zkratky, cista_zkratka
+                        z = nacti_zkratky(); zmeny = []
+                        for klub, zk in dict(d.get("zkratky") or {}).items():
+                            klub = str(klub)
+                            if "/" in klub or not (N.SOUPISKY / f"{klub}.csv").exists():
+                                continue
+                            zk_ = cista_zkratka(zk)
+                            if not zk_ or z.get(klub) == zk_:
+                                continue
+                            z[klub] = zk_; zmeny.append((klub, zk_))
+                        uloz_zkratky(z)
+                        sd = None
+                        for klub, zk_ in zmeny:
+                            sd = O.zaznamenej("klub", {"akce": "zkratka", "klub": klub, "zkratka": zk_}) or sd
+                        r = {"zmeneno": len(zmeny), "sdileni": sd}
                     elif op == "zkratka_klubu":
-                        from .pm import nacti_zkratky, uloz_zkratky
-                        z = nacti_zkratky(); z[d["klub"]] = d["zkratka"].strip(); uloz_zkratky(z); r = {}
+                        from .pm import nacti_zkratky, uloz_zkratky, cista_zkratka
+                        if not (N.SOUPISKY / f"{d['klub']}.csv").exists() or "/" in str(d["klub"]):
+                            return self._json({"chyba": _("Klub neexistuje.")}, 400)
+                        zk_ = cista_zkratka(d["zkratka"])          # jen písmena, max. 6 (audit 2 A)
+                        z = nacti_zkratky()
+                        if zk_:
+                            z[d["klub"]] = zk_
+                        else:
+                            z.pop(d["klub"], None)        # prázdná = zrušit (stejně jako oprava od kolegy; audit 2 D)
+                        uloz_zkratky(z); r = {"zkratka": zk_}
                         r["sdileni"] = O.zaznamenej("klub", {"akce": "zkratka", "klub": str(d["klub"]),
-                                                             "zkratka": d["zkratka"].strip()})
+                                                             "zkratka": zk_})
                     elif op == "prejmenuj_stranu":
                         r = {"pocet": S.prejmenuj_stranu(d["stary"], d["novy"])}
                         r["sdileni"] = O.zaznamenej("strana", {"akce": "prejmenovat", "z": str(d["stary"]),
@@ -2268,7 +2321,8 @@ class Handler(BaseHTTPRequestHandler):
                 tmp = N.KOREN / ".obnova.zip"
                 shutil.move(str(zdroj), str(tmp))           # mezipaměť je uvnitř databáze, která se vymění
                 try:
-                    pred = Z.obnov(tmp)
+                    with N.ZAMEK_DB:                         # výměna celé databáze – ne souběžně s jiným zápisem
+                        pred = Z.obnov(tmp)
                 except Z.ChybaZalohy as e:
                     return self._json({"chyba": str(e)}, 400)
                 finally:
@@ -2308,7 +2362,8 @@ class Handler(BaseHTTPRequestHandler):
                     # a tváře, přejmenování, sloučení) se uplatní – smazané se importem nevrátí
                     from .opravy import filtr, konvergence
                     prevod, zahodit_tvar = filtr()
-                    r = sloucit(zdroj, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar)
+                    from .opravy import filtr_stran
+                    r = sloucit(zdroj, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar, strana=filtr_stran())
                     konvergence()
                 except ChybaSdileni as e:
                     return self._json({"chyba": str(e)}, 400)
@@ -2404,6 +2459,7 @@ def spust_server(port=0):
                 ULOHA.vysledky = _K.obnov_vysledky(ULOHA.vysledky)
         _K.PO_HROMADNE[0] = _po_hromadne
         _K.spust_hromadne()
+        _K.obnov_zapisy()                 # zápisy do fotek z Kontroly, které se při minulém zavření nestihly
     except Exception:
         traceback.print_exc()
     _zaloz_skupiny()
@@ -2414,7 +2470,10 @@ def spust_server(port=0):
         zm = oprav_soupisky()
         if zm and (zm.get("jmena") or zm.get("kluby")):
             DG.zapis(f"Oprava soupisek: {zm}")
-        from .sprava import sjednot_nazvy
+        from .sprava import dokonci_presuny, sjednot_nazvy
+        zm1 = dokonci_presuny()                       # přejmenování přerušené pádem programu (audit 2 B)
+        if zm1:
+            DG.zapis(f"Dokončené přesuny: {zm1}")
         zm2 = sjednot_nazvy()
         if zm2:
             DG.zapis(f"Sloučené názvy: {zm2}")

@@ -84,8 +84,14 @@ def _zapis_soupisku(klub, hraci):
     if not (SOUPISKY / f"{klub}.csv").exists():
         zapis_autora(klub)
     hraci = sorted(hraci, key=lambda h: (int(h[0]) if str(h[0]).isdigit() else 999, h[1]))
-    radky = ["cislo;jmeno;post"] + [f"{c};{j};{p}" for c, j, p in hraci]
-    N.zapis_atomicky(SOUPISKY / f"{klub}.csv", "\n".join(radky) + "\n")
+    import csv
+    import io
+    buf = io.StringIO()                       # audit 2 B: středník / uvozovky ve jméně nebo funkci nerozdělí řádek
+    w = csv.writer(buf, delimiter=";", lineterminator="\n")
+    w.writerow(["cislo", "jmeno", "post"])
+    for c, j, p in hraci:
+        w.writerow([c, j, p])
+    N.zapis_atomicky(SOUPISKY / f"{klub}.csv", buf.getvalue())
 
 
 def _kluby():
@@ -146,13 +152,16 @@ def _prejmenuj_v_naucenych(stare, nove):
             uloz_naucene(g, mid)
     src, dst = slozka_vyrezu(ks), slozka_vyrezu(kn)
     if src.exists() and src != dst:
+        presunute = []
         for typ in ("plus", "minus"):
             if (src / typ).exists():
                 (dst / typ).mkdir(parents=True, exist_ok=True)
                 for f in (src / typ).iterdir():
                     if not (dst / typ / f.name).exists():
                         shutil.move(str(f), str(dst / typ / f.name))
+                        presunute.append((f, dst / typ / f.name))
         shutil.rmtree(src, ignore_errors=True)
+        _cizi_presun(presunute)
     if ks == kn:
         return
     _prejmenuj_v_zapomenutych(ks, kn)                  # zapomenuté tváře platí i pod novým jménem
@@ -365,6 +374,11 @@ def uloz_osobu(puvodni, d, cast=None):
     if (not stare or normalizuj(jmeno) != normalizuj(stare)):
         jina = _slozka_osoby(jmeno)
         v_soupisce = any(normalizuj(j) == normalizuj(jmeno) for kl in _kluby() for _, j, _ in _cti_soupisku(kl))
+        if stare and not (jina or v_soupisce):
+            # audit 2 B: i trenér / hráč bez čísla jen z kódů PM – přejmenování na něj by obě osoby potichu slilo
+            from .kody import nacti as _nk_kol
+            v_soupisce = any(normalizuj(o.get("jmeno", "")) == normalizuj(jmeno) for zaz in _nk_kol().values()
+                             if isinstance(zaz, dict) for o in zaz.get("osoby", []) if isinstance(o, dict))
         if jina or v_soupisce:
             raise Chyba(_("Osoba {o} už v databázi je.", o=jmeno))
 
@@ -422,6 +436,7 @@ def uloz_osobu(puvodni, d, cast=None):
             tmp = slozka.with_name(slozka.name + ".presun")
             slozka.rename(tmp)
             shutil.move(str(tmp), str(cil))
+            _cizi_presun([(slozka, cil)])
             stara_skup = slozka.parent
             if stara_skup.exists() and not any(stara_skup.iterdir()):
                 pass  # prázdnou skupinu nemažeme – smaže ji uživatel
@@ -576,23 +591,114 @@ def smaz_osoby(jmena):
         _odeber_ze_soupisek(j)
         _smaz_z_naucenych(j)
     _odeber_z_kodu(jmena)                                # trenér / hráč bez čísla z kódů Photo Mechanicu
+    _po_smazani(jmena)
+    return len(jmena)
+
+
+def _po_smazani(jmena):
+    """Smazané osoby (smaz_osoby, smaz_skupinu): titulní fotka a záznamy Kontroly."""
     tit = nacti_titulni()                                # titulní fotka smazané osoby pryč (2.8.4) –
     ks = {normalizuj(j) for j in jmena}                  # znovu založené stejné jméno by ji jinak zdědilo
     if any(k in tit for k in ks):
         N.zapis_atomicky(_titulni_soubor(), json.dumps({k: v for k, v in tit.items() if k not in ks}, ensure_ascii=False))
-    return len(jmena)
+    _smaz_v_zaznamech(ks)
+
+
+def _smaz_v_zaznamech(ks):
+    """Audit 2 B: tvář smazané osoby je v záznamech Kontroly zase neznámá. Dřív v nich zůstal vnitřní klíč
+    (malými písmeny) – Kontrola ho ukazovala jako jméno a po další úpravě fotky ho zapsala do popisku."""
+    if not ks or not ZAZNAMY.exists():
+        return
+    hledat = [h for k in ks for h in (f'"{k}"', json.dumps(k))]
+    for p in ZAZNAMY.glob("*.json"):
+        try:
+            t = p.read_text(encoding="utf-8")
+            if not any(h in t for h in hledat):
+                continue
+            z = json.loads(t)
+            zmena = False
+            for s_ in z.get("subjekty", []):
+                if s_.get("osoba") in ks or s_.get("navrh") in ks:
+                    if s_.get("osoba") in ks:
+                        s_["osoba"] = None
+                        s_.pop("rucne", None)
+                        s_.pop("zdroj", None)
+                    if s_.get("navrh") in ks:
+                        s_["navrh"] = None
+                    if not s_.get("osoba"):
+                        s_["problem"] = _("neznámá osoba") if s_.get("hlavni") and not s_.get("ignorovat") else ""
+                    zmena = True
+            for pole in ("nauceno", "z_popisku"):
+                if any(x in ks for x in z.get(pole) or []):
+                    z[pole] = [x for x in z[pole] if x not in ks]
+                    zmena = True
+            if any(isinstance(x, list) and x and x[0] in ks for x in z.get("naucene_z") or []):
+                z["naucene_z"] = [x for x in z["naucene_z"] if not (isinstance(x, list) and x and x[0] in ks)]
+                zmena = True
+            if zmena:
+                N.zapis_atomicky(p, json.dumps(z))
+        except Exception:
+            continue
+
+
+def obnov_z_kose(jmeno):
+    """Vrácené smazání osoby (správce „Vrátit“): složka s fotkami a naučené výřezy se vrátí z koše (nejnovější
+    smazání). Dřív se osoba vracela jen náhodou ze zastaralého balíčku kolegy – když byli všichni aktuální,
+    „Vrátit“ nevrátilo nic. Soupisky se nevracejí (číslo dresu doplní fotograf). Vrací True, když se něco vrátilo."""
+    from .databaze import VYREZY, slozka_vyrezu
+    k = normalizuj(jmeno or "")
+    if not k or not KOS.exists() or _slozka_osoby(jmeno):
+        return False
+    slozka, vyrezy = None, None
+    rel_v = slozka_vyrezu(k).relative_to(DATABAZE)
+    for d in sorted((p for p in KOS.iterdir() if p.is_dir()), reverse=True):
+        if slozka is None and (d / "tvare").is_dir():
+            for sk in sorted((d / "tvare").iterdir()):
+                m = next((o for o in sorted(sk.iterdir()) if o.is_dir() and normalizuj(o.name) == k), None) if sk.is_dir() else None
+                if m:
+                    slozka = m
+                    break
+        if vyrezy is None and (d / rel_v).is_dir():
+            vyrezy = d / rel_v
+        if slozka is not None and vyrezy is not None:
+            break
+    vraceno = False
+    if slozka is not None:
+        cil = TVARE / slozka.parent.name / slozka.name
+        if not cil.exists():
+            cil.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(slozka), str(cil))
+            vraceno = True
+    if vyrezy is not None and not slozka_vyrezu(k).exists():
+        slozka_vyrezu(k).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(vyrezy), str(slozka_vyrezu(k)))
+        try:
+            _prepocitej_naucene(k)
+        except Exception:
+            pass
+        vraceno = True
+    return vraceno
 
 
 def _sluc_slozky(sz, sc):
     """Fotky ze složky osoby sz přejdou do sc (stejné fotky se nezdvojí), údaje se doplní, sz jde do koše."""
     from .sdileni import _dhash_souboru, _stejne
     info_z, info_c = cti_info(sz), cti_info(sc)
-    mistni = [_dhash_souboru(f) for f in sc.iterdir() if f.suffix.lower() in FOTO_PRIPONY]
+    mistni = [(_dhash_souboru(f), f.name) for f in sc.iterdir() if f.suffix.lower() in FOTO_PRIPONY]
+    presunute = []
+    # titulní fotka zdroje (audit 2 B): po přesunu může mít jiný název (kolize) nebo je stejná jako fotka cíle
+    tit_k = normalizuj(sz.name)
+    tit_f = (nacti_titulni().get(tit_k) or {}).get("f")
+    tit_jinde = bool(tit_f) and tit_k == normalizuj(sc.name) and (sc / tit_f).exists()   # stejný klíč – volba patří cíli
+    tit_novy = None
     for f in sorted(sz.iterdir()):
         if f.suffix.lower() not in FOTO_PRIPONY:
             continue
         h = _dhash_souboru(f)
-        if any(_stejne(h, m) for m in mistni):
+        stejna = next((n for m, n in mistni if _stejne(h, m)), None)
+        if stejna:
+            if f.name == tit_f:
+                tit_novy = stejna
             continue
         c = sc / f.name
         i = 2
@@ -600,8 +706,16 @@ def _sluc_slozky(sz, sc):
             c = sc / f"{f.stem}-{i}{f.suffix}"
             i += 1
         shutil.move(str(f), str(c))
-        mistni.append(h)
+        presunute.append((f, c))
+        mistni.append((h, c.name))
+        if f.name == tit_f:
+            tit_novy = c.name
     zapis_info(sc, sluc_info(info_c, info_z)[0])
+    _cizi_presun(presunute)
+    if tit_novy and tit_novy != tit_f and not tit_jinde:
+        tit = nacti_titulni()
+        tit[tit_k] = {"f": tit_novy}
+        N.zapis_atomicky(_titulni_soubor(), json.dumps(tit, ensure_ascii=False))
     _do_kose(sz)
 
 
@@ -1115,7 +1229,10 @@ def pridej_fotku(jmeno, nazev, data: bytes, skupina=None, box=None):
         s = TVARE / (_cisty(skupina or "") or VYCHOZI_SKUPINA) / _cisty(jmeno)
         s.mkdir(parents=True, exist_ok=True)
         zapis_info(s, prazdne_info())
-    nazev = _cisty(Path(nazev).name) or "foto.jpg"
+    puv = Path(str(nazev or "")).name
+    # audit 2 B: dlouhý název (import podle názvů souborů) – zkrátit jen jméno, ne příponu (jinak „jen JPG a PNG“)
+    nazev = (_cisty(Path(puv).stem)[:80] + Path(puv).suffix.lower()) if Path(puv).suffix else _cisty(puv)
+    nazev = nazev if Path(nazev).stem else "foto.jpg"
     if Path(nazev).suffix.lower() not in FOTO_PRIPONY:
         raise Chyba(_("Podporované jsou fotky JPG a PNG."))
     cil = s / nazev
@@ -1221,11 +1338,13 @@ def prejmenuj_skupinu(stary, novy):
                 _sluc_slozky(oso, shoda)
             else:
                 shutil.move(str(oso), str(cil / oso.name))
+                _cizi_presun([(oso, cil / oso.name)])
         _do_kose(src)
     else:
         tmp = src.with_name(src.name + ".presun")
         src.rename(tmp)
         tmp.rename(cil)
+        _cizi_presun([(src, cil)])
     _prepis_skupiny_v_akcich(stary, n)
     from . import sporty as SP
     SP.prejmenuj_skupinu(stary, n)
@@ -1246,14 +1365,23 @@ def smaz_skupinu(nazev, presunout_do=None):
                 _sluc_slozky(oso, shoda)
             else:
                 shutil.move(str(oso), str(cil / oso.name))
+                _cizi_presun([(oso, cil / oso.name)])
+        _prepis_skupiny_v_akcich(nazev, cil.name)     # akce a šablony čekají přesunuté lidi v nové skupině (audit 2)
     else:
         for oso in lide:
             _odeber_ze_soupisek(oso.name)
             _smaz_z_naucenych(oso.name)
         _odeber_z_kodu([oso.name for oso in lide])        # 2.8.4: i z kódů PM, jinak by se vrátili
+        _po_smazani([oso.name for oso in lide])           # audit 2 B: titulní fotky a záznamy Kontroly
     _do_kose(src)
     from . import sporty as SP
-    SP.smaz_skupinu(nazev)
+    if presunout_do:
+        # audit 2 B: lidé jsou teď ve skupině cil – akce a sport klubů, které čekaly smazanou skupinu, čekají cíl
+        # (jinak by akce své lidi „nečekala“ a poznávala je jen při velmi jisté shodě)
+        _prepis_skupiny_v_akcich(nazev, cil.name)
+        SP.prejmenuj_skupinu(nazev, cil.name)
+    else:
+        SP.smaz_skupinu(nazev)
 
 
 def _prepis_skupiny_v_akcich(stary, novy):
@@ -1262,6 +1390,11 @@ def _prepis_skupiny_v_akcich(stary, novy):
         if any(normalizuj(s) == normalizuj(stary) for s in a.skupiny):
             a.skupiny = [novy if normalizuj(s) == normalizuj(stary) else s for s in a.skupiny]
             N.uloz_akci(a, p)
+    try:                                       # i v mých šablonách a v rozpracovaném popisku (audit 2)
+        from . import sablony as SB
+        SB.prepis_nazev("skupiny", stary, novy)
+    except Exception:
+        pass
 
 
 # ------------------------------------------------------------------ kluby
@@ -1352,11 +1485,8 @@ def prejmenuj_klub(stary, novy):
     if stary in z:
         z[n] = z.pop(stary)
         uloz_zkratky(z)
-    for p in N.seznam_akci():
-        a = N.nacti_akci(p)
-        if any(normalizuj(k) == normalizuj(stary) for k, _ in a.tymy):
-            a.tymy = [(n if normalizuj(k) == normalizuj(stary) else k, b) for k, b in a.tymy]
-            N.uloz_akci(a, p)
+    from .kody import _prejmenuj_klub_v_akcich
+    _prejmenuj_klub_v_akcich(stary, n)         # akce + naučené barvy dresů + šablony a koncept (audit 2)
     from . import sporty as SP
     SP.prejmenuj_klub(stary, n)
     return n
@@ -1582,6 +1712,7 @@ def sjednot_slozky_osob():
                         c = cil / f"{f.stem}-{i}{f.suffix}"
                         i += 1
                 shutil.move(str(f), str(c))
+                _cizi_presun([(f, c)])
                 presunuto += 1
             zbytek = [f for f in d.iterdir() if f.name not in ("osoba.txt", "popis.txt", ".DS_Store")]
             if not zbytek:
@@ -1590,6 +1721,38 @@ def sjednot_slozky_osob():
                     d.parent.rmdir()
             zmeny.append(f"{cil.name}: {d.parent.name} -> {cil.parent.name} ({presunuto} fotek)")
         zapis_info(cil, info)
+    return zmeny
+
+
+def dokonci_presuny():
+    """Při startu (audit 2 B): přejmenování přerušené pádem / vynuceným ukončením programu nechalo složku
+    „Jméno.presun“ (Databáze ji ukazovala jako osobu / skupinu s tímto názvem) nebo soupisku „Klub.presun.tmp“
+    (klub zmizel). Vrátí se pod původní název – přejmenování se ještě nikam nezapsalo."""
+    zmeny = []
+    if TVARE.exists():
+        for p in sorted(TVARE.iterdir()):
+            if p.is_dir() and p.name.endswith(".presun") and len(p.name) > len(".presun"):
+                cil = p.with_name(p.name[:-len(".presun")])
+                if not cil.exists():
+                    p.rename(cil)
+                    zmeny.append(cil.name)
+        for skup in sorted(TVARE.iterdir()):
+            if not skup.is_dir() or skup.name.endswith(".presun"):
+                continue
+            for o in sorted(skup.iterdir()):
+                if o.is_dir() and o.name.endswith(".presun") and len(o.name) > len(".presun"):
+                    cil = o.with_name(o.name[:-len(".presun")])
+                    if cil.exists():
+                        _sluc_slozky(o, cil)
+                    else:
+                        o.rename(cil)
+                    zmeny.append(f"{skup.name}/{cil.name}")
+    if SOUPISKY.exists():
+        for p in sorted(SOUPISKY.glob("*.presun.tmp")):
+            cil = SOUPISKY / (p.name[:-len(".presun.tmp")] + ".csv")
+            if p.name[:-len(".presun.tmp")] and not cil.exists():
+                p.rename(cil)
+                zmeny.append(cil.name)
     return zmeny
 
 
@@ -1655,6 +1818,17 @@ def nacti_titulni():
         return _nfc_klice(d) if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def _titulni_prejmenuj(stara: Path, nova: Path):
+    """Fotka osoby dostala jiný název (zmenšení .png → .jpg, sloučení s kolizí názvu) – titulní volba jde s ní."""
+    stara, nova = Path(stara), Path(nova)
+    k = normalizuj(nova.parent.name)
+    tit = nacti_titulni()
+    if (tit.get(normalizuj(stara.parent.name)) or {}).get("f") == stara.name:
+        tit.pop(normalizuj(stara.parent.name), None)
+        tit[k] = {"f": nova.name}
+        N.zapis_atomicky(_titulni_soubor(), json.dumps(tit, ensure_ascii=False))
 
 
 def _pocet_vyrezu(klic, typ):
@@ -1787,6 +1961,17 @@ def _rel(f):
         return str(f)
 
 
+def _cizi_presun(pary):
+    """Přesunuté soubory převzaté od kolegů zůstanou v evidenci převzatých (synchronizace.presun_cizi)."""
+    if not pary:
+        return
+    try:
+        from .synchronizace import presun_cizi
+        presun_cizi(pary)
+    except Exception:
+        pass
+
+
 def _cizi_soubory():
     """Soubory převzaté od kolegů (evidence synchronizace) – relativně k databázi."""
     try:
@@ -1827,5 +2012,5 @@ def _pod_zamkem(f):
     return pod_zamkem(f)
 
 
-for _jm in ('uloz_osobu', '_do_klubu_bez_cisla', 'smaz_osoby', 'slouc_osoby', 'hromadne', 'presun_funkce', 'vyber_tvar', 'zaloz_z_importu', 'cisla_z_importu', 'export_fotek_klubu', 'importuj_fotku', 'zapamatuj_import', 'pridej_fotku', 'smaz_fotku', 'vytvor_skupinu', 'nastav_typ_skupiny', 'nastav_sport_klubu', 'prejmenuj_skupinu', 'smaz_skupinu', 'vytvor_klub', 'sluc_kluby', 'prejmenuj_klub', 'smaz_klub', 'prejmenuj_stranu', 'smaz_stranu', 'zapomen_vyrez', 'sjednot_slozky_osob', 'sjednot_nazvy', 'nastav_titulni', 'srovnej_naucene', 'preved_stare_funkce', '_zapis_soupisku', '_odeber_z_kodu'):
+for _jm in ('uloz_osobu', '_do_klubu_bez_cisla', 'smaz_osoby', 'obnov_z_kose', 'slouc_osoby', 'hromadne', 'presun_funkce', 'vyber_tvar', 'zaloz_z_importu', 'cisla_z_importu', 'export_fotek_klubu', 'importuj_fotku', 'zapamatuj_import', 'pridej_fotku', 'smaz_fotku', 'vytvor_skupinu', 'nastav_typ_skupiny', 'nastav_sport_klubu', 'prejmenuj_skupinu', 'smaz_skupinu', 'vytvor_klub', 'sluc_kluby', 'prejmenuj_klub', 'smaz_klub', 'prejmenuj_stranu', 'smaz_stranu', 'zapomen_vyrez', 'sjednot_slozky_osob', 'dokonci_presuny', 'sjednot_nazvy', 'nastav_titulni', 'srovnej_naucene', 'preved_stare_funkce', '_zapis_soupisku', '_odeber_z_kodu'):
     globals()[_jm] = _pod_zamkem(globals()[_jm])

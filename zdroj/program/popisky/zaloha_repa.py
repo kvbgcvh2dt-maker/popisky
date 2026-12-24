@@ -114,8 +114,13 @@ def obnov(datum, hlaseni=lambda *_a: None):
     _h, strom_sha = S._hlava(pr["repo"], pr["vetev"])
     ted = S._strom(pr["repo"], strom_sha)
     vratit = {}
+    vyrizeno = _vyrizene(ted)
+    preskoceno = 0
     for cesta, sha in snimek.get("soubory", {}).items():
         if ted.get(cesta, {}).get("sha") == sha:
+            continue
+        if cesta not in ted and _uz_vyrizene(cesta, ted, vyrizeno):
+            preskoceno += 1                   # vyřízený návrh / hlášení – obnova by ho vrátila ke schválení znovu
             continue
         o = _objekty() / sha
         if not o.exists():
@@ -127,4 +132,33 @@ def obnov(datum, hlaseni=lambda *_a: None):
     if vratit:
         hlaseni(_("Vracím do sdílené databáze {n} souborů ze zálohy {d}…", n=len(vratit), d=p.stem))
         S.zapis_do_repa(pr["repo"], pr["vetev"], vratit, f"Obnova ze zálohy {p.stem}")
-    return {"obnoveno": len(vratit), "beze_zmeny": len(snimek.get("soubory", {})) - len(vratit)}
+    return {"obnoveno": len(vratit), "beze_zmeny": len(snimek.get("soubory", {})) - len(vratit) - preskoceno,
+            "vyrizene": preskoceno}
+
+
+def _vyrizene(ted):
+    """Id návrhů, které správci už vyřídili (schválené = oprava s navrh_id, zamítnuté = vyrizene/<id>.json)."""
+    from . import synchronizace as S
+    ids = {c[len("vyrizene/"):-len(".json")] for c in ted if c.startswith("vyrizene/") and c.endswith(".json")}
+    try:
+        ids |= {str(o.get("navrh_id")) for o in S.nacti_stav().get("opravy", {}).values()
+                if isinstance(o, dict) and o.get("navrh_id")}
+        ids |= {str(x) for x in S.nacti_stav().get("mobil_vyrizene", [])}
+    except Exception:
+        pass
+    return ids
+
+
+def _uz_vyrizene(cesta, ted, vyrizene_navrhy):
+    """Audit 2 B: soubor, který v repu chybí, protože ho správce vyřídil (ne protože ho někdo smazal)."""
+    casti = cesta.split("/")
+    if len(casti) == 2 and casti[0] == "navrhy" and cesta.endswith(".json"):
+        return casti[1][:-len(".json")] in vyrizene_navrhy
+    if casti[0] == "hlaseni" and len(casti) >= 2 and casti[1] != "historie":
+        historie = [c for c in ted if c.startswith("hlaseni/historie/")]
+        if len(casti) == 2:                   # hlaseni/<čas>-<id>.zip|json → hlaseni/historie/<čas>-<id>.json
+            stem = casti[1].rsplit(".", 1)[0]
+            return f"hlaseni/historie/{stem}.json" in ted
+        if casti[1] == "zpravy" and len(casti) >= 4:
+            return any(c.endswith(f"-{casti[2]}.json") for c in historie)
+    return False
