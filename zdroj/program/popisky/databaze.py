@@ -405,6 +405,16 @@ class Databaze:
         zmensovat = str(nacti_nastaveni()["ZMENSOVAT_FOTKY"]).lower() in ("ano", "a", "yes", "1", "true")
         nova, vysledek, problemy = {}, {}, []
         self.nove_naucene = {"tvari": 0, "osoby": []}          # nově naučené referenční tváře v tomhle běhu
+        # audit 7 L: přejmenování osoby / skupiny a sloučení fotky jen přesune (název, velikost i čas změny zůstanou)
+        # – otisk se najde i podle nich, jinak by se celá skupina při dalším popisování počítala znovu
+        presunute = {}
+        for klic_c, z_c in cache.items():
+            try:
+                hlava, mt, vel = klic_c.rsplit("|", 2)
+                mid, zar, cesta = hlava.split("|", 2)
+            except ValueError:
+                continue
+            presunute[(mid, zar, Path(cesta).name, mt, vel)] = z_c
         for k, o in self.osoby.items():
             if jen is not None and k not in jen:
                 continue
@@ -414,8 +424,11 @@ class Databaze:
                     continue
                 st = f.stat()
                 klic = f"{model.id}|z{_ZAROVNANI}|{f}|{st.st_mtime_ns}|{st.st_size}"
+                presun = (model.id, f"z{_ZAROVNANI}", f.name, str(st.st_mtime_ns), str(st.st_size))
                 if klic in cache:
                     zaznam = cache[klic]
+                elif presun in presunute:
+                    zaznam = presunute[presun]
                 else:
                     if hlaseni:
                         hlaseni(_("Učím se tvář: {o} – {f}", o=o.jmeno, f=f.name))

@@ -15,7 +15,9 @@ def _stranka(pw, port, spravce=True, route=None):
 
 
 def _zaklad(monkeypatch, spravce=True):
-    for k, v in [("PRUVODCE_HOTOVO", "ano"), ("MOJE_DOTAZ", "ano"), ("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip())]:
+    # SPRAVCE_OZNAMENO: jinak po 3 s vyskočí okno „Jsi správce“ a v pomalém běhu zakryje tlačítka (audit 7 W)
+    for k, v in [("PRUVODCE_HOTOVO", "ano"), ("MOJE_DOTAZ", "ano"), ("NOVINKY_VIDENE", (N.PROGRAM / "verze.txt").read_text().strip()),
+                 ("SPRAVCE_OZNAMENO", "ano")]:
         N.nastav_hodnotu(k, v)
     monkeypatch.setattr(server, "_jsem_spravce", lambda: spravce)
     monkeypatch.setattr(S, "nastaveni", lambda: {"repo": "", "jmeno": "Lukáš", "minut": 15})

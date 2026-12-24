@@ -576,7 +576,12 @@ def _zrus_referenci_kontroly(db, klic, zid, i):
     for f in list(o.reference):
         if f.name.startswith(f"kontrola-{zid[:8]}-{i}.") or f.name.startswith(f"kontrola-{zid[:8]}-{i}-"):
             try:
+                from .sdileni import _dhash_souboru
+                from . import opravy as O
+                h = _dhash_souboru(f) if O.mozna_u_kolegu(f) else None
                 S.smaz_fotku(o.jmeno, f.name)
+                if h is not None:          # audit 7 P: fotka tváře už mohla odejít kolegům – smazat i u nich
+                    O.zaznamenej("smazat_tvar", {"jmeno": o.jmeno, "dhash": format(h, "x")})
             except Exception:
                 pass
 
@@ -667,7 +672,8 @@ def _proc_neucit(t, klic, model, db, gal):
         return duvod
     try:
         casti = []
-        ref, _p = db.reference_embeddingy(model, lambda *_a: None)
+        # jen fotky tváře tohoto člověka (audit 7 L: dřív se kvůli jednomu kliknutí počítala celá databáze)
+        ref, _p = db.reference_embeddingy(model, lambda *_a: None, jen={klic})
         if klic in ref and len(ref[klic]):
             casti.append(np.asarray(ref[klic], np.float32))
         plus = (gal.get(klic) or {}).get("plus") or []

@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.6",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.6.zip",
-  "sha256": "e8b44db05e5871f279a6bc19a3ddb5c19511ef692c7e923292e180137001af88",
-  "velikost": 989167,
+  "verze": "2.8.7",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.7.zip",
+  "sha256": "b6f5da0ed078f9062050043da07409b43c6dacac62add94ebf3214ab18a334b3",
+  "velikost": 1000607,
   "poznamky": {
-   "cs": "• Popsat fotky je plynulejší: lišta si pamatuje náhledy a návrat na obrazovku je okamžitý.\n• Databáze a Správa reagují hned: sloučení hráčů trvá vteřinu místo desítek sekund, tlačítko během ukládání ukáže čekání.\n• Zápas má vždy nejvýš dva týmy.",
-   "en": "• Caption photos is smoother: the strip keeps its thumbnails and returning to the screen is instant.\n• Database and Admin respond at once: merging players takes a second instead of tens of seconds, buttons show they are working.\n• A match always has at most two teams.",
-   "sk": "• Popísať fotky je plynulejšie, návrat na obrazovku je okamžitý.\n• Databáza a Správa reagujú hneď: zlúčenie hráčov trvá sekundu namiesto desiatok sekúnd.\n• Zápas má vždy najviac dva tímy.",
-   "hu": "• A Fotók feliratozása gördülékenyebb, a visszatérés azonnali.\n• Az Adatbázis és a Kezelés azonnal reagál: a játékosok összevonása másodpercekig tart, nem percekig.\n• Egy mérkőzésen legfeljebb két csapat van."
+   "cs": "• Každý klub má vlastní dobře odlišitelnou barvu a dlouhé názvy se už neusekávají.\n• Rozpoznávání u fotbalu: hráči akce mají přednost před hokejisty, tvář + číslo dresu se zapíše jistěji, učení si nevezme cizí tvář.\n• Desítky oprav: změny v databázi se propíšou všude i ke kolegům, dvojklik nic nespustí dvakrát, rozepsaný popisek se neztratí.",
+   "en": "• Every club has its own clearly distinct colour and long names are no longer cut off.\n• Football recognition: event players take priority over hockey players, face + jersey number is written more reliably, learning ignores foreign faces.\n• Dozens of fixes: database changes carry over everywhere and to colleagues, double clicks never start anything twice, a caption draft is never lost.",
+   "sk": "• Každý klub má vlastnú dobre odlíšiteľnú farbu a dlhé názvy sa neorezávajú.\n• Rozpoznávanie pri futbale: hráči akcie majú prednosť, tvár + číslo dresu sa zapíše istejšie.\n• Desiatky opráv: zmeny v databáze sa prepíšu všade aj ku kolegom, dvojklik nič nespustí dvakrát.",
+   "hu": "• Minden klubnak saját, jól megkülönböztethető színe van, a hosszú nevek nem vágódnak le.\n• Labdarúgó-felismerés: az esemény játékosai elsőbbséget kapnak, az arc + mezszám megbízhatóbban íródik be.\n• Több tucat javítás: az adatbázis-változások mindenhol és a kollégáknál is érvényesülnek, a dupla kattintás semmit sem indít kétszer."
   }
  },
  "vydano": "2026-12-24",
  "historie": [
+  {
+   "verze": "2.8.7",
+   "datum": "2026-12-24",
+   "poznamky": {
+    "cs": "• Každý klub má vlastní dobře odlišitelnou barvu a dlouhé názvy se už neusekávají.\n• Rozpoznávání u fotbalu: hráči akce mají přednost před hokejisty, tvář + číslo dresu se zapíše jistěji, učení si nevezme cizí tvář.\n• Desítky oprav: změny v databázi se propíšou všude i ke kolegům, dvojklik nic nespustí dvakrát, rozepsaný popisek se neztratí.",
+    "en": "• Every club has its own clearly distinct colour and long names are no longer cut off.\n• Football recognition: event players take priority over hockey players, face + jersey number is written more reliably, learning ignores foreign faces.\n• Dozens of fixes: database changes carry over everywhere and to colleagues, double clicks never start anything twice, a caption draft is never lost.",
+    "sk": "• Každý klub má vlastnú dobre odlíšiteľnú farbu a dlhé názvy sa neorezávajú.\n• Rozpoznávanie pri futbale: hráči akcie majú prednosť, tvár + číslo dresu sa zapíše istejšie.\n• Desiatky opráv: zmeny v databáze sa prepíšu všade aj ku kolegom, dvojklik nič nespustí dvakrát.",
+    "hu": "• Minden klubnak saját, jól megkülönböztethető színe van, a hosszú nevek nem vágódnak le.\n• Labdarúgó-felismerés: az esemény játékosai elsőbbséget kapnak, az arc + mezszám megbízhatóbban íródik be.\n• Több tucat javítás: az adatbázis-változások mindenhol és a kollégáknál is érvényesülnek, a dupla kattintás semmit sem indít kétszer."
+   }
+  },
   {
    "verze": "2.8.6",
    "datum": "2026-12-24",
@@ -432,18 +442,8 @@
     "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
     "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
    }
-  },
-  {
-   "verze": "2.0.12",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Soupiska ze zápisu: náhled kódů a původní zápis jsou vedle tabulek hned po načtení (dřív až po přepnutí stránky).",
-    "en": "• Roster from match sheet: the code preview and original sheet appear next to the tables right after loading (previously only after switching pages).",
-    "sk": "• Súpiska zo zápisu: náhľad kódov a pôvodný zápis sú vedľa tabuliek hneď po načítaní.",
-    "hu": "• Keret jegyzőkönyvből: a kódok előnézete és az eredeti jegyzőkönyv betöltés után azonnal a táblázatok mellett van."
-   }
   }
  ],
- "sekvence": 1798113594,
- "podpis": "PxsKROp6gYMaTVtNuUfvNBGUcF80SMgn+1qh58c/JgBFQLMxp9EvMfMPPipkg5dn8T/03KCwchUdR1cojP60Dg=="
+ "sekvence": 1798143368,
+ "podpis": "mizmD9dKfUkP00oMmVdAUsxnm2JWFpwb2MZtBl7upU/HIRVflJTWcU9iyXw/16LL61F+EraJuqWkgnNep9o5Cg=="
 }

@@ -120,4 +120,4 @@ def test_oprava_neznameho_typu_se_po_aktualizaci_zkusi_znovu(svet):
     st = Y.nacti_stav(); st["opravy_neplatne"] = ["abc"]; st.pop("znam_typy", None); Y._uloz_stav(st)
     with Y.STAV_ZAMEK:
         O.zpracuj_z_repa([])
-    assert Y.nacti_stav()["opravy_neplatne"] == [] and Y.nacti_stav()["znam_typy"] == list(O.TYPY)
+    assert Y.nacti_stav()["opravy_neplatne"] == [] and Y.nacti_stav()["znam_typy"] == O.ZNAME_TYPY   # audit 7 P: i nová pole úprav

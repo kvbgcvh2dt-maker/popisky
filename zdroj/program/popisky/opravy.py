@@ -21,7 +21,9 @@ TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upra
 OSOBNI = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "upravit", "vycistit_naucene")
 MAX_HRACU_DRES = 120
 MAX_DHASHU = 2000
-POLE_UPRAVY = ("strana", "skupina", "popisy")
+POLE_UPRAVY = ("strana", "skupina", "popisy", "jmena")   # audit 7 P: i jméno v jiném jazyce (okno osoby)
+# audit 7 P: s novým polem úprav se dřív odmítnuté opravy (starší verze je brala jako neplatné) zkusí znovu
+ZNAME_TYPY = list(TYPY) + ["upravit:jmena"]
 
 
 def _platna_uprava(z):
@@ -29,7 +31,7 @@ def _platna_uprava(z):
     if not isinstance(z, dict) or not z or set(z) - set(POLE_UPRAVY):
         return False
     for k, v in z.items():
-        if k == "popisy":
+        if k in ("popisy", "jmena"):
             if not isinstance(v, dict) or not v or not all(j in N.JAZYKY_POPISKU and isinstance(t, str) and len(t) <= 200
                                                          for j, t in v.items()):
                 return False
@@ -121,7 +123,7 @@ def zaznamenej(typ, data):
     if typ in OSOBNI and je_nesdileny(*(data.get(k) for k in ("z", "na", "do", "jmeno"))):
         return None                                   # nesdílená osoba – nic o ní neposílat
     zaklad = {"id": secrets.token_hex(8), "typ": typ, "data": data, "kdo": _ja(),
-              "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
+              "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "ms": _ms()}
     with _zamek():
         r = _zaznamenej(zaklad)
     from .statistiky import pricti
@@ -159,7 +161,7 @@ def schval_navrh(navrh):
     o = SP.podepis({"id": secrets.token_hex(8), "typ": navrh["typ"], "data": navrh["data"],
                     "kdo": _ja(), "navrhl": str(navrh.get("kdo", ""))[:60],
                     "navrh_id": str(navrh.get("id", ""))[:40],
-                    "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")})
+                    "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "ms": _ms()})
     proved(o)
     with _zamek():
         _uloz_schvalenou(o, navrh)
@@ -377,10 +379,22 @@ def _na_soupisce(jmeno):
 _PRIORITA = {"prejmenovat": 0, "sloucit": 0, "smazat_osobu": 1}
 
 
+def _ms():
+    """Audit 7 P: pořadí vzniku i uvnitř jedné vteřiny (dvě úpravy téže funkce rychle po sobě)."""
+    _MS["n"] = max(_MS["n"] + 1, int(time.time() * 1000))
+    return _MS["n"]
+
+
+_MS = {"n": 0}
+
+
 def _poradi(o):
     """Pořadí oprav: čas; ve stejné vteřině nejdřív přejmenování / sloučení (úprava údajů na NOVÉ jméno pak
-    osobu najde), pak id – stejné u všech, výsledek nezávisí na pořadí stažení."""
-    return (str(o.get("kdy", "")), _PRIORITA.get(o.get("typ"), 2), str(o.get("id", "")))
+    osobu najde), pak pořadí vzniku (audit 7 P: dvě úpravy téhož pole ve stejné vteřině – jinak by vyhrála
+    náhodná podle id), pak id – stejné u všech, výsledek nezávisí na pořadí stažení."""
+    ms = o.get("ms")
+    return (str(o.get("kdy", "")), _PRIORITA.get(o.get("typ"), 2), ms if isinstance(ms, int) and not isinstance(ms, bool) else 0,
+            str(o.get("id", "")))
 
 
 def platna_oprava(o):
@@ -397,9 +411,9 @@ def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
     znama = s.setdefault("opravy", {})
     spatne = set(s.get("opravy_neplatne", []))
     verze_sez = int(SP.seznam().get("verze", 0) or 0)
-    if s.get("znam_typy") != list(TYPY) or s.get("neplatne_seznam") != verze_sez:
+    if s.get("znam_typy") != ZNAME_TYPY or s.get("neplatne_seznam") != verze_sez:
         spatne = set()                                 # nová verze programu / jiný seznam správců → zkusit znovu
-        s["znam_typy"] = list(TYPY)
+        s["znam_typy"] = ZNAME_TYPY
         s["neplatne_seznam"] = verze_sez
     polozky = [(x if isinstance(x, tuple) else (x, None)) for x in soubory_opravy]
     nove, neplatne = {}, []
@@ -476,6 +490,8 @@ def _popis_zmen(z):
     for k, v in z.items():
         if k == "popisy" and isinstance(v, dict):
             casti += [f"{_('funkce')} {j}: {t or '—'}" for j, t in v.items()]
+        elif k == "jmena" and isinstance(v, dict):
+            casti += [f"{_('jméno')} {j}: {t or '—'}" for j, t in v.items()]
         else:
             casti.append(f"{ {'strana': _('strana'), 'skupina': _('skupina')}.get(k, k)}: {v or '—'}")
     return ", ".join(casti)
@@ -646,8 +662,41 @@ def znovu_upravy():
     s = _stav()
     vse = list(s.get("opravy", {}).values())
     zrusene = {o["data"]["id"] for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
+    # audit 7 P: moje novější úprava téže osoby a pole, která čeká jako návrh u správce, má přednost (jinak by ji
+    # starší oprava při každé synchronizaci tiše vrátila; zamítnutý návrh z moje_navrhy zmizí → platí oprava)
+    moje = {}
+    for n in s.get("moje_navrhy", {}).values():
+        if isinstance(n, dict) and n.get("typ") == "upravit" and isinstance(n.get("data"), dict) \
+                and isinstance(n["data"].get("zmeny"), dict):
+            for k_, v_ in _pole_upravy(n["data"]["zmeny"]):
+                kl_ = (normalizuj(str(n["data"].get("jmeno") or "")), k_)
+                moje[kl_] = max(moje.get(kl_, ""), str(n.get("kdy", "")))
     for o in sorted((o for o in vse if o.get("typ") == "upravit" and o.get("id") not in zrusene), key=_poradi):
+        if moje and isinstance(o.get("data"), dict) and isinstance(o["data"].get("zmeny"), dict):
+            kdo_ = normalizuj(str(o["data"].get("jmeno") or ""))
+            zmeny = {}
+            for (pole, jz), v in _pole_upravy(o["data"]["zmeny"]):
+                if moje.get((kdo_, (pole, jz)), "") >= str(o.get("kdy", "")) and (kdo_, (pole, jz)) in moje:
+                    continue
+                if jz is None:
+                    zmeny[pole] = v
+                else:
+                    zmeny.setdefault(pole, {})[jz] = v
+            if not zmeny:
+                continue
+            o = dict(o, data=dict(o["data"], zmeny=zmeny))
         proved(o)
+
+
+def _pole_upravy(z):
+    """[((pole, jazyk|None), hodnota)] – úprava rozložená na jednotlivá pole (funkce a jména po jazycích)."""
+    out = []
+    for k, v in z.items():
+        if isinstance(v, dict):
+            out += [((k, j), t) for j, t in v.items()]
+        else:
+            out.append(((k, None), v))
+    return out
 
 
 # ------------------------------------------------------------------ filtr pro data od kolegů
@@ -793,7 +842,8 @@ def snimek_udaju(jmena):
         sl = S._slozka_osoby(str(j))
         if sl:
             i = cti_info(sl)
-            out[str(j)] = {"strana": i.get("strana", ""), "skupina": sl.parent.name, "popisy": dict(i.get("popisy", {}))}
+            out[str(j)] = {"strana": i.get("strana", ""), "skupina": sl.parent.name, "popisy": dict(i.get("popisy", {})),
+                           "jmena": dict(i.get("jmena", {}))}
     return out
 
 
@@ -818,7 +868,23 @@ def zaznamenej_upravy(pred, prejmenovani=None):
             zmeny["popisy"] = pp
         if zmeny and _platna_uprava(zmeny):
             vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": zmeny}) or vysl
+        # audit 7 P: jméno v jiném jazyce (hu „Babiš Andrej“) – zvlášť, aby starší verze kolegů, které pole
+        # „jmena“ neznají, nezahodily s ním i stranu / skupinu / funkci
+        aj, bj = a.get("jmena") or {}, b.get("jmena") or {}
+        pj = {jz: bj.get(jz, "") for jz in set(aj) | set(bj) if aj.get(jz, "") != bj.get(jz, "")}
+        if pj and _platna_uprava({"jmena": pj}):
+            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": {"jmena": pj}}) or vysl
     return vysl
+
+
+def mozna_u_kolegu(soubor):
+    """Audit 7 P: mohl soubor odejít kolegům? (sdílení zapnuté a od jeho vzniku proběhlo nahrání) – smazání,
+    které program dělá sám (Kontrola), se pak rozešle jako oprava; čerstvé soubory nikdo jiný nemá."""
+    try:
+        from pathlib import Path
+        return _sdileni_nastaveno() and float(_stav().get("posledni_nahrani") or 0) >= Path(soubor).stat().st_mtime
+    except (OSError, TypeError, ValueError):
+        return False
 
 
 def _sdileni_nastaveno():

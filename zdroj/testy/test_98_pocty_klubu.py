@@ -28,7 +28,7 @@ def test_pocty_klubu(tmp_path):
             pg.click('nav a[data-p="db"]'); pg.wait_for_timeout(900)
             pg.evaluate("()=>{prepniTab('kluby')}"); pg.wait_for_timeout(800)
             karta = pg.inner_text('.kl[data-k="HC Test"]')
-            assert "31 hráčů v soupisce + 6 bez čísla" in karta, karta
+            assert "Hráčů v soupisce: 31 + 6 bez čísla" in karta, karta
             assert "Pozná podle tváře 37 z 37" in karta, karta
             assert "+31 dalších" in karta, karta
             assert not chyby, chyby

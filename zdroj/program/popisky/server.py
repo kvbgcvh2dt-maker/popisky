@@ -45,7 +45,7 @@ class Uloha:
 
     def stav(self, od_log=0, od_vys=0):
         with self.zamek:
-            return {"bezi": self.bezi, "typ": self.typ, "hotovo": self.hotovo, "celkem": self.celkem,
+            return {"bezi": self.bezi, "typ": self.typ, "hotovo": self.hotovo, "celkem": self.celkem, "zastaveno": bool(self.stop),
                     # review 5: kopie – odpověď se serializuje mimo zámek a obnova přehledu (pod zámkem) mezitím
                     # mění tytéž slovníky („dictionary changed size during iteration“)
                     "hlida": self.hlida, "log": self.log[od_log:], "vysledky": [dict(v) for v in self.vysledky[od_vys:]],
@@ -54,6 +54,32 @@ class Uloha:
 
 
 ULOHA = Uloha()
+_ULOHA_START = threading.Lock()
+
+
+def _zaber_ulohu(typ, jine=None):
+    """Audit 7 W: kontrola „už něco běží“ a označení úlohy jako běžící naráz (pod zámkem). Server obsluhuje
+    každý požadavek ve vlastním vlákně – dvojklik na „Načíst a rozpoznat“ dřív spustil dvě souběžná zpracování
+    stejné složky. jine() = další důvod, proč teď nezačínat (vrací text chyby nebo None)."""
+    with _ULOHA_START:
+        if ULOHA.bezi:
+            return _("Už něco běží.")
+        chyba = jine() if jine else None
+        if chyba:
+            return chyba
+        ULOHA.reset()
+        ULOHA.bezi, ULOHA.typ = True, typ
+        return None
+
+
+def _zaber_prepocet():
+    """Audit 7 W: „Znovu rozpoznat“ (přepočet Kontroly) se bere stejně atomicky – dvojklik / souběh se spuštěním popisu."""
+    from . import kontrola as K
+    with _ULOHA_START:
+        if ULOHA.bezi or K.PREPOCET["bezi"]:
+            return False
+        K.PREPOCET["bezi"] = True
+        return True
 
 
 KONTAKT_EMAIL = "info@lukaskabon.cz"
@@ -69,7 +95,7 @@ TOKEN = secrets.token_urlsafe(32)
 # které už cookie má. Jiný uživatel / proces na stejném Macu, který se připojí na 127.0.0.1, TOKEN nezíská.
 SPUSTECI_KLIC = secrets.token_urlsafe(32)
 VYZADOVAT_SPUSTECI_KLIC = True           # testy ho vypínají (conftest), ochranu ověřuje vlastní test
-ZAPISY_DB = ("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/soupiska", "/api/kontrola", "/api/db_nahrat",
+ZAPISY_DB = ("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/soupiska", "/api/kontrola", "/api/db_nahrat", "/api/db_sloucit",
              "/api/zmensit", "/api/uceni/pojmenovat", "/api/uceni/skryt")
 # audit 2 B: zmenšení fotek přejmenovává soubory (.png → .jpg) a Učení „Kdo je to?“ zakládá osoby a přidává tváře
 # stejně jako Kontrola – ani jedno nesmí běžet souběžně se slučováním dat kolegů
@@ -96,6 +122,37 @@ def _platna_zkratka(z):
     if len(z) > 20 or any(c.isspace() or ord(c) < 32 for c in z):
         raise ValueError(_("Zkratka pro PM smí mít nejvýš 20 znaků, bez mezer."))
     return z
+
+
+def _mozna_u_kolegu_osoba(S, O, jmeno):
+    """Mohla osoba odejít kolegům? (její fotky / údaje nebo soupiska jejího klubu byly od změny nahrané)"""
+    try:
+        sl = S._slozka_osoby(jmeno)
+        soubory = [f for f in sl.iterdir() if f.is_file()] if sl else []
+        from .databaze import normalizuj as _nz
+        soubory += [S.SOUPISKY / f"{kl}.csv" for kl in S._kluby()
+                    if any(_nz(j) == _nz(jmeno) for _c, j, _p in S._cti_soupisku(kl))]
+        return any(O.mozna_u_kolegu(f) for f in soubory)
+    except Exception:
+        return False
+
+
+def _tymy_dnes(tymy):
+    """Audit 7 P: okno Upravit popisek mohlo mít otevřený tým, který mezitím synchronizace přejmenovala, sloučila
+    nebo smazala (oprava správce) – akce se uloží s dnešním klubem (smazaný tým vypadne), ne se starým názvem."""
+    try:
+        from . import sprava as S, prestupy as PR
+        out, videno = [], set()
+        for k, b in tymy:
+            dnes = k if S._najdi_klub(k) else PR._cilovy_klub({"do": k, "kdy": ""})
+            if dnes is None:
+                continue
+            dnes = S._najdi_klub(dnes) or dnes
+            if dnes not in videno:
+                videno.add(dnes); out.append((dnes, b))
+        return out
+    except Exception:
+        return tymy
 
 
 def bezpecna_akce(nazev):
@@ -228,6 +285,10 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
             p.zavri()
         n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
         n_p = sum(1 for v in u.vysledky if v.get("preskoceno"))
+        if u.stop:                                # audit 7 W: zastavený běh nehlásí jen „Hotovo“
+            u.hlas(_("Zastaveno – zbylé fotky zůstaly beze změny."))
+        elif not u.celkem and not hlidat:         # audit 7 W: prázdná složka (nebo v ní nejsou fotky) – říct to
+            u.hlas(_("Ve složce {s} nejsou žádné fotky.", s=vstup))
         if n_p:
             u.hlas(_("Přeskočeno {n} fotek, které už program popsal (opravy z Kontroly zůstávají). Chceš-li je rozpoznat znovu, zapni „Popsat i fotky, které už program jednou popsal“.", n=n_p))
         if dresy.STAV["selhani"]:
@@ -1455,7 +1516,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path.startswith(("/api/kontrola", "/api/sprava", "/api/uceni")):
             PRACE["posledni"] = time.time()
         if u.path.startswith(("/api/sprava", "/api/zapis/uloz", "/api/import_kody", "/api/export_kody", "/api/soupiska", "/api/akce",
-                              "/api/kontrola/uloz")):
+                              "/api/kontrola/uloz", "/api/uceni/pojmenovat")):   # audit 7 P: i nový hráč z Učení
             try:                                   # soubory pro PM (export/Code replacements) se po změně přepíšou samy
                 from .pm import obnov_cr_pozdeji
                 obnov_cr_pozdeji(3.0)
@@ -1493,29 +1554,27 @@ class Handler(BaseHTTPRequestHandler):
                               ("mesto", "kraj", "zeme", "zdroj", "autor", "prava", "nalehavost", "instrukce")})
                 if not a.dresy:
                     a.tymy = []                       # bez čísel dresů nemají týmy smysl
+                a.tymy = _tymy_dnes(a.tymy)
                 N.uloz_akci(a, bezpecna_akce(nazev))
                 from . import oblibene
                 oblibene.zaznamenej(a)
                 KONCEPT.unlink(missing_ok=True)       # uložený popisek už není rozpracovaný
                 self._json({"ok": True, "nazev": nazev})
             elif u.path == "/api/spustit":
-                if ULOHA.bezi:
-                    return self._json({"chyba": _("Už něco běží.")}, 409)
-                if SYNC.bezi:
-                    return self._json({"chyba": _("Právě se synchronizuje sdílená databáze – chvilku počkej.")}, 409)
                 from . import kontrola as K
-                if K.PREPOCET["bezi"]:
-                    return self._json({"chyba": _("Už něco běží.")}, 409)
                 vstup = Path(str(d.get("vstup") or N.VSTUP))
                 if not vstup.is_dir():
                     return self._json({"chyba": _("Složka {s} neexistuje.", s=vstup)}, 400)
-                _zapamatuj_vstup(vstup)
                 akce_nazev = str(d.get("akce") or "")
                 if not bezpecna_akce(akce_nazev).exists():         # ověřit dřív, než se úloha označí jako běžící
                     return self._json({"chyba": _("Nenalezeno.")}, 404)
-                ULOHA.reset()
+                chyba = _zaber_ulohu("popis", lambda: _("Právě se synchronizuje sdílená databáze – chvilku počkej.") if SYNC.bezi
+                                     else _("Už něco běží.") if K.PREPOCET["bezi"] else None)
+                if chyba:
+                    return self._json({"chyba": chyba}, 409)
+                _zapamatuj_vstup(vstup)
                 nanecisto = bool(d.get("nanecisto"))
-                ULOHA.bezi, ULOHA.typ, ULOHA.hlida = True, "popis", bool(d.get("hlidat")) and not nanecisto
+                ULOHA.hlida = bool(d.get("hlidat")) and not nanecisto
                 ULOHA.nanecisto = nanecisto
                 na_miste = d.get("na_miste")
                 if na_miste is None:
@@ -1525,10 +1584,8 @@ class Handler(BaseHTTPRequestHandler):
                                        bool(na_miste), nanecisto)).start()
                 self._json({"ok": True})
             elif u.path == "/api/naucit":
-                if ULOHA.bezi:
+                if _zaber_ulohu("uceni"):
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                ULOHA.reset()
-                ULOHA.bezi, ULOHA.typ = True, "uceni"
                 threading.Thread(target=_uceni, daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/zastavit":
@@ -1557,6 +1614,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True})
                 if d.get("cesta"):
                     cil = Path(str(d["cesta"])).expanduser()
+                    if cil.is_absolute() and not cil.exists():      # audit 7 W: odpojený disk / smazaná složka – říct to, ne mlčet
+                        return self._json({"chyba": _("Složka {s} neexistuje.", s=cil)}, 400)
                     # otevírají se jen složky (ne programy, .app ani skripty)
                     if (not cil.is_absolute() or not cil.is_dir() or cil.suffix.lower() in (".app", ".bundle", ".pkg", ".command", ".prefpane", ".saver", ".workflow", ".plugin", ".kext", ".framework", ".mpkg", ".action", ".scptd", ".appex", ".xpc",
                                                                                      ".qlgenerator", ".mdimporter", ".wdgt", ".component", ".service")
@@ -1843,7 +1902,11 @@ class Handler(BaseHTTPRequestHandler):
                         r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(hotovo_)) or r["sdileni"]
                     elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
                         jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
+                        # audit 7 P: synchronizace je mezitím mohla rozeslat – pak se smazání rozešle taky
+                        odesli = [j for j in jm if _mozna_u_kolegu_osoba(S, O, j)]
                         r = {"smazano": S.smaz_osoby(jm) if jm else 0}
+                        for j in odesli:
+                            r["sdileni"] = O.zaznamenej("smazat_osobu", {"jmeno": j})
                         from . import nove
                         nove.hotovo(*jm)
                         for j in jm:
@@ -1892,7 +1955,16 @@ class Handler(BaseHTTPRequestHandler):
                         box = _box(d.get("box"))
                         if not box:
                             return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                        from .sdileni import _dhash_souboru, _stejne
+                        f_ = S.cesta_fotky(str(d["jmeno"]), str(d["soubor"]))
+                        h_ = _dhash_souboru(f_) if f_ else None
                         r = {"soubor": S.vyber_tvar(str(d["jmeno"]), str(d["soubor"]), box)}
+                        # audit 7 P: původní fotka s víc obličeji už mohla odejít kolegům – u nich pryč (vybraný
+                        # obličej dostanou jako novou fotku), jinak tam zůstane i s cizím obličejem
+                        f_ = S.cesta_fotky(str(d["jmeno"]), r["soubor"])
+                        h2_ = _dhash_souboru(f_) if f_ else None
+                        if h_ is not None and not (h2_ is not None and _stejne(h_, h2_)):
+                            r["sdileni"] = O.zaznamenej("smazat_tvar", {"jmeno": str(d["jmeno"]), "dhash": format(h_, "x")})
                     elif op == "smaz_fotku":
                         from .sdileni import _dhash_souboru
                         f = S.cesta_fotky(d["jmeno"], d["soubor"])
@@ -1913,6 +1985,8 @@ class Handler(BaseHTTPRequestHandler):
                                                                 **({"do_skupiny": str(d["presunout_do"])} if d.get("presunout_do") else {})})
                         for j in lide:                     # smazaní lidé se nesmí vrátit od kolegů
                             O.zaznamenej("smazat_osobu", {"jmeno": j})
+                        from . import nove
+                        nove.hotovo(*lide)                 # audit 7 P: značka „nový“ smazaného pryč
                     elif op == "vytvor_klub":
                         r = {"nazev": S.vytvor_klub(d["nazev"], str(d.get("sport") or ""))}
                     elif op == "sluc":
@@ -1945,6 +2019,8 @@ class Handler(BaseHTTPRequestHandler):
                                                              "i_hrace": bool(d.get("i_hrace"))})
                         for j in hraci:                    # smazaní hráči se nesmí vrátit od kolegů
                             O.zaznamenej("smazat_osobu", {"jmeno": j})
+                        from . import nove
+                        nove.hotovo(*hraci)                # audit 7 P: značka „nový“ smazaného pryč
                     elif op == "sport_klubu":
                         S.nastav_sport_klubu(str(d.get("klub") or ""), str(d.get("sport") or "")); r = {}
                         r["sdileni"] = O.zaznamenej("klub", {"akce": "sport", "klub": str(d.get("klub") or ""),
@@ -2238,18 +2314,14 @@ class Handler(BaseHTTPRequestHandler):
                 A.zkontroluj(vynutit=True)
                 self._json(_aktualizace_info())
             elif u.path == "/api/aktualizace/instalovat":
-                if ULOHA.bezi:
+                if _zaber_ulohu("aktualizace"):
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                ULOHA.reset()
-                ULOHA.bezi, ULOHA.typ = True, "aktualizace"
                 threading.Thread(target=_aktualizovat, daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/model/stahnout":
                 mid = str(d.get("id") or "")
-                if ULOHA.bezi:
+                if _zaber_ulohu("model"):
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                ULOHA.reset()
-                ULOHA.bezi, ULOHA.typ = True, "model"
                 threading.Thread(target=_stahni_model, args=(mid,), daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/model/aktivovat":
@@ -2257,10 +2329,8 @@ class Handler(BaseHTTPRequestHandler):
                 m = M.seznam().get(d.get("id"))
                 if not m or not M.podporovany(m):
                     return self._json({"chyba": _("Neznámý model.")}, 400)
-                if ULOHA.bezi:
+                if _zaber_ulohu("model"):
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                ULOHA.reset()
-                ULOHA.bezi, ULOHA.typ = True, "model"
                 threading.Thread(target=_prepni_model, args=(m["typ"], m["id"]), daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/restart":
@@ -2325,9 +2395,8 @@ class Handler(BaseHTTPRequestHandler):
                     or (u.path.endswith("hotovo") and bool(r.get("potvrzeno")))
                 if nauc and not ULOHA.bezi and K.PREPOCET["bezi"]:
                     K.PREPOCET["znovu"] = (K.nacti(d["id"]).get("akce", ""), d["id"])
-                elif nauc and not ULOHA.bezi and not K.PREPOCET["bezi"]:
+                elif nauc and not ULOHA.bezi and _zaber_prepocet():
                     akce_nazev = K.nacti(d["id"]).get("akce", "")
-                    K.PREPOCET["bezi"] = True
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
                     r["prepocet"] = True
                 self._json(r)
@@ -2401,6 +2470,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": str(e)}, 400)
                 finally:
                     tmp.unlink(missing_ok=True)
+                try:                                         # audit 7 P: soubory pro PM podle obnovené databáze
+                    from .pm import obnov_cr_pozdeji
+                    obnov_cr_pozdeji(1.0)
+                except Exception:
+                    pass
                 self._json({"ok": True, "pojistka": pred.name})
             elif u.path == "/api/sync_ted":
                 if SYNC.bezi:
@@ -2416,9 +2490,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(_sprava_sdileni(d))
             elif u.path == "/api/kontrola/prepocitat":
                 from . import kontrola as K
-                if ULOHA.bezi or K.PREPOCET["bezi"]:
+                if not _zaber_prepocet():
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                K.PREPOCET["bezi"] = True
                 threading.Thread(target=_prepocet, args=(str(d.get("akce", "")), None), daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/db_export":
@@ -2438,7 +2511,15 @@ class Handler(BaseHTTPRequestHandler):
                     prevod, zahodit_tvar = filtr()
                     from .opravy import filtr_stran
                     r = sloucit(zdroj, provest=True, prevod=prevod, zahodit_tvar=zahodit_tvar, strana=filtr_stran())
+                    # audit 7 P: jako po stažení dat kolegů – starý název klubu / skupiny, smazaný klub, stará
+                    # funkce nebo hráč ve starém klubu z balíčku se srovná podle oprav a přestupů
+                    from . import opravy as O, prestupy as PR
+                    O.znovu_upravy()
+                    O.znovu_strukturu(set(r.get("nove_kluby") or []))
                     konvergence()
+                    PR.proved_vse()
+                    from .pm import obnov_cr_pozdeji
+                    obnov_cr_pozdeji(1.0)
                 except ChybaSdileni as e:
                     return self._json({"chyba": str(e)}, 400)
                 zdroj.unlink(missing_ok=True)

@@ -42,7 +42,7 @@ def test_galerie_lidi(pg):
     assert "bez fotky" in pg.inner_text(".gk[data-j='Jan Novák']") and "#17" in pg.inner_text(".gk[data-j='Jan Novák']")
     assert "kB" in pg.inner_text(".gk[data-j='Barack Obama']")                     # velikost zůstává
     assert "Databáze zabírá" in pg.inner_text("#dbSide")
-    assert "3 lidí nemá fotku" in pg.inner_text("#dbPozor")
+    assert "Lidé bez fotky tváře: 3" in pg.inner_text("#dbPozor")   # audit 7 W: bez chybného skloňování
     pg.click("#dbSide [data-sk='Hokej']"); pg.wait_for_timeout(200)              # skupina z panelu
     assert pg.locator("#dbOsoby .gk").count() == 3 and "ve skupině Hokej" in pg.inner_text("#dbPozor")
     pg.click("#dbPozor button"); pg.wait_for_timeout(200)                         # jen bez fotky
@@ -66,7 +66,7 @@ def test_kluby_karty(pg):
     pg.click("nav a[data-p=db]"); pg.click("#dbTabs a[data-tab=kluby]"); pg.wait_for_timeout(700)
     k = "#dbKluby .kl[data-k='HC Domácí']"
     assert pg.locator("#dbKluby .kl").count() == 2
-    assert "2 hráčů v soupisce" in pg.inner_text(k) and "Pozná podle tváře 0 z 2" in pg.inner_text(k)
+    assert "Hráčů v soupisce: 2" in pg.inner_text(k) and "Pozná podle tváře 0 z 2" in pg.inner_text(k)
     assert not pg.is_visible(k + " [data-a='del']")                              # Smazat je schované v ⋯
     pg.click(k + " .kl-vice"); assert pg.is_visible(k + " [data-a='del']")
     pg.click("#p-db h1"); assert not pg.is_visible(k + " [data-a='del']")

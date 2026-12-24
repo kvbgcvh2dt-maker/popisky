@@ -39,12 +39,15 @@ def _v_akci(akce_nazev, osoba, cache):
         else:
             skup = {normalizuj(s) for s in a.skupiny}
             vse = bool(skup & {"vse", "vše", "vsechny", "všechny", "*"})
-            cache[akce_nazev] = (vse, skup, {normalizuj(t) for t, _b in a.tymy})
+            from .kody import klic_nazvu
+            cache[akce_nazev] = (vse, skup, {klic_nazvu(t) for t, _b in a.tymy})
     c = cache[akce_nazev]
     if c is None:
         return True
     vse, skup, tymy = c
-    return vse or normalizuj(osoba.skupina or "") in skup or normalizuj(osoba.klub or "") in tymy
+    # tým akce může být zapsaný jinak („FC Domaci Klub“) – rozpoznávání ho najde přes najdi_klub (audit 7 L)
+    from .kody import klic_nazvu
+    return vse or normalizuj(osoba.skupina or "") in skup or bool(osoba.klub and klic_nazvu(osoba.klub) in tymy)
 
 
 def _otisky_souboru(o, model):
@@ -143,19 +146,24 @@ def rozbor(jmeno, model=None):
             jini = sorted(((_sk(gg @ e), kk) for kk, gg in galerie.items() if kk != k), reverse=True)
             s2, k2 = jini[0] if jini else (-1.0, None)
             mimo = 0.0 if _v_akci(z.get("akce", ""), o, akce_cache) else navic
+            # přísnější práh malé tváře / davu / slabého nálezu – stejně jako rozpoznávání (audit 7 L)
+            try:
+                pp = max(0.0, float(s.get("pp", 0.0) or 0.0))
+            except (TypeError, ValueError):
+                pp = 0.0
             if k in minus and float(np.max(minus[k] @ e)) > s1:
                 duvod = "omyl"
             elif s2 > s1:
                 duvod = "jiny"
                 souperi[k2] += 1
-            elif s1 >= prahy["JISTA_SHODA"] + mimo and s1 - s2 >= prahy["ODSTUP"]:
+            elif s1 >= prahy["JISTA_SHODA"] + mimo + pp and s1 - s2 >= prahy["ODSTUP"]:
                 duvod = "pozna"
-            elif s1 >= prahy["JISTA_SHODA"] and s1 - s2 >= prahy["ODSTUP"]:
+            elif mimo and s1 >= prahy["JISTA_SHODA"] + pp and s1 - s2 >= prahy["ODSTUP"]:
                 duvod = "mimo_akci"
-            elif s1 >= prahy["JISTA_SHODA"] + mimo:
+            elif s1 >= prahy["JISTA_SHODA"] + mimo + pp and s1 - s2 < prahy["ODSTUP"]:
                 duvod = "podobny"
                 souperi[k2] += 1
-            elif s1 >= prahy["MOZNA_SHODA"] + mimo:
+            elif s1 >= prahy["MOZNA_SHODA"] + mimo + pp:
                 duvod = "mozna"
             else:
                 duvod = "pod_prahem"

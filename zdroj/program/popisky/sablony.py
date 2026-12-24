@@ -132,6 +132,37 @@ def _prepis_data(data, pole, stary, novy):
     return zmena
 
 
+def odeber_nazev(pole, nazev):
+    """Audit 7 P: smazaný klub ('tymy') zmizí i z mých šablon a z rozpracovaného popisku."""
+    from .nastaveni import normalizuj
+    if not nazev:
+        return
+
+    def odeber(data):
+        if not isinstance(data, dict) or not isinstance(data.get(pole), list):
+            return False
+        zbyle = [x for x in data[pole] if not (normalizuj((x.get("klub") if isinstance(x, dict) else x) or "") == normalizuj(nazev))]
+        if len(zbyle) == len(data[pole]):
+            return False
+        data[pole] = zbyle
+        return True
+    s = _slozka()
+    for p in sorted(s.glob("*.json")) if s.exists() else []:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if odeber(d):
+                N.zapis_atomicky(p, json.dumps(d, ensure_ascii=False, indent=1))
+        except (OSError, ValueError):
+            pass
+    k = _koncept_soubor()
+    try:
+        d = json.loads(k.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and odeber(d.get("data")):
+            N.zapis_atomicky(k, json.dumps(d, ensure_ascii=False))
+    except (OSError, ValueError):
+        pass
+
+
 def prepis_nazev(pole, stary, novy):
     """Přejmenovaný / sloučený klub ('tymy') nebo skupina ('skupiny') – i v mých šablonách a v rozpracovaném
     popisku (jinak by se po použití šablony vrátil starý název, který už v databázi není)."""

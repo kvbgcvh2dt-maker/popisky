@@ -152,6 +152,7 @@ def _prejmenuj_v_naucenych(stare, nove):
             uloz_naucene(g, mid)
     src, dst = slozka_vyrezu(ks), slozka_vyrezu(kn)
     if src.exists() and src != dst:
+        slouceni = dst.exists()                  # obě osoby mají naučené tváře (sloučení)
         presunute = []
         for typ in ("plus", "minus"):
             if (src / typ).exists():
@@ -162,9 +163,26 @@ def _prejmenuj_v_naucenych(stare, nove):
                         presunute.append((f, dst / typ / f.name))
         shutil.rmtree(src, ignore_errors=True)
         _cizi_presun(presunute)
+        if slouceni:
+            # audit 7 L: stejná naučená tvář u obou osob (výřez se nepřesunul) by v galerii zůstala dvakrát
+            # a nad limit naučených – otisky přesně podle výřezů
+            try:
+                _prepocitej_naucene(kn)
+            except Exception:
+                pass
+    _osoba_v_mistnich(ks, kn, nove)
     if ks == kn:
         return
     _prejmenuj_v_zapomenutych(ks, kn)                  # zapomenuté tváře platí i pod novým jménem
+    try:                                               # „v pořádku“ u podezřelých fotek tváří (audit 7 P)
+        from . import podezrele as _PZ
+        ok = _PZ._v_poradku()
+        nove_ok = {(f"{x.split('|', 2)[0]}|{kn}|{x.split('|', 2)[2]}" if x.count("|") >= 2 and x.split("|", 2)[1] == ks else x)
+                   for x in ok}
+        if nove_ok != ok:
+            N.zapis_atomicky(_PZ.V_PORADKU, json.dumps(sorted(nove_ok)[-5000:], ensure_ascii=False))
+    except Exception:
+        pass
     # titulní fotka putuje s osobou (při sloučení zůstane cílova, když nějakou má)
     try:
         tit = nacti_titulni()
@@ -1461,6 +1479,7 @@ def sluc_kluby(zdroj, cil):
         kd.pop(zdroj)
     if zmena_kd:
         uloz_kody(kd)
+    _klub_v_mistnich(zdroj, cil)
     _prejmenuj_klub_v_akcich(zdroj, cil)
     from . import sporty as SP
     SP.prejmenuj_klub(zdroj, cil, sloucit=True)      # cíl si nechá svůj sport, jinak převezme sport zdroje
@@ -1497,6 +1516,7 @@ def prejmenuj_klub(stary, novy):
     if stary in z:
         z[n] = z.pop(stary)
         uloz_zkratky(z)
+    _klub_v_mistnich(stary, n)
     from .kody import _prejmenuj_klub_v_akcich
     _prejmenuj_klub_v_akcich(stary, n)         # akce + naučené barvy dresů + šablony a koncept (audit 2)
     from . import sporty as SP
@@ -1522,11 +1542,80 @@ def smaz_klub(nazev, i_hrace=False):
     zk = nacti_zkratky()
     if zk.pop(nazev, None) is not None:
         uloz_zkratky(zk)
+    _odeber_klub_z_akci(nazev)                 # audit 7 P: i z týmů akcí, šablon a rozpracovaného popisku
     smazani = []
     if i_hrace:
         smazani = list(dict.fromkeys(hraci + bez_cisla))
         smaz_osoby(smazani)
     return smazani
+
+
+def _odeber_klub_z_akci(nazev):
+    """Smazaný klub v týmu akce zabíral jedno ze dvou míst pro tým zápasu a Upravit popisek ho nabízel dál."""
+    for p in N.seznam_akci():
+        try:
+            a = N.nacti_akci(p)
+        except Exception:
+            continue
+        if any(normalizuj(k) == normalizuj(nazev) for k, _b in a.tymy):
+            a.tymy = [(k, b) for k, b in a.tymy if normalizuj(k) != normalizuj(nazev)]
+            N.uloz_akci(a, p)
+    try:
+        from . import sablony as SB
+        SB.odeber_nazev("tymy", nazev)
+    except Exception:
+        pass
+
+
+def _klub_v_mistnich(stary, novy):
+    """Audit 7 P: moje místní změny hráčů (.mistni_zmeny.json) a archiv bývalých hráčů (.byvali.json) jsou podle
+    názvu klubu – po přejmenování / sloučení klubu platí pod novým názvem (jinak by stará oprava čísla od kolegy
+    přepsala moji novější změnu a vracející se hráč by nedostal zpět funkci a text pro PM)."""
+    if not stary or not novy or stary == novy:
+        return
+    from .kody import MISTNI
+    for soubor, spoj in ((MISTNI, lambda a, b: {k: max(str(a.get(k, "")), str(b.get(k, ""))) for k in set(a) | set(b)}),
+                         (_byvali_soubor(), lambda a, b: list(b) + [x for x in a if isinstance(x, dict) and
+                                                                    normalizuj(x.get("jmeno", "")) not in
+                                                                    {normalizuj(y.get("jmeno", "")) for y in b if isinstance(y, dict)}])):
+        try:
+            d = json.loads(soubor.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(d, dict) or stary not in d:
+            continue
+        z = d.pop(stary)
+        prazdne = {} if isinstance(z, dict) else []
+        d[novy] = spoj(z, d[novy]) if novy in d and type(d[novy]) is type(z) else z
+        if d[novy] == prazdne:
+            d.pop(novy)
+        N.zapis_atomicky(soubor, json.dumps(d, ensure_ascii=False))
+
+
+def _osoba_v_mistnich(ks, kn, nove_jmeno):
+    """Audit 7 P: totéž pro přejmenovanou / sloučenou osobu (klíč osoby v .mistni_zmeny.json, jméno v .byvali.json)."""
+    from .kody import MISTNI
+    try:
+        d = json.loads(MISTNI.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and any(isinstance(v, dict) and ks in v for v in d.values()):
+            for v in d.values():
+                if isinstance(v, dict) and ks in v:
+                    kdy = v.pop(ks)
+                    v[kn] = max(str(kdy), str(v.get(kn, "")))
+            N.zapis_atomicky(MISTNI, json.dumps(d, ensure_ascii=False))
+    except (OSError, ValueError):
+        pass
+    try:
+        d = json.loads(_byvali_soubor().read_text(encoding="utf-8"))
+        zmena = False
+        for kl, sez in (d.items() if isinstance(d, dict) else []):
+            for b in sez if isinstance(sez, list) else []:
+                if isinstance(b, dict) and normalizuj(b.get("jmeno", "")) == ks:
+                    b["jmeno"], zmena = nove_jmeno, True
+        if zmena:
+            N.zapis_atomicky(_byvali_soubor(), json.dumps(d, ensure_ascii=False))
+    except (OSError, ValueError):
+        pass
 
 
 # ------------------------------------------------------------------ strany

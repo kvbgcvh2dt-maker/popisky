@@ -144,6 +144,19 @@ def opravene_v_pm(limit=50, max_cteni=300):
     if not kandidati:
         return []
     out = []
+    from .kody import kluby_akce, najdi_v_textu
+    from .nastaveni import AKCE, nacti_akci
+    _ka = {}
+
+    def kluby_zaznamu(z):
+        nazev = z.get("akce") or ""
+        if nazev not in _ka:
+            try:
+                p = AKCE / f"{nazev}.txt"
+                _ka[nazev] = kluby_akce(nacti_akci(p), db) if nazev and p.exists() else None
+            except Exception:
+                _ka[nazev] = None
+        return _ka[nazev]
     et = ExifTool()
     try:
         for z, f, mt in kandidati:
@@ -151,12 +164,11 @@ def opravene_v_pm(limit=50, max_cteni=300):
                 m = et.precti(f)
             except Exception:
                 continue
-            text = normalizuj(m["popisek"])
-            if text:
-                poz = {k: text.find(k) for k in mapa if k in text}
+            if (m["popisek"] or "").strip():
+                # audit 7 L: stejné čtení jako učení – celé jméno s hranicí slova i kódy PM klubů akce
+                finalni = najdi_v_textu(m["popisek"], db, kluby_zaznamu(z))
             else:
-                poz = {normalizuj(o): i for i, o in enumerate(m["osoby"]) if normalizuj(o) in mapa}
-            finalni = sorted(poz, key=poz.get)
+                finalni = list(dict.fromkeys(normalizuj(o) for o in m["osoby"] if normalizuj(o) in mapa))
             program = z.get("nauceno")
             if program is None:
                 from .zpracovani import serad_zleva

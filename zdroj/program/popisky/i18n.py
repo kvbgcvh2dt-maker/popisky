@@ -18,6 +18,7 @@ _T = {
          'A mezszámok olvasása nem sikerült ({e}) – a fotók csak arc alapján lettek felismerve. Küldd el a diagnosztikát (Beállítások → Diagnosztika).'),
     'úprava údajů {a}: {z}': ('edit of {a}: {z}', 'úprava údajov {a}: {z}', '{a} adatainak módosítása: {z}'),
     'funkce': ('role', 'funkcia', 'tisztség'),
+    'jméno': ('name', 'meno', 'név'),
     'strana': ('party', 'strana', 'párt'),
     'skupina': ('group', 'skupina', 'csoport'),
     'Oprava z mobilu provedena: {p}': ('Correction from the phone applied: {p}', 'Oprava z mobilu vykonaná: {p}', 'Mobilos javítás végrehajtva: {p}'),
@@ -259,6 +260,8 @@ _T = {
                                                      "Az exiftool nem található. Futtasd újra a telepítőt."),
     # --- server
     "Už něco běží.": ("Something is already running.", "Už niečo beží.", "Már fut valami."),
+    "Zastaveno – zbylé fotky zůstaly beze změny.": ("Stopped – the remaining photos were left unchanged.", "Zastavené – zvyšné fotky zostali bez zmeny.", "Leállítva – a többi fotó változatlan maradt."),
+    "Ve složce {s} nejsou žádné fotky.": ("There are no photos in the folder {s}.", "V priečinku {s} nie sú žiadne fotky.", "A(z) {s} mappában nincs fotó."),
     "Složka {s} neexistuje.": ("Folder {s} does not exist.", "Priečinok {s} neexistuje.", "A(z) {s} mappa nem létezik."),
     "Zadej název akce.": ("Enter the event name.", "Zadaj názov akcie.", "Add meg az esemény nevét."),
     "Podporované soubory: .XMP šablona nebo .JPG fotka.": ("Supported files: .XMP template or .JPG photo.",

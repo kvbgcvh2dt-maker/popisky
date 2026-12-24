@@ -495,9 +495,13 @@ class Popisovac:
         platne = [(sk, k) for sk, k in skore if not (k in self.minus and float(np.max(self.minus[k] @ emb)) > sk)]
         if not platne:
             return None, None, skore[0][0]
-        s1, k1 = platne[0]
-        s2 = platne[1][0] if len(platne) > 1 else -1
-        mimo = 0 if k1 in self.v_akci else self.n["NAVIC_MIMO_AKCI"]
+        # audit 7 L: přísnější práh pro lidi mimo akci platí i pro pořadí – hokejista podobný o 0,03 víc
+        # nesmí na fotbale „zastínit“ hráče akce (program pak navrhoval hokejistu). Odstup se dál měří
+        # od nejbližšího jiného člověka bez úlevy – jistá shoda tím nevznikne snáz než dřív.
+        navic = self.n["NAVIC_MIMO_AKCI"]
+        s1, k1 = max(platne, key=lambda x: x[0] - (0 if x[1] in self.v_akci else navic))
+        s2 = max((sk for sk, k in platne if k != k1), default=-1)
+        mimo = 0 if k1 in self.v_akci else navic
         mozna = self.n["MOZNA_SHODA"] + prisneji + mimo          # politik na hokeji jen při opravdu velké podobnosti
         prah = self.n["JISTA_SHODA"] + mimo + prisneji
         if s1 >= prah and s1 - s2 >= self.n["ODSTUP"]:
@@ -756,6 +760,10 @@ class Popisovac:
             if s["hlavni"] and cist_dresy and (s["postava"] or uroven != "jista"):
                 ck, cislo, duvod, zdroj_c, s["ocr"] = self.rozpoznej_dres(img, s["box"], natocit=s["tvar"] is not None)
                 s["cislo"] = cislo or ""
+                if not ck and duvod and cislo and uroven == "mozna" and any(
+                        c == cislo and normalizuj(j) == fk for k, _b in self.tymy for c, j, _p in self.db.soupisky.get(k, [])):
+                    # audit 7 L: číslo mají oba týmy, ale tvář napovídá hráče, který ho nosí – dohromady je to on
+                    ck, duvod, zdroj_c = fk, "", _("tvář + číslo {c}", c=cislo)
                 if not ck and not cislo and s["tvar"] is not None:
                     okoli = self._okoli_tvare(s["tvar"]["box"], [x["tvar"]["box"] for x in subjekty if x is not s and x["tvar"] is not None], W, H)
                     if okoli:
@@ -1221,6 +1229,21 @@ def _uloz_zaznam_uceni(zp, zaznam, stopa_z):
         return True
 
 
+def _rozesli_smazani_vyrezu(jmeno, f):
+    """Audit 7 P: Učení vrací naučenou tvář (fotograf opravil jméno v PM). Když už výřez odešel kolegům,
+    musí zmizet i u nich (oprava smazat_tvar podle dhash) – jinak tam zůstane cizí obličej pod jménem."""
+    try:
+        from . import opravy as O
+        if not O.mozna_u_kolegu(f):
+            return
+        from .sdileni import _dhash_souboru
+        h = _dhash_souboru(f)
+        if h is not None:
+            O.zaznamenej("smazat_tvar", {"jmeno": jmeno, "dhash": format(h, "x")})
+    except Exception:
+        pass
+
+
 def naucit(hlaseni=print):
     """Projde popsané fotky (podle záznamů), porovná opravené popisky s návrhy a rozšíří galerie.
     Co se z fotky naučilo, si záznam pamatuje (naucene_z) – po další opravě v PM se to nejdřív vrátí,
@@ -1265,6 +1288,8 @@ def naucit(hlaseni=print):
         opak = "minus" if typ == "plus" else "plus"
         if (slozka_vyrezu(klic) / opak / f"{vid}.jpg").exists():
             # tatáž tvář dřív naučená opačně (omyl a pak oprava) – platí poslední rozhodnutí
+            if opak == "plus":
+                _rozesli_smazani_vyrezu(mapa_jmen.get(klic, klic), slozka_vyrezu(klic) / opak / f"{vid}.jpg")
             (slozka_vyrezu(klic) / opak / f"{vid}.jpg").unlink(missing_ok=True)
             prepocitat.add(klic)
         nauc.append([klic, typ, vid])
@@ -1276,6 +1301,25 @@ def naucit(hlaseni=print):
         pridane.append((klic, typ, np.asarray(emb, dtype=np.float32), vid))
         if len(z[typ]) > n["MAX_NAUCENYCH"]:
             prepocitat.add(klic)         # limit: nejstarší výřezy i otisky pryč (_prepocitej_naucene)
+
+    _ref = {}
+
+    def cizi_tvar(klic, emb):
+        """audit 7 L: tvář přiřazená jen podle pořadí jmen v popisku, která se fotkám člověka jasně nepodobá
+        (popisek jmenuje někoho, kdo na fotce není) – stejné pravidlo jako „nepodobná“ v Kontrole."""
+        from .kontrola import NESHODA_REZERVA
+        if "r" not in _ref:
+            try:
+                _ref["r"] = db.reference_embeddingy(model, lambda *_a: None)[0]
+            except Exception:
+                _ref["r"] = {}
+        casti = [np.asarray(_ref["r"][klic], np.float32)] if klic in _ref["r"] else []
+        if (gal.get(klic) or {}).get("plus"):
+            casti.append(np.stack([np.asarray(x, np.float32) for x in gal[klic]["plus"]]))
+        g = np.concatenate(casti) if casti else None
+        if g is None or len(g) < 3 or g.shape[1] != len(emb):
+            return False
+        return podobnost(np.asarray(emb, np.float32), g) < float(model.prahy.get("MOZNA_SHODA", 0.38)) - NESHODA_REZERVA
 
     _ka = {}
 
@@ -1337,10 +1381,12 @@ def naucit(hlaseni=print):
             for klic, typ, vid in zaznam.get("naucene_z") or []:
                 f = slozka_vyrezu(klic) / typ / f"{vid}.jpg"
                 if f.exists():
+                    if typ == "plus":
+                        _rozesli_smazani_vyrezu(mapa_jmen.get(klic, klic), f)
                     f.unlink()
                     prepocitat.add(klic)
             nauc = []
-            subj = [dict(s, emb=emb_dekod(s.get("e", s.get("emb")))) for s in zaznam["subjekty"]]
+            subj = [dict(s, emb=emb_dekod(s.get("e", s.get("emb"))), _i=i) for i, s in enumerate(zaznam["subjekty"])]
             subj = [s for s in subj if s["emb"] is not None]
             # prohozená jména: program zapsal A, B (zleva), fotograf opravil na B, A -> tváře poznané programem
             # nesedí s pořadím; neučit je jako potvrzené, ale přiřadit znovu podle pořadí zleva
@@ -1359,7 +1405,10 @@ def naucit(hlaseni=print):
             for s in subj:
                 k = s.get("osoba")
                 if k and k in finalni and not (prohozeno and s.get("hlavni")):
-                    if not s.get("neuceno"):     # Kontrola: „Jen zapsat jméno“ / profil / nepodobná – jméno ano, učit ne
+                    # audit 7 L: tvář určená v Kontrole už je u člověka jako fotka tváře – podruhé (jako naučená) ne
+                    z_kontroly = s.get("rucne") and k in db.osoby and any(
+                        f.name.startswith(f"kontrola-{zp.stem[:8]}-{s['_i']}.") for f in db.osoby[k].reference)
+                    if not s.get("neuceno") and not z_kontroly:     # Kontrola: „Jen zapsat jméno“ / profil / nepodobná – jméno ano, učit ne
                         pridej(k, "plus", s["emb"], soubor, nauc); stat["potvrzeno"] += 1
                     vysvetleno.add(k)
                 else:
@@ -1367,6 +1416,11 @@ def naucit(hlaseni=print):
                     # člověk v pozadí v popisku nebyl nikdy – to není omyl
                     if k and s.get("hlavni") and k not in finalni:
                         pridej(k, "minus", s["emb"], soubor, nauc); stat["chyb"] += 1
+                        if s.get("rucne"):
+                            # audit 7 L: určení z Kontroly fotograf opravil v PM – fotka tváře, kterou Kontrola
+                            # k omylem určenému člověku přidala, pryč (jinak u něj zůstane cizí tvář jako magnet)
+                            from .kontrola import _zrus_referenci_kontroly
+                            _zrus_referenci_kontroly(db, k, zp.stem, s["_i"])
                     if s["hlavni"]:
                         zbyle.append(s)
             # jména, která v popisku byla už před popsáním (bez tváře na fotce – trenér, autor citace), se k neznámé
@@ -1374,8 +1428,8 @@ def naucit(hlaseni=print):
             nevysvetlena = [k for k in finalni if k not in vysvetleno and k not in (zaznam.get("z_popisku") or [])]
             if nevysvetlena and len(nevysvetlena) == len(zbyle) and (zleva or len(zbyle) == 1):
                 for k, s in zip(nevysvetlena, serad_zleva(zbyle)):
-                    if s.get("neuceno"):
-                        continue                 # tvář, ze které se podle Kontroly učit nemá (profil, helma)
+                    if s.get("neuceno") or cizi_tvar(k, s["emb"]):
+                        continue                 # tvář, ze které se podle Kontroly učit nemá (profil, helma, cizí)
                     pridej(k, "plus", s["emb"], soubor, nauc); stat["opraveno"] += 1
             zaznam["nauceno"] = finalni
             zaznam["naucene_z"] = nauc

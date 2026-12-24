@@ -452,7 +452,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         s = nacti_stav()
         znama = set(s.get("opravy", {}))
         spatne = set(s.get("opravy_neplatne", []))
-        if s.get("znam_typy") != list(O.TYPY) or s.get("neplatne_seznam") != int(SP.seznam().get("verze", 0) or 0):
+        if s.get("znam_typy") != O.ZNAME_TYPY or s.get("neplatne_seznam") != int(SP.seznam().get("verze", 0) or 0):
             spatne = set()                             # změnil se seznam správců / verze programu → zkusit znovu
     # opravy – stahují se jen nové (id je v názvu souboru); neplatné se poznají podle obsahu (sha)
     nove = []

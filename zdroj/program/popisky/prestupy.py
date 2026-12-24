@@ -91,6 +91,16 @@ def zaznamenej(jmeno, z, do, cislo="", sport="", z_cislo=""):
          "kdy": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if not platny(d) or normalizuj(d["z"]) == normalizuj(d["do"]):
         return None
+    # audit 7 P: přestup a hned Vrátit (nebo dva přestupy) ve stejné vteřině – u kolegů platí nejnovější podle času
+    # a při shodě rozhodlo náhodné id; pozdější proto dostane čas aspoň o vteřinu větší (formát času zůstává)
+    try:
+        with _zamek():
+            posl = max((str(x.get("kdy", "")) for x in _stav().get("prestupy", {}).values()
+                        if isinstance(x, dict) and normalizuj(str(x.get("jmeno", ""))) == normalizuj(d["jmeno"])), default="")
+        if posl and posl >= d["kdy"]:
+            d["kdy"] = _za_chvili(posl, 1)
+    except Exception:
+        pass
     try:                                                 # přestup od správce je podepsaný (má přednost)
         from . import spravci as SP
         if SP.jsem_spravce():

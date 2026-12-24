@@ -257,7 +257,7 @@ function kHistorie(){$("#titulek").textContent="Opravy";
     <p class="mut malo">„Čeká na Mac“ = provede se, až se Popisky na tvém Macu příště synchronizují (každých 15 minut, když běží).</p></div>
    <div class="card"><h3>Poslední opravy v databázi</h3>${D.opravy.slice(0,40).map(o=>`<div class="radek" style="cursor:default"><div class="t"><b>${esc(popisOpravy(o))}</b><small>${esc((o.kdy||"").replace("T"," "))} · ${esc(o.navrhl||o.kdo||"")}</small></div></div>`).join("")||'<p class="mut">Zatím žádné.</p>'}</div>`}
 function popisOpravy(o){const d=o.data||{};return ({prejmenovat:`Přejmenování ${d.z} → ${d.na}`,sloucit:`Sloučení ${d.z} → ${d.do}`,smazat_osobu:`Smazání ${d.jmeno}`,smazat_tvar:`Smazání tváře u ${d.jmeno}`,zrusit:"Vrácení opravy",
-  upravit:`Úprava ${d.jmeno}: ${Object.entries(d.zmeny||{}).map(([k,v])=>k==="popisy"?Object.entries(v).map(([j,t])=>`funkce ${j} ${t||"—"}`).join(", "):`${k} ${v||"—"}`).join(", ")}`})[o.typ]||o.typ}
+  upravit:`Úprava ${d.jmeno}: ${Object.entries(d.zmeny||{}).map(([k,v])=>k==="popisy"?Object.entries(v).map(([j,t])=>`funkce ${j} ${t||"—"}`).join(", "):k==="jmena"?Object.entries(v).map(([j,t])=>`jméno ${j} ${t||"—"}`).join(", "):`${k} ${v||"—"}`).join(", ")}`})[o.typ]||o.typ}
 
 // ---------- detail osoby a opravy
 function otevri(html){$("#sheetIn").innerHTML='<div class="grip"></div>'+html;$("#sheet").classList.add("on");document.body.style.overflow="hidden"}
