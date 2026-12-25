@@ -35,6 +35,7 @@ def _problem_jmena(j):
     # 2.8.9: názvy složek na Macu (APFS) bývají rozložené (NFD: „e“ + háček) – háček je pro regex „ne-písmeno“,
     # takže „David Štěpánek“ vypadal jako „neobvyklé znaky“ (u stovek lidí)
     j = unicodedata.normalize("NFC", j)
+    j = N.bez_rozliseni(j)          # 2.9.0: „Jakub Lev (Plzeň)“ – rozlišení jmenovců v závorce je v pořádku
     if j != " ".join(j.split()):
         return "mezery"
     if len(j) > 45:

@@ -398,7 +398,25 @@ def kluby_akce(akce, db=None):
     return kluby_sportu(sp, db) or None
 
 
-def najdi_v_textu(text, db, kluby=None):
+def klice_z_person_shown(jmena, db, zaznam=None):
+    """2.9.0: jména z Person Shown → klíče osob. Program tam píše jména bez rozlišení jmenovců („Jakub Lev“ místo
+    „Jakub Lev (Plzeň)“) – takové jméno se přiřadí, když sedí na jediného člověka, jinak na toho, kdo už na fotce
+    byl (záznam). Nerozhodnutelné jméno se vynechá."""
+    na_fotce = {s.get("osoba") for s in (zaznam or {}).get("subjekty", []) if s.get("osoba")}
+    vysl = []
+    for o in jmena or []:
+        k = normalizuj(o)
+        if k in db.osoby:
+            vysl.append(k); continue
+        kand = [kk for kk, oo in db.osoby.items() if normalizuj(N.bez_rozliseni(oo.jmeno)) == k]
+        if len(kand) > 1:
+            kand = [kk for kk in kand if kk in na_fotce]
+        if len(kand) == 1:
+            vysl.append(kand[0])
+    return list(dict.fromkeys(vysl))
+
+
+def najdi_v_textu(text, db, kluby=None, na_fotce=None):
     """Osoby zmíněné v hotovém popisku (celé jméno, nebo kód z Photo Mechanicu, např. =V12= nebo V12).
     kluby: omezení kódů na kluby akce. Vrátí [klíč osoby] v pořadí výskytu v textu."""
     if not text or not text.strip():
@@ -408,12 +426,30 @@ def najdi_v_textu(text, db, kluby=None):
     for k, o in db.osoby.items():
         if len(o.jmeno.split()) < 2:
             continue
-        for jm in {o.jmeno, *o.jmena.values()}:
+        for jm in {o.jmeno, N.bez_rozliseni(o.jmeno), *o.jmena.values()}:
             v = _vzor_jmena(jm)
             m = v.search(t) if v else None
             if m:
                 nalezy.append((m.start(), -len(jm), k))
                 break
+    # 2.9.0 jmenovci: „Jakub Lev“ v textu sedí na víc lidí → platí ten z týmů akce; když se to nedá rozhodnout,
+    # nepoužije se nikdo (lepší nic než špatný člověk)
+    _pozice = defaultdict(list)
+    for x in nalezy:
+        _pozice[(x[0], x[1])].append(x)
+    if any(len(v) > 1 for v in _pozice.values()):
+        _kk = {klic_nazvu(k) for k in (kluby or [])}
+        nalezy2 = []
+        for v in _pozice.values():
+            if len(v) > 1:
+                v1 = [x for x in v if _kk and klic_nazvu(getattr(db.osoby[x[2]], "klub", "") or "") in _kk]
+                if len(v1) != 1 and na_fotce:            # kdo z jmenovců byl podle programu na fotce
+                    v1 = [x for x in (v1 or v) if x[2] in na_fotce]
+                if len(v1) != 1:
+                    continue
+                v = v1
+            nalezy2 += v
+        nalezy = nalezy2
     # kódy: =V12=, \V12\, #V12# nebo samostatné V12
     kody = {}
     from .pm import nacti_zkratky
@@ -497,7 +533,8 @@ def mistni_kdy(klub, jmeno):
 
 
 def _text_pm(o, pripona):
-    return " ".join(x for x in (str(o.get("post") or "").strip(), str(o.get("jmeno") or "").strip(), str(pripona or "").strip()) if x)
+    return " ".join(x for x in (str(o.get("post") or "").strip(), N.bez_rozliseni(str(o.get("jmeno") or "").strip()),
+                                str(pripona or "").strip()) if x)
 
 
 def _oprav_jmeno_v_textu(pm, jmeno, pripona, o):

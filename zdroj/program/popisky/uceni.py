@@ -166,9 +166,11 @@ def opravene_v_pm(limit=50, max_cteni=300):
                 continue
             if (m["popisek"] or "").strip():
                 # audit 7 L: stejné čtení jako učení – celé jméno s hranicí slova i kódy PM klubů akce
-                finalni = najdi_v_textu(m["popisek"], db, kluby_zaznamu(z))
+                finalni = najdi_v_textu(m["popisek"], db, kluby_zaznamu(z),
+                                        {s.get("osoba") for s in z.get("subjekty", []) if s.get("osoba")})
             else:
-                finalni = list(dict.fromkeys(normalizuj(o) for o in m["osoby"] if normalizuj(o) in mapa))
+                from .kody import klice_z_person_shown
+                finalni = klice_z_person_shown(m["osoby"], db, z)
             program = z.get("nauceno")
             if program is None:
                 from .zpracovani import serad_zleva

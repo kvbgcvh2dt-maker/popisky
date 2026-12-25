@@ -383,6 +383,17 @@ def normalizuj_format(text):
     return _ZNACKA_JMENA.sub(zam, text)
 
 
+_ROZLISENI = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def bez_rozliseni(jmeno: str) -> str:
+    """2.9.0 – jmenovci: „Jakub Lev (Plzeň)“ → „Jakub Lev“. Poznámka v závorce na konci jména slouží jen
+    k rozlišení dvou lidí se stejným jménem v databázi; do popisku, metadat ani do Photo Mechanicu nejde."""
+    s = str(jmeno or "")
+    t = _ROZLISENI.sub("", s).strip()
+    return t if len(t.split()) >= 1 and t else s
+
+
 @functools.lru_cache(maxsize=1 << 16)
 def normalizuj(s: str) -> str:
     """Klíč jména (NFC, bez nadbytečných mezer, casefold). Audit 6 S: mezipaměť – správa databáze volá

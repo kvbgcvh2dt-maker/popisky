@@ -475,3 +475,5 @@ Automatické aktualizace jsou zapnuté jako výchozí. Když se nová verze stá
 - Nebo napiš na **info@lukaskabon.cz** (v aplikaci *Nastavení → O aplikaci → Napsat e-mail*).
 - Přilož soubory `.aktualizace/aplikace.log` a `.aktualizace/spoustec.log` ze složky Popisky (skryté soubory zobrazíš ve Finderu klávesami ⌘⇧.).
 - Často pomůže *Nastavení → Program → Restartovat aplikaci*.
+
+**Jmenovci (2.9.0).** Dva různí lidé se stejným jménem: připiš za jméno rozlišení do závorky, např. „Jakub Lev (Plzeň)“ a „Jakub Lev (České Budějovice)“. V Databázi a v Kontrole je uvidíš s poznámkou, ale do popisku, metadat i do Photo Mechanicu se zapíše jen „Jakub Lev“.

@@ -10,4 +10,4 @@ def test_nfd_neni_problem():
 
 def test_cizi_znak_se_ukaze():
     assert _problem_jmena("Jan Novák/") == "znaky:/"
-    assert _problem_jmena("Jan (Novák)") == "znaky:()"
+    assert _problem_jmena("Jan No(vák") == "znaky:("          # koncová „(…)“ = rozlišení jmenovců (2.9.0)

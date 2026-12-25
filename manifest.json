@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.9",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.9.zip",
-  "sha256": "f12f41b095f2a096147c187b3ad35f8c72273ab46d0723a2ea7bb59d158b0614",
-  "velikost": 1018589,
+  "verze": "2.9.0",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.0.zip",
+  "sha256": "2dddcf18527ffde3f4b2e271d0fe27e56272683d342cb700a7fc361485e039c2",
+  "velikost": 1020849,
   "poznamky": {
-   "cs": "• Kvalita databáze už nehlásí běžná česká jména jako „neobvyklé znaky“ a u každého nálezu napíše, co přesně opravit.\n• Hláška při ukládání je vidět přímo v okně (dřív byla schovaná pod ním a Uložit vypadal, že nic nedělá).\n• Přejmenování hráče na jméno, které už v databázi je, rovnou nabídne sloučení.",
-   "en": "• Database quality no longer flags ordinary names with accents as „unusual characters“ and says exactly what to fix.\n• Messages while saving appear right in the window (they used to hide underneath it).\n• Renaming a player to a name already in the database offers to merge them.",
-   "sk": "• Kvalita databázy už nehlási bežné mená s diakritikou ako „neobvyklé znaky“.\n• Hlásenie pri ukladaní je vidieť priamo v okne.\n• Premenovanie hráča na existujúce meno ponúkne zlúčenie.",
-   "hu": "• Az adatbázis-minőség már nem jelzi a szokásos ékezetes neveket „szokatlan karakterként”.\n• A mentési üzenet közvetlenül az ablakban látszik.\n• Ha egy játékost már létező névre nevezel át, felajánlja az összevonást."
+   "cs": "• Jmenovci: dva lidé se stejným jménem se rozliší poznámkou v závorce, např. „Jakub Lev (Plzeň)“. V popisku, v metadatech i v Photo Mechanicu bude jen „Jakub Lev“.",
+   "en": "• Namesakes: two people with the same name are told apart by a note in brackets, e.g. “John Smith (Boston)”. Captions, metadata and Photo Mechanic show just “John Smith”.",
+   "sk": "• Menovci: dvaja ľudia s rovnakým menom sa rozlíšia poznámkou v zátvorke, napr. „Jakub Lev (Plzeň)“. V popisku aj v Photo Mechanicu bude len „Jakub Lev“.",
+   "hu": "• Névrokonok: két azonos nevű személyt zárójeles megjegyzés különböztet meg, pl. „Kiss Péter (Győr)”. A képaláírásban és a Photo Mechanicban csak „Kiss Péter” szerepel."
   }
  },
  "vydano": "2026-12-25",
  "historie": [
+  {
+   "verze": "2.9.0",
+   "datum": "2026-12-25",
+   "poznamky": {
+    "cs": "• Jmenovci: dva lidé se stejným jménem se rozliší poznámkou v závorce, např. „Jakub Lev (Plzeň)“. V popisku, v metadatech i v Photo Mechanicu bude jen „Jakub Lev“.",
+    "en": "• Namesakes: two people with the same name are told apart by a note in brackets, e.g. “John Smith (Boston)”. Captions, metadata and Photo Mechanic show just “John Smith”.",
+    "sk": "• Menovci: dvaja ľudia s rovnakým menom sa rozlíšia poznámkou v zátvorke, napr. „Jakub Lev (Plzeň)“. V popisku aj v Photo Mechanicu bude len „Jakub Lev“.",
+    "hu": "• Névrokonok: két azonos nevű személyt zárójeles megjegyzés különböztet meg, pl. „Kiss Péter (Győr)”. A képaláírásban és a Photo Mechanicban csak „Kiss Péter” szerepel."
+   }
+  },
   {
    "verze": "2.8.9",
    "datum": "2026-12-25",
@@ -432,18 +442,8 @@
     "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
     "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
    }
-  },
-  {
-   "verze": "2.0.15",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Kontrola – odebrání fotek: hlavní tlačítko je teď Odebrat z Kontroly (fotky zůstanou ve své složce, nic se s nimi nestane). Přesun originálů pryč ze složky je jen nenápadná volba vlevo a vždy se ještě jednou zeptá.",
-    "en": "• Review – removing photos: the main button is now Remove from Review (photos stay in their folder, nothing happens to them). Moving originals out of the folder is only a discreet option on the left and always asks once more.",
-    "sk": "• Kontrola – odobratie fotiek: hlavné tlačidlo je Odobrať z Kontroly (fotky zostanú v priečinku). Presun originálov je len nenápadná voľba a vždy sa ešte raz opýta.",
-    "hu": "• Ellenőrzés – fotók eltávolítása: a fő gomb az Eltávolítás az Ellenőrzésből (a fotók a mappában maradnak). Az eredetik áthelyezése csak egy diszkrét opció, és mindig rákérdez."
-   }
   }
  ],
- "sekvence": 1798186875,
- "podpis": "cXtDlKCMk+ZVw4UX8YTGTwXu4SujydgQ/i5EPCqhcq4rKo5gfDbNcXsPyjdHaeK9CWjmygp5U570imbdfWgcDA=="
+ "sekvence": 1798190112,
+ "podpis": "e4dIWKsJxaHBqpk8poY0XzQ4fHSQuLCNVIgZPxr++ZoUByBewPelbieeKTYAhrfnGzRb6TfVwsUgAr49cRAcAg=="
 }

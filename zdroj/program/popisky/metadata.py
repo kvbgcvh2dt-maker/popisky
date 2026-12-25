@@ -307,7 +307,8 @@ class ExifTool:
         if osoby is not None:
             # více přiřazení v jednom příkazu = seznam se nahradí přesně těmito jmény (bez duplicit)
             if osoby:
-                args += [f"-XMP-iptcExt:PersonInImage={o}" for o in dict.fromkeys(osoby)]
+                from .nastaveni import bez_rozliseni      # 2.9.0: „Jakub Lev (Plzeň)“ → „Jakub Lev“
+                args += [f"-XMP-iptcExt:PersonInImage={o}" for o in dict.fromkeys(bez_rozliseni(x) for x in osoby)]
             else:
                 args += ["-XMP-iptcExt:PersonInImage="]
         for s in list(odebrat_slova) + list(pridat_slova):

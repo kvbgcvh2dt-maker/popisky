@@ -1,10 +1,10 @@
-# Popisky – předávací protokol (stav 24. 12. 2026, verze 2.8.9)
+# Popisky – předávací protokol (stav 24. 12. 2026, verze 2.9.0)
 
 Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív přečti tento soubor, pak `VYVOJ.md` (architektura, testy, vydání) a `program/novinky.json` (historie změn).**
 
 ## Jak navázat
 
-1. Do konverzace přilož **„Popisky 2.8.9 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
+1. Do konverzace přilož **„Popisky 2.9.0 - pro vyvojare.zip“** (nebo napiš „naklonuj kvbgcvh2dt-maker/popisky a přečti zdroj/PREDAVACI_PROTOKOL.md“).
 2. Na vydání aktualizace přilož i **`Popisky-soukromy-klic.pem`** (Lukáš ho má zvlášť; nikdy do repozitáře, nikdy kolegům).
 3. Rozbal, testy spusť podle `VYVOJ.md`. Ze zipu: `Popisky/` = program, `testy/` = testy, `testdata/` = testovací fotky (do `/home/claude/testdata`), `skripty/` = pomocné skripty.
    Testy počítají s cestami `/home/claude/Popisky`, `/home/claude/testy`, `/home/claude/testdata`.
@@ -154,6 +154,7 @@ Pro Clauda nebo jiného vývojáře, který na projekt navazuje. **Nejdřív př
 - 2.8.2: import fotek podle názvů zakládá chybějící hráče (`S.zaloz_z_importu`, op `zaloz_z_importu`/`zrus_zalozene`, `server.ZALOZENO_IMPORTEM`, `toastAkce` s Vrátit, značka `nove.oznac`); číslo dresu z `23_jmeno_prijmeni.jpg` (`fpjRozeber`); jméno z názvu `fpjNoveJmeno` (slovník křestních jmen `FPJ_DIAKR_TXT` – načítá se líně, protože `bezDiakr` je `const` níž v souboru; jméno Lukáš v něm být nesmí – test_29); hráč bez čísla jde do klubu jako trenér (`_do_klubu_bez_cisla`), obsazené číslo se vynechá. Duplicity: `S.importuj_fotku` → `stejna_fotka` → `_stejny_obraz` (dhash 256 b celé fotky ≤ 12, výřezu tváře jako `kompakt.zmensi` ≤ 24; tatáž fotka ≤ 13, jiná fotka téhož člověka > 100). Testy test_96, test_97 (test_95 upraven).
 - 2.8.3: karta klubu – `prehled()` vrací u klubu `vsech` (všichni lidé klubu včetně lidí bez čísla); „Pozná podle tváře“, lišta a „+N dalších“ počítají ze `vsech`, text „N hráčů v soupisce + M bez čísla“ (dřív „37 z 31“). Test test_98.
   Dále 2.8.3: číslo dresu z názvu i u existujících hráčů (`r.cis` v fotkyPodleJmen, op `cisla_z_importu` → `S.cisla_z_importu` + `O.zaznamenej_dresy`; bez čísla doplní samo, jiné jen zaškrtnutím `.fpj-cz`, cizí číslo nikdy) a „Exportovat fotky tváří“ v menu klubu (op `export_fotek_klubu` → `S.export_fotek_klubu`, export/Fotky tváří/<klub>/34_Jmeno_Prijmeni.jpg). Test test_99 (i CR export).
+- 2.9.0: jmenovci – rozlišení v koncové závorce („Jakub Lev (Plzeň)“) zůstává jen v databázi (`N.bez_rozliseni`); popisek, Person Shown a CR bez závorky; čtení zpět přes `klice_z_person_shown` a `najdi_v_textu(…, na_fotce)`.
 - 2.8.9: Kvalita – jména z macOS jsou v NFD (normalizovat NFC před regexy!); hlášky při otevřeném okně se ukazují v okně (.dlg-hlaska) a toast je nad #ovl; přejmenování na existující jméno nabídne sloučení.
 - 2.8.8: audit 8 – M zápis metadat, S odolnost (sync/aktualizace/zálohy/start, spoustec.sh vrací předchozí verzi), Z importy/exporty, R revize složených oprav (44 oprav, souhrn v novinky.json spravci). Známé k rozhodnutí: /api/zmensit drží ZAMEK_DB dlouho; SYNC.bezi bez _ULOHA_START; /api/zrusit_nacteni bez ZAMEK_DB; soubor jen pro čtení se přepíše; Finder štítky se při zápisu ztrácí; stejné jméno ve dvou týmech = jedna osoba.
 - 2.8.7: lišta filtrů v Databázi se zalamuje; pozadí bez animace; barvy klubů z palety 20 barev (jedinečné ve sportu); audity 7 L/P/W (44 oprav – viz novinky.json spravci). Opravy nesou podepsané pole `ms` (pořadí ve stejné vteřině); nový typ opravy pro jazykové podoby jmen – starší verze ho odmítnou a po aktualizaci se provede (`ZNAME_TYPY`). Známé neopravené: Vrátit v historii oprav u typů upravit/dres/smazat_tvar data nevrací; popisek nejde smazat ani přejmenovat; důvody ke kontrole v jazyce v okamžiku popisu. Design (návrhy A/B/C – neutrální šedá doporučena) zatím odložen, nejdřív funkčnost.

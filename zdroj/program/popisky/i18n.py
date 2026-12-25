@@ -285,10 +285,10 @@ _T = {
     "{o} není v žádném klubu – číslo dresu nejde uložit.": ("{o} is not in any club – the jersey number cannot be saved.",
                                                            "{o} nie je v žiadnom klube – číslo dresu sa nedá uložiť.",
                                                            "{o} nincs egyik klubban sem – a mezszám nem menthető."),
-    "Osoba {o} už v databázi je. Je-li to stejný člověk, zavři okno, označ oba a dej Sloučit osoby.": (
-        "{o} is already in the database. If it is the same person, close this window, select both and choose Merge people.",
-        "Osoba {o} už v databáze je. Ak je to ten istý človek, zavri okno, označ oboch a daj Zlúčiť osoby.",
-        "{o} már szerepel az adatbázisban. Ha ugyanaz a személy, zárd be az ablakot, jelöld ki mindkettőt, és válaszd az összevonást."),
+    "Osoba {o} už v databázi je. Je-li to stejný člověk, zavři okno, označ oba a dej Sloučit osoby. Jiný člověk se stejným jménem: připiš rozlišení do závorky, např. „{o} (Plzeň)“ – v popiscích bude jen „{o}“.": (
+        "{o} is already in the database. If it is the same person, close this window, select both and choose Merge people. A different person with the same name: add a note in brackets, e.g. “{o} (Boston)” – captions will show just “{o}”.",
+        "Osoba {o} už v databáze je. Ak je to ten istý človek, zavri okno, označ oboch a daj Zlúčiť osoby. Iný človek s rovnakým menom: pripíš rozlíšenie do zátvorky, napr. „{o} (Plzeň)“.",
+        "{o} már szerepel az adatbázisban. Ha ugyanaz a személy, jelöld ki mindkettőt, és vond össze. Másik, azonos nevű személy: írj megkülönböztetést zárójelbe, pl. „{o} (Győr)”."),
     "Složka {s} už existuje.": ("Folder {s} already exists.", "Priečinok {s} už existuje.", "A(z) {s} mappa már létezik."),
     "Klub {k} neexistuje – nejdřív ho vytvoř.": ("Club {k} does not exist – create it first.",
                                                 "Klub {k} neexistuje – najprv ho vytvor.",

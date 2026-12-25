@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.0",
+  "datum": "2026-12-25",
+  "poznamky": {
+   "cs": "• Jmenovci: dva lidé se stejným jménem se rozliší poznámkou v závorce, např. „Jakub Lev (Plzeň)“. V popisku, v metadatech i v Photo Mechanicu bude jen „Jakub Lev“.",
+   "en": "• Namesakes: two people with the same name are told apart by a note in brackets, e.g. “John Smith (Boston)”. Captions, metadata and Photo Mechanic show just “John Smith”.",
+   "sk": "• Menovci: dvaja ľudia s rovnakým menom sa rozlíšia poznámkou v zátvorke, napr. „Jakub Lev (Plzeň)“. V popisku aj v Photo Mechanicu bude len „Jakub Lev“.",
+   "hu": "• Névrokonok: két azonos nevű személyt zárójeles megjegyzés különböztet meg, pl. „Kiss Péter (Győr)”. A képaláírásban és a Photo Mechanicban csak „Kiss Péter” szerepel."
+  },
+  "spravci": {
+   "cs": "• N.bez_rozliseni: koncová „(…)“ ve jménu = rozlišení jmenovců; odstraní se ve formatuj_jmeno (popisek), PersonInImage, kody._text_pm (CR) a kvalitě. Čtení zpět: najdi_v_textu(…, na_fotce) a kody.klice_z_person_shown – jmenovec podle týmů akce, pak podle osob na fotce, jinak nikdo. Hláška „už v databázi je“ radí závorku.",
+   "en": "• N.bez_rozliseni: koncová „(…)“ ve jménu = rozlišení jmenovců; odstraní se ve formatuj_jmeno (popisek), PersonInImage, kody._text_pm (CR) a kvalitě. Čtení zpět: najdi_v_textu(…, na_fotce) a kody.klice_z_person_shown – jmenovec podle týmů akce, pak podle osob na fotce, jinak nikdo. Hláška „už v databázi je“ radí závorku.",
+   "sk": "• N.bez_rozliseni: koncová „(…)“ ve jménu = rozlišení jmenovců; odstraní se ve formatuj_jmeno (popisek), PersonInImage, kody._text_pm (CR) a kvalitě. Čtení zpět: najdi_v_textu(…, na_fotce) a kody.klice_z_person_shown – jmenovec podle týmů akce, pak podle osob na fotce, jinak nikdo. Hláška „už v databázi je“ radí závorku.",
+   "hu": "• N.bez_rozliseni: koncová „(…)“ ve jménu = rozlišení jmenovců; odstraní se ve formatuj_jmeno (popisek), PersonInImage, kody._text_pm (CR) a kvalitě. Čtení zpět: najdi_v_textu(…, na_fotce) a kody.klice_z_person_shown – jmenovec podle týmů akce, pak podle osob na fotce, jinak nikdo. Hláška „už v databázi je“ radí závorku."
+  }
+ },
+ {
   "verze": "2.8.9",
   "datum": "2026-12-25",
   "poznamky": {

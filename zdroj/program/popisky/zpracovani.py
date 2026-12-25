@@ -275,6 +275,7 @@ def vymen_jmena(ted, zaznam, jmena_text):
 def formatuj_jmeno(fmt, osoba, jmeno, jazyk=None):
     """jazyk = jazyk popisku: funkce i podoba jména se vezmou v něm (chybějící funkce zůstane prázdná)."""
     t = re.sub(r"[ \t]{2,}", " ", normalizuj_format(fmt))  # dlouhé úseky mezer by regexy níž zpomalily (ReDoS)
+    jmeno = N.bez_rozliseni(jmeno)            # 2.9.0: „Jakub Lev (Plzeň)“ → v popisku „Jakub Lev“
     if osoba and jazyk:
         jmeno = osoba.jmena.get(jazyk) or jmeno
         funkce = osoba.funkce(jazyk)
@@ -1644,14 +1645,16 @@ def naucit(hlaseni=print):
     def jmena_ve_fotce(zaznam, meta):
         """Finální jména podle fotky: z popisku (celé jméno i jiné podoby, s hranicí slova, kódy PM)
         a z Person Shown. Pořadí podle popisku, jinak podle Person Shown."""
-        z_textu = najdi_v_textu(meta.get("popisek") or "", db, _kluby_akce_zaznamu(zaznam))
+        z_textu = najdi_v_textu(meta.get("popisek") or "", db, _kluby_akce_zaznamu(zaznam),
+                                {s.get("osoba") for s in zaznam.get("subjekty", []) if s.get("osoba")})
         if z_textu:
             return z_textu                      # popisek je to, co fotograf opravuje – platí přednostně
         # v popisku jména nejsou: buď je fotograf smazal (program je tam psal), nebo popisek jména nikdy
         # neměl (vlastní text z PM, jen Person Shown) – pak platí Person Shown
         if zaznam.get("jmena_text") and zaznam.get("sablona") and zaznam["jmena_text"] in (zaznam.get("popisek") or ""):
             return []
-        return [k for k in (normalizuj(o) for o in meta.get("osoby") or []) if k in mapa_jmen]
+        from .kody import klice_z_person_shown
+        return [k for k in klice_z_person_shown(meta.get("osoby") or [], db, zaznam) if k in mapa_jmen]
 
     from .kompakt import smaz_stare_zaznamy
     smaz_stare_zaznamy(int(n["ZAZNAMY_DNU"]))
