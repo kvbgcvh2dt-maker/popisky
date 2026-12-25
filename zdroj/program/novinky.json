@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.8.9",
+  "datum": "2026-12-25",
+  "poznamky": {
+   "cs": "• Kvalita databáze už nehlásí běžná česká jména jako „neobvyklé znaky“ a u každého nálezu napíše, co přesně opravit.\n• Hláška při ukládání je vidět přímo v okně (dřív byla schovaná pod ním a Uložit vypadal, že nic nedělá).\n• Přejmenování hráče na jméno, které už v databázi je, rovnou nabídne sloučení.",
+   "en": "• Database quality no longer flags ordinary names with accents as „unusual characters“ and says exactly what to fix.\n• Messages while saving appear right in the window (they used to hide underneath it).\n• Renaming a player to a name already in the database offers to merge them.",
+   "sk": "• Kvalita databázy už nehlási bežné mená s diakritikou ako „neobvyklé znaky“.\n• Hlásenie pri ukladaní je vidieť priamo v okne.\n• Premenovanie hráča na existujúce meno ponúkne zlúčenie.",
+   "hu": "• Az adatbázis-minőség már nem jelzi a szokásos ékezetes neveket „szokatlan karakterként”.\n• A mentési üzenet közvetlenül az ablakban látszik.\n• Ha egy játékost már létező névre nevezel át, felajánlja az összevonást."
+  },
+  "spravci": {
+   "cs": "• kvalita._problem_jmena normalizuje NFC (APFS názvy složek v NFD → háčky byly „ne-písmena“, ~400 falešných nálezů); „znaky“ nese i konkrétní znaky; srozumitelnější texty kv_jm_*.\n• toast z-index nad #ovl + při otevřeném okně .dlg-hlaska nad tlačítky (6 s).\n• editOsoba: nové jméno = jiná existující osoba → potvrzení a op slouc_osoby.",
+   "en": "• kvalita._problem_jmena normalizuje NFC (APFS názvy složek v NFD → háčky byly „ne-písmena“, ~400 falešných nálezů); „znaky“ nese i konkrétní znaky; srozumitelnější texty kv_jm_*.\n• toast z-index nad #ovl + při otevřeném okně .dlg-hlaska nad tlačítky (6 s).\n• editOsoba: nové jméno = jiná existující osoba → potvrzení a op slouc_osoby.",
+   "sk": "• kvalita._problem_jmena normalizuje NFC (APFS názvy složek v NFD → háčky byly „ne-písmena“, ~400 falešných nálezů); „znaky“ nese i konkrétní znaky; srozumitelnější texty kv_jm_*.\n• toast z-index nad #ovl + při otevřeném okně .dlg-hlaska nad tlačítky (6 s).\n• editOsoba: nové jméno = jiná existující osoba → potvrzení a op slouc_osoby.",
+   "hu": "• kvalita._problem_jmena normalizuje NFC (APFS názvy složek v NFD → háčky byly „ne-písmena“, ~400 falešných nálezů); „znaky“ nese i konkrétní znaky; srozumitelnější texty kv_jm_*.\n• toast z-index nad #ovl + při otevřeném okně .dlg-hlaska nad tlačítky (6 s).\n• editOsoba: nové jméno = jiná existující osoba → potvrzení a op slouc_osoby."
+  }
+ },
+ {
   "verze": "2.8.8",
   "datum": "2026-12-25",
   "poznamky": {

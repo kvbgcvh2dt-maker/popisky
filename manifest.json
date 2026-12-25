@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.8",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.8.zip",
-  "sha256": "f461e15a9b2cdaae7ab8e421c6d4aa17f7e3801d872636c6417d00bf742121e2",
-  "velikost": 1016082,
+  "verze": "2.8.9",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.9.zip",
+  "sha256": "f12f41b095f2a096147c187b3ad35f8c72273ab46d0723a2ea7bb59d158b0614",
+  "velikost": 1018589,
   "poznamky": {
-   "cs": "• Rychlejší: „Hledám na dalších fotkách“ v Kontrole trvá vteřiny místo minut, Načíst a rozpoznat je zhruba o 40 % rychlejší.\n• Odškrtnuté „Jen zapsat jméno – neučit se“ se uloží a šablona převezme svůj název (Uložit nepřepíše jiný popisek).\n• Zápis do fotek, synchronizace, zálohy a importy soupisek – desítky oprav, nic se neztratí ani nerozbije.",
-   "en": "• Faster: „Checking other photos“ in Review takes seconds instead of minutes, Load and recognise is about 40 % faster.\n• Unticking „Just write the name“ is saved, and a template brings its own name (Save no longer overwrites another caption).\n• Writing to photos, sync, backups and roster imports – dozens of fixes, nothing gets lost or broken.",
-   "sk": "• Rýchlejšie: hľadanie na ďalších fotkách v Kontrole trvá sekundy namiesto minút, Načítať a rozpoznať je asi o 40 % rýchlejšie.\n• Odškrtnuté „Len zapísať meno“ sa uloží a šablóna prevezme svoj názov.\n• Zápis do fotiek, synchronizácia, zálohy a importy – desiatky opráv.",
-   "hu": "• Gyorsabb: az Ellenőrzésben a további fotók átnézése másodpercek, a Betöltés és felismerés kb. 40 %-kal gyorsabb.\n• A „Csak a név beírása” kikapcsolása mentődik, a sablon a saját nevét hozza.\n• Fotókba írás, szinkronizálás, mentés és névsorimport – több tucat javítás."
+   "cs": "• Kvalita databáze už nehlásí běžná česká jména jako „neobvyklé znaky“ a u každého nálezu napíše, co přesně opravit.\n• Hláška při ukládání je vidět přímo v okně (dřív byla schovaná pod ním a Uložit vypadal, že nic nedělá).\n• Přejmenování hráče na jméno, které už v databázi je, rovnou nabídne sloučení.",
+   "en": "• Database quality no longer flags ordinary names with accents as „unusual characters“ and says exactly what to fix.\n• Messages while saving appear right in the window (they used to hide underneath it).\n• Renaming a player to a name already in the database offers to merge them.",
+   "sk": "• Kvalita databázy už nehlási bežné mená s diakritikou ako „neobvyklé znaky“.\n• Hlásenie pri ukladaní je vidieť priamo v okne.\n• Premenovanie hráča na existujúce meno ponúkne zlúčenie.",
+   "hu": "• Az adatbázis-minőség már nem jelzi a szokásos ékezetes neveket „szokatlan karakterként”.\n• A mentési üzenet közvetlenül az ablakban látszik.\n• Ha egy játékost már létező névre nevezel át, felajánlja az összevonást."
   }
  },
  "vydano": "2026-12-25",
  "historie": [
+  {
+   "verze": "2.8.9",
+   "datum": "2026-12-25",
+   "poznamky": {
+    "cs": "• Kvalita databáze už nehlásí běžná česká jména jako „neobvyklé znaky“ a u každého nálezu napíše, co přesně opravit.\n• Hláška při ukládání je vidět přímo v okně (dřív byla schovaná pod ním a Uložit vypadal, že nic nedělá).\n• Přejmenování hráče na jméno, které už v databázi je, rovnou nabídne sloučení.",
+    "en": "• Database quality no longer flags ordinary names with accents as „unusual characters“ and says exactly what to fix.\n• Messages while saving appear right in the window (they used to hide underneath it).\n• Renaming a player to a name already in the database offers to merge them.",
+    "sk": "• Kvalita databázy už nehlási bežné mená s diakritikou ako „neobvyklé znaky“.\n• Hlásenie pri ukladaní je vidieť priamo v okne.\n• Premenovanie hráča na existujúce meno ponúkne zlúčenie.",
+    "hu": "• Az adatbázis-minőség már nem jelzi a szokásos ékezetes neveket „szokatlan karakterként”.\n• A mentési üzenet közvetlenül az ablakban látszik.\n• Ha egy játékost már létező névre nevezel át, felajánlja az összevonást."
+   }
+  },
   {
    "verze": "2.8.8",
    "datum": "2026-12-25",
@@ -432,18 +442,8 @@
     "sk": "• Kontrola – odobratie fotiek: hlavné tlačidlo je Odobrať z Kontroly (fotky zostanú v priečinku). Presun originálov je len nenápadná voľba a vždy sa ešte raz opýta.",
     "hu": "• Ellenőrzés – fotók eltávolítása: a fő gomb az Eltávolítás az Ellenőrzésből (a fotók a mappában maradnak). Az eredetik áthelyezése csak egy diszkrét opció, és mindig rákérdez."
    }
-  },
-  {
-   "verze": "2.0.14",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Oprava: Načíst a rozpoznat už nerozpoznává znovu fotky, které program popsal – opravy z Kontroly se neztratí a zapsané fotky se neoznačí jako NEZAPSÁNO.\n• Oprava: v přehledu se fotka neukáže dvakrát (dřív třeba „Načteno 105“ u 86 fotek).\n• V okně osoby (Databáze) jsou i tváře, které se program naučil sám – a omylem naučenou jde ✕ zapomenout.\n• Stejný člověk ve dvou skupinách se sloučí do jedné složky (sedí počet fotek).\n• Popsat fotky: ukáže, kolik lidí se program při běhu nově naučil poznávat.",
-    "en": "• Fix: Load and recognise no longer re-recognises photos the program already captioned – Review corrections are kept and written photos aren't marked NOT WRITTEN.\n• Fix: a photo no longer appears twice in the results (e.g. “Loaded 105” for 86 photos).\n• The person window (Database) shows faces the program learned itself – a wrongly learned one can be forgotten with ✕.\n• The same person in two groups is merged into one folder (photo count matches).\n• Caption photos: shows how many people the program newly learned during the run.",
-    "sk": "• Oprava: Načítať a rozpoznať už znova nerozpoznáva popísané fotky – opravy z Kontroly sa nestratia.\n• Oprava: fotka sa v prehľade nezobrazí dvakrát.\n• V okne osoby sú aj tváre, ktoré sa program naučil sám (✕ zabudne).\n• Ten istý človek v dvoch skupinách sa zlúči.\n• Popísať fotky: koľko ľudí sa program novo naučil.",
-    "hu": "• Javítás: a Betöltés és felismerés nem ismeri fel újra a már feliratozott fotókat – az Ellenőrzés javításai megmaradnak.\n• Javítás: egy fotó nem jelenik meg kétszer.\n• A személy ablakában a program által tanult arcok is látszanak (✕ elfelejti).\n• Ugyanaz a személy két csoportban egyesül.\n• Fotók feliratozása: hány személyt tanult meg újonnan."
-   }
   }
  ],
- "sekvence": 1798163867,
- "podpis": "vGWoNjw5XkGolYfFvXcNbrhMIcWIuNpF8zK44ZBSlY8yRV1Um5vwxlXk3szCI8WVdQlUkNUUunGsvYWNuLfbBQ=="
+ "sekvence": 1798186875,
+ "podpis": "cXtDlKCMk+ZVw4UX8YTGTwXu4SujydgQ/i5EPCqhcq4rKo5gfDbNcXsPyjdHaeK9CWjmygp5U570imbdfWgcDA=="
 }

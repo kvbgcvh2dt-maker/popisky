@@ -31,6 +31,10 @@ def v_poradku(klic):
 
 def _problem_jmena(j):
     """Krátký důvod, proč jméno vypadá podezřele, nebo ''."""
+    import unicodedata
+    # 2.8.9: názvy složek na Macu (APFS) bývají rozložené (NFD: „e“ + háček) – háček je pro regex „ne-písmeno“,
+    # takže „David Štěpánek“ vypadal jako „neobvyklé znaky“ (u stovek lidí)
+    j = unicodedata.normalize("NFC", j)
     if j != " ".join(j.split()):
         return "mezery"
     if len(j) > 45:
@@ -45,7 +49,8 @@ def _problem_jmena(j):
     if pismena and j.lower() == j:
         return "mala"
     if not _POVOLENE.match(j):
-        return "znaky"
+        divne = "".join(dict.fromkeys(c for c in j if not (c.isalpha() or c in " -'.’")))
+        return "znaky:" + divne[:6] if divne else "znaky"
     if " " not in j and "-" not in j:
         return "jedno_slovo"
     return ""

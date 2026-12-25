@@ -410,7 +410,7 @@ def uloz_osobu(puvodni, d, cast=None):
             v_soupisce = any(normalizuj(o.get("jmeno", "")) == normalizuj(jmeno) for zaz in _nk_kol().values()
                              if isinstance(zaz, dict) for o in zaz.get("osoby", []) if isinstance(o, dict))
         if jina or v_soupisce:
-            raise Chyba(_("Osoba {o} už v databázi je.", o=jmeno))
+            raise Chyba(_("Osoba {o} už v databázi je. Je-li to stejný člověk, zavři okno, označ oba a dej Sloučit osoby.", o=jmeno))
 
     skupina = _cisty(d.get("skupina", "")) if "skupina" in pole else (slozka.parent.name if slozka else "")
     from . import sporty as SP

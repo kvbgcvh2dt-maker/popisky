@@ -491,8 +491,9 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .empty{text-align:center;color:var(--text2);padding:30px 10px}
 .empty svg{width:42px;height:42px;opacity:.45;margin-bottom:8px}
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;padding:10px 20px;border-radius:999px;
-  font-weight:600;transition:.3s;pointer-events:none;z-index:9}
+  font-weight:600;transition:.3s;pointer-events:none;z-index:10050}   /* 2.8.9: nad oknem dialogu – chyba při Uložit byla schovaná pod oknem */
 .toast.on{opacity:1;transform:translateX(-50%)}
+.dlg-hlaska{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.45);color:var(--text);font-size:13px;font-weight:600}
 .toast.akce{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 20px}
 .fpj-tym{gap:10px;margin:10px 0 8px;align-items:center}.fpj-tym label{color:var(--text2);font-size:13px;white-space:nowrap}.fpj-tym select{flex:1}
 .fpj-n{display:flex;gap:8px;align-items:center}.fpj-n input{flex:1;min-width:0;padding:4px 8px}
@@ -1676,6 +1677,8 @@ sp_d_preklep:["podobné jméno (možný překlep)","similar name (possible typo)
 sp_d_tvare_ano:["tváře se shodují ({p} %)","faces match ({p} %)","tváre sa zhodujú ({p} %)","az arcok egyeznek ({p} %)"],
 sp_d_tvare_ne:["tváře se NEshodují ({p} %)","faces do NOT match ({p} %)","tváre sa NEzhodujú ({p} %)","az arcok NEM egyeznek ({p} %)"],
 sp_d_fotek:["fotek {a} / {b}","photos {a} / {b}","fotiek {a} / {b}","fotók {a} / {b}"],
+os_uz_je_q:["„{b}“ už v databázi je. Sloučit „{a}“ do „{b}“?","“{b}” is already in the database. Merge “{a}” into “{b}”?","„{b}“ už v databáze je. Zlúčiť „{a}“ do „{b}“?","„{b}” már szerepel. Összevonod: „{a}” → „{b}”?"],
+os_uz_je_s:["Fotky tváře, naučené tváře a kódy se spojí u jednoho člověka. Ostatní změny v tomto okně se neuloží.","Face photos, learned faces and codes are joined under one person. Other changes in this window are not saved.","Fotky tváre, naučené tváre a kódy sa spoja u jedného človeka. Ostatné zmeny v tomto okne sa neuložia.","Az arcfotók, tanult arcok és kódok egy személynél egyesülnek. Az ablak többi módosítása nem mentődik."],
 sp_sloucit_do:["Sloučit do „{j}“","Merge into “{j}”","Zlúčiť do „{j}“","Összevonás: „{j}”"],
 sp_sloucit:["Sloučit","Merge","Zlúčiť","Összevonás"],
 sp_nejsou:["Nejsou stejní","Not the same","Nie sú rovnakí","Nem ugyanaz"],
@@ -2524,14 +2527,14 @@ kv_t_stejne_cislo:["Stejné číslo","Same number","Rovnaké číslo","Azonos sz
 kv_t_bez_fotky:["Bez fotky tváře","No face photo","Bez fotky tváre","Nincs arcfotó"],
 kv_t_bez_skupiny:["Bez skupiny","No group","Bez skupiny","Csoport nélkül"],
 kv_t_bez_klubu:["Hráč bez klubu","Player without club","Hráč bez klubu","Klub nélküli játékos"],
-kv_jm_mezery:["dvojitá mezera nebo mezera na kraji","double or leading/trailing space","dvojitá medzera alebo medzera na okraji","dupla vagy szélső szóköz"],
-kv_jm_dlouhe:["podezřele dlouhé jméno","suspiciously long name","podozrivo dlhé meno","gyanúsan hosszú név"],
-kv_jm_cislice:["jméno obsahuje číslice","name contains digits","meno obsahuje číslice","a név számot tartalmaz"],
-kv_jm_opakovani:["opakované písmeno (překlep?)","repeated letter (typo?)","opakované písmeno (preklep?)","ismétlődő betű (elírás?)"],
-kv_jm_velka:["celé velkými písmeny","all capitals","celé veľkými písmenami","csupa nagybetű"],
-kv_jm_mala:["celé malými písmeny","all lowercase","celé malými písmenami","csupa kisbetű"],
-kv_jm_znaky:["neobvyklé znaky","unusual characters","neobvyklé znaky","szokatlan karakterek"],
-kv_jm_jedno_slovo:["jen jedno slovo – chybí příjmení?","only one word – surname missing?","len jedno slovo – chýba priezvisko?","csak egy szó – hiányzik a vezetéknév?"],
+kv_jm_mezery:["mezera navíc (dvojitá nebo na začátku či konci) – v popisku by byla vidět, oprav jméno","extra space (double or at the start/end) – it would show in captions, fix the name","medzera navyše (dvojitá alebo na začiatku či konci) – oprav meno","felesleges szóköz – javítsd a nevet"],
+kv_jm_dlouhe:["jméno delší než 45 znaků – nejspíš je v něm i funkce nebo klub, ty patří do vlastních polí","name longer than 45 characters – probably includes a role or club, which have their own fields","meno dlhšie ako 45 znakov – asi obsahuje aj funkciu alebo klub","45 karakternél hosszabb név – valószínűleg funkciót vagy klubot is tartalmaz"],
+kv_jm_cislice:["ve jménu je číslice – číslo dresu patří do pole Číslo, ne do jména","the name contains a digit – the jersey number belongs in the Number field","v mene je číslica – číslo dresu patrí do poľa Číslo","a névben szám van – a mezszám a Szám mezőbe tartozik"],
+kv_jm_opakovani:["stejné písmeno 4× za sebou – nejspíš překlep","the same letter 4 times in a row – probably a typo","rovnaké písmeno 4× za sebou – asi preklep","ugyanaz a betű 4-szer egymás után – valószínűleg elírás"],
+kv_jm_velka:["celé VELKÝMI písmeny – tak by bylo i v popisku, oprav na Jméno Příjmení","all CAPITALS – it would look like that in captions, change to First Last","celé VEĽKÝMI písmenami – oprav na Meno Priezvisko","csupa NAGYBETŰ – javítsd Keresztnév Vezetéknév alakra"],
+kv_jm_mala:["celé malými písmeny – oprav na Jméno Příjmení","all lowercase – change to First Last","celé malými písmenami – oprav na Meno Priezvisko","csupa kisbetű – javítsd Keresztnév Vezetéknév alakra"],
+kv_jm_znaky:["ve jménu je znak, který do jména nepatří: {z} – oprav jméno","the name contains a character that doesn't belong in a name: {z} – fix the name","v mene je znak, ktorý do mena nepatrí: {z}","a névben oda nem illő karakter van: {z}"],
+kv_jm_jedno_slovo:["jen jedno slovo – chybí příjmení? Když je to tak správně (přezdívka, umělecké jméno), klikni Je to v pořádku","only one word – surname missing? If it is right (nickname, stage name), click It's fine","len jedno slovo – chýba priezvisko? Ak je to správne, klikni Je to v poriadku","csak egy szó – hiányzik a vezetéknév? Ha így helyes, kattints: Rendben van"],
 kv_stejne_cislo_d:["číslo {c} v klubu {k} má víc hráčů – program podle dresu nepozná, kdo to je","number {c} at {k} belongs to more players – the jersey can't tell who it is","číslo {c} v klube {k} má viac hráčov","a(z) {k} {c}-es száma több játékosé"],
 kv_bez_fotky_d:["program ho zatím nemůže poznat – přidej aspoň jednu fotku","the program can't recognise them yet – add at least one photo","program ho zatiaľ nemôže spoznať – pridaj aspoň jednu fotku","a program még nem ismerheti fel – adj hozzá legalább egy fotót"],
 kv_bez_skupiny_d:["nepatří do žádné skupiny – v popisku akce se nemusí nabízet","not in any group","nepatrí do žiadnej skupiny","nincs csoportban"],
@@ -2850,7 +2853,13 @@ try{if(location.search.indexOf("k=")>=0)history.replaceState(null,"","/")}catch(
 const api=async(u,data)=>{const r=await fetch(u,data===undefined?{credentials:"same-origin"}:{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Popisky-Token":TOKEN},body:JSON.stringify(data)});
   const j=await r.json(); if(!r.ok) throw new Error(j.chyba||"Error"); return j;};
 let STAV={akce:[],skupiny:[],kluby:[]}, VSTUP="", odLog=0, odVys=0, timer=null, t0=0, BEZI=false, ok=0, kon=0, DB=null;
-function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
+function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");e.classList.add("on");clearTimeout(e._t);
+  /* 2.8.9: s otevřeným oknem se hláška ukáže i přímo v okně nad tlačítky a vydrží déle (bývá to důvod, proč Uložit „nic nedělá“) */
+  const o=$("#ovl"), d=$("#dlg"); let ms=2800;
+  if(o&&o.classList.contains("on")&&d){ms=6000; let h=d.querySelector(".dlg-hlaska"); const btns=d.querySelector(".btns");
+    if(!h){h=document.createElement("div"); h.className="dlg-hlaska"; if(btns)btns.before(h); else d.appendChild(h)}
+    h.textContent=e.textContent; clearTimeout(h._t); h._t=setTimeout(()=>h.remove(),ms)}
+  e._t=setTimeout(()=>e.classList.remove("on"),ms)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
 /* Historie pro gesto „zpět“ (Magic Mouse / trackpad přejetím, ⌘[ a ⌘]): každá stránka a otevřená fotka
    v Kontrole je krok v historii okna; přejetí zpět se vrátí o krok (stránku, z detailu fotky do seznamu). */
@@ -3650,6 +3659,14 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
     const data={jmeno:d.querySelector("#eJm").value,skupina:d.querySelector("#eSk").value,strana:d.querySelector("#eSt").value,popis:d.querySelector("#ePo").value,klub:d.querySelector("#eKl").value,cislo:d.querySelector("#eCi").value,
       jazyk:JP(),popisy:Object.fromEntries([...d.querySelectorAll("[data-popis]")].map(i=>[i.dataset.popis,i.value.trim()])),
       jmena:Object.fromEntries([...d.querySelectorAll("[data-jmeno]")].map(i=>[i.dataset.jmeno,i.value.trim()]))};
+    /* 2.8.9: nové jméno už má jiný člověk → rovnou nabídnout sloučení (dřív jen hláška schovaná pod oknem) */
+    const kl=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+    const jiny=jmeno&&kl(data.jmeno)!==kl(jmeno)&&(DB.osoby||[]).find(x=>x.jmeno!==jmeno&&kl(x.jmeno)===kl(data.jmeno));
+    if(jiny){const z=jmeno; let r2; zavriDlg();
+      if(await potvrd(t_raw("os_uz_je_q",{a:z,b:jiny.jmeno}),`<p class="hint">${esc(t_raw("os_uz_je_s"))}</p>`,t_raw("sp_sloucit_do",{j:jiny.jmeno}),"pri",async()=>{r2=await api("/api/sprava",{op:"slouc_osoby",z,do:jiny.jmeno})})){
+        VYBER.delete(z); toast(t_raw("sloucit_ok",{a:z,b:jiny.jmeno})); nactiDb()}
+      else editOsoba(z);
+      return false}
     try{const r=await api("/api/sprava",{op:"uloz_osobu",puvodni:jmeno,data}); jmeno=r.jmeno;
       for(const f of [...smazane]){await api("/api/sprava",{op:"smaz_fotku",jmeno:r.jmeno,soubor:f}); fotky=fotky.filter(x=>x!==f); smazane.splice(smazane.indexOf(f),1)}
       let dalsichOsob=0;
@@ -4845,7 +4862,7 @@ const KV_TYPY=["jmeno","stejna_zkratka","stejny_kod","stejne_cislo","bez_fotky",
 async function nactiKvalitu(){$("#kvInfo").textContent=t_raw("u_hledam");
   try{KV=await api("/api/kvalita")}catch(e){$("#kvInfo").textContent="";$("#kvSeznam").innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}
   kresliKvalitu()}
-function kvPopis(x){if(x.typ==="jmeno")return t_raw("kv_jm_"+x.detail);
+function kvPopis(x){if(x.typ==="jmeno"){const [d,z]=String(x.detail||"").split(":"); return t_raw("kv_jm_"+d,{z:z?[...z].map(c=>c===" "?"␣":c).join(" "):"?"})}
   if(x.typ==="stejne_cislo"){const [kl,c]=String(x.detail).split("|"); return t_raw("kv_stejne_cislo_d",{c:esc(c),k:esc(kl)})}
   if(x.typ==="stejny_kod")return t_raw("kv_stejny_kod_d",{k:esc(x.detail)});
   if(x.typ==="stejna_zkratka")return t_raw("kv_stejna_zkratka_d",{k:esc(x.detail)});
