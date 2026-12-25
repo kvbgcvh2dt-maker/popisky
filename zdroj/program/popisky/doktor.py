@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from .i18n import _
-from .nastaveni import normalizuj
+from .nastaveni import normalizuj, uplynulo
 
 STAV_SLOZKA = "stav/"
 PRIKAZY = "prikazy/"
@@ -75,7 +75,7 @@ def zapis_stav(repo, vetev, jmeno, souhrn=None):
     d.pop("nahrano", None)
     otisk = json.dumps(d, sort_keys=True, ensure_ascii=False)
     st = Y.nacti_stav()
-    if st.get("stav_otisk") == otisk and time.time() - float(st.get("stav_nahran", 0) or 0) < STAV_INTERVAL:
+    if st.get("stav_otisk") == otisk and uplynulo(st.get("stav_nahran", 0)) < STAV_INTERVAL:
         return False
     d["kdy"] = _ted()
     Y.zapis_do_repa(repo, vetev, {f"{STAV_SLOZKA}{Y.cisty_clen(jmeno)}.json": json.dumps(d, ensure_ascii=False, indent=1).encode("utf-8")},

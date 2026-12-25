@@ -86,7 +86,7 @@ def test_obnov_cr_srovnava_kody_jednou(monkeypatch):
     zmeny = N.ZMENY_DB["n"]
     pm.obnov_cr()
     assert len(volani) <= 2, len(volani)            # dřív 2× u každého souboru (~20 souborů → ~40×)
-    assert N.ZMENY_DB["n"] == zmeny + 1             # zápis souborů pro PM = změna pro synchronizaci (jako dřív)
+    assert N.ZMENY_DB["n"] == zmeny                 # audit 8 R: zápis souborů CR (bez změny kódů) není změna dat pro synchronizaci
     po = {str(f.relative_to(pm.CR_SLOZKA)): f.read_text(encoding="utf-8") for f in sorted(pm.CR_SLOZKA.rglob("*.txt"))}
     assert po == vzor
     # přejmenování hráče se do kódů PM i souborů CR promítne hned po obnově
@@ -94,7 +94,7 @@ def test_obnov_cr_srovnava_kody_jednou(monkeypatch):
     S.uloz_osobu("Hrac00x04 Prijmeni00", {"jmeno": "Hrac00x04 Prejmenovany"}, cast=["jmeno"])
     pm.obnov_cr()
     t = (pm.CR_SLOZKA / "Kluby" / f"{kl} – code replacements.txt").read_text(encoding="utf-8")
-    assert "a5\tHrac00x04 Prejmenovany\tFC Klub00" in t and "Prijmeni00\tFC Klub00\n" in t
+    assert "a5\tHrac00x04 Prejmenovany (FC Klub00)\tFC Klub00" in t and "Prijmeni00 (FC Klub00)\tFC Klub00\n" in t     # audit 8 Z: přípona klubu i u hráčů ze soupisky
     assert N._HLOUBKA.n == 0
 
 

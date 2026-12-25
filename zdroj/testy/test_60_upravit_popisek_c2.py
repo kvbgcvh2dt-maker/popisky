@@ -122,7 +122,8 @@ def test_moje_sablony(pg):
     # použití šablony do jiného popisku (s potvrzením, protože už má text)
     otevri(pg, "Zápas"); pg.evaluate("aPopisekNastav('jiný text')"); pg.fill("#aSlova", "x")
     pg.click("#akSabSeznam .ak-sab"); pg.wait_for_timeout(200); pg.click("#dlg .btn.pri"); pg.wait_for_timeout(500)
-    assert pg.input_value("#aNazev") == "Zápas" and pg.input_value("#aSlova") == "sport"
+    # 2.8.8 (přání uživatele): šablona v uloženém popisku převezme i název – Uložit pak původní „Zápas“ nepřepíše
+    assert pg.input_value("#aNazev") == "Deník – sport" and pg.input_value("#aSlova") == "sport"
     # správa: zrušit výchozí a smazat (dvojklik na Smazat)
     pg.click("#akSabSprava"); pg.wait_for_timeout(200)
     pg.click("#dlgSabList .btn:has-text('Výchozí – zrušit')"); pg.wait_for_timeout(300)

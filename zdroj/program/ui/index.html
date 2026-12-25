@@ -1019,7 +1019,7 @@ nav a .badge.on{display:block}
           <button class="btn sm pri" onclick="novyKlub()" data-t="novy_klub"></button>
           <select id="fSportKlub" onchange="kresliKluby()" style="width:auto"></select>
           <button class="btn sm" onclick="$('#fileKody').click()" data-t="import_pm"></button>
-          <input type="file" id="fileKody" accept=".txt,.tsv,.TXT" style="display:none" onchange="importKody(this)">
+          <input type="file" id="fileKody" accept=".txt,.tsv,.csv,.TXT,.TSV,.CSV" style="display:none" onchange="importKody(this)">
           <div style="flex:1"></div>
           <span class="hint" data-t="znak_kodu"></span>
           <input type="text" id="znakKodu" maxlength="3" style="width:52px;text-align:center" onchange="ulozZnak()" data-tt="znak_hint">
@@ -1161,8 +1161,8 @@ nav a .badge.on{display:block}
 
       <div class="ed-pane" data-pane="historie">
         <div class="card"><h3 data-t="sp_hist_h"></h3><div id="spHist" style="max-height:calc(100vh - 300px);overflow:auto"></div></div>
-      <div class="card" id="kartaPrestupy"><h3 data-t="pr_h"></h3>
-        <p class="hint" style="margin-top:0" data-t="pr_hint"></p><div class="row" id="prNoveBtn" style="gap:8px;margin-bottom:8px"></div><div id="spPrestupy" style="max-height:420px;overflow:auto"></div></div>
+      <div class="card" id="kartaPrestupy"><h3 data-t="pr_sp_h"></h3>
+        <p class="hint" style="margin-top:0" data-t="pr_sp_hint"></p><div class="row" id="prNoveBtn" style="gap:8px;margin-bottom:8px"></div><div id="spPrestupy" style="max-height:420px;overflow:auto"></div></div>
       </div>
 
       <div class="ed-pane" data-pane="nastroje">
@@ -2040,7 +2040,6 @@ dk_hint:["Co dál: 1) Zkontrolovat – klikni na tvář a vyber, kdo to je. Prog
 dk_kontrola:["Zkontrolovat ({n})","Review ({n})","Skontrolovať ({n})","Ellenőrzés ({n})"],
 dk_znovu:["Znovu rozpoznat","Re-recognise","Znovu rozpoznať","Újrafelismerés"],
 dk_hledam:["Znovu rozpoznávám fotky ke kontrole…","Re-recognising photos to review…","Znovu rozpoznávam fotky na kontrolu…","Az ellenőrizendő fotók újrafelismerése…"],
-k_odebrat:["Odebrat z kontroly","Remove from review","Odobrať z kontroly","Eltávolítás az ellenőrzésből"],
 k_odebrat_tt:["Odebrat z kontroly (fotka zůstane na disku)","Remove from review (the photo stays on disk)","Odobrať z kontroly (fotka zostane na disku)","Eltávolítás (a fotó a lemezen marad)"],
 k_odebrat_vse:["Odebrat zobrazené z kontroly","Remove shown from review","Odobrať zobrazené z kontroly","A látható fotók eltávolítása"],
 k_odebrat_q:["Odebrat {n} fotek z Kontroly?", "Remove {n} photos from Review?", "Odobrať {n} fotiek z Kontroly?", "Eltávolítasz {n} fotót az Ellenőrzésből?"],
@@ -2106,8 +2105,8 @@ klub_sport_hint:["Sport klubu: {s}", "Club's sport: {s}", "Šport klubu: {s}", "
 zp_sport:["Sport", "Sport", "Šport", "Sportág"],
 zp_sport_hint:["Kluby ze zápisu se zařadí k tomuto sportu a popisek zápasu bude čekat jeho hráče.", "Clubs from the sheet are assigned to this sport and the match caption expects its players.", "Kluby zo zápisu sa zaradia k tomuto športu.", "A jegyzőkönyv klubjai ehhez a sportághoz kerülnek."],
 pocet_klubu:["klubů: {n}", "clubs: {n}", "klubov: {n}", "klub: {n}"],
-pr_h:["Přestupy hráčů", "Player transfers", "Prestupy hráčov", "Átigazolások"],
-pr_hint:["Přestup (jiný klub u hráče) může udělat kdokoli a rovnou se projeví u všech kolegů. Tady vidíš, kdo co změnil; přestup omylem vrátíš tlačítkem Vrátit.", "Anyone can transfer a player (change their club) and it applies for all colleagues right away. Here you see who changed what; undo a mistaken transfer with Undo.", "Prestup môže urobiť ktokoľvek a hneď sa prejaví u všetkých kolegov. Tu vidíš, kto čo zmenil; omyl vrátiš tlačidlom Vrátiť.", "Átigazolást bárki végezhet, és azonnal mindenkinél érvényes. Itt látod, ki mit változtatott; a tévedést a Visszavonás gombbal javíthatod."],
+pr_sp_h:["Přestupy hráčů", "Player transfers", "Prestupy hráčov", "Átigazolások"],
+pr_sp_hint:["Přestup (jiný klub u hráče) může udělat kdokoli a rovnou se projeví u všech kolegů. Tady vidíš, kdo co změnil; přestup omylem vrátíš tlačítkem Vrátit.", "Anyone can transfer a player (change their club) and it applies for all colleagues right away. Here you see who changed what; undo a mistaken transfer with Undo.", "Prestup môže urobiť ktokoľvek a hneď sa prejaví u všetkých kolegov. Tu vidíš, kto čo zmenil; omyl vrátiš tlačidlom Vrátiť.", "Átigazolást bárki végezhet, és azonnal mindenkinél érvényes. Itt látod, ki mit változtatott; a tévedést a Visszavonás gombbal javíthatod."],
 pr_nove:["Nové: {n}", "New: {n}", "Nové: {n}", "Új: {n}"],
 pr_videno:["Beru na vědomí", "Got it", "Beriem na vedomie", "Tudomásul vettem"],
 pr_bez_klubu:["bez klubu", "no club", "bez klubu", "klub nélkül"],
@@ -2880,11 +2879,14 @@ document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.datase
 let DLG_RES=null;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ovl").classList.contains("on")&&!$("#dlg").dataset.busy){e.preventDefault();e.stopImmediatePropagation();
   $("#ovl").classList.remove("on"); const r=DLG_RES; DLG_RES=null; if(r)r(undefined)}},true);
-function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg");d.classList.remove("siroky","tour");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
+/* audit 8 R: okno otevřené z tlačítka jiného okna (Smazat osobu → potvrzení) se kreslí do téhož #dlg – „busy“ vnějšího
+   okna by vnořenému zablokovalo tlačítka i Esc; každé okno má vlastní pořadí a busy uvolňuje jen to své */
+let DLG_GEN=0;
+function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg"), g=++DLG_GEN; delete d.dataset.busy;d.classList.remove("siroky","tour");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
   $("#ovl").classList.add("on"); d.querySelectorAll(".btns button").forEach(el=>el.onclick=async()=>{const b=tlacitka[+el.dataset.i];
     if(d.dataset.busy)return;
     if(b.fn){d.dataset.busy="1"; const vse=d.querySelectorAll(".btns button"); vse.forEach(x=>x.disabled=true);
-      let r; try{r=await b.fn(d)}finally{delete d.dataset.busy; vse.forEach(x=>x.disabled=false)} if(r===false)return;}
+      let r; try{r=await b.fn(d)}finally{if(g===DLG_GEN)delete d.dataset.busy; vse.forEach(x=>x.disabled=false)} if(r===false)return; if(g!==DLG_GEN){res(b.v);return}}   // mezitím otevřené jiné okno zůstane
     $("#ovl").classList.remove("on"); res(b.v)});
   const f=d.querySelector("input[type=text]"); if(f)setTimeout(()=>{if(!d.contains(document.activeElement))f.focus()},50);})}
 const zavriDlg=()=>$("#ovl").classList.remove("on");
@@ -3178,7 +3180,11 @@ function kresliSablony(){const el=$("#akSabSeznam"); if(!el)return;
 async function sablonaPouzij(n){let d; try{d=await api("/api/sablona?nazev="+encodeURIComponent(n))}catch(e){toast(e.message);return}
   const vyplneno=$("#aPopisek").value.trim()||$("#aSlova").value.trim();
   if(vyplneno&&!await dialog(`<h2>${esc(t_raw("ak_sab_pouzit_q",{n}))}</h2><p class="hint">${esc(t_raw("ak_sab_pouzit_s"))}</p>`,["|",{t:t("zrusit"),v:false},{t:t_raw("ak_sab_pouzit"),cls:"pri",v:true}]))return;
-  const nazev=$("#aNazev").value; vyplnEditor({...d,nazev}); if(!nazev)$("#akceTitul").textContent=t("a_new");
+  /* 2.8.8: šablona = nový popisek. Když je nahoře název uloženého popisku (např. „Reportáž“), převezme se název
+     šablony – jinak by Uložit přepsal původní popisek obsahem šablony. Vlastní, ještě neuložený název zůstane. */
+  const nyni=$("#aNazev").value.trim(), ulozeny=nyni&&(STAV.akce||[]).some(a=>a.toLowerCase()===nyni.toLowerCase());
+  const nazev=!nyni||ulozeny?n:nyni; vyplnEditor({...d,nazev}); if(nazev!==nyni)$("#akceTitul").textContent=t("a_new");
+  if(typeof akStav==="function")akStav();
   akSek("text",true); setTimeout(()=>{$("#aEditor").focus()},60); toast(t_raw("ak_sab_pouzita",{n}))}
 async function sablonaUloz(){const nav=$("#aNazev").value.trim();
   const r=await dialog(`<h2>${esc(t_raw("ak_sab_ulozit_h"))}</h2><p class="hint">${esc(t_raw("ak_sab_ulozit_s"))}</p>
@@ -3828,7 +3834,9 @@ async function stVybraneSmaz(){const st=[...STVYBER]; if(!st.length||!await potv
 // ====== Fotky podle názvů souborů: viktor_budinsky.jpg → Viktor Budínský (bez diakritiky, _ - . i obrácené pořadí)
 // 2.8.2: číslo dresu na začátku názvu (23_matous_babka.jpg), hráči „v databázi není“ se založí rovnou do týmu.
 function fpjRozeber(n){const z=String(n||"").replace(/\.[A-Za-z0-9]{2,5}$/,"");
-  const m=z.match(/^\s*(\d{1,3})[\s_\-.]+(.+)$/); return m?{cislo:String(+m[1]),zbytek:m[2]}:{cislo:"",zbytek:z}}
+  const m=z.match(/^\s*(\d{1,3})[\s_\-.]+(.+)$/); if(m)return {cislo:String(+m[1]),zbytek:m[2]};
+  /* audit 8 Z: Novak_Jan_34.jpg (číslo na konci za podtržítkem); „Jan Novák 2.jpg“ / „-2“ / „(2)“ jsou kopie, ne číslo */
+  const k=z.match(/^(.*\D)_(\d{1,2})$/); return k&&/\p{L}/u.test(k[1])?{cislo:String(+k[2]),zbytek:k[1]}:{cislo:"",zbytek:z}}
 function fpjKlic(n){return bezDiakr(fpjRozeber(n).zbytek).toLowerCase().replace(/[_\-.]+/g," ")
   .replace(/\s*\(?\d{1,3}\)?$/,"").replace(/\s+/g," ").trim()}
 function fpjNajdi(nazev,klub){const k=fpjKlic(nazev); if(!k)return {stav:"nic"};
@@ -4027,7 +4035,7 @@ async function novyKlub(){let n="",sp="";const fs=$("#fSportKlub")?$("#fSportKlu
       if(n&&!await vOkne(()=>api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp}))){n="";return false}}}]);
   if(ok&&n){nactiDb();nactiStav($("#selAkce").value)}}
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
-async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,true);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,text:f.data});
+async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,false);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,data:f.data});
   toast(r.vytvoreno.map(v=>`${v.klub} (${v.hracu}${v.bez_cisla?" + "+v.bez_cisla+" "+t("bez_cisla"):""})${v.spojeno?" ✓ "+t("spojeno_s_klubem"):""}${(v.prestoupili||[]).length?" · "+t_raw("kod_prestoupili",{n:v.prestoupili.length}):""}`).join(", "));await nactiDb();await nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
 async function pismenaDlg(){let pevne={}, navrh, beh=Promise.resolve();
   const nacti=async()=>{navrh=(await api("/api/sprava",{op:"zkratky_navrh",pevne})).navrh};
@@ -4419,10 +4427,11 @@ async function diagnozaUceni(jmeno){let r; toast(t("du_pocitam"));
     ${(r.rady||[]).length?`<h4 style="margin:14px 0 6px">${esc(t_raw("du_co"))}</h4><ul class="du-rady">${r.rady.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(t_raw("du_vse_ok"))}</p>`}`,
     [{t:t("zavrit"),cls:"pri"}])}
 async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
-  const P=o=>{if(s.novy)Object.assign(o,{novy:s.novy}); const c=$("#kJenJm"); if(c&&c.checked)o.jen_jmeno=true; return o};
+  const P=o=>{if(s.novy)Object.assign(o,{novy:s.novy}); const c=$("#kJenJm"); if(c&&c.checked)o.jen_jmeno=true;
+    else if(c&&c.dataset.puv==="1")o.ucit=true;   /* výslovně odškrtnuto → učit se (2.8.8) */ return o};
   /* tvář z boku / helma / malá: nabídnout „jen zapsat jméno“ (program se z ní nebude učit) */
   const po=s.po||null, spatna=po&&(po[0]>0.40||po[1]<0.24);
-  const jenJm=s.ignorovat?"":s.tvar?`<label class="k-jenjm"><input type="checkbox" id="kJenJm" ${spatna||s.neuceno?"checked":""}><span><b>${t("k_jen_jmeno")}</b><small>${s.neuceno&&!spatna?t("k_jen_jmeno_uz"):spatna?t("k_jen_jmeno_profil"):t("k_jen_jmeno_h")}</small></span></label>`
+  const jenJm=s.ignorovat?"":s.tvar?`<label class="k-jenjm"><input type="checkbox" id="kJenJm" data-puv="${spatna||s.neuceno?1:0}" ${spatna||s.neuceno?"checked":""}><span><b>${t("k_jen_jmeno")}</b><small>${s.neuceno&&!spatna?t("k_jen_jmeno_uz"):spatna?t("k_jen_jmeno_profil"):t("k_jen_jmeno_h")}</small></span></label>`
     :`<div class="k-jenjm k-jenjm-info"><span><b>${t("k_bez_tvare_neuci")}</b><small>${t("k_bez_tvare_neuci_h")}</small></span></div>`;   /* ručně přidaný člověk bez tváře (zády): z něj se program neučí nikdy */
   const navrh=s.osoba&&!s.problem?"":(s.osoba||s.navrh);
   const kdo=s.osoba||s.navrh;
@@ -4446,6 +4455,9 @@ async function kTvar(s){const p=await api("/api/prehled"); KOSOBY=p;
   // „To není X“ = omyl (program si zapamatuje, že to není on); „Ignorovat“ = správně, ale do popisku nepatří
   // tlačítka jsou v těle okna (dlouhé jméno se zalomí, nepřeteče přes okraj)
   dialog(html,["|",{t:t("zrusit")}]);
+  /* 2.8.8: u už určené tváře se změna zaškrtnutí uloží hned – dřív se po Zrušit/zavření ztratila a okno ukázalo
+     zase zaškrtnuto (a z tváře se program nikdy nenaučil) */
+  if($("#kJenJm")&&s.osoba&&!s.problem)$("#kJenJm").onchange=e=>kUloz([e.target.checked?{i:s.i,co:"potvrdit",jen_jmeno:true}:{i:s.i,co:"potvrdit",ucit:true}]);
   if($("#kNeniOn"))$("#kNeniOn").onclick=()=>kUloz([P({i:s.i,co:"odebrat"})]);
   if($("#kIgn"))$("#kIgn").onclick=()=>kUloz([P({i:s.i,co:"ignorovat"})]);
   hlidejPodobna($("#nJm"),$("#nPodobna"),j=>kUloz([P({i:s.i,co:"osoba",jmeno:j})]));

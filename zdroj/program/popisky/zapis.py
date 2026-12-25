@@ -255,7 +255,8 @@ def _cy(s):
 
 
 _STOP = re.compile(r"^(střelci|strelci|tresty|osobní|osobni|funkcionáři|funkcionari|souhrn|evidence|rozhodčí|rozhodci|"
-                   r"góly|goly|branky|pořadatelé|poradatele|náhradníci)$", re.I)
+                   r"góly|goly|branky|pořadatelé|poradatele)$", re.I)
+# audit 8 Z: „Náhradníci“ uprostřed soupisky týmu není konec sekce – náhradníci patří k týmu nad nimi
 _DOMA = re.compile(r"^(domácí|domaci|domácích|domáci|home)$", re.I)
 _HOSTE = re.compile(r"^(hosté|hoste|hostující|hostujici|hostů|away|hostia)$", re.I)
 _ROLE = [("asistent trenéra brankářů", "asistent trenéra brankářů"), ("trenér brankářů", "trenér brankářů"),
@@ -375,6 +376,9 @@ def _hezky_nazev(t):
     return " ".join(out)
 
 
+_ZNACKA_POSTU = re.compile(r"^(GK|BR|KAP|NAHR)$")      # brankář, kapitán, náhradník za jménem hráče
+
+
 def _je_jmeno(w):
     return bool(_SLOVO_JMENA.match(w)) and not (len(w) == 1)
 
@@ -390,7 +394,8 @@ def _hraci(radky, kotvy, slova_vse):
             if i and s["x0"] - r[i - 1]["x1"] < 0.012:
                 continue
             jm, j = [], i + 1
-            while j < len(r) and len(jm) < 4 and _je_jmeno(r[j]["t"].strip(",")) and r[j]["x0"] - (r[j - 1]["x1"]) < 0.05:
+            while j < len(r) and len(jm) < 4 and _je_jmeno(r[j]["t"].strip(",")) and r[j]["x0"] - (r[j - 1]["x1"]) < 0.05 \
+                    and not (jm and _ZNACKA_POSTU.match(r[j]["t"].strip(","))):     # audit 8 Z: „NOVÁK Jan GK“ – GK není jméno
                 jm.append(r[j]["t"].strip(","))
                 j += 1
             if not jm:
@@ -411,7 +416,11 @@ def _hraci(radky, kotvy, slova_vse):
                         break
             if len(jm) < 2:
                 continue
-            zbytek = [w["t"] for w in r[j:j + 6]]
+            zbytek = []
+            for w in r[j:j + 6]:                     # audit 8 Z: jen buňky tohoto hráče – ne „GK“ hráče z vedlejšího sloupce
+                if re.fullmatch(r"\d{1,2}", w["t"]):
+                    break
+                zbytek.append(w["t"])
             post = ""
             if any(w.upper() in ("GK", "G", "B", "BR", "BR.") for w in zbytek if not re.search(r"\d", w)) and \
                     any(w.upper() == "GK" for w in zbytek):

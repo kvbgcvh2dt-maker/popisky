@@ -62,11 +62,8 @@ def rozeber_text(text):
 
 
 def nacti():
-    try:
-        d = json.loads(SOUBOR.read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
-    except Exception:
-        return {}
+    from .nastaveni import cti_json
+    return cti_json(SOUBOR)            # audit 8 S: poškozený soubor zůstane vedle (.poskozeny), další zápis ho nepřepíše
 
 
 def _uloz_surove(d):
@@ -128,16 +125,32 @@ def import_kodu(text, nazev_souboru="kódy"):
     from .pm import nacti_zkratky, uloz_zkratky, _bezpecny_nazev
     from .sprava import _zapis_soupisku
     radky = []
-    for radek in str(text or "").splitlines():
+    if isinstance(text, (bytes, bytearray)):
+        from .databaze import dekoduj_text
+        text = dekoduj_text(text)
+    for radek in str(text or "").lstrip("\ufeff").splitlines():   # audit 8 Z: BOM z Windows se nesmí stát součástí kódu
+        radek = radek.replace("\ufeff", "")
         if not radek.strip() or radek.lstrip().startswith("//"):
             continue
         sl = [s.strip() for s in radek.split("\t")]
         if len(sl) < 2:
-            sl = radek.strip().split(None, 1)            # i oddělení mezerami
+            # audit 8 Z: soupiska uložená z Excelu (kód;text;klub nebo kód,text) – dřív se celý soubor tiše zahodil
+            m = re.match(r"^\s*\"?([^\s;,\"]+)\"?\s*([;,])\s*(.+)$", radek)
+            if m:
+                import csv as _csv
+                pole = next(_csv.reader([m.group(3)], delimiter=m.group(2)), [])
+                pole = [p.strip() for p in pole]
+                if m.group(2) == "," and len(pole) > 1:
+                    pole = [", ".join(p for p in pole if p)]          # čárka může být i v textu – klub jen se středníkem
+                sl = [m.group(1)] + pole[:2]
+            else:
+                sl = radek.strip().split(None, 1)            # i oddělení mezerami
             if len(sl) < 2:
                 continue
         if not sl[0] or not sl[1]:
             continue
+        if bez_diakritiky(sl[0]).casefold().strip("\"'#") in ("kod", "code", "cislo"):
+            continue                                         # hlavička tabulky („Kód;Jméno;Klub“)
         radky.append((sl[0], sl[1], sl[2] if len(sl) > 2 else ""))
     # předpony z kódů s číslem
     predpony = Counter(m.group(1) for kod, _t, _k in radky if (m := _KOD.match(kod)))
@@ -558,6 +571,10 @@ def srovnej():
                 o["cislo"], o["kod"] = "", ""
             else:
                 kod, stara = str(o.get("kod") or ""), str(o.get("pred") or "")
+                if not kod and pred and str(o.get("post") or "").strip():
+                    # audit 8 Z: trenér / lékař přidaný v aplikaci neměl kód, takže v souborech pro PM chyběl
+                    o["kod"], o["pred"] = _kod_funkce(pred, o, {str(x.get("kod") or "").casefold()
+                                                                  for x in zaz.get("osoby", []) if isinstance(x, dict)}), pred
                 if kod and pred:
                     if stara and stara != pred and kod.upper().startswith(stara.upper()):
                         o["kod"] = pred + kod[len(stara):]
@@ -572,6 +589,29 @@ def srovnej():
     if zmena:
         _uloz_surove(vsechny)
     return zmena
+
+
+def _kod_funkce(pred, o, obsazene):
+    """Kód pro člověka bez čísla s funkcí: zkratka + písmeno funkce (VT trenér, VAN asistent Novák, VL lékař…)
+    jako u soupisky ze zápisu; obsazený kód -> další písmena příjmení, pak X. Nikdy číslice (ty jsou hráčů)."""
+    from .zapis import kody_lidi, _ROLE
+    post = " ".join(str(o.get("post") or "").split())
+    pb = bez_diakritiky(post).casefold()
+    anglicky = {"head coach": "trenér", "coach": "trenér", "assistant coach": "asistent trenéra",
+                "goalkeeper coach": "trenér brankářů", "goalie coach": "trenér brankářů", "doctor": "lékař",
+                "physiotherapist": "fyzioterapeut", "physio": "fyzioterapeut", "masseur": "masér",
+                "team manager": "vedoucí týmu", "kit manager": "kustod", "trener": "trenér", "edzo": "trenér"}
+    funkce = next((f for nazev, f in _ROLE if bez_diakritiky(nazev).casefold() == pb), anglicky.get(pb, post))
+    prijmeni = [c for c in bez_diakritiky((str(o.get("jmeno") or "X").split() or ["X"])[-1]).upper() if c.isalpha()] or ["X"]
+    zaklad = kody_lidi([{"cislo": "", "jmeno": o.get("jmeno") or "X", "post": funkce}], pred)[0]
+    kand = [zaklad] + [zaklad + "".join(prijmeni[:d]) for d in range(1, min(3, len(prijmeni)) + 1)]
+    for k in kand:
+        if k.casefold() not in obsazene:
+            return k
+    k = kand[-1]
+    while k.casefold() in obsazene:
+        k += "X"
+    return k
 
 
 def kod_osoby(klub, o, zkratky):

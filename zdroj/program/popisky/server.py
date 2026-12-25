@@ -115,15 +115,6 @@ CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
 
 
-def _platna_zkratka(z):
-    """Zkratka klubu pro kódy PM (v, h, vit…): bez mezer a řídicích znaků – tabulátor nebo nový řádek
-    by rozbil soubor Code Replacements; nejvýš 20 znaků (kolegové přijmou z opravy nejvýš 60)."""
-    z = str(z if z is not None else "").strip()
-    if len(z) > 20 or any(c.isspace() or ord(c) < 32 for c in z):
-        raise ValueError(_("Zkratka pro PM smí mít nejvýš 20 znaků, bez mezer."))
-    return z
-
-
 def _mozna_u_kolegu_osoba(S, O, jmeno):
     """Mohla osoba odejít kolegům? (její fotky / údaje nebo soupiska jejího klubu byly od změny nahrané)"""
     try:
@@ -285,6 +276,7 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
             p.zavri()
         n_k = sum(1 for v in u.vysledky if v.get("kontrola"))
         n_p = sum(1 for v in u.vysledky if v.get("preskoceno"))
+        n_ch = sum(1 for v in u.vysledky if v.get("chyba"))     # audit 8 M: nezapsané fotky nejsou „popsané“
         if u.stop:                                # audit 7 W: zastavený běh nehlásí jen „Hotovo“
             u.hlas(_("Zastaveno – zbylé fotky zůstaly beze změny."))
         elif not u.celkem and not hlidat:         # audit 7 W: prázdná složka (nebo v ní nejsou fotky) – říct to
@@ -295,11 +287,13 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
             u.hlas(_("Čtení čísel dresů selhalo ({e}) – fotky jsou rozpoznané jen podle tváří. Pošli prosím diagnostiku (Nastavení → Diagnostika).",
                      e=dresy.STAV["chyba"]))
         if nanecisto:
-            u.hlas(_("Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.", n=u.hotovo, k=n_k))
+            u.hlas(_("Načteno fotek: {n}, ke kontrole: {k}. Do fotek zatím nic nezapsáno – zkontroluj je a pak klikni na Popsat fotky.", n=u.hotovo - n_ch, k=n_k))
         elif na_miste:
-            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Metadata jsou zapsaná přímo ve fotkách.", n=u.hotovo, k=n_k))
+            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Metadata jsou zapsaná přímo ve fotkách.", n=u.hotovo - n_ch, k=n_k))
         else:
-            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.", n=u.hotovo, k=n_k, a=akce.nazev))
+            u.hlas(_("Hotovo. Popsáno fotek: {n}, ke kontrole: {k}. Výsledky jsou ve složce hotovo/{a}.", n=u.hotovo - n_ch, k=n_k, a=akce.nazev))
+        if n_ch:
+            u.hlas(_("Do {n} fotek se nepodařilo zapsat (chyba u fotky ve výsledcích) – zůstaly beze změny. Zkontroluj disk a spusť popis znovu.", n=n_ch))
     except Exception as e:
         u.hlas(_("Chyba: {e}", e=e))
         DG.zapis_vyjimku("zpracování", e)
@@ -388,9 +382,10 @@ def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
     except S.ChybaSynchronizace as e:
         SYNC.chyba = str(e)
         SYNC.hlas("" + str(e))
-        st = S.nacti_stav()
-        st["chyba"] = str(e)
-        S._uloz_stav(st)
+        with S.STAV_ZAMEK:                             # audit 8 S: jinak by přepsal opravu zařazenou mezitím z okna
+            st = S.nacti_stav()
+            st["chyba"] = str(e)
+            S._uloz_stav(st)
     except Exception as e:
         traceback.print_exc()
         SYNC.chyba = str(e)
@@ -1809,7 +1804,12 @@ class Handler(BaseHTTPRequestHandler):
                     pred_dresy = O.snimek_dresu([o.jmeno for o in Databaze().osoby.values() if o.klub])
                 except Exception:
                     pred_dresy = None
-                vytvoreno = import_kodu(d.get("text", ""), d.get("nazev_souboru", "kódy"))
+                text = d.get("text", "")
+                if d.get("data"):                      # audit 8 Z: surové bajty – kódování (UTF-16, Windows-1250) pozná server
+                    import base64 as _b64
+                    from .databaze import dekoduj_text
+                    text = dekoduj_text(_b64.b64decode(str(d.get("data") or ""), validate=False))
+                vytvoreno = import_kodu(text, d.get("nazev_souboru", "kódy"))
                 if not vytvoreno:
                     return self._json({"chyba": _("V souboru jsem nenašel kódy s čísly (např. v17 → Jan Novák).")}, 400)
                 r = {"ok": True, "vytvoreno": vytvoreno}

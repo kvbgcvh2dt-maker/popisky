@@ -47,17 +47,24 @@ def zalohuj(auto=False, predpona=""):
         i += 1
     tmp = cil.with_suffix(".tmp")
     n = 0
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for f, jm in _polozky():
-            # fotky jsou JPEG (už komprimované) – další komprese by nic neušetřila, jen zdržela
-            if f.suffix.lower() in (".jpg", ".jpeg"):
-                z.write(f, jm, compress_type=zipfile.ZIP_STORED)
-            else:
-                z.write(f, jm, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-            n += 1
-        z.writestr(ZNACKA, json.dumps({"verze_programu": verze_programu(), "datum": time.strftime("%Y-%m-%d %H:%M"),
-                                       "souboru": n}, ensure_ascii=False))
-    tmp.replace(cil)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for f, jm in _polozky():
+                # fotky jsou JPEG (už komprimované) – další komprese by nic neušetřila, jen zdržela
+                try:
+                    if f.suffix.lower() in (".jpg", ".jpeg"):
+                        z.write(f, jm, compress_type=zipfile.ZIP_STORED)
+                    else:
+                        z.write(f, jm, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                except FileNotFoundError:
+                    continue                      # soubor mezitím smazaný (Kontrola, synchronizace) – záloha pokračuje
+                n += 1
+            z.writestr(ZNACKA, json.dumps({"verze_programu": verze_programu(), "datum": time.strftime("%Y-%m-%d %H:%M"),
+                                           "souboru": n}, ensure_ascii=False))
+        tmp.replace(cil)
+    except BaseException:
+        tmp.unlink(missing_ok=True)               # audit 8 S: plný disk – rozdělaná záloha nesmí zůstat a ubírat místo
+        raise
     if auto:
         stare = sorted(SLOZKA.glob("auto-*.zip"))
         for p in stare[:-AUTO_PONECHAT]:
@@ -72,6 +79,19 @@ def automaticka_denni():
         return None
     if not N.TVARE.exists() or not any(N.TVARE.rglob("*.*")):
         return None
+    # audit 8 S: automatická záloha nesmí zaplnit disk (pak by se nedala uložit ani databáze) – místo na zálohu
+    # a ještě aspoň 1 GB rezervy, jinak se dnes přeskočí
+    try:
+        potreba = sum(f.stat().st_size for f, _jm in _polozky()) + 1024 ** 3
+        if shutil.disk_usage(N.KOREN).free < potreba:
+            try:
+                from .diagnostika import zapis
+                zapis("Automatická záloha přeskočena – na disku není dost místa.")
+            except Exception:
+                pass
+            return None
+    except OSError:
+        pass
     return zalohuj(auto=True)
 
 
@@ -105,10 +125,33 @@ def obnov(zip_cesta):
             if (p.is_absolute() or ".." in p.parts or "\\" in n or
                     not (p.parts[0] in ("databaze", "akce") or n in (ZNACKA, "nastaveni.txt", "muj_popisek.json", "oblibene.json"))):
                 raise ChybaZalohy(_("Balíček obsahuje nebezpečné cesty – import zrušen."))
-        pred, _n = zalohuj(predpona="před obnovou – ")  # pojistka: současný stav
-        docasna = N.KOREN / ".obnova"
-        shutil.rmtree(docasna, ignore_errors=True)
+        # audit 8 S: ne během synchronizace – ta by do vyměňované databáze slučovala data kolegů a na konci
+        # uložila starou evidenci stažení (data kolegů novější než záloha by se pak už nikdy nestáhla)
+        from . import synchronizace as _SY
+        if not _SY.ZAMEK.acquire(blocking=False):
+            raise ChybaZalohy(_("Právě se synchronizuje sdílená databáze – chvilku počkej."))
+        try:
+            zp = _SY._zamek_procesu()
+        except _SY.ChybaSynchronizace:
+            _SY.ZAMEK.release()
+            raise ChybaZalohy(_("Právě se synchronizuje sdílená databáze – chvilku počkej."))
+        try:
+            return _obnov(z, jmena)
+        finally:
+            if zp is not None:
+                zp.close()
+            _SY.ZAMEK.release()
+
+
+def _obnov(z, jmena):
+    pred, _n = zalohuj(predpona="před obnovou – ")  # pojistka: současný stav
+    docasna = N.KOREN / ".obnova"
+    shutil.rmtree(docasna, ignore_errors=True)
+    try:
         z.extractall(docasna)
+    except (zipfile.BadZipFile, OSError, EOFError) as e:   # poškozená záloha / plný disk: databáze zůstává
+        shutil.rmtree(docasna, ignore_errors=True)
+        raise ChybaZalohy(_("Soubor není záloha Popisky.") + f" ({e})")
     # výměna: databáze a akce celé, nastavení a můj popisek jen pokud jsou v záloze
     for nazev, cil in (("databaze", N.DATABAZE), ("akce", N.AKCE)):
         zdroj = docasna / nazev
@@ -127,6 +170,10 @@ def obnov(zip_cesta):
     try:                                     # opravy správců od vytvoření zálohy platí dál (audit 2 B)
         from .opravy import po_obnove_zalohy
         po_obnove_zalohy()
-    except Exception:
-        pass
+    except Exception as e:  # noqa: BLE001 – obnova sama proběhla; chybu opakování oprav aspoň do diagnostiky (audit 8 R)
+        try:
+            from . import diagnostika as DG
+            DG.zapis_vyjimku("opravy po obnově zálohy", e)
+        except Exception:
+            pass
     return pred

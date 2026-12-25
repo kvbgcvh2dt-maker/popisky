@@ -1,8 +1,16 @@
 """Hledání a rozpoznávání tváří – používá aktivní modely z registru (modely.py)."""
+import hashlib
+import json
+import os
+from pathlib import Path
+
 import cv2
 import numpy as np
 
 from . import modely as M
+
+# podpis kódu detekce a zarovnání: po aktualizaci programu (jiný tvare.py / modely.py) neplatí mezipaměť tváří fotek
+_KOD = hashlib.sha1(b"".join(Path(f).read_bytes() for f in (__file__, M.__file__)), usedforsecurity=False).hexdigest()[:12]
 
 
 class TvarovyModel:
@@ -167,13 +175,31 @@ class TvarovyModel:
         return sorted(vysledek, key=lambda t: t["box"][0])
 
     def dopln_otisk(self, img, t, s_vyrezem=False):
-        """Otisk tváře až když je potřeba. Nezarovnatelná tvář: emb = None."""
-        if t.get("emb") is None:
+        """Otisk tváře až když je potřeba. Nezarovnatelná tvář: emb = None.
+        „_e_hotovo“ (z mezipaměti tváří fotky): otisk už se počítal – i když vyšel None, znovu se nepočítá."""
+        if t.get("emb") is None and not (t.get("_e_hotovo") and not s_vyrezem):
             v = M.zarovnej(img, t["_f"])
             t["emb"] = self.rozpoznavac.otisk(v) if v is not None else None
+            t["_e_hotovo"] = True
             if s_vyrezem:
                 t["vyrez"] = v
         return t
+
+    def podpis(self):
+        """Všechno, na čem závisí výsledek najdi() + otisky: modely (id, nastavení i soubor), verze OpenCV,
+        zarovnání, konstanty detekce a kód. Jiný podpis = mezipaměť tváří fotky neplatí."""
+        casti = []
+        for m in (self.detektor.m, self.rozpoznavac.m):
+            try:
+                st = os.stat(M.soubor(m))
+                stopa = [st.st_size, st.st_mtime_ns]
+            except (OSError, KeyError, TypeError):
+                stopa = None
+            casti.append([m.get("id"), m.get("engine"), m.get("skore"), m.get("nms"), m.get("vstup"),
+                          m.get("mean"), m.get("scale"), m.get("rgb"), stopa])
+        data = [_KOD, cv2.__version__, M.ZAROVNANI, casti, list(self.MERITKA), self.OVERIT_POD,
+                self.ZPRESNIT_POD, self.ZPRESNIT_CIL, self.NAROVNAT_OD]
+        return hashlib.sha1(json.dumps(data, default=str).encode(), usedforsecurity=False).hexdigest()[:16]
 
     def diagnostika(self, img, max_strana=2000):
         """Pro export diagnostiky: co detektor viděl v jednotlivých měřítkách a co prošlo kontrolou."""

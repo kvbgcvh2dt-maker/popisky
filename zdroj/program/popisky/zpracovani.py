@@ -5,7 +5,10 @@ import hashlib
 import json
 import re
 import shutil
+import threading
 import time
+import zlib
+from collections import OrderedDict
 from pathlib import Path
 
 import cv2
@@ -39,6 +42,129 @@ def emb_dekod(s):
 
 def otisk_obrazu(img):
     return hashlib.sha1(np.ascontiguousarray(img[::16, ::16]).tobytes(), usedforsecurity=False).hexdigest()[:20]
+
+
+# ------------------------------------------------------------ mezipaměť: tváře nalezené ve fotce (2.8.8)
+# Hledání tváří (YuNet ve třech měřítkách + druhý pohled) a otisky (SFace) jsou ~85 % času rozpoznání fotky.
+# Pro tytéž pixely a tytéž modely vyjdou vždy stejně – po opravě v Kontrole (přepočet „Hledám na dalších
+# fotkách…“) nebo při „Načíst znovu“ se proto jen znovu POROVNAJÍ s aktuální galerií. Ukládá se jen to, co
+# na galerii nezávisí (rámečky, body obličeje, ověření, otisky), nikdy výsledek rozpoznání.
+# Platnost: otisk obrazu + CRC všech pixelů + rozměr + podpis modelů a kódu detekce (TvarovyModel.podpis).
+TVARE_VERZE = 1
+TVARE_MAX_PAMET = 800          # fotek v paměti (≈ 10 kB na fotku)
+TVARE_MAX_DISK = 20000         # souborů na disku (≈ 6–9 kB na fotku, tj. nejvýš ≈ 180 MB); nejstarší se smažou
+_TVARE_PAMET = OrderedDict()
+_TVARE_ZAMEK = threading.Lock()
+_TVARE_ZAPSANO = [0]           # kolik souborů přibylo od posledního úklidu
+
+
+def tvare_dir():
+    return MEZIPAMET / "tvare_fotek"
+
+
+def crc_obrazu(img):
+    return zlib.crc32(np.ascontiguousarray(img).data) if img is not None else None
+
+
+def _klic_tvari(otisk, podpis):
+    return hashlib.sha1(f"{TVARE_VERZE}|{otisk}|{podpis}".encode(), usedforsecurity=False).hexdigest()[:24]
+
+
+def _tvare_kopie(tvare):
+    # nové slovníky (analyzuj do nich píše), pole se sdílí – nikdo je na místě nemění
+    return [dict(t) for t in tvare]
+
+
+def nacti_tvare(otisk, tvar, podpis, crc=None):
+    """Tváře fotky z mezipaměti, nebo None.
+    Bez dekódované fotky (soubor se od minula nezměnil – stejná velikost a čas změny): tvar=None, crc=None,
+    vrátí (tváře, rozměr obrazu)."""
+    klic = _klic_tvari(otisk, podpis)
+    soubor = tvare_dir() / f"{klic}.json"
+    with _TVARE_ZAMEK:
+        z = _TVARE_PAMET.get(klic)
+        if z is not None:
+            _TVARE_PAMET.move_to_end(klic)
+    if z is not None and not soubor.exists():
+        z = None                 # mezipaměť na disku někdo smazal (úklid, test) – nevěřit ani paměti
+    if z is None:
+        try:
+            d = json.loads(soubor.read_text(encoding="utf-8"))
+            if d.get("v") != TVARE_VERZE or d.get("otisk") != otisk or len(d.get("tvar") or []) < 2:
+                return None
+            tv = []
+            for x in d["tvare"]:
+                t = {"box": tuple(x["box"]), "skore": x["skore"], "overeno": x["overeno"],
+                     "_f": np.frombuffer(base64.b64decode(x["f"]), np.float32).copy()}
+                if x.get("pohled") is not None:
+                    t["pohled"] = tuple(x["pohled"])
+                if x.get("h"):
+                    t["_e_hotovo"] = True
+                    t["emb"] = np.frombuffer(base64.b64decode(x["e"]), np.float32).copy() if x.get("e") else None
+                tv.append(t)
+            z = {"crc": d.get("crc"), "tvar": tuple(d["tvar"]), "tvare": tv}
+        except Exception:
+            return None
+        _uloz_do_pameti(klic, z)
+    if tvar is None:
+        return _tvare_kopie(z["tvare"]), z["tvar"]
+    if tuple(tvar) != z["tvar"] or crc is None or z.get("crc") != crc:
+        return None
+    return _tvare_kopie(z["tvare"])
+
+
+def _uloz_do_pameti(klic, z):
+    with _TVARE_ZAMEK:
+        _TVARE_PAMET[klic] = z
+        _TVARE_PAMET.move_to_end(klic)
+        while len(_TVARE_PAMET) > TVARE_MAX_PAMET:
+            _TVARE_PAMET.popitem(last=False)
+
+
+def uloz_tvare(otisk, tvar, podpis, crc, tvare):
+    """Uloží tváře fotky (jen skutečné nálezy detektoru – s body obličeje „_f“)."""
+    if any(t.get("_f") is None for t in tvare):
+        return                    # podvržené nálezy (testy, jiný zdroj) se neukládají
+    klic = _klic_tvari(otisk, podpis)
+    vse = []
+    for t in tvare:
+        x = {"box": [float(v) for v in t["box"]], "skore": float(t["skore"]), "overeno": bool(t.get("overeno", True)),
+             "f": base64.b64encode(np.asarray(t["_f"], np.float32).tobytes()).decode()}
+        if t.get("pohled") is not None:
+            x["pohled"] = [float(v) for v in t["pohled"]]
+        if t.get("emb") is not None or t.get("_e_hotovo"):
+            x["h"] = 1
+            x["e"] = base64.b64encode(np.asarray(t["emb"], np.float32).tobytes()).decode() if t.get("emb") is not None else None
+        vse.append(x)
+    _uloz_do_pameti(klic, {"crc": crc, "tvar": tuple(tvar), "tvare": _tvare_kopie(tvare)})
+    try:
+        N.zapis_atomicky(tvare_dir() / f"{klic}.json",
+                         json.dumps({"v": TVARE_VERZE, "otisk": otisk, "tvar": list(tvar), "crc": crc, "tvare": vse},
+                                    separators=(",", ":")))
+        _TVARE_ZAPSANO[0] += 1
+    except OSError:
+        pass
+
+
+def uklid_tvari(maximum=None):
+    """Na disku nejvýš TVARE_MAX_DISK souborů – nejstarší (podle času zápisu) pryč."""
+    maximum = TVARE_MAX_DISK if maximum is None else maximum
+    try:
+        soubory = list(tvare_dir().glob("*.json"))
+        if len(soubory) <= maximum:
+            return 0
+        soubory.sort(key=lambda f: f.stat().st_mtime_ns)
+        smazat = soubory[:len(soubory) - maximum]
+        for f in smazat:
+            f.unlink(missing_ok=True)
+        return len(smazat)
+    except OSError:
+        return 0
+
+
+def tvare_kompletni(tvare):
+    """Mají všechny tváře spočítaný otisk? (pak se rozpoznání obejde bez pixelů fotky)"""
+    return all(t.get("_e_hotovo") or t.get("emb") is not None for t in tvare)
 
 
 def spoj_jmena(jmena, zleva, spojka="a"):
@@ -344,6 +470,9 @@ class Popisovac:
     def zavri(self):
         self.et.zavri()
         self._uloz_otisky()
+        if _TVARE_ZAPSANO[0]:
+            _TVARE_ZAPSANO[0] = 0
+            uklid_tvari()
 
     # ------------------------------------------------------------ mezipaměť: soubor → otisk obrazu
     # Už popsanou fotku pozná program podle názvu, velikosti a času změny bez otevření (rychlé opakované načtení
@@ -479,6 +608,23 @@ class Popisovac:
             return False
         return self._uz_zapsana(zaznam, self._cil(soubor))
 
+    def _bez_dekodovani(self, soubor):
+        """(otisk, tváře, rozměr) pro fotku, která se od posledního rozpoznání nezměnila (velikost a čas změny
+        jako v mezipaměti otisků) a jejíž tváře i otisky jsou v mezipaměti – pak není potřeba ji dekódovat.
+        Jinak (None, None, None). Čtení dresů (Apple Vision) pixely potřebuje – tam se dekóduje vždy."""
+        if self.tymy and dresy.DOSTUPNE:
+            return None, None, None
+        try:
+            z = self._otisky().get(str(soubor))
+            if not z or self._stopa(soubor) != z[:2]:
+                return None, None, None
+            r = nacti_tvare(z[2], None, self.model.podpis())
+        except Exception:
+            return None, None, None
+        if r is None or not tvare_kompletni(r[0]):
+            return None, None, None
+        return z[2], r[0], r[1]
+
     @staticmethod
     def nacti_obraz(soubor):
         return cv2.imread(str(soubor), cv2.IMREAD_REDUCED_COLOR_2)
@@ -489,7 +635,7 @@ class Popisovac:
         prisneji: o kolik zvýšit prahy (malá tvář, dav lidí)."""
         if not self.galerie:
             return None, None, 0.0
-        skore = sorted(((podobnost(emb, g), k) for k, g in self.galerie.items()), reverse=True)
+        skore = sorted(zip(self._podobnosti(emb), self.galerie), reverse=True)
         # „tohle není on“: když je tvář blíž zapamatovanému omylu než fotkám toho člověka, kandidát vypadává
         # (dřív ho program navrhl znovu jako „možná X“) a bere se další v pořadí
         platne = [(sk, k) for sk, k in skore if not (k in self.minus and float(np.max(self.minus[k] @ emb)) > sk)]
@@ -509,6 +655,46 @@ class Popisovac:
         if s1 >= mozna:
             return k1, "mozna", s1
         return None, None, s1
+
+    def _index_galerie(self):
+        """Všechny fotky galerie v jedné matici (jedno násobení místo smyčky přes 1300 lidí). Sestaví se znovu,
+        když se galerie vymění nebo změní (jiný slovník, jiné matice u lidí)."""
+        g = self.galerie
+        ix = getattr(self, "_gix", None)
+        if ix is not None and ix["g"] is g and len(ix["pole"]) == len(g) \
+                and all(g.get(k) is a for k, a in zip(ix["klice"], ix["pole"])):
+            return ix
+        klice, pole = list(g), list(g.values())
+        delky = np.array([len(a) for a in pole], np.int64)
+        dim = {a.shape[1] if getattr(a, "ndim", 0) == 2 else -1 for a in pole if len(a)}
+        ix = {"g": g, "klice": klice, "pole": pole, "M": None}
+        if len(dim) == 1 and min(delky, default=0) > 0 and all(getattr(a, "dtype", None) == np.float32 for a in pole):
+            ix["M"] = np.ascontiguousarray(np.concatenate(pole).astype(np.float32, copy=False))
+            ix["seg"] = np.repeat(np.arange(len(pole)), delky)
+            ix["zac"] = np.concatenate([[0], np.cumsum(delky)[:-1]]).astype(np.int64)
+            ix["delky"] = delky
+            ix["k"] = np.where(delky < 4, 1, np.where(delky < 8, 2, 3))
+        self._gix = ix
+        return ix
+
+    def _podobnosti(self, emb):
+        """[podobnost(emb, galerie[k]) pro k v pořadí galerie] – stejná čísla jako tvare.podobnost (průměr
+        1–3 nejlepších shod podle počtu fotek), jen spočítaná naráz pro celou galerii."""
+        ix = self._index_galerie()
+        emb = np.asarray(emb)
+        if ix["M"] is None or ix["M"].shape[1] != emb.shape[0] or emb.dtype != ix["M"].dtype:
+            return [podobnost(emb, g) for g in ix["pole"]]
+        sims = ix["M"] @ emb
+        # v každém člověku sestupně: nejlepší, druhá, třetí shoda
+        por = np.lexsort((-sims, ix["seg"]))
+        s = sims[por]
+        zac, k = ix["zac"], ix["k"]
+        a1 = s[zac]
+        a2 = s[np.minimum(zac + 1, len(s) - 1)]
+        a3 = s[np.minimum(zac + 2, len(s) - 1)]
+        # průměr jako np.mean vzestupně seřazených (float32): ((3. + 2.) + 1.) / 3
+        vys = np.where(k == 1, a1, np.where(k == 2, (a2 + a1) / np.float32(2), ((a3 + a2) + a1) / np.float32(3)))
+        return [float(v) for v in vys]
 
     # ------------------------------------------------------------ barvy dresů
     MIN_VZORKU = 3          # od kolika jistých hráčů se barva týmu bere z fotek
@@ -695,10 +881,39 @@ class Popisovac:
                         "problem": "", "cislo": "", "ocr": [], "skore": round(sk, 3), "_uroven": uroven})
         return out
 
-    def analyzuj(self, img):
-        H, W = img.shape[:2]
+    def tvare_fotky(self, img, otisk=None, model=None, ulozit=True):
+        """Tváře fotky: dict(box, skore, overeno, _f, pohled[, emb]) jako model.najdi(img, bez_otisku=True),
+        u fotky, která není publikum, rovnou s otisky. Z mezipaměti, jinak se spočítají a uloží.
+        model: vlastní instance modelu pro vlákno na pozadí (detektor OpenCV se mezi vlákny sdílet nesmí)."""
+        model = model or self.model
+        otisk = otisk or otisk_obrazu(img)
+        try:
+            podpis = model.podpis()
+        except Exception:
+            podpis = None                     # podvržený model (testy) – bez mezipaměti
+        crc = crc_obrazu(img)
+        if podpis is not None:
+            tv = nacti_tvare(otisk, img.shape, podpis, crc)
+            if tv is not None:
+                return tv
+        tvare = model.najdi(img, bez_otisku=True)
+        lim = self._publikum_od()
+        if not (lim and len(tvare) >= lim and self.je_publikum([t["box"][2] for t in tvare])):
+            for t in tvare:                   # publikum: otisky jen pár největších tváří, až v _publikum
+                model.dopln_otisk(img, t)
+        if podpis is not None and ulozit:
+            uloz_tvare(otisk, img.shape, podpis, crc, tvare)
+        return tvare
+
+    def analyzuj(self, img, tvare=None, rozmer=None):
+        """tvare: nálezy z mezipaměti (tvare_fotky). img=None jen s kompletními tvářemi a bez čtení dresů –
+        pak rozmer=(H, W)."""
+        if tvare is None and img is None and getattr(self, "_predane_tvare", None):
+            tvare, rozmer = self._predane_tvare
+        H, W = img.shape[:2] if img is not None else rozmer[:2]
         # otisky až po rozhodnutí o publiku: u plné tribuny se rozpoznává jen pár největších tváří (36 tváří: 1,8 -> 0,6 s)
-        tvare = self.model.najdi(img, bez_otisku=True)
+        if tvare is None:
+            tvare = self.tvare_fotky(img)
         self.posledni_publikum = False
         lim = self._publikum_od()
         if lim and len(tvare) >= lim:
@@ -910,11 +1125,16 @@ class Popisovac:
         if self.lze_preskocit(soubor, znovu):
             return None
         t0 = time.time()
+        tvare_pred, rozmer = None, None
         if img is None:                                     # img = fotka načtená předem na pozadí
-            img = self.nacti_obraz(soubor)
-        if img is None:
-            raise ValueError(_("nelze načíst obrázek"))
-        otisk = otisk_obrazu(img)
+            # přepočet po opravě v Kontrole: nezměněná fotka s tvářemi v mezipaměti se ani nedekóduje
+            otisk, tvare_pred, rozmer = self._bez_dekodovani(soubor)
+            if tvare_pred is None:
+                img = self.nacti_obraz(soubor)
+                if img is None:
+                    raise ValueError(_("nelze načíst obrázek"))
+        if img is not None:
+            otisk = otisk_obrazu(img)
         zp = ZAZNAMY / f"{otisk}.json"
         drivejsi = None
         if zp.exists():
@@ -929,7 +1149,7 @@ class Popisovac:
             # tahle fotka už popsaná je – přeskočí ji i „Načíst“: jinak by se rozpoznávala znovu od nuly,
             # záznam by se přepsal na nezapsaný a opravy z Kontroly by zmizely
             return None
-        H, W = img.shape[:2]
+        H, W = img.shape[:2] if img is not None else rozmer[:2]
         puvodni = self.et.precti(soubor)
 
         publikum = False
@@ -985,7 +1205,12 @@ class Popisovac:
             pocet_osob = len(subj)
             publikum = bool(prevzaty.get("publikum"))
         else:
-            subjekty = self.analyzuj(img)
+            # tváře z mezipaměti se předají vedle (analyzuj(img) tak zůstává volatelné jako dřív)
+            self._predane_tvare = (tvare_pred, rozmer) if tvare_pred is not None else None
+            try:
+                subjekty = self.analyzuj(img)
+            finally:
+                self._predane_tvare = None
             publikum = bool(getattr(self, "posledni_publikum", False))
             # jména, která fotograf už napsal do popisku (třeba kódem v Photo Mechanicu)
             # do fotky, kam už program psal, se nebere popisek, který napsal on sám (jinak by obešel „Není to X“):
@@ -1084,14 +1309,18 @@ class Popisovac:
         slova = [x for x in dict.fromkeys(slova + rucne_slova) if x not in bez_slov]
         if problemy:
             slova.append(kontrola)
+        # klíčová slova akce z minulého zápisu do této fotky: opravené / odebrané v akci ve fotce nezůstanou (audit 8 M)
+        stara_akce = [x for x in (drivejsi_zde or {}).get("slova_akce") or [] if x not in slova]
         if not nanecisto:
             try:
                 self.et.zapis(cil, popisek=popisek, osoby=[self.jmeno(k) for k in klice],
                               pridat_slova=slova, pole=self.pole,
                               odebrat_slova=([x for x in (minule or drivejsi_zde or prevzaty or {}).get("slova", []) + bez_slov
                                               if x not in slova]
-                                             + ([] if problemy else [kontrola])),
-                              dalsi=self._dalsi_vyplnena(nahrady, jmena_text))
+                                             + stara_akce + ([] if problemy else [kontrola])),
+                              dalsi=self._dalsi_vyplnena(nahrady, jmena_text),
+                              # popisek fotografa zůstává – i v EXIF:ImageDescription, které portál čte jako první
+                              exif_popisek=puvodni.get("popisek") if popisek is None else None)
             except Exception:
                 if not self.na_miste:
                     cil.unlink(missing_ok=True)      # kopie bez popisku by se příště přeskočila jako hotová
@@ -1107,6 +1336,7 @@ class Popisovac:
             "kontrola": problemy, "slova": zapsana_slova,
             "popisek": popisek if popisek is not None else puvodni["popisek"], "subjekty": subj,
             "z_popisku": navic, "puvodni_popisek": puvodni.get("popisek", "")[:2000], "jmena_text": jmena_text,
+            "slova_akce": list(dict.fromkeys(self.akce.klicova_slova)),
         }
         # jeden obraz = jeden záznam: další kopie téže fotky (jiná složka) si záznam pamatuje, aby oprava
         # v Kontrole došla do všech kopií a fotka nezmizela z Kontroly původní akce
@@ -1167,20 +1397,92 @@ class Popisovac:
 MAX_FOTKA = 400 * 1024 * 1024
 
 
-def s_predcitanim(soubory, p, znovu=False):
-    """Prochází fotky a další fotku přitom čte z disku a dekóduje na pozadí, zatímco se rozpoznává ta předchozí
-    (OpenCV při čtení uvolní zámek Pythonu, takže to běží opravdu souběžně). Vrací (soubor, obraz nebo None)."""
+def pocet_vlaken_predcitani():
+    """Kolik fotek se připravuje souběžně (čtení + hledání tváří + otisky) – OpenCV uvolňuje zámek Pythonu,
+    takže vlákna běží opravdu paralelně. Na stroji s méně než 4 jádry 1 = jako dřív (na pozadí se jen čte
+    další fotka, tváře se hledají v hlavním vlákně). Víc než 2 už jen zvětšuje paměť (fotka ≈ 35 MB).
+    POPISKY_PREDCITANI=<n> v prostředí: ruční volba (měření na konkrétním Macu)."""
+    import os
+    try:
+        v = int(os.environ.get("POPISKY_PREDCITANI", "0"))
+        if v > 0:
+            return min(v, 4)
+    except ValueError:
+        pass
+    return 2 if (os.cpu_count() or 1) >= 4 else 1
+
+
+def _model_pro_vlakno(model):
+    """Kopie modelu s vlastním detektorem a rozpoznávačem (objekty OpenCV nejsou bezpečné pro více vláken).
+    Nastavení instance (prahy, konstanty) zůstanou stejná. Podvržený model (testy) -> None."""
+    import copy
+    try:
+        m = copy.copy(model)
+        m.detektor = M.Detektor(model.detektor.m)
+        m.rozpoznavac = M.Rozpoznavac(model.rozpoznavac.m)
+        m._sum = getattr(model, "_sum", None)
+        if m.podpis() != model.podpis():
+            return None
+        return m
+    except Exception:
+        return None
+
+
+def _bude_rozpoznavat(p, otisk, znovu):
+    """Odhad, zda zpracuj() fotku opravdu rozpozná (jinak by tváře na pozadí hledalo zbytečně):
+    fotka bez záznamu ano; se záznamem jen při „znovu“ a bez ručních zásahů z Kontroly.
+    Odhad nic nemění na výsledku – jen kde se tváře spočítají (na pozadí, nebo až v zpracuj)."""
+    zp = ZAZNAMY / f"{otisk}.json"
+    if not zp.exists():
+        return True
+    if not znovu:
+        return False
+    try:
+        z = json.loads(zp.read_text(encoding="utf-8"))
+    except Exception:
+        return True
+    return not (any(x.get("rucne") for x in z.get("subjekty", [])) or z.get("slova_rucne") or z.get("slova_bez")
+                or z.get("funkce_ok"))
+
+
+def s_predcitanim(soubory, p, znovu=False, vlaken=None):
+    """Prochází fotky a další fotky přitom na pozadí čte z disku, dekóduje a hledá v nich tváře (včetně otisků),
+    zatímco se popisuje ta předchozí. OpenCV při tom uvolní zámek Pythonu, takže to běží opravdu souběžně
+    (2.8.8: víc fotek najednou, každé vlákno s vlastní kopií modelu). Nalezené tváře jdou do mezipaměti tváří,
+    zpracuj() je odtamtud jen převezme – výsledek je stejný, jako by je hledal sám. Vrací (soubor, obraz nebo None)."""
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(1) as ex:
-        cekajici = {}
+    vlaken = pocet_vlaken_predcitani() if vlaken is None else max(1, int(vlaken))
+    # jedno vlákno: jen čtení na pozadí (jako před 2.8.8) – hledání tváří ve stejném vlákně by čtení zdrželo
+    # (u 1–3 fotek, třeba při hlídání složky, se kopie modelu pro vlákna nevyplatí)
+    hledat = vlaken >= 2 and len(soubory) >= 4
+    lokalni = threading.local()
 
+    def priprav(f):
+        img = p.nacti_obraz(f)
+        if img is None or not hledat:
+            return img
+        try:
+            if getattr(lokalni, "model", 0) == 0:
+                lokalni.model = _model_pro_vlakno(p.model)
+            if lokalni.model is not None:
+                otisk = otisk_obrazu(img)
+                if _bude_rozpoznavat(p, otisk, znovu):
+                    p.tvare_fotky(img, otisk=otisk, model=lokalni.model)
+        except Exception:
+            pass                       # nevadí – zpracuj() tváře najde sám
+        return img
+
+    ex = ThreadPoolExecutor(vlaken)
+    cekajici = {}
+    try:
         def zadej(i):
-            if i < len(soubory) and not p.lze_preskocit(soubory[i], znovu):
-                cekajici[i] = ex.submit(p.nacti_obraz, soubory[i])
+            if i < len(soubory) and i not in cekajici and not p.lze_preskocit(soubory[i], znovu):
+                cekajici[i] = ex.submit(priprav, soubory[i])
 
-        zadej(0)
+        for i in range(vlaken):
+            zadej(i)
         for i, f in enumerate(soubory):
-            zadej(i + 1)
+            zadej(i + vlaken)
             img = None
             if i in cekajici:
                 try:
@@ -1188,6 +1490,10 @@ def s_predcitanim(soubory, p, znovu=False):
                 except Exception:
                     img = None
             yield f, img
+    finally:
+        for fut in cekajici.values():
+            fut.cancel()
+        ex.shutdown(wait=True)
 
 
 def je_jpeg(p: Path):

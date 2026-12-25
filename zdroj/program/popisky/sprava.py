@@ -514,7 +514,7 @@ def uloz_osobu(puvodni, d, cast=None):
             jednotlivci = SP.typ_skupiny(SP.sport_klubu(klub)[0] or skupina) == SP.JEDNOTLIVCI
             if not (v_kodech or any(popisy.values()) or jednotlivci or str(d.get("cislo") or "").strip() == "-"):
                 raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
-            _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get("cs", "") or (stary_kod or {}).get("post", ""),
+            _do_klubu_bez_cisla(klub, jmeno, stare, popisy.get(jazyk, "") or popisy.get("cs", "") or (stary_kod or {}).get("post", ""),
                                 stary=stary_kod, stary_klub=zobr_klub)   # trenér, hráč bez čísla
         if "klub" in pole and stare and zobr_klub != klub and (zobr_klub or klub):
             # PŘESTUP: kód a text z Photo Mechanicu starého klubu pryč (jinak by v popisku zůstal starý klub)
@@ -1396,7 +1396,8 @@ def smaz_skupinu(nazev, presunout_do=None):
             else:
                 shutil.move(str(oso), str(cil / oso.name))
                 _cizi_presun([(oso, cil / oso.name)])
-        _prepis_skupiny_v_akcich(nazev, cil.name)     # akce a šablony čekají přesunuté lidi v nové skupině (audit 2)
+        # akce a šablony čekají přesunuté lidi v nové skupině (audit 2) – přepisuje se níž spolu se sporty
+        # (audit 8 R: dřív dvakrát po sobě – každé volání čte a přepisuje všechny akce i šablony)
     else:
         for oso in lide:
             _odeber_ze_soupisek(oso.name)
@@ -2071,8 +2072,12 @@ def _cizi_presun(pary):
     try:
         from .synchronizace import presun_cizi
         presun_cizi(pary)
-    except Exception:
-        pass
+    except Exception as e:  # noqa: BLE001 – přesun proběhl; jen evidence převzatých (audit 8 R: aspoň do diagnostiky)
+        try:
+            from . import diagnostika as DG
+            DG.zapis_vyjimku("evidence převzatých souborů", e)
+        except Exception:
+            pass
 
 
 def _cizi_soubory():

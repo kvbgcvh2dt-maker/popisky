@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import threading
 import time
+import unicodedata
 from pathlib import Path
 
 from .nastaveni import PROGRAM
@@ -139,7 +140,9 @@ class ExifTool:
             radky = []
             for a in args:
                 # řídicí znaky by mohly do exiftoolu propašovat další příkazy → pryč (kromě konce řádku, ten řeší _cstr)
-                a = "".join(c for c in str(a) if c == "\n" or c.isprintable() or c == "\t").replace("\t", " ")
+                # nezlomitelná a úzká mezera (Alt+mezerník, „5 000“) nejsou řídicí znaky – slova by se slepila (audit 8 M)
+                a = "".join(c for c in str(a) if c == "\n" or c.isprintable() or c == "\t"
+                            or unicodedata.category(c) == "Zs").replace("\t", " ")
                 radky.append(_cstr(a) if ("\n" in a or "\\" in a or a != a.strip()) else a)
             del self.chyby[:]                  # hláška k chybě zápisu musí patřit tomuto příkazu
             self.p.stdin.write(("\n".join(radky) + "\n-execute\n").encode("utf-8"))
@@ -229,8 +232,51 @@ class ExifTool:
                 vysledek[k] = v
         return vysledek
 
-    def zapis(self, soubor, popisek=None, osoby=None, pridat_slova=(), odebrat_slova=(), pole=None, dalsi=None):
-        args = ["-overwrite_original", "-m", "-charset", "iptc=UTF8", "-IPTC:CodedCharacterSet=UTF8"]
+    def _iptc_na_utf8(self, cesta):
+        """IPTC ze starého programu bez CodedCharacterSet (Latin-1/cp1252): zápis nastaví UTF-8, ale pole, která
+        program nepíše (Credit, By-line…), by zůstala v původních bajtech → „Den\ufffdk“. Nejdřív je převést (audit 8 M).
+        IPTC, které je bez označení už v UTF-8, se nepřevádí (jen se označí při zápisu)."""
+        try:
+            d = json.loads(self.spust("-j", "-charset", "iptc=Latin", "-IPTC:all", str(cesta)))[0]
+        except Exception:
+            return
+        if "CodedCharacterSet" in d:
+            return
+        texty = []
+        for v in d.values():
+            texty += [str(x) for x in v] if isinstance(v, list) else [str(v)]
+        surove = []
+        for t in texty:
+            if all(ord(c) < 128 for c in t):
+                continue
+            try:
+                b = b"".join(c.encode("cp1252") if ord(c) > 255 else bytes([ord(c)]) for c in t)
+            except UnicodeEncodeError:
+                return
+            surove.append(b)
+        if not surove:
+            return
+        try:
+            for b in surove:
+                b.decode("utf-8")
+            return                                   # bajty jsou platné UTF-8 – jen chybělo označení
+        except UnicodeDecodeError:
+            pass
+        out = self.spust("-overwrite_original", "-m", "-charset", "iptc=Latin", "-tagsFromFile", "@", "-IPTC:all",
+                         "-IPTC:CodedCharacterSet=UTF8", "-Photoshop:IPTCDigest=new", str(cesta))
+        if "1 image files updated" not in out and "1 image files unchanged" not in out:
+            time.sleep(0.05)
+            chyba = next((c for c in reversed(self.chyby) if c), "") or out.strip()
+            raise ChybaZapisu(_("Do fotky {f} se nepodařilo zapsat: {e}", f=Path(cesta).name, e=chyba[:300]))
+
+    def zapis(self, soubor, popisek=None, osoby=None, pridat_slova=(), odebrat_slova=(), pole=None, dalsi=None,
+              exif_popisek=None):
+        """exif_popisek: popisek, který ve fotce zůstává (popisek=None) – zapíše se jen do EXIF:ImageDescription,
+        ať v něm nezůstane starý text (portál ho čte jako první)."""
+        # -Photoshop:IPTCDigest=new: IPTC a XMP jsou po zápisu v souladu – jinak Adobe programy vezmou
+        # IPTC (zkrácené na limity normy) jako novější než plné XMP (audit 8 M)
+        args = ["-overwrite_original", "-m", "-charset", "iptc=UTF8", "-IPTC:CodedCharacterSet=UTF8",
+                "-Photoshop:IPTCDigest=new"]
         for tag, v in (dalsi or {}).items():
             v = cista_hodnota(v)
             if not (platny_tag(tag) and v):
@@ -256,6 +302,8 @@ class ExifTool:
             # (Lightroom Classic 16.1 ho při exportu přestal zapisovat; starý text v něm by jinak zůstal)
             args += [f"-IPTC:Caption-Abstract={iptc_hodnota('Caption-Abstract', popisek)}", f"-XMP-dc:Description={popisek}",
                      f"-EXIF:ImageDescription={popisek}"]
+        elif exif_popisek is not None and str(exif_popisek).strip():
+            args += [f"-EXIF:ImageDescription={exif_popisek}"]
         if osoby is not None:
             # více přiřazení v jednom příkazu = seznam se nahradí přesně těmito jmény (bez duplicit)
             if osoby:
@@ -276,6 +324,7 @@ class ExifTool:
                 tmp.unlink()
         except OSError:
             pass
+        self._iptc_na_utf8(cesta)
         args += [str(cesta)]                     # vždy absolutní cesta – nikdy nezačne „-“
         out = self.spust(*args)
         # zápis se nepovedl (karta zamčená proti zápisu, plný disk, poškozený soubor) – nesmí se tvářit jako hotový

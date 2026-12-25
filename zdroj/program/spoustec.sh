@@ -21,11 +21,20 @@ if [ -f "$KOREN/program_nova/app.py" ] && [ -f "$KOREN/program_nova/verze.txt" ]
   zaloguj "Nasazuji verzi $(cat "$KOREN/program_nova/verze.txt")"
   rm -rf "$KOREN/program_stara"
   mv "$KOREN/program" "$KOREN/program_stara" && mv "$KOREN/program_nova" "$KOREN/program"
-  touch "$KOREN/program/.nova_verze"
-  if ! cmp -s "$KOREN/program/requirements.txt" "$KOREN/program_stara/requirements.txt"; then
-    zaloguj "Instaluji knihovny"
-    if ! uv pip install --python "$PY" -r "$KOREN/program/requirements.txt" >> "$LOG" 2>&1; then
-      navrat
+  if [ ! -f "$KOREN/program/app.py" ] && [ -d "$KOREN/program_stara" ]; then
+    # audit 8 S: výměna se nepovedla (program chybí) -> hned vrátit předchozí verzi, jinak by se nespustilo nic
+    zaloguj "Výměna programu selhala – vracím předchozí."
+    rm -rf "$KOREN/program"
+    mv "$KOREN/program_stara" "$KOREN/program"
+  elif [ ! -d "$KOREN/program_stara" ]; then
+    zaloguj "Výměna programu selhala – zůstává dosavadní verze."
+  else
+    touch "$KOREN/program/.nova_verze"
+    if ! cmp -s "$KOREN/program/requirements.txt" "$KOREN/program_stara/requirements.txt"; then
+      zaloguj "Instaluji knihovny"
+      if ! uv pip install --python "$PY" -r "$KOREN/program/requirements.txt" >> "$LOG" 2>&1; then
+        navrat
+      fi
     fi
   fi
 fi

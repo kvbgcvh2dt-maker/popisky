@@ -144,10 +144,7 @@ def _bezpecne_rozbal(zip_cesta, cil: Path):
 
 # ------------------------------------------------------------------ stav
 def nacti_stav():
-    try:
-        return json.loads(STAV.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    return N.cti_json(STAV)            # audit 8 S: i „[1]“ / null – jinak by spadlo každé okno (/api/stav)
 
 
 def uloz_stav(s):
@@ -247,7 +244,7 @@ def stahni_model(mid, hlaseni=None):
 
 def zkontroluj(vynutit=False):
     s = nacti_stav()
-    if not vynutit and time.time() - s.get("posledni_kontrola", 0) < INTERVAL:
+    if not vynutit and N.uplynulo(s.get("posledni_kontrola", 0)) < INTERVAL:
         return s
     try:
         m = nacti_manifest()
@@ -328,8 +325,18 @@ def priprav_aplikaci(pol, zaklad_url):
                 if not zdroj.exists():
                     raise ChybaAktualizace(_("Balíček programu je neplatný."))
                 shutil.copy2(zdroj, koren / "modely" / f)
-        shutil.rmtree(NOVA, ignore_errors=True)
-        shutil.copytree(koren, NOVA)
+        # audit 8 S: nejdřív do dočasné složky a teprve hotová kopie se přejmenuje – spouštěč pozná připravenou
+        # verzi podle app.py a verze.txt, takže kopie přerušená plným diskem / zavřením by se jinak nasadila
+        # bez části souborů (a návrat by ji nevrátil, když program naběhne)
+        docasna = NOVA.with_name(NOVA.name + ".tmp")
+        shutil.rmtree(docasna, ignore_errors=True)
+        try:
+            shutil.copytree(koren, docasna)
+            shutil.rmtree(NOVA, ignore_errors=True)
+            docasna.rename(NOVA)
+        except OSError as e:
+            shutil.rmtree(docasna, ignore_errors=True)
+            raise ChybaAktualizace(_("Stažení se nepovedlo: {e}", e=e))
     return pol["verze"]
 
 
@@ -350,13 +357,13 @@ def nainstaluj_vse(hlaseni=None, jen_kontrola=False):
             continue                     # starší OpenCV: doporučený model tu nepoběží – zůstává dosavadní
         try:
             souhrn["modely"].append(instaluj_model(pol, m_url, hlaseni=hlaseni))
-        except ChybaAktualizace as e:
+        except (ChybaAktualizace, OSError, ValueError, zipfile.BadZipFile) as e:   # audit 8 S: plný disk aj.
             souhrn["chyby"].append(str(e))
     app = (s.get("nove") or {}).get("aplikace")
     if app and not app.get("pripravena"):
         try:
             souhrn["aplikace"] = priprav_aplikaci(app, m_url)
-        except ChybaAktualizace as e:
+        except (ChybaAktualizace, OSError, ValueError, zipfile.BadZipFile) as e:
             souhrn["chyby"].append(str(e))
     s = zkontroluj(vynutit=True)
     s["posledni_instalace"] = souhrn
@@ -370,7 +377,7 @@ def automaticky(hlaseni=None):
     if not adresa():
         return None
     s = nacti_stav()
-    if time.time() - s.get("posledni_kontrola", 0) < INTERVAL:
+    if N.uplynulo(s.get("posledni_kontrola", 0)) < INTERVAL:
         return s
     auto = str(n.get("AKTUALIZACE_AUTO", "ano")).lower() in ("ano", "a", "yes", "1", "true")
     return nainstaluj_vse(hlaseni=hlaseni, jen_kontrola=not auto)

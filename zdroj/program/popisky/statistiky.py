@@ -158,7 +158,7 @@ def _verze():
 def je_cas_nahrat(vynutit=False):
     d = nacti()
     # po aktualizaci hned (aby správci viděli správnou verzi), jinak nejvýš jednou za pár hodin
-    return vynutit or d.get("nahrano_verze") != _verze() or time.time() - float(d.get("nahrano_ts", 0)) >= INTERVAL_NAHRANI
+    return vynutit or d.get("nahrano_verze") != _verze() or N.uplynulo(d.get("nahrano_ts", 0)) >= INTERVAL_NAHRANI
 
 
 def nahrano():

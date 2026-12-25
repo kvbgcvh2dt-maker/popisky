@@ -504,13 +504,16 @@ def _uloz_rozhodnuti(zid, prirazeni):
         # profil, helma z boku, malá tvář nebo fotografova volba „Jen zapsat jméno“: jméno do popisku ano,
         # učit se z toho ne – jinak by se z hráče stal magnet na všechny helmy z boku
         neucit = "rucne" if p.get("jen_jmeno") else ""
-        if not neucit and s.get("po"):                 # pohled změřený už při popisování (celá fotka)
+        # 2.8.8: fotograf „Jen zapsat jméno“ výslovně odškrtl → učit se (okno to slibuje: „Když odškrtneš, naučí se
+        # z ní“); automatické důvody (profil, malá, nepodobá se) tu neplatí – jen šum / zátylek dál ne
+        vynutit = bool(p.get("ucit")) and not neucit
+        if not neucit and not vynutit and s.get("po"):                 # pohled změřený už při popisování (celá fotka)
             from .tvare import proc_neucit
             try:
                 neucit = proc_neucit(float(s["po"][0]), float(s["po"][1]))
             except (TypeError, ValueError, IndexError):
                 neucit = ""
-        if t is not None:
+        if t is not None and not vynutit:
             neucit = neucit or _proc_neucit(t, klic, model, db, gal)
             if neucit:
                 t = None

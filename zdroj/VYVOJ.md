@@ -58,6 +58,19 @@ Tým sdílí databázi tváří přes soukromý GitHub repozitář; správci dě
 
 Fotka 45 Mpx (Nikon Z8) ≈ 0,3 s, načtení modelů ≈ 0,9 s, špička paměti ≈ 480 MB. Měřicí skript: `testy/mereni_vykonu.py`.
 
+2.8.8 (audit 9 V):
+- **Mezipaměť tváří fotky** (`zpracovani.tvare_fotky`, `.mezipamet/tvare_fotek/*.json`, max. 20 000 souborů ≈ 6–9 kB):
+  nalezené tváře (rámečky, body, ověření, otisky float32) pro dané pixely a modely. Přepočet po opravě
+  v Kontrole i „Načíst znovu“ tváře nehledá ani nepočítá otisky – jen je znovu porovná s galerií
+  (200 fotek: 190 s -> 4 s). Platnost: otisk obrazu + CRC všech pixelů + rozměr + `TvarovyModel.podpis()`
+  (id, nastavení a soubor modelů, verze OpenCV, zarovnání, konstanty detekce, hash `tvare.py` a `modely.py`).
+  Nezměněná fotka (velikost + čas změny v `otisky_souboru.json`) se při přepočtu ani nedekóduje
+  (kromě akcí s čísly dresů – Vision potřebuje pixely – a publika). Výsledek rozpoznání se nikdy neukládá.
+- **Porovnání s galerií** jedním násobením matice (`Popisovac._podobnosti`) – stejné hodnoty jako
+  `tvare.podobnost` (±1e-7 zaokrouhlení BLAS), s 1300 lidmi ≈ 7× rychlejší.
+- **Příprava fotek ve 2 vláknech** (`s_predcitanim`, od 4 jader a 4 fotek): čtení + tváře + otisky, každé vlákno
+  s vlastní kopií modelu (objekty OpenCV se mezi vlákny sdílet nesmí). `POPISKY_PREDCITANI=<n>` = ruční volba.
+
 ## Testy
 
 Testy jsou v `zdroj/testy/` (pytest + Playwright, Python 3.12+, OpenCV, exiftool v systému).

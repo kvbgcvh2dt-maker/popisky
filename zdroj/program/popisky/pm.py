@@ -84,8 +84,12 @@ _MESICE_EN = "January|February|March|April|May|June|July|August|September|Octobe
 _MESICE_HU = "január|február|március|április|május|június|július|augusztus|szeptember|október|november|december"
 # „Na snímku (zleva) Jméno Příjmení (strana).“ ve všech jazycích aplikace
 _NA_SNIMKU = re.compile(
-    r"(Na snímku|Na snímke|Pictured:?|In the photo:?|A képen:?)\s*(\((?:zleva|zprava|zľava|sprava|from left|left to right|balról|jobbról)\)|zleva|zľava)?\s*"
+    r"(Na snímku:?|Na snímke:?|Pictured:?|In the photo:?|A képen:?)\s*(\((?:zleva|zprava|zľava|sprava|from left|left to right|balról|jobbról)\)|zleva|zľava)?\s*"
     r"(?:Jméno\s+Příjmení|Meno\s+Priezvisko|First\s+Last|Name\s+Surname|Vezetéknév\s+Keresztnév|Keresztnév\s+Vezetéknév)\s*(\(([^)]*)\))?\s*\.?", re.I)
+# audit 8 Z: popsaná fotka – za „Na snímku (zleva)“ jsou skutečná jména (z PersonInImage), ne „Jméno Příjmení“
+_NA_SNIMKU_JMENA = re.compile(
+    r"(Na snímku:?|Na snímke:?|Pictured:?|In the photo:?|A képen:?)\s*(\((?:zleva|zprava|zľava|sprava|from left|left to right|balról|jobbról)\)|zleva|zľava)?\s*"
+    r"(?P<jm>[^.]+?)\s*(?:\.(?=\s|$)|$)", re.I)
 _SPOJKY = {"na snímku": "a", "na snímke": "a", "pictured": "and", "in the photo": "and", "a képen": "és"}
 
 
@@ -153,12 +157,53 @@ def _nahrad_data(popisek, datum, vrat_jazyk=False):
     return (popisek, (nalezeno or styly or [None])[0]) if vrat_jazyk else popisek
 
 
-def preved_popisek(popisek, datum=None):
+def _jmena_na_znacku(popisek, osoby):
+    """„… Na snímku (zleva) Jan Novák (brankář) a Petr Svoboda.“ + osoby z fotky -> zástupný text, aby
+    preved_popisek poznal místo jmen a formát. Bez osob, nebo když tam žádná z nich není, se nic nemění."""
+    from .kody import bez_diakritiky
+    klic = lambda t: " ".join(bez_diakritiky(t).casefold().split())
+    jmena = [klic(o) for o in osoby or [] if str(o or "").strip()]
+    if not jmena:
+        return popisek
+    for m in _NA_SNIMKU_JMENA.finditer(popisek):
+        cast = klic(m.group("jm"))
+        if not any(j and j in cast for j in jmena):
+            continue
+        zbytek = re.sub(r"\([^)]*\)", " ", cast)
+        for j in sorted(jmena, key=len, reverse=True):
+            zbytek = zbytek.replace(j, " ")
+        if [w for w in re.split(r"[\s,;]+", zbytek) if w and w not in ("a", "and", "es", "&", "-", "–")]:
+            continue                       # ve větě je i jiný text než jména („… při oslavě gólu“) – nechat, jak je
+        zavorka = re.search(r"\(([^)]*)\)", m.group("jm"))
+        zastupce = "Jméno Příjmení" + (f" ({_zavorka_druh(zavorka.group(1))})" if zavorka else "")
+        return popisek[:m.start("jm")] + zastupce + popisek[m.end("jm"):]
+    return popisek
+
+
+def _zavorka_druh(text):
+    """Co je v závorce za jménem na popsané fotce: klub z databáze -> klub, strana osoby -> strana, jinak funkce."""
+    from .databaze import Databaze
+    t = " ".join(str(text or "").split()).split(",")[0].strip()
+    try:
+        db = Databaze()
+        if db.najdi_klub(t):
+            return "klub"
+        if t and any(normalizuj(o.strana or "") == normalizuj(t) for o in db.osoby.values()):
+            return "strana"
+    except Exception:
+        pass
+    return "popis"
+
+
+def preved_popisek(popisek, datum=None, osoby=None):
     """Převede běžný „vzorový“ popisek z PM na šablonu programu.
     „… 8. prosince 2026 … Na snímku (zleva) Jméno Příjmení (strana).“
       -> „… %DATUM% … [[Na snímku %JMENA%.]]“ + formát jména {jmeno} ({strana})"""
     vysledek = {"popisek": popisek}
     m = _NA_SNIMKU.search(popisek)
+    if not m and osoby:
+        popisek = _jmena_na_znacku(popisek, osoby)
+        m = _NA_SNIMKU.search(popisek)
     if m:
         co = (m.group(4) or "").strip().lower()
         fmt = {"strana": "{jmeno} ({strana})", "party": "{jmeno} ({strana})", "párt": "{jmeno} ({strana})",
@@ -188,7 +233,7 @@ def import_sablony(soubor: Path, et):
         r["dalsi"] = et.precti_dalsi(soubor)
     except Exception:
         r["dalsi"] = {}
-    r.update(preved_popisek(m["popisek"], m.get("datum")))
+    r.update(preved_popisek(m["popisek"], m.get("datum"), m.get("osoby")))
     mesto = str(r["pole"].get("mesto", "") or "").strip()
     if mesto and "%MESTO%" not in r["popisek"]:
         r["popisek"] = re.sub(rf"(?<!\w){re.escape(mesto)}(?!\w)", "%MESTO%", r["popisek"], count=1)
@@ -302,15 +347,18 @@ def export_kodu(kluby_zkratky, nazev=None, slozka=None, ulozit_zkratky=True, _sr
         if not p.exists():
             continue
         radky.append(f"// {klub}")
-        from .kody import kody_klubu
-        z_pm = [o for o in kody_klubu(klub).get("osoby", []) if o.get("kod")]
+        from .kody import kody_klubu, _text_pm
+        zaz = kody_klubu(klub)
+        z_pm = [o for o in zaz.get("osoby", []) if o.get("kod")]
         hotove = {normalizuj(o["jmeno"]) for o in z_pm}
-        for cislo, jmeno, _ in nacti_soupisku(p):
+        # audit 8 Z: hráč přidaný v aplikaci dostane stejnou podobu textu jako hráči z PM („Jan Novák z Vítkovic“)
+        prip = str(zaz.get("pripona") or "").strip()
+        for cislo, jmeno, _post in nacti_soupisku(p):      # post v soupisce = pozice (útočník), do textu nepatří
             if normalizuj(jmeno) not in hotove:
-                radky.append(f"{zkr}{cislo}\t{jmeno}\t{klub}")
+                radky.append(f"{zkr}{cislo}\t{_text_pm({'jmeno': jmeno}, prip)}\t{klub}")
         for o in z_pm:                    # původní texty a kódy z Photo Mechanicu (i trenéři bez čísla)
             kod = o["kod"] if o.get("cislo") is None or not o.get("cislo") else f"{zkr}{o['cislo']}"
-            radky.append(f"{kod}\t{o.get('pm') or o['jmeno']}\t{klub}")
+            radky.append(f"{kod}\t{o.get('pm') or _text_pm(o, prip)}\t{klub}")
     # audit 2: dva kluby se stejným písmenem (např. „_Aktuální zápas“ V × V) by daly stejný kód dvakrát a PM by
     # vybral náhodně – platí první výskyt, další se zapíše jen jako poznámka (uživatele varuje Upravit popisek a Kvalita)
     videne, ciste = set(), []
@@ -365,6 +413,8 @@ def obnov_cr():
             for _i in range(5):
                 if not srovnej():
                     break
+                if _i == 0 and not getattr(N._HLOUBKA, "n", 0):
+                    N.zaznamenej_zmenu()      # kódy PM se opravdu změnily (srovnej zapisuje bez pod_zamkem)
         except Exception:
             pass
         _hl = getattr(N._HLOUBKA, "n", 0)
@@ -376,12 +426,10 @@ def obnov_cr():
 
 
 def _obnov_cr_telo(SPT, Databaze, _hl):
-    _zapsano = []
-
-    def export_kodu(*a, **k):                 # jako dřív: každý zápis souborů CR = změna pro synchronizaci
-        if _hl == 0 and not _zapsano:
-            N.zaznamenej_zmenu()
-        _zapsano.append(1)
+    # audit 8 R: zápis souborů CR (export/, mimo databázi) NENÍ změna dat pro synchronizaci – synchronizace sama
+    # plánuje obnov_cr hned po opravách a počítadlo ZMENY_DB by jí pak pokaždé zakázalo posunout nahraný otisk
+    # (moje data by se nahrávala po každé synchronizaci s daty kolegů). Skutečná změna kódů se počítá v kody.uloz.
+    def export_kodu(*a, **k):
         return globals()["export_kodu"](*a, _srovnano=True, **k)
     zk = nacti_zkratky()
     kluby = sorted(p.stem for p in SOUPISKY.glob("*.csv"))
@@ -592,11 +640,8 @@ def navrh_zkratek(pevne=None, db=None):
 
 def nacti_zkratky():
     import json
-    p = SOUPISKY / ".zkratky.json"
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    from .nastaveni import cti_json
+    return cti_json(SOUPISKY / ".zkratky.json")     # audit 8 S: neplatný soubor nesmí shodit Databázi ani Kontrolu
 
 
 def uloz_zkratky(z):

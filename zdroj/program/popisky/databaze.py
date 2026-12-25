@@ -226,9 +226,19 @@ def pocty_tvari(slozka: Path) -> dict:
     return vysledek
 
 
-def _cti_text(p: Path) -> str:
-    data = p.read_bytes()
-    for kod in ("utf-8-sig", "cp1250", "mac_roman"):
+def dekoduj_text(data: bytes) -> str:
+    """Text souboru od fotografa (soupiska CSV, Code Replacements z PM): UTF-8 (i s BOM), UTF-16 (Windows
+    „Unicode“, s BOM i bez), jinak Windows-1250 (Excel / Poznámkový blok) a Mac Roman. BOM se nikdy nevrací."""
+    import codecs
+    data = bytes(data or b"")
+    if data.startswith(codecs.BOM_UTF8):
+        return data[3:].decode("utf-8", "replace")
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", "replace").lstrip("\ufeff")
+    if len(data) >= 4 and data.count(0) >= len(data) // 4:          # UTF-16 bez BOM: každý druhý bajt nulový
+        lichych = data[1::2].count(0)
+        return data.decode("utf-16-le" if lichych >= data[0::2].count(0) else "utf-16-be", "replace")
+    for kod in ("utf-8", "cp1250", "mac_roman"):
         try:
             return data.decode(kod)
         except UnicodeDecodeError:
@@ -236,10 +246,16 @@ def _cti_text(p: Path) -> str:
     return data.decode("utf-8", "replace")
 
 
+def _cti_text(p: Path) -> str:
+    return dekoduj_text(p.read_bytes())
+
+
 def nacti_soupisku(p: Path):
     """CSV: cislo;jmeno[;post] – hlavička nepovinná, oddělovač ; nebo ,"""
     text = _cti_text(p)
-    oddel = ";" if text.count(";") >= text.count(",") else ","
+    # oddělovač: středník (Excel v češtině), tabulátor (kopie z tabulky) nebo čárka
+    pocty = {o: text.count(o) for o in (";", "\t", ",")}
+    oddel = max(pocty, key=lambda o: (pocty[o], o == ";", o == "\t"))
     hraci = []
     for radek in csv.reader(io.StringIO(text), delimiter=oddel):
         radek = [c.strip() for c in radek]
@@ -332,7 +348,8 @@ class Databaze:
                     if o and not o.kod and pred:
                         o.kod = f"{pred}{cislo}"
             v_soupisce = {}                     # klub -> normalizovaná jména (dřív se soupiska procházela pro každý kód)
-            for klub, zaz in nacti_kody().items():
+            _kd = nacti_kody()
+            for klub, zaz in _kd.items():
                 for z in zaz.get("osoby", []) if isinstance(zaz, dict) else []:
                     if not z.get("jmeno"):
                         continue
@@ -352,6 +369,9 @@ class Databaze:
                         # takže změna zkratky (L → C) platí hned; uložený kód z PM jen pro lidi bez čísla
                         from .kody import kod_osoby
                         o.kod = kod_osoby(klub, z, zkr)
+                    if not z.get("pm") and not o.pm and (z.get("post") or zaz.get("pripona")):
+                        from .kody import _text_pm      # audit 8 Z: stejný text jako v souboru pro PM
+                        z = dict(z, pm=_text_pm(z, zaz.get("pripona", "")))
                     o.pm = z.get("pm", "") or o.pm
                     post = z.get("post", "")
                     if post and not o.popisy.get("cs"):
@@ -360,6 +380,16 @@ class Databaze:
                             o.popis = o.vlastni_popis = post
                     elif not o.popis:
                         o.popis = klub
+            # audit 8 Z: hráč přidaný v aplikaci do klubu z PM – {pm} jako u spoluhráčů („Jan Novák z Vítkovic“)
+            from .kody import _text_pm
+            for klub, zaz in _kd.items():
+                prip = str((zaz or {}).get("pripona") or "").strip() if isinstance(zaz, dict) else ""
+                if not prip:
+                    continue
+                for _c, jmeno, _p in self.soupisky.get(klub, []):
+                    o = self.osoby.get(normalizuj(jmeno))
+                    if o and o.klub == klub and not o.pm:
+                        o.pm = _text_pm({"jmeno": o.jmeno}, prip)
 
     def _osoba(self, jmeno, skupina=""):
         k = normalizuj(jmeno)

@@ -263,6 +263,13 @@ def po_obnove_zalohy():
     s = _stav()
     vse = list(s.get("opravy", {}).values())
     if not vse:
+        # audit 8 S: i bez oprav – obnovená (starší) databáze nemá data kolegů z doby po záloze; s původní
+        # evidencí stažení by se už nikdy znovu nestáhla (stahuje se jen kolega, který se změnil)
+        with _zamek():
+            st = _stav()
+            if st.get("stazeno"):
+                st["stazeno"] = {}
+                _uloz(st)
         return 0
     zrusene = {o["data"].get("id") for o in vse if o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
     n = 0

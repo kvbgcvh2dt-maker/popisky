@@ -23,6 +23,15 @@ PRIPONY = {".jpg", ".jpeg"}
 
 
 def vytvor_slozky():
+    # audit 8 S: obnova zálohy přerušená pádem / vypnutím přesně při výměně složek – databáze je jen pod
+    # dočasným názvem; prázdná nová složka by ji „schovala“ a další obnova by ji smazala
+    for p in (DATABAZE, AKCE):
+        stara = p.with_name(p.name + ".pred-obnovou")
+        if not p.exists() and stara.is_dir():
+            try:
+                stara.rename(p)
+            except OSError:
+                pass
     for p in (TVARE, SOUPISKY, NAUCENE, ZAZNAMY, MEZIPAMET, AKCE, VSTUP, HOTOVO):
         p.mkdir(parents=True, exist_ok=True)
     # biometrická data a nastavení – jen pro vlastníka účtu (ostatní uživatelé Macu je nepřečtou)
@@ -84,6 +93,62 @@ import threading as _threading
 _ZAMEK_NASTAVENI = _threading.RLock()       # server obsluhuje požadavky ve více vláknech
 
 
+def _cti_nastaveni_text():
+    """Audit 8 S: nastaveni.txt upravený ručně (TextEdit uloží i ve Windows-1250 / s BOM) nesmí shodit start
+    programu – dřív UnicodeDecodeError znemožnil každé okno. Další zápis soubor převede na UTF-8."""
+    b = NASTAVENI_SOUBOR.read_bytes()
+    try:
+        return b.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return b.decode("cp1250", errors="replace")
+
+
+def uplynulo(ts):
+    """Audit 8 S: kolik sekund uplynulo od času ts (time.time()). Čas v budoucnosti (hodiny počítače byly
+    posunuté dopředu a pak se vrátily) nebo nesmysl = „dávno“ – jinak by se synchronizace, aktualizace
+    a pauzy zastavily až do té doby (klidně na roky)."""
+    import time as _t
+    try:
+        ts = float(ts or 0)
+    except (TypeError, ValueError):
+        return float("inf")
+    ted = _t.time()
+    if ts != ts or ts > ted + 300:
+        return float("inf")
+    return ted - ts
+
+
+def cti_json(cesta, typ=dict):
+    """Audit 8 S: JSON soubor programu. Prázdný / uříznutý / neplatný (nebo jiného typu) = výchozí prázdná
+    hodnota, ale původní soubor se uloží vedle jako <název>.poskozeny – příští zápis by ho jinak přepsal
+    a data by se nedala ani ručně zachránit."""
+    import json as _json
+    cesta = Path(cesta)
+    try:
+        b = cesta.read_bytes()
+    except OSError:
+        return typ()
+    try:
+        d = _json.loads(b.decode("utf-8-sig"))
+        if isinstance(d, typ):
+            return d
+    except (UnicodeDecodeError, ValueError):
+        pass
+    if b.strip():
+        vedle = cesta.with_name(cesta.name + ".poskozeny")
+        try:
+            if not vedle.exists():
+                vedle.write_bytes(b)
+                try:
+                    from .diagnostika import zapis
+                    zapis(f"Poškozený soubor {cesta.name} – uložen jako {vedle.name}")
+                except Exception:
+                    pass
+        except OSError:
+            pass
+    return typ()
+
+
 def _zapis_nastaveni(radky):
     """Atomický zápis: čtenář nikdy neuvidí napůl zapsaný soubor (jinak by se mohly ztratit hodnoty)."""
     tmp = NASTAVENI_SOUBOR.with_name(NASTAVENI_SOUBOR.name + f".{_threading.get_ident()}.tmp")
@@ -95,7 +160,7 @@ def nastav_hodnotu(klic, hodnota):
     """Změní (nebo přidá) jeden řádek v nastaveni.txt a zachová ostatní."""
     klic = klic.upper()
     with _ZAMEK_NASTAVENI:
-        radky = NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines() if NASTAVENI_SOUBOR.exists() else []
+        radky = _cti_nastaveni_text().splitlines() if NASTAVENI_SOUBOR.exists() else []
         novy = f"{klic} = {hodnota}"
         for i, r in enumerate(radky):
             if r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic:
@@ -112,7 +177,7 @@ def odeber_hodnotu(klic):
     with _ZAMEK_NASTAVENI:
         if not NASTAVENI_SOUBOR.exists():
             return
-        radky = [r for r in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines()
+        radky = [r for r in _cti_nastaveni_text().splitlines()
                  if not (r.strip() and not r.strip().startswith("#") and "=" in r and r.split("=", 1)[0].strip().upper() == klic)]
         _zapis_nastaveni(radky)
 
@@ -121,7 +186,7 @@ def nastaveni_explicitni():
     """Klíče, které uživatel v nastaveni.txt opravdu nastavil (ne zakomentoval)."""
     out = set()
     if NASTAVENI_SOUBOR.exists():
-        for radek in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines():
+        for radek in _cti_nastaveni_text().splitlines():
             r = radek.strip()
             if r and not r.startswith("#") and "=" in r:
                 out.add(r.split("=", 1)[0].strip().upper())
@@ -131,7 +196,7 @@ def nastaveni_explicitni():
 def nacti_nastaveni():
     n = dict(VYCHOZI)
     if NASTAVENI_SOUBOR.exists():
-        for radek in NASTAVENI_SOUBOR.read_text(encoding="utf-8").splitlines():
+        for radek in _cti_nastaveni_text().splitlines():
             radek = radek.strip()
             if not radek or radek.startswith("#") or "=" not in radek:
                 continue

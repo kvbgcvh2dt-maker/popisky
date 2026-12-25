@@ -103,7 +103,7 @@ def test_zmena_cisla_uvolnene_cislo_noveho_hrace_dvoji_kod():
     S.uloz_osobu("Jan Novák", {"klub": KLUB, "cislo": "34"}, cast=("klub", "cislo"))
     S.uloz_osobu(None, {"jmeno": "Ota Nový", "klub": KLUB, "cislo": "12", "skupina": ""})
     cr = _cr_klubu()
-    assert cr["VV12"] == ["Ota Nový"], dict(cr)
+    assert cr["VV12"] == ["Ota Nový z Vítkovic"], dict(cr)     # audit 8 Z: text jako u spoluhráčů z PM
 
 
 def test_zmena_cisla_importem_fotek():
@@ -290,7 +290,7 @@ def test_hrac_bez_cisla_z_importu_fotek_pak_dostane_cislo():
     assert Databaze().osoba("Adam Bez").kod == ""
     S.uloz_osobu("Adam Bez", {"klub": KLUB, "cislo": "34"}, cast=("klub", "cislo"))
     cr = _cr_klubu()
-    assert cr["VV34"] == ["Adam Bez"]
+    assert cr["VV34"] == ["Adam Bez z Vítkovic"]     # audit 8 Z: text jako u spoluhráčů z PM
     zaz = [o for o in kody.nacti()[KLUB]["osoby"] if o["jmeno"] == "Adam Bez"]
     assert not zaz or zaz[0].get("cislo") == "34", zaz      # nezůstane „bez čísla“
 

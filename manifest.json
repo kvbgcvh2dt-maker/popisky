@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.8.7",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.7.zip",
-  "sha256": "b6f5da0ed078f9062050043da07409b43c6dacac62add94ebf3214ab18a334b3",
-  "velikost": 1000607,
+  "verze": "2.8.8",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.8.8.zip",
+  "sha256": "f461e15a9b2cdaae7ab8e421c6d4aa17f7e3801d872636c6417d00bf742121e2",
+  "velikost": 1016082,
   "poznamky": {
-   "cs": "• Každý klub má vlastní dobře odlišitelnou barvu a dlouhé názvy se už neusekávají.\n• Rozpoznávání u fotbalu: hráči akce mají přednost před hokejisty, tvář + číslo dresu se zapíše jistěji, učení si nevezme cizí tvář.\n• Desítky oprav: změny v databázi se propíšou všude i ke kolegům, dvojklik nic nespustí dvakrát, rozepsaný popisek se neztratí.",
-   "en": "• Every club has its own clearly distinct colour and long names are no longer cut off.\n• Football recognition: event players take priority over hockey players, face + jersey number is written more reliably, learning ignores foreign faces.\n• Dozens of fixes: database changes carry over everywhere and to colleagues, double clicks never start anything twice, a caption draft is never lost.",
-   "sk": "• Každý klub má vlastnú dobre odlíšiteľnú farbu a dlhé názvy sa neorezávajú.\n• Rozpoznávanie pri futbale: hráči akcie majú prednosť, tvár + číslo dresu sa zapíše istejšie.\n• Desiatky opráv: zmeny v databáze sa prepíšu všade aj ku kolegom, dvojklik nič nespustí dvakrát.",
-   "hu": "• Minden klubnak saját, jól megkülönböztethető színe van, a hosszú nevek nem vágódnak le.\n• Labdarúgó-felismerés: az esemény játékosai elsőbbséget kapnak, az arc + mezszám megbízhatóbban íródik be.\n• Több tucat javítás: az adatbázis-változások mindenhol és a kollégáknál is érvényesülnek, a dupla kattintás semmit sem indít kétszer."
+   "cs": "• Rychlejší: „Hledám na dalších fotkách“ v Kontrole trvá vteřiny místo minut, Načíst a rozpoznat je zhruba o 40 % rychlejší.\n• Odškrtnuté „Jen zapsat jméno – neučit se“ se uloží a šablona převezme svůj název (Uložit nepřepíše jiný popisek).\n• Zápis do fotek, synchronizace, zálohy a importy soupisek – desítky oprav, nic se neztratí ani nerozbije.",
+   "en": "• Faster: „Checking other photos“ in Review takes seconds instead of minutes, Load and recognise is about 40 % faster.\n• Unticking „Just write the name“ is saved, and a template brings its own name (Save no longer overwrites another caption).\n• Writing to photos, sync, backups and roster imports – dozens of fixes, nothing gets lost or broken.",
+   "sk": "• Rýchlejšie: hľadanie na ďalších fotkách v Kontrole trvá sekundy namiesto minút, Načítať a rozpoznať je asi o 40 % rýchlejšie.\n• Odškrtnuté „Len zapísať meno“ sa uloží a šablóna prevezme svoj názov.\n• Zápis do fotiek, synchronizácia, zálohy a importy – desiatky opráv.",
+   "hu": "• Gyorsabb: az Ellenőrzésben a további fotók átnézése másodpercek, a Betöltés és felismerés kb. 40 %-kal gyorsabb.\n• A „Csak a név beírása” kikapcsolása mentődik, a sablon a saját nevét hozza.\n• Fotókba írás, szinkronizálás, mentés és névsorimport – több tucat javítás."
   }
  },
- "vydano": "2026-12-24",
+ "vydano": "2026-12-25",
  "historie": [
+  {
+   "verze": "2.8.8",
+   "datum": "2026-12-25",
+   "poznamky": {
+    "cs": "• Rychlejší: „Hledám na dalších fotkách“ v Kontrole trvá vteřiny místo minut, Načíst a rozpoznat je zhruba o 40 % rychlejší.\n• Odškrtnuté „Jen zapsat jméno – neučit se“ se uloží a šablona převezme svůj název (Uložit nepřepíše jiný popisek).\n• Zápis do fotek, synchronizace, zálohy a importy soupisek – desítky oprav, nic se neztratí ani nerozbije.",
+    "en": "• Faster: „Checking other photos“ in Review takes seconds instead of minutes, Load and recognise is about 40 % faster.\n• Unticking „Just write the name“ is saved, and a template brings its own name (Save no longer overwrites another caption).\n• Writing to photos, sync, backups and roster imports – dozens of fixes, nothing gets lost or broken.",
+    "sk": "• Rýchlejšie: hľadanie na ďalších fotkách v Kontrole trvá sekundy namiesto minút, Načítať a rozpoznať je asi o 40 % rýchlejšie.\n• Odškrtnuté „Len zapísať meno“ sa uloží a šablóna prevezme svoj názov.\n• Zápis do fotiek, synchronizácia, zálohy a importy – desiatky opráv.",
+    "hu": "• Gyorsabb: az Ellenőrzésben a további fotók átnézése másodpercek, a Betöltés és felismerés kb. 40 %-kal gyorsabb.\n• A „Csak a név beírása” kikapcsolása mentődik, a sablon a saját nevét hozza.\n• Fotókba írás, szinkronizálás, mentés és névsorimport – több tucat javítás."
+   }
+  },
   {
    "verze": "2.8.7",
    "datum": "2026-12-24",
@@ -432,18 +442,8 @@
     "sk": "• Oprava: Načítať a rozpoznať už znova nerozpoznáva popísané fotky – opravy z Kontroly sa nestratia.\n• Oprava: fotka sa v prehľade nezobrazí dvakrát.\n• V okne osoby sú aj tváre, ktoré sa program naučil sám (✕ zabudne).\n• Ten istý človek v dvoch skupinách sa zlúči.\n• Popísať fotky: koľko ľudí sa program novo naučil.",
     "hu": "• Javítás: a Betöltés és felismerés nem ismeri fel újra a már feliratozott fotókat – az Ellenőrzés javításai megmaradnak.\n• Javítás: egy fotó nem jelenik meg kétszer.\n• A személy ablakában a program által tanult arcok is látszanak (✕ elfelejti).\n• Ugyanaz a személy két csoportban egyesül.\n• Fotók feliratozása: hány személyt tanult meg újonnan."
    }
-  },
-  {
-   "verze": "2.0.13",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Kontrola: v okně fotky je nahoře vidět, kolik fotek ještě zbývá zkontrolovat (s ukazatelem průběhu); v režimu V pořádku / Všechny pořadí fotky.",
-    "en": "• Review: the photo window shows how many photos are left to review (with a progress bar); in OK / All mode the photo's position.",
-    "sk": "• Kontrola: v okne fotky vidno, koľko fotiek ešte zostáva skontrolovať (s ukazovateľom priebehu).",
-    "hu": "• Ellenőrzés: a fotó ablakában látszik, hány fotó van még hátra (folyamatjelzővel)."
-   }
   }
  ],
- "sekvence": 1798143368,
- "podpis": "mizmD9dKfUkP00oMmVdAUsxnm2JWFpwb2MZtBl7upU/HIRVflJTWcU9iyXw/16LL61F+EraJuqWkgnNep9o5Cg=="
+ "sekvence": 1798163867,
+ "podpis": "vGWoNjw5XkGolYfFvXcNbrhMIcWIuNpF8zK44ZBSlY8yRV1Um5vwxlXk3szCI8WVdQlUkNUUunGsvYWNuLfbBQ=="
 }
