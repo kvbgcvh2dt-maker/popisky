@@ -212,6 +212,10 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 
 - **Obľúbené popisy:** hviezdička ☆ vedľa výberu popisu – obľúbené sú v ponuke hore.
 - **Priečinok s fotkami** je po spustení ten naposledy použitý, inak Plocha; výber priečinka sa otvorí tam.
+- **Rozmazaní ľudia v pozadí (2.9.1):** pri zápase sa neostrá neznáma tvár vedľa ostrého spoznaného hráča (divák za sklom) nehlási a fotka kvôli nej nejde do Kontroly. V Kontrole na ňu ide ďalej kliknúť. Pri divadle, politike a ďalších akciách bez tímov sa nič nemení.
+- **Séria snímok (2.9.1):** keď program človeka na jednej snímke nespozná, ale na snímke odfotenej do 2 sekúnd áno, doplní meno (*séria snímok*), alebo ho len navrhne. Z týchto mien sa neučí.
+- **Tvár proti číslu (2.9.1):** keď číslo dresu ukazuje na jedného hráča a tvár na iného, zapíše sa meno podľa čísla, ale fotka ide do Kontroly.
+- **Príprava pred zápasom (2.9.1, nepovinné):** pri popise s tímami ukáže tlačidlo *Príprava pred zápasom* hráčov zo súpisiek, ktorí majú menej ako 4 fotky tváre. Kliknutím k nim fotky pridáš.
 - **Publikum:** fotka, na ktorej je aspoň toľko ľudí, koľko nastavíš pri *Publikum: od … ľudí na fotke* (predvolene 20, 0 = vypnuté), sa spracuje rýchlo: nečítajú sa dresy, neznámi ľudia sa nehlásia a fotka nejde do Kontroly. Má sivý štítok **PUBLIKUM**. Výnimka: keď je v popredí výrazne väčšia tvár (hráč alebo rečník pred plnou tribúnou), je to normálna fotka – čítajú sa čísla dresov a ľudia vzadu sa ignorujú.
 - **Zrušiť načítanie:** po kroku *Načítať a rozpoznať* je tlačidlo *✕ Zrušiť – nič nezapisovať*. Zahodí načítané výsledky (zmiznú aj z Kontroly) a do fotiek sa nič nezapíše. Ľudia, ktorých si medzitým v Kontrole určil, zostanú v databáze.
 
@@ -220,6 +224,8 @@ Ako program rozhoduje: istá tvár → meno sa zapíše; číslo dresu na súpis
 - **Fotka v prehľade (2.5.0):** v okne osoby nabehni na fotku tváre alebo naučený výrez a klikni na **★** – zobrazí sa na karte v galérii. Človek bez fotky tváre ukáže naučenú tvár. Zmazanie naučeného výrezu hneď upraví počet „naučené“ aj rozpoznávanie.
 
 ## 7. Kontrola
+
+**Od najdôležitejšej fotky (2.9.1):** prvé sú fotky, na ktorých je neznámy človek čakajúci aj inde. Pri nich je napísané, na koľkých ďalších fotkách určenie pomôže.
 
 **Späť potiahnutím (2.7.6):** gesto späť / vpred na Magic Mouse alebo trackpade (aj ⌘[ a ⌘]) funguje ako v Safari.
 
@@ -281,6 +287,8 @@ Program sa učí sám z každého rozhodnutia v Kontrole. Stránka **Učenie** t
 1. **Kto je to? – opakujúce sa neznáme tváre.** Program zoskupí tváre, ktoré videl na viacerých fotkách, ale nepozná ich. Napíš meno a klikni *Uložiť* – meno sa doplní do všetkých tých fotiek a nabudúce ho program spozná sám. Nového človeka rovno založí (spýta sa na skupinu). Ak nevieš, klikni *Neviem* a skupina zmizne.
 2. **Opravené v Photo Mechanicu.** Ak si po popísaní zmenil mená v PM, klikni *Nájsť opravené fotky* – uvidíš, čo program napísal a čo si opravil. *Naučiť sa z týchto fotiek* si opravy zapamätá.
 3. **Ľudia s málo fotkami.** Tých program spozná horšie. Pri každom vidíš klub, číslo, stranu alebo funkciu a kód; zoznam je po stránkach. *Pridať fotky* otvorí osobu – pridaj 3–10 fotiek tváre.
+4. **Koho si program pletie (2.9.1).** Z tvojich opráv mien: kto bol s kým zamenený, koľkokrát a ktorá uložená tvár to najskôr spôsobila. Ak na nej nie je správny človek, otvor osobu a tvár zmaž.
+5. **Čo sa program naučil sám (2.9.1).** Po popísaní fotiek si program zapamätá nové podoby ľudí, ktorých spoznal bez pochýb (veľká podobnosť s rezervou, alebo sa zhodla tvár aj číslo dresu). Zostávajú len na tomto počítači, kolegom sa neposielajú. Ak niektorá nesedí, klikni na ňu a program ju zabudne; ak meno na fotke opravíš v Kontrole, zmizne sama. Vypnúť ide prepínačom *Učiť sa samo z veľmi istých zhôd*.
 
 Hore vidíš súhrn: koľko ľudí program pozná, koľko tvárí sa naučil, koľko omylov si pamätá a koľko fotiek čaká v Kontrole.
 
@@ -355,6 +363,7 @@ Sekcia **Správa** v ľavom paneli (Editácia databázy, Štatistiky) je skrytá
 - **Prestupy hráčov:** prestup môže urobiť ktokoľvek a prejaví sa u všetkých. Správcovia ho vidia v *Editácii databázy → Prestupy hráčov*; nové sú zvýraznené, kým nedáš *Beriem na vedomie*. Omyl vrátiš tlačidlom *Vrátiť*.
 - **Štatistiky** (2.7.0): *Ako dobre program spoznáva* (fotky bez Kontroly, tváre spoznané samo, omyly, ušetrený čas, graf za 12 týždňov), *Ľudia* (najčastejšie na fotkách, koho program pletie, komu chýbajú fotky – *Doplniť*), *Akcie* a *Tím* (verzia, mini graf, úspešnosť). Počítajú sa len čísla a mená osôb – žiadne fotky ani popisy.
 - **Editácia databázy** (2.7.0) má záložky *Úlohy* (návrhy, duplicity, hlásenia, *Kvalita databázy*), *Osoby*, *Kolegovia*, *História* a *Nástroje*. Kvalita databázy nájde podozrivé mená, osoby bez fotky tváre alebo bez skupiny, hráčov bez klubu a rovnaké číslo dvoch hráčov v klube.
+- **Skryté nálezy, hľadanie a osoby** (2.9.1): čo označíš *Je to v poriadku*, nájdeš v Úlohách pod *Skryté* a *Vrátiť medzi nálezy* to znova ukáže. V **Histórii opráv** sa dá hľadať podľa mena, kolegu aj dátumu. V záložke **Osoby** klik na riadok otvorí osobu na úpravu, ak ju už máš vo svojej databáze.
 - **Prečo ho program nespozná? (2.7.9):** v Databáze v úprave osoby – rozbor a rady.
 - **Čo sa od správcu rozošle všetkým (2.7.8):** osoby, fotky tvárí, zabudnuté naučené tváre, kluby (premenovanie, zlúčenie, zmazanie, skratka pre PM, šport), skupiny, strany, čísla dresov a prestupy. Kolega, ktorý bol dlho offline, nevráti staré názvy ani zmazané veci.
 - **Skratka pre PM** (2.7.7): zmena skratky klubu (napr. L → C) zmení kódy hráčov hneď (C17); do Photo Mechanicu potom nahraj nový *Export pre PM*.

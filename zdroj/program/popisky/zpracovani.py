@@ -21,7 +21,7 @@ from .databaze import Databaze, nacti_naucene, uloz_naucene, uloz_vyrez, vyrezy_
 from .metadata import ExifTool
 from .nastaveni import (HOTOVO, MEZIPAMET, PRIPONY, ZAZNAMY, Akce, nacti_nastaveni, nastaveni_explicitni, normalizuj,
                         normalizuj_format, normalizuj_znacky)
-from .tvare import TvarovyModel, podobnost
+from .tvare import TvarovyModel, podobnost, proc_neucit
 from .i18n import _
 
 
@@ -50,7 +50,7 @@ def otisk_obrazu(img):
 # fotkách…“) nebo při „Načíst znovu“ se proto jen znovu POROVNAJÍ s aktuální galerií. Ukládá se jen to, co
 # na galerii nezávisí (rámečky, body obličeje, ověření, otisky), nikdy výsledek rozpoznání.
 # Platnost: otisk obrazu + CRC všech pixelů + rozměr + podpis modelů a kódu detekce (TvarovyModel.podpis).
-TVARE_VERZE = 1
+TVARE_VERZE = 2                # 2: přibyla ostrost tváře
 TVARE_MAX_PAMET = 800          # fotek v paměti (≈ 10 kB na fotku)
 TVARE_MAX_DISK = 20000         # souborů na disku (≈ 6–9 kB na fotku, tj. nejvýš ≈ 180 MB); nejstarší se smažou
 _TVARE_PAMET = OrderedDict()
@@ -101,6 +101,7 @@ def nacti_tvare(otisk, tvar, podpis, crc=None):
                 if x.get("h"):
                     t["_e_hotovo"] = True
                     t["emb"] = np.frombuffer(base64.b64decode(x["e"]), np.float32).copy() if x.get("e") else None
+                    t["ostrost"] = x.get("os")
                 tv.append(t)
             z = {"crc": d.get("crc"), "tvar": tuple(d["tvar"]), "tvare": tv}
         except Exception:
@@ -134,6 +135,7 @@ def uloz_tvare(otisk, tvar, podpis, crc, tvare):
             x["pohled"] = [float(v) for v in t["pohled"]]
         if t.get("emb") is not None or t.get("_e_hotovo"):
             x["h"] = 1
+            x["os"] = t.get("ostrost")
             x["e"] = base64.b64encode(np.asarray(t["emb"], np.float32).tobytes()).decode() if t.get("emb") is not None else None
         vse.append(x)
     _uloz_do_pameti(klic, {"crc": crc, "tvar": tuple(tvar), "tvare": _tvare_kopie(tvare)})
@@ -439,6 +441,8 @@ class Popisovac:
         skup = {normalizuj(s) for s in akce.skupiny}
         ref, self.problemy = self.db.reference_embeddingy(self.model, hlaseni)
         self.naucene = nacti_naucene()
+        from .samouceni import otisky as _samo_otisky
+        samo = _samo_otisky(self.model)            # tváře, které se program naučil sám z velmi jistých shod (2.9.1)
         self.galerie, self.minus, self.slabe_fotky = {}, {}, {}
         # Porovnává se se VŠEMI lidmi v databázi. Skupiny a kluby akce jen určují, koho program čeká:
         # člověka mimo ně (např. politik na fotbale) zapíše jen při velmi jisté shodě, jinak ho navrhne ke kontrole.
@@ -452,6 +456,8 @@ class Popisovac:
             nau = self.naucene.get(k)
             if nau and nau.get("plus"):
                 casti.append(np.stack(nau["plus"]))
+            if k in samo and (not casti or samo[k].shape[1] == casti[0].shape[1]):
+                casti.append(samo[k])
             if casti:
                 g = np.concatenate(casti)
                 # nepovedená fotka (zátylek, rozmazaná) by z osoby udělala „magnet“ na všechny zátylky a loga
@@ -634,6 +640,7 @@ class Popisovac:
     def rozpoznej_tvar(self, emb, prisneji=0.0):
         """-> (klíč osoby | None, úroveň 'jista'/'mozna'/None, skóre)
         prisneji: o kolik zvýšit prahy (malá tvář, dav lidí)."""
+        self.posledni_odstup = 0.0               # náskok před druhým kandidátem (samoučení, 2.9.1)
         if not self.galerie:
             return None, None, 0.0
         skore = sorted(zip(self._podobnosti(emb), self.galerie), reverse=True)
@@ -648,6 +655,7 @@ class Popisovac:
         navic = self.n["NAVIC_MIMO_AKCI"]
         s1, k1 = max(platne, key=lambda x: x[0] - (0 if x[1] in self.v_akci else navic))
         s2 = max((sk for sk, k in platne if k != k1), default=-1)
+        self.posledni_odstup = s1 - s2
         mimo = 0 if k1 in self.v_akci else navic
         mozna = self.n["MOZNA_SHODA"] + prisneji + mimo          # politik na hokeji jen při opravdu velké podobnosti
         prah = self.n["JISTA_SHODA"] + mimo + prisneji
@@ -656,6 +664,52 @@ class Popisovac:
         if s1 >= mozna:
             return k1, "mozna", s1
         return None, None, s1
+
+    # „velmi jistá“ shoda (2.9.1): o tolik víc než jistá. Změřeno na 1600 lidech: z takových shod se program
+    # nenaučil ani jednu cizí tvář, z obyčejných jistých ano.
+    VELMI_JISTA_NAVIC = 0.10
+    VELMI_ODSTUP_NAVIC = 0.07
+
+    def velmi_jista(self, klic, skore, prisneji=0.0):
+        """Platí pro poslední volání rozpoznej_tvar, které vrátilo „jista“."""
+        mimo = 0 if klic in self.v_akci else self.n["NAVIC_MIMO_AKCI"]
+        return (skore >= self.n["JISTA_SHODA"] + self.VELMI_JISTA_NAVIC + mimo + prisneji
+                and getattr(self, "posledni_odstup", 0.0) >= self.n["ODSTUP"] + self.VELMI_ODSTUP_NAVIC)
+
+    # rozpor tváře a čísla dresu (2.9.1)
+    def _tvar_proti_cislu(self, emb, fk, sk, ck):
+        """Číslo dresu patří ck, ale tvář se podobá fk. Hlásí se jen skutečný rozpor: tvář je fk zřetelně blíž než
+        fotkám ck; když ck žádnou fotku tváře nemá, jen u člověka z této akce (jinak by náhodná podoba
+        s někým z 1600 lidí posílala do Kontroly každého hráče bez fotek)."""
+        g = self.galerie.get(ck)
+        if g is None:
+            return fk in self.v_akci
+        return sk - podobnost(emb, g) >= self.n["ODSTUP"]
+
+    # rozmazaní lidé v pozadí (2.9.1): změřeno na hokeji – diváci za sklem mají ostrost většinou do 0,125 a nejvýš
+    # 0,6 ostrosti hráče, na kterého se ostřilo; žádný hráč, kterého fotograf určil, neměl ostrost pod 0,13
+    POZADI_OSTROST = 0.126
+    POZADI_POMER = 0.60
+    POZADI_MIN_TVAR = 30       # px v polovičním rozlišení; u menších tváří ostrost nic neříká
+
+    def _rozmazane_pozadi(self, subjekty):
+        """Zápas: neznámá rozmazaná tvář vedle ostrého poznaného hráče je divák – není hlavní a nejde do Kontroly
+        (dá se na ni dál kliknout). Jen u akcí s týmy: na jevišti nebo na tiskovce může být neostrý člověk vzadu
+        důležitý. Tvář, kterou program aspoň tuší („možná X“), i hráč s přečteným číslem se hlásí dál."""
+        if not self.tymy:
+            return
+        if not any(s["osoba"] and s["hlavni"] and s["typ"] == "tvar" for s in subjekty):
+            return
+        ostre = [s["tvar"].get("ostrost") or 0.0 for s in subjekty
+                 if s["hlavni"] and s["tvar"] is not None and (s["osoba"] or s["navrh"])]
+        strop = min(self.POZADI_OSTROST, self.POZADI_POMER * max(ostre))
+        for s in subjekty:
+            t = s["tvar"]
+            if t is None or not s["hlavni"] or s["osoba"] or s["navrh"] or s["cislo"] or s.get("_duvod"):
+                continue
+            os_t = t.get("ostrost")
+            if os_t is not None and t["box"][2] >= self.POZADI_MIN_TVAR and os_t <= strop:
+                s["hlavni"], s["problem"] = False, ""
 
     def _index_galerie(self):
         """Všechny fotky galerie v jedné matici (jedno násobení místo smyčky přes 1300 lidí). Sestaví se znovu,
@@ -970,6 +1024,7 @@ class Popisovac:
             if s["tvar"] is not None:
                 s["_pp"] = self._prisneji(s["tvar"], dav)
                 fk, uroven, sk = self.rozpoznej_tvar(s["tvar"]["emb"], s["_pp"])
+                s["_vj"] = uroven == "jista" and self.velmi_jista(fk, sk, s["_pp"])
             s["skore"] = round(sk, 3)
             ck, cislo, duvod, zdroj_c = (None, None, "", "")
             # dres čteme u postav i u samotných tváří (detail, hráč v zákrytu) – oblast pod tváří
@@ -1010,6 +1065,13 @@ class Popisovac:
                 pass                                       # návrh z čísla vedle tváře je už nastavený výš
             elif ck:
                 s["osoba"], s["zdroj"], s["typ"] = ck, zdroj_c or _("číslo {c}", c=cislo), "cislo"
+                if uroven == "mozna" and fk == ck:
+                    s["_vj"] = True                        # tvář i číslo dresu nezávisle ukazují na téhož člověka
+                elif uroven == "mozna" and not proc_neucit(*(s["tvar"].get("pohled") or (None, None))) \
+                        and self._tvar_proti_cislu(s["tvar"]["emb"], fk, sk, ck):       # helma z profilu nic nedokazuje
+                    # jméno podle čísla zůstává (číslo má přednost), ale fotograf se má podívat
+                    s["problem"] = _("číslo {c} = {b}, ale tvář se podobá: {a}", c=cislo, b=self.jmeno(ck), a=self.jmeno(fk))
+                    s["_zamena"] = fk
             elif uroven == "mozna":
                 s["navrh"] = fk
                 s["problem"] = _("nejistá shoda: možná {a}", a=self.jmeno(fk))
@@ -1022,6 +1084,7 @@ class Popisovac:
             elif s["hlavni"]:
                 s["problem"] = _("neznámá osoba") + (_(" (číslo {c} není na soupisce)", c=cislo) if cislo else "")
             s["_uroven"] = uroven
+            s["_duvod"] = duvod
             # postava bez tváře, u které se nepřečetlo číslo ani jméno (divák za sklem, odraz):
             # nehlásit jako neznámou osobu
             if s["tvar"] is None and not s["osoba"] and not duvod and not cislo:
@@ -1047,6 +1110,7 @@ class Popisovac:
                 for s in sez:
                     if not s["problem"]:
                         s["problem"] = _("{a} je na fotce dvakrát – zkontroluj", a=self.jmeno(k))
+        self._rozmazane_pozadi(subjekty)
         return subjekty
 
     SLABY_NALEZ = 0.80      # skóre detektoru: pod tím jsou často zátylky, uši, loga, rozmazané hlavy
@@ -1184,7 +1248,8 @@ class Popisovac:
             if prevzaty_rychle:
                 # tváře určené programem se určí znovu (databáze se mohla změnit), jména z popisku zůstanou
                 for x in subj:
-                    if x.get("e") and x.get("typ") in ("tvar", "", None) and not x.get("rucne"):
+                    if x.get("e") and x.get("typ") in ("tvar", "serie", "", None) and not x.get("rucne"):
+                        x.pop("vj", None)
                         x.update(osoba=None, navrh=None, zdroj="", typ="",
                                  problem=_("neznámá osoba") if x.get("hlavni") else "")
             na_fotce = {x.get("osoba") for x in subj if x.get("osoba")}
@@ -1236,6 +1301,10 @@ class Popisovac:
                 **({"pp": round(float(s["_pp"]), 3)} if s.get("_pp") is not None else {}),
                 **({"po": list(s["tvar"]["pohled"])} if s["tvar"] is not None and s["tvar"].get("pohled") else {}),
                 **({"t": s["ocr"]} if s.get("ocr") else {}),
+                **({"c": str(s["cislo"])} if s.get("cislo") else {}),
+                **({"os": s["tvar"]["ostrost"]} if s["tvar"] is not None and s["tvar"].get("ostrost") is not None else {}),
+                **({"vj": 1} if s.get("_vj") and s["osoba"] and not s["problem"] else {}),
+                **({"zam": s["_zamena"]} if s.get("_zamena") and s["problem"] else {}),
             } for s in subjekty if s["hlavni"] or s["osoba"] or s["tvar"] is not None and s["tvar"]["box"][2] >= 0.01 * W]
 
         _velke_tvare_hlavni(subj)
@@ -1557,6 +1626,7 @@ def naucit(hlaseni=print):
     aby nezůstala stará (špatná) naučená tvář."""
     from .kody import najdi_v_textu
     from .databaze import id_vyrezu, slozka_vyrezu
+    from .sprava import zrus_omyl_vyrez
     db = Databaze()
     n = nacti_nastaveni()
     et = ExifTool()
@@ -1597,7 +1667,9 @@ def naucit(hlaseni=print):
             # tatáž tvář dřív naučená opačně (omyl a pak oprava) – platí poslední rozhodnutí
             if opak == "plus":
                 _rozesli_smazani_vyrezu(mapa_jmen.get(klic, klic), slozka_vyrezu(klic) / opak / f"{vid}.jpg")
-            (slozka_vyrezu(klic) / opak / f"{vid}.jpg").unlink(missing_ok=True)
+                (slozka_vyrezu(klic) / opak / f"{vid}.jpg").unlink(missing_ok=True)
+            else:
+                zrus_omyl_vyrez(klic, slozka_vyrezu(klic) / opak / f"{vid}.jpg")
             prepocitat.add(klic)
         nauc.append([klic, typ, vid])
         if (slozka_vyrezu(klic) / typ / f"{vid}.jpg").exists():
@@ -1609,6 +1681,7 @@ def naucit(hlaseni=print):
         if len(z[typ]) > n["MAX_NAUCENYCH"]:
             prepocitat.add(klic)         # limit: nejstarší výřezy i otisky pryč (_prepocitej_naucene)
 
+    zameny = []                         # opravená jména pro Přehled záměn
     _ref = {}
 
     def cizi_tvar(klic, emb):
@@ -1692,8 +1765,12 @@ def naucit(hlaseni=print):
                 if f.exists():
                     if typ == "plus":
                         _rozesli_smazani_vyrezu(mapa_jmen.get(klic, klic), f)
-                    f.unlink()
+                        f.unlink()
+                    else:
+                        zrus_omyl_vyrez(klic, f)
                     prepocitat.add(klic)
+            from .samouceni import zrus as _samo_zrus
+            _samo_zrus(zp.stem)                  # co se program z fotky naučil sám, nahrazuje potvrzené jméno
             nauc = []
             subj = [dict(s, emb=emb_dekod(s.get("e", s.get("emb"))), _i=i) for i, s in enumerate(zaznam["subjekty"])]
             subj = [s for s in subj if s["emb"] is not None]
@@ -1713,7 +1790,9 @@ def naucit(hlaseni=print):
             zbyle = []
             for s in subj:
                 k = s.get("osoba")
-                if k and k in finalni and not (prohozeno and s.get("hlavni")):
+                if k and k in finalni and s.get("typ") == "serie" and not s.get("rucne"):
+                    vysvetleno.add(k)            # jméno ze sousedního snímku série je odhad – neučí se z něj (2.9.1)
+                elif k and k in finalni and not (prohozeno and s.get("hlavni")):
                     # audit 7 L: tvář určená v Kontrole už je u člověka jako fotka tváře – podruhé (jako naučená) ne
                     z_kontroly = s.get("rucne") and k in db.osoby and any(
                         f.name.startswith(f"kontrola-{zp.stem[:8]}-{s['_i']}.") for f in db.osoby[k].reference)
@@ -1737,6 +1816,8 @@ def naucit(hlaseni=print):
             nevysvetlena = [k for k in finalni if k not in vysvetleno and k not in (zaznam.get("z_popisku") or [])]
             if nevysvetlena and len(nevysvetlena) == len(zbyle) and (zleva or len(zbyle) == 1):
                 for k, s in zip(nevysvetlena, serad_zleva(zbyle)):
+                    if s.get("osoba") and s["osoba"] != k and s.get("e") and not s.get("rucne"):
+                        zameny.append({"spatne": s["osoba"], "spravne": k, "zid": zp.stem, "i": s["_i"], "e": s["e"], "m": model.id})
                     if s.get("neuceno") or cizi_tvar(k, s["emb"]):
                         continue                 # tvář, ze které se podle Kontroly učit nemá (profil, helma, cizí)
                     pridej(k, "plus", s["emb"], soubor, nauc); stat["opraveno"] += 1
@@ -1759,6 +1840,9 @@ def naucit(hlaseni=print):
             from .sprava import _prepocitej_naucene
             for k in prepocitat:
                 _prepocitej_naucene(k, model)
+    if zameny:
+        from .zameny import zapis as zapis_zameny
+        zapis_zameny(zameny)
     from .statistiky import pricti
     pricti(nauceno=stat["potvrzeno"] + stat["opraveno"] + stat["chyb"])
     hlaseni(_("Prošel jsem {f} nových/opravených fotek: potvrzeno {p}, naučeno z oprav {o}, zapamatované omyly {c}.",

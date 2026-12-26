@@ -13,6 +13,7 @@ import hmac
 import json
 import os
 import secrets
+import time
 
 from . import nastaveni as N
 from .i18n import _
@@ -146,6 +147,29 @@ def over(navrh):
         d = json.loads(obsah)
     except ValueError:
         return None
-    if not isinstance(d, dict) or d.get("id") != navrh.get("id"):
+    if not isinstance(d, dict) or d.get("id") != navrh.get("id") or not isinstance(d.get("id"), str):
+        return None
+    # audit 10 M: starý podepsaný návrh (zkopírovaný z historie repozitáře) se po vypršení evidence vyřízených
+    # nesmí provést znovu – návrh z mobilu platí MAX_STARI dní, pak už je jen obyčejným návrhem ke schválení
+    kdy = d.get("kdy")
+    try:
+        t = time.mktime(time.strptime(str(kdy)[:19], "%Y-%m-%dT%H:%M:%S"))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not (time.time() - MAX_STARI * 86400 < t < time.time() + 86400):
         return None
     return {k: d.get(k) for k in ("id", "typ", "data", "kdo", "kdy")}
+
+
+MAX_STARI = 30
+
+
+def platne_vyrizeni(z_mobilu):
+    """Audit 10 M: pokyn z mobilu „vyřídit návrh kolegy“ – {navrh: id, vysledek: schvalit|zamitnout, typ, data}."""
+    from . import opravy as O
+    d = z_mobilu.get("data") if isinstance(z_mobilu, dict) else None
+    if z_mobilu.get("typ") != "vyridit_navrh" or not isinstance(d, dict):
+        return False
+    if not (isinstance(d.get("navrh"), str) and 0 < len(d["navrh"]) <= 40 and d.get("vysledek") in ("schvalit", "zamitnout")):
+        return False
+    return d["vysledek"] == "zamitnout" or O._platna_data(d.get("typ"), d.get("data"))

@@ -3,7 +3,7 @@
 Hledá v databázi osob (vlastní i sdílené od kolegů) to, co zhoršuje popisky nebo rozpoznávání:
 podezřelá jména (překlep, CAPS, číslice, nesmysl), osoby bez skupiny, osoby bez jediné fotky tváře,
 hráče týmového sportu bez klubu a dva hráče se stejným číslem ve stejném klubu (čtení dresů je pak
-nejednoznačné). Nález, který správce označí „Je to v pořádku“, se už neukazuje (místně).
+nejednoznačné). Nález, který správce označí „Je to v pořádku“, se přesune mezi skryté (místně) a jde vrátit.
 """
 import json
 import re
@@ -25,6 +25,17 @@ def _ignor():
 def v_poradku(klic):
     s = _ignor()
     s.add(str(klic)[:200])
+    _uloz_ignor(s)
+
+
+def vrat(klic):
+    """Skrytý nález znovu ukazovat."""
+    s = _ignor()
+    s.discard(str(klic)[:200])
+    _uloz_ignor(s)
+
+
+def _uloz_ignor(s):
     SOUBOR_IGNOR.parent.mkdir(parents=True, exist_ok=True)
     N.zapis_atomicky(SOUBOR_IGNOR, json.dumps(sorted(s)[-3000:], ensure_ascii=False))
 
@@ -67,12 +78,12 @@ def kontrola():
     except Exception:
         nau = {}
     ign = _ignor()
-    out = []
+    out, skryte = [], []
 
     def pridej(typ, jmeno, detail="", vaha=1, klic=None):
         k = klic or f"{typ}|{jmeno}"
-        if k not in ign:
-            out.append({"klic": k, "typ": typ, "jmeno": jmeno, "detail": detail, "vaha": vaha})
+        # klíč se ukládá zkrácený (v_poradku), proto se i porovnává zkrácený
+        (skryte if k[:200] in ign else out).append({"klic": k, "typ": typ, "jmeno": jmeno, "detail": detail, "vaha": vaha})
 
     cisla, kody = {}, {}
     mapa_kl = SPT.nacti_kluby()
@@ -124,5 +135,6 @@ def kontrola():
                 continue                           # vysvětluje to „stejná zkratka klubů“ výše
             jm = sorted(x.jmeno for x in lide)
             pridej("stejny_kod", " · ".join(jm), kod, 2, klic=f"stejny_kod|{kod}|{'|'.join(jm)}")
-    out.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))
-    return {"nalezy": out[:400], "celkem": len(out), "skryto": len(ign)}
+    for sez in (out, skryte):
+        sez.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))
+    return {"nalezy": out[:400], "celkem": len(out), "skryto": len(skryte), "skryte": skryte[:400]}

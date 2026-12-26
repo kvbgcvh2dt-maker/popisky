@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.0.zip",
-  "sha256": "2dddcf18527ffde3f4b2e271d0fe27e56272683d342cb700a7fc361485e039c2",
-  "velikost": 1020849,
+  "verze": "2.9.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.1.zip",
+  "sha256": "95b2a8613dfe874c9e90c99ed49f28fc225ef8d5e4d98bcd7a1406d283538f97",
+  "velikost": 1047461,
   "poznamky": {
-   "cs": "• Jmenovci: dva lidé se stejným jménem se rozliší poznámkou v závorce, např. „Jakub Lev (Plzeň)“. V popisku, v metadatech i v Photo Mechanicu bude jen „Jakub Lev“.",
-   "en": "• Namesakes: two people with the same name are told apart by a note in brackets, e.g. “John Smith (Boston)”. Captions, metadata and Photo Mechanic show just “John Smith”.",
-   "sk": "• Menovci: dvaja ľudia s rovnakým menom sa rozlíšia poznámkou v zátvorke, napr. „Jakub Lev (Plzeň)“. V popisku aj v Photo Mechanicu bude len „Jakub Lev“.",
-   "hu": "• Névrokonok: két azonos nevű személyt zárójeles megjegyzés különböztet meg, pl. „Kiss Péter (Győr)”. A képaláírásban és a Photo Mechanicban csak „Kiss Péter” szerepel."
+   "cs": "• Kratší Kontrola: program využije sousední snímky série, sám se učí z jistých shod a rozmazané diváky v pozadí nehlásí.\n• Kontrola začíná fotkou, která vyřeší nejvíc dalších. V Učení nově vidíš, koho si program plete.\n• Správa z mobilu umí víc a při psaní už nevyskakuje bublina s opravou.",
+   "en": "• Shorter Review: the app uses neighbouring photos of a series, learns by itself from certain matches and ignores blurred spectators in the background.\n• Review starts with the photo that solves the most others. Learning now shows who the app mixes up.\n• Mobile admin can do more, and no more correction bubble while typing.",
+   "sk": "• Kratšia Kontrola: program využije susedné snímky série, sám sa učí z istých zhôd a rozmazaných divákov v pozadí nehlási.\n• Kontrola začína fotkou, ktorá vyrieši najviac ďalších. V Učení novo vidíš, koho si program pletie.\n• Správa z mobilu dokáže viac a pri písaní už nevyskakuje bublina s opravou.",
+   "hu": "• Rövidebb Ellenőrzés: a program felhasználja a sorozat szomszédos képeit, magától tanul a biztos egyezésekből, és nem jelzi a háttér elmosódott nézőit.\n• Az Ellenőrzés azzal a fotóval kezdődik, amely a legtöbb másikat megoldja. A Tanulásban látszik, kiket kever össze a program.\n• A mobilos kezelés többet tud, és gépelés közben nem ugrik fel javító buborék."
   }
  },
- "vydano": "2026-12-25",
+ "vydano": "2026-12-26",
  "historie": [
+  {
+   "verze": "2.9.1",
+   "datum": "2026-12-26",
+   "poznamky": {
+    "cs": "• Kratší Kontrola: program využije sousední snímky série, sám se učí z jistých shod a rozmazané diváky v pozadí nehlásí.\n• Kontrola začíná fotkou, která vyřeší nejvíc dalších. V Učení nově vidíš, koho si program plete.\n• Správa z mobilu umí víc a při psaní už nevyskakuje bublina s opravou.",
+    "en": "• Shorter Review: the app uses neighbouring photos of a series, learns by itself from certain matches and ignores blurred spectators in the background.\n• Review starts with the photo that solves the most others. Learning now shows who the app mixes up.\n• Mobile admin can do more, and no more correction bubble while typing.",
+    "sk": "• Kratšia Kontrola: program využije susedné snímky série, sám sa učí z istých zhôd a rozmazaných divákov v pozadí nehlási.\n• Kontrola začína fotkou, ktorá vyrieši najviac ďalších. V Učení novo vidíš, koho si program pletie.\n• Správa z mobilu dokáže viac a pri písaní už nevyskakuje bublina s opravou.",
+    "hu": "• Rövidebb Ellenőrzés: a program felhasználja a sorozat szomszédos képeit, magától tanul a biztos egyezésekből, és nem jelzi a háttér elmosódott nézőit.\n• Az Ellenőrzés azzal a fotóval kezdődik, amely a legtöbb másikat megoldja. A Tanulásban látszik, kiket kever össze a program.\n• A mobilos kezelés többet tud, és gépelés közben nem ugrik fel javító buborék."
+   }
+  },
   {
    "verze": "2.9.0",
    "datum": "2026-12-25",
@@ -432,18 +442,8 @@
     "sk": "• Okno osoby: text „Zatiaľ nič“ pri naučených tvárach je na jednom riadku.",
     "hu": "• Személy ablak: a „Még semmi” szöveg egy sorban van."
    }
-  },
-  {
-   "verze": "2.1.0",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Popisek: velikost písmen se už nikdy nemění – co napíšeš (např. „(zleva)“ malým), to se zapíše, i na začátku věty. Ukázka v Upravit popisek odpovídá tomu, co se zapíše do fotky.",
-    "en": "• Caption: letter case is never changed – what you type (e.g. “(from left)” lower case) is written, even at the start of a sentence. The preview in Edit caption matches what is written into the photo.",
-    "sk": "• Popis: veľkosť písmen sa už nikdy nemení – čo napíšeš, to sa zapíše, aj na začiatku vety.",
-    "hu": "• Felirat: a kis- és nagybetűk sosem változnak – amit beírsz, az kerül be, a mondat elején is."
-   }
   }
  ],
- "sekvence": 1798190112,
- "podpis": "e4dIWKsJxaHBqpk8poY0XzQ4fHSQuLCNVIgZPxr++ZoUByBewPelbieeKTYAhrfnGzRb6TfVwsUgAr49cRAcAg=="
+ "sekvence": 1798325289,
+ "podpis": "OIYPvKl1hw9gpnDcYsxXHMKVEZ/Y4NVeLjvf+2VyrKY5tfySOKlbkLzTbOqteV/GLUODndE5+27a9g3r+m0IDg=="
 }

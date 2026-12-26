@@ -103,6 +103,70 @@ def _je_soubor(f):
     return ano
 
 
+_CACHE_TVARI = {}             # id záznamu -> (čas uložení, matice otisků neurčených tváří)
+MAX_TVARI_PORADI = 3000
+
+
+def serad_podle_prinosu(out):
+    """Kontrola od nejdůležitějšího (2.9.1): první je fotka, jejíž určení nejspíš vyřeší nejvíc dalších (tíž lidé
+    čekají i jinde – po určení je program najde sám). Fotky, které nic dalšího neřeší, zůstanou v dosavadním pořadí.
+    K fotce přidá „resi“ = kolika dalším fotkám pomůže."""
+    from . import modely as M
+    from .zpracovani import emb_dekod
+    cekaji = [x for x in out if x["kontrola"]]
+    if len(cekaji) < 3:
+        return out
+    try:
+        aktivni = M.aktivni("tvare")
+        prah = float(M.prahy(aktivni).get("SHLUK", 0.5))
+    except Exception:
+        return out
+    E, ceho, delka = [], [], None
+    for f, x in enumerate(cekaji):
+        z = (_CACHE_SEZNAMU.get(str(ZAZNAMY / f"{x['id']}.json")) or (0, 0, None))[2]      # právě je četl seznam()
+        if z is None or z.get("m", "sface-2021dec") != aktivni["id"]:
+            continue
+        c = _CACHE_TVARI.get(x["id"])
+        if c is None or c[0] is not z:
+            tv = [emb_dekod(s["e"]) for s in z["subjekty"] if s.get("e") and s.get("hlavni") and s.get("problem")
+                  and not s.get("osoba") and not s.get("ignorovat")]
+            c = _CACHE_TVARI[x["id"]] = (z, tv)
+        for e in c[1]:
+            if delka is None:
+                delka = len(e)
+            if len(e) == delka:
+                E.append(e)
+                ceho.append((x["akce"], f))
+        if len(E) > MAX_TVARI_PORADI:
+            break
+    if len(_CACHE_TVARI) > 5000:
+        _CACHE_TVARI.clear()
+    if len(E) < 2:
+        return out
+    E = np.stack(E)
+    akce = {a: i for i, a in enumerate(dict.fromkeys(a for a, _f in ceho))}
+    ak = np.array([akce[a] for a, _f in ceho])
+    fo = np.array([f for _a, f in ceho])
+    podobne = (E @ E.T >= prah) & (ak[:, None] == ak[None, :]) & (fo[:, None] != fo[None, :])
+    # fotka -> čekající tváře jinde, které by se jejím určením vyřešily
+    pomuze = {}
+    for i in np.flatnonzero(podobne.any(1)):
+        pomuze.setdefault(int(fo[i]), set()).update(np.flatnonzero(podobne[i]).tolist())
+    zbyva = {f: set(t) for f, t in pomuze.items()}
+    poradi, hotove = [], set()
+    while zbyva:
+        f = max(zbyva, key=lambda f: (len({int(fo[t]) for t in zbyva[f]}), -f))
+        if not zbyva[f]:
+            break
+        poradi.append(f)
+        cekaji[f]["resi"] = len({int(fo[t]) for t in zbyva[f]})
+        hotove |= zbyva.pop(f) | set(np.flatnonzero(fo == f).tolist())
+        for g in list(zbyva):
+            zbyva[g] -= hotove
+    prvni = set(poradi)
+    return [cekaji[f] for f in poradi] + [x for f, x in enumerate(cekaji) if f not in prvni] + [x for x in out if not x["kontrola"]]
+
+
 def seznam(akce=None, jen_kontrola=False, limit=3000):
     db = Databaze()
     out = []
@@ -369,6 +433,7 @@ def _uloz_rozhodnuti(zid, prirazeni):
     """prirazeni: [{"i": index, "co": "osoba"|"nova"|"ignorovat"|"odebrat"|"potvrdit",
                     "jmeno": "...", "data": {skupina, klub, cislo, strana, popis}}]
        Vrací nový detail fotky."""
+    from . import samouceni
     from . import sprava as S
     from .kompakt import vyrez_tvare
 
@@ -415,7 +480,7 @@ def _uloz_rozhodnuti(zid, prirazeni):
         nej = max(tv, key=prekryv)
         return nej if prekryv(nej) >= 0.2 else None
 
-    omyly, rucne_urceno = [], [0]
+    omyly, rucne_urceno, zameny = [], [0], []
     for p in prirazeni:
         i = int(p.get("i", -1))
         novy = p.get("novy")
@@ -439,6 +504,11 @@ def _uloz_rozhodnuti(zid, prirazeni):
         s = z["subjekty"][i]
         co = p.get("co")
         puvodni = s.get("osoba")
+        zamena_pred = puvodni or s.get("navrh")               # koho tam viděl program (přehled záměn)
+        s.pop("vj", None)
+        if s.get("e"):                                        # rozhodl fotograf – samonaučená tvář z téhle fotky končí
+            from .zpracovani import emb_dekod
+            samouceni.zrus(z["id"], emb_dekod(s["e"]))
         auto = bool(puvodni) and not s.get("rucne")          # jméno napsal program sám
         if co == "ignorovat":
             s.update(osoba=None, hlavni=False, problem="", ignorovat=True, rucne=True)
@@ -457,6 +527,8 @@ def _uloz_rozhodnuti(zid, prirazeni):
                     gz = gal.setdefault(spatne, {"jmeno": spatne, "plus": [], "minus": []})
                     gz["minus"].append(np.asarray(t["emb"], np.float32))
                     uloz_vyrez(spatne, "minus", t["vyrez"])
+            if spatne and not s.get("rucne"):
+                s["zam"] = spatne                 # kdo to doopravdy je, řekne fotograf možná hned potom
             s.update(osoba=None, navrh=None, problem=_("neznámá osoba") if s.get("hlavni") else "", rucne=True)
             continue
         if co == "potvrdit":
@@ -547,6 +619,11 @@ def _uloz_rozhodnuti(zid, prirazeni):
                 gz = gal.setdefault(spatne, {"jmeno": spatne, "plus": [], "minus": []})
                 gz["minus"].append(np.asarray(t["emb"], np.float32))
                 uloz_vyrez(spatne, "minus", t["vyrez"])
+        if (not s.get("rucne") or s.get("zam")) and s.get("e"):
+            # záměna: program napsal / navrhl někoho jiného, nebo se tvář podobala někomu jinému než číslo dresu
+            for spatny in dict.fromkeys(x for x in (None if s.get("rucne") else zamena_pred, s.get("zam")) if x and x != klic):
+                zameny.append({"spatne": spatny, "spravne": klic, "zid": z["id"], "i": i, "e": s["e"], "m": z.get("m", "sface-2021dec")})
+        s.pop("zam", None)
         s.update(osoba=klic, hlavni=True, problem="", ignorovat=False, zdroj=_("ručně"), rucne=True)
         # jeden člověk je na fotce jen jednou: jinou tvář, kterou mu program přiřadil sám, už určit znovu
         for j, s2 in enumerate(z["subjekty"]):
@@ -561,6 +638,9 @@ def _uloz_rozhodnuti(zid, prirazeni):
     from .statistiky import zapis_omyl
     for k in omyly:
         zapis_omyl(k)
+    if zameny:
+        from .zameny import zapis as zapis_zameny
+        zapis_zameny(zameny)
     _prepis_fotku(z, foto)
     z["nauceno"] = [s["osoba"] for s in _zleva(z["subjekty"]) if s.get("osoba") and s.get("hlavni")]
     z["kontrola"] = [s["problem"] for s in z["subjekty"] if s.get("problem") and s.get("hlavni")] \
@@ -591,14 +671,15 @@ def _zrus_referenci_kontroly(db, klic, zid, i):
 
 def _zrus_omyl(klic, t):
     """Fotograf přiřadil tvář člověku, u kterého dřív řekl „Není to on“ (omyl): ten zapamatovaný omyl už neplatí."""
-    from .databaze import id_vyrezu, slozka_vyrezu, vyrezy_osoby
+    from .databaze import id_vyrezu, vyrezy_osoby
+    from .sprava import zrus_omyl_vyrez
     if not klic or t is None:
         return False
     zmena = False
     vid = id_vyrezu(t["vyrez"])
     for f in vyrezy_osoby(klic, "minus"):
         if f.stem == vid:
-            f.unlink(missing_ok=True); zmena = True
+            zrus_omyl_vyrez(klic, f); zmena = True
             continue
         img = cv2.imread(str(f))
         if img is not None:
@@ -606,7 +687,7 @@ def _zrus_omyl(klic, t):
             try:
                 e = TvarovyModel().otisk_vyrezu(img)
                 if float(np.asarray(e, np.float32) @ np.asarray(t["emb"], np.float32)) > 0.9:
-                    f.unlink(missing_ok=True); zmena = True
+                    zrus_omyl_vyrez(klic, f); zmena = True
             except Exception:
                 pass
     return zmena
@@ -767,13 +848,14 @@ def _stopa_mtime(p):
 
 
 def _rozpoznavac(z, Popisovac, TvarovyModel):
+    from . import samouceni
     from .databaze import galerie_soubor
     db = Databaze()
     akce = _akce_zaznamu(z)
     klic = (str(N.KOREN), str(galerie_soubor()), z.get("akce", ""), _stopa_mtime(N.AKCE / f"{z.get('akce', '')}.txt"),
             tuple(sorted((k, o.skupina, o.klub, tuple(sorted(str(f) for f in o.reference)),
                           _stopa_mtime(o.reference[0].parent) if o.reference else None) for k, o in db.osoby.items())),
-            _stopa_mtime(galerie_soubor()), _stopa_mtime(N.NASTAVENI_SOUBOR),
+            _stopa_mtime(galerie_soubor()), _stopa_mtime(N.NASTAVENI_SOUBOR), _stopa_mtime(samouceni.SOUBOR),
             tuple(akce.skupiny), tuple(t for t, _b in akce.tymy))
     if _ROZPOZNAVAC["klic"] == klic and _ROZPOZNAVAC["r"] is not None:
         return _ROZPOZNAVAC["r"]

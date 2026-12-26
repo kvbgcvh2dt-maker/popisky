@@ -617,6 +617,9 @@ def uloz_vyrez(klic, typ, vyrez):
     p = d / (hashlib.sha1(buf.tobytes(), usedforsecurity=False).hexdigest()[:16] + ".jpg")
     if not p.exists():
         p.write_bytes(buf.tobytes())
+        if typ == "minus":
+            from .sprava import plati_omyl
+            plati_omyl(klic, p)
     return p
 
 

@@ -552,11 +552,15 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
     from . import mobil as M
     navrhy, zadosti, vyrizene = {}, {}, set()
+    z_mobilu_vyridit = []                              # audit 10 M: schválení / zamítnutí návrhu kolegy z mobilu
     ja_spravce = SP.jsem_spravce()
     for cesta, e in soubory.items():
         try:
             if cesta.startswith("navrhy/") and cesta.endswith(".json"):
                 d = maly_json(e)
+                if ja_spravce and (z_mobilu := M.over(d)) and M.platne_vyrizeni(z_mobilu):
+                    z_mobilu_vyridit.append(z_mobilu)   # až po načtení všech návrhů (návrh kolegy může být dál)
+                    continue
                 if ja_spravce and (z_mobilu := M.over(d)) and O._platna_data(z_mobilu.get("typ"), z_mobilu.get("data")):
                     with STAV_ZAMEK:
                         hotove = nacti_stav().get("mobil_vyrizene", [])
@@ -584,6 +588,11 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                     vyrizene.add(d["id"])
         except Exception:
             continue
+    for z_mobilu in z_mobilu_vyridit:
+        try:
+            _vyrid_z_mobilu(z_mobilu, navrhy, hlaseni)
+        except Exception as ex:                         # jeden vadný pokyn nesmí zastavit synchronizaci
+            hlaseni(_("Příkaz správce se nepodařilo provést: {e}", e=ex))
     try:
         from . import hlaseni as HL                   # hlášení problémů od kolegů (pro správce)
         HL.prijmi(soubory, maly_json)
@@ -595,8 +604,9 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
     with STAV_ZAMEK:
         s = nacti_stav()
         s["navrhy"] = navrhy
-        s["zadosti"] = _zadosti_pro_okno(zadosti)
         fronta = s.setdefault("k_odeslani", {})
+        # žádost, kterou jsem už vyřídil, ale smazání teprve čeká na odeslání, znovu neukazovat
+        s["zadosti"] = _zadosti_pro_okno({k: z for k, z in zadosti.items() if fronta.get(z["cesta"], "") is not None})
         _moje_navrhy(s, navrhy, vyrizene, fronta)
         _uloz_stav(s)
         fronta = dict(s.get("k_odeslani", {}))
@@ -702,6 +712,33 @@ def _zadosti_pro_okno(zadosti):
         z["varovani"] = pocet[kj] > 1 or (kj in jmena_spravcu and jmena_spravcu[kj] != z["klic"])
         out[f"{z['jmeno']} [{z['otisk']}]" if pocet[kj] > 1 else z["jmeno"]] = z
     return out
+
+
+def _vyrid_z_mobilu(z_mobilu, navrhy, hlaseni):
+    """Audit 10 M: správce na mobilu schválil / zamítl návrh kolegy. Schválí se jen návrh, který v repozitáři
+    pořád je a má STEJNÝ obsah, jaký správce na mobilu viděl (kolega ho mezitím mohl přepsat)."""
+    from . import opravy as O
+    d = z_mobilu["data"]
+    with STAV_ZAMEK:
+        hotove = nacti_stav().get("mobil_vyrizene", [])
+    puv = navrhy.get(d["navrh"])
+    if z_mobilu["id"] not in hotove and puv:
+        if d["vysledek"] == "zamitnout":
+            O.zamitni_navrh(puv["id"])
+            navrhy.pop(puv["id"], None)
+            hlaseni(_("Z mobilu zamítnut návrh od {k}: {p}", k=puv.get("kdo", "?"), p=O.popis(puv)))
+        elif puv.get("typ") == d.get("typ") and puv.get("data") == d.get("data"):
+            o = O.schval_navrh(puv)
+            navrhy.pop(puv["id"], None)
+            hlaseni(_("Z mobilu schválen návrh od {k}: {p}", k=puv.get("kdo", "?"), p=O.popis(o)))
+        else:
+            hlaseni(_("Návrh od {k} se mezitím změnil – schval ho v okně Popisků.", k=puv.get("kdo", "?")))
+    with STAV_ZAMEK:
+        st = nacti_stav()
+        if z_mobilu["id"] not in st.get("mobil_vyrizene", []):
+            st["mobil_vyrizene"] = (st.get("mobil_vyrizene", []) + [z_mobilu["id"]])[-500:]
+        st.setdefault("k_odeslani", {})[f"navrhy/{z_mobilu['id']}.json"] = None
+        _uloz_stav(st)
 
 
 def _moje_navrhy(s, navrhy, vyrizene, fronta):
@@ -985,7 +1022,8 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             zipcesta, pocty = export_databaze(cil_slozka=tmpd, nazev="db.zip",
                                               vynechat={N.DATABAZE / c for c in cizi}, bez_osob=nesdilet())
             data = Path(zipcesta).read_bytes()
-        if not (pocty["fotek"] or pocty.get("vyrezu") or pocty.get("hracu")):
+        # (jen zrušené omyly: moje dřívější „Není to on“ ve sdílené databázi se musí přepsat, jinak by platilo dál)
+        if not (pocty["fotek"] or pocty.get("vyrezu") or pocty.get("hracu") or pocty.get("zruseno")):
             hlaseni(_("Nemám zatím žádné vlastní tváře k nahrání."))
         else:
             souhrn["velikost"] = len(data)
@@ -1124,7 +1162,11 @@ def sdilene_osoby(obnovit=False, jen_mezipamet=False):
                 f = max(0, int(x.get("f", 0)))
             except (TypeError, ValueError):
                 f = 0
-            o["kdo"].append({"clen": clen, "fotek": f})
+            u = next((x for x in o["kdo"] if x["clen"] == clen), None)
+            if u:                                          # kolega má „Novak“ i „Novák“ – v seznamu jednou
+                u["fotek"] += f
+            else:
+                o["kdo"].append({"clen": clen, "fotek": f})
             o["fotek"] += f
     seznam = sorted(osoby.values(), key=lambda o: o["jmeno"].casefold())
     skupiny = {}

@@ -207,6 +207,47 @@ POVOLENE_NAHLEDY = set()
 POSLEDNI_ZNAMKA = 0.0        # kdy se naposledy ozvala stránka (režim prohlížeče se po zavření karty sám ukončí)     # cesty popsaných fotek, jejichž náhled smí okno zobrazit
 
 
+def _po_popsani(p, u, akce, nanecisto):
+    """2.9.1: po rozpoznání dávky doplní neurčené lidi ze sousedních snímků série a z velmi jistých shod se naučí.
+    Chyba tady nesmí pokazit hotové popsání."""
+    from . import diagnostika as DG, kontrola as K, samouceni, serie
+    ids = [v["id"] for v in u.vysledky if v.get("id")]
+    if not ids:
+        return
+    try:
+        zmenene = set(serie.dopln(p, akce.nazev, jen=set(ids)))
+        if zmenene:
+            zmeny = K.zmeny_vysledku([v for v in u.vysledky if v.get("id") in zmenene])
+            with u.zamek:
+                for v, nove in zmeny:
+                    v.update(nove)
+            u.hlas(_("Podle sousedních snímků série doplněno nebo navrženo na {n} fotkách.", n=len(zmenene)))
+    except Exception as e:
+        DG.zapis_vyjimku("série snímků", e)
+    if nanecisto:
+        return                                  # jen načtené fotky – učí se až z popsaných (po Kontrole)
+    try:
+        n, jmena = samouceni.nauc(p, ids)
+        if n:
+            u.hlas(_("Program se sám naučil nové tváře z velmi jistých shod ({n}): {j}", n=n, j=", ".join(jmena[:12]) + ("…" if len(jmena) > 12 else "")))
+    except Exception as e:
+        DG.zapis_vyjimku("samoučení", e)
+
+
+def _over_serii(akce_nazev, jen=None):
+    """Po opravě v Kontrole: jména odvozená ze série, jejichž vzor už neplatí, zrušit, a zkusit doplnit další."""
+    from . import diagnostika as DG, kontrola as K, serie
+    from .tvare import TvarovyModel
+    from .zpracovani import Popisovac
+    try:
+        with K._ROZPOZNAVAC["zamek"]:
+            r = K._rozpoznavac({"akce": akce_nazev}, Popisovac, TvarovyModel)
+        return serie.dopln(r, akce_nazev, jen=jen)
+    except Exception as e:
+        DG.zapis_vyjimku("série snímků", e)
+        return []
+
+
 def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False):
     from .zpracovani import Popisovac, soubory_ve_slozce, s_predcitanim
     u = ULOHA
@@ -269,6 +310,8 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                         u.hotovo += 1
                         u.vysledky.append(v)
                 p._uloz_otisky()                          # hlídání složky běží dlouho – průběžně
+                if soubory and not u.stop:
+                    _po_popsani(p, u, akce, nanecisto)
                 if not hlidat or u.stop:
                     break
                 time.sleep(2)
@@ -568,6 +611,7 @@ def _prepocet(akce_nazev, krome):
     try:
         while True:
             K.prepocitej_akci(akce_nazev, krome)
+            _over_serii(akce_nazev)
             obnov_prehled()
             # během přepočtu fotograf určil dalšího člověka -> projít fotky ještě jednou s novými tvářemi
             dalsi = K.PREPOCET.pop("znovu", None)
@@ -633,6 +677,10 @@ def _sprava_sdileni(d):
             cesta = (zad or {}).get("cesta") or f"zadosti/{S.cisty_clen(str(d.get('jmeno', ''))) or 'kolega'}.json"
             if cesta.startswith("zadosti/") and cesta.endswith(".json") and ".." not in cesta:
                 O.do_fronty(cesta, None)
+            with S.STAV_ZAMEK:                         # vyřízená žádost zmizí hned, ne až po synchronizaci
+                st = S.nacti_stav()
+                st["zadosti"] = {k: z for k, z in st.get("zadosti", {}).items() if z.get("klic") != klic}
+                S._uloz_stav(st)
         elif akce == "odebrat_spravce":
             O.do_fronty(SP.SOUBOR_REPO, SP.odebrat(str(d.get("klic", ""))))
         elif akce in ("schvalit_navrh", "zamitnout_navrh"):
@@ -1263,6 +1311,7 @@ class Handler(BaseHTTPRequestHandler):
                             "jazyk_popisku_dotaz": str(N.nacti_nastaveni().get("JAZYK_POPISKU_DOTAZ", "")) == "ano",
                             "na_miste": str(N.nacti_nastaveni()["ZAPIS_DO_ORIGINALU"]).lower() in ("ano", "a", "yes", "1", "true"),
                             "publikum_od": N.nacti_nastaveni().get("PUBLIKUM_OD", 20),
+                            "ucit_samo": str(N.nacti_nastaveni().get("UCIT_SE_SAMO", "ano")).lower() in ("ano", "a", "yes", "1", "true"),
                             "pruvodce": str(N.nacti_nastaveni()["PRUVODCE_HOTOVO"]).lower() in ("ano", "a", "yes", "1", "true"),
                             "aktualizace": _je_aktualizace(),
                             "moje": {k: N.nacti_nastaveni()[k] for k in ("MOJE_AUTOR", "MOJE_PRAVA", "MOJE_ZDROJ")},
@@ -1287,6 +1336,8 @@ class Handler(BaseHTTPRequestHandler):
                     fot = [x for x in fot if x["kontrola"]]
                 if q.get("pocty") == "1":            # jen počty po akcích (odznak v menu) – bez seznamu fotek (audit 4 G)
                     fot = []
+                else:                                # nejdřív fotky, jejichž určení vyřeší nejvíc dalších (2.9.1)
+                    fot = K.serad_podle_prinosu(fot)
                 self._json({"fotky": fot[:3000], "akce": K.akce_se_zaznamy(vse)})
             elif u.path == "/api/kontrola/hromadne":
                 from . import kontrola as K
@@ -1423,6 +1474,21 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/uceni/navrhy":
                 from . import uceni as U
                 self._json(U.navrhy(s_pm=q.get("pm") == "1"))
+            elif u.path == "/api/zameny":
+                from . import zameny
+                self._json({"zameny": zameny.prehled()})
+            elif u.path == "/api/samouceni":
+                from . import samouceni
+                self._json(samouceni.prehled())
+            elif u.path == "/api/samouceni/tvar":
+                from . import samouceni
+                p = samouceni.cesta(q.get("id", ""))
+                if not p or not p.is_file():
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, 112)
+            elif u.path == "/api/priprava":
+                from . import priprava
+                self._json(priprava.prehled(str(q.get("akce", ""))))
             elif u.path == "/api/uceni/tvar":
                 from . import kontrola as K
                 from . import uceni as U
@@ -1443,7 +1509,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
                 from . import podezrele as PZ
-                self._json(dict(PZ.STAV))
+                self._json(PZ.prehled())
             elif u.path == "/api/diagnoza_uceni":
                 from . import diagnoza_uceni as DU
                 self._json(DU.rozbor(q.get("jmeno", "")))
@@ -2144,6 +2210,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("Neplatný požadavek.")}, 400)
                 N.nastav_hodnotu("ZNACKY", d["hodnota"])
                 self._json({"ok": True})
+            elif u.path == "/api/zameny/skryt":
+                from . import zameny
+                zameny.skryj(str(d.get("spatne", "")), str(d.get("spravne", "")))
+                self._json({"ok": True})
+            elif u.path == "/api/samouceni/zapomen":
+                from . import samouceni
+                samouceni.zapomen(str(d.get("id", "")), str(d.get("jmeno", "")))
+                self._json(samouceni.prehled())
+            elif u.path == "/api/nastaveni" and d.get("klic") == "UCIT_SE_SAMO":
+                N.nastav_hodnotu("UCIT_SE_SAMO", "ano" if d.get("hodnota") else "ne")
+                self._json({"ok": True})
             elif u.path == "/api/nastaveni" and d.get("klic") == "PUBLIKUM_OD":
                 try:
                     v = int(d.get("hodnota") or 0)
@@ -2399,6 +2476,12 @@ class Handler(BaseHTTPRequestHandler):
                     akce_nazev = K.nacti(d["id"]).get("akce", "")
                     threading.Thread(target=_prepocet, args=(akce_nazev, d["id"]), daemon=True).start()
                     r["prepocet"] = True
+                elif not nauc and not ULOHA.bezi:
+                    from . import serie
+                    odvozene = serie.odvozene_od(d["id"])
+                    if odvozene:
+                        _over_serii(K.nacti(d["id"]).get("akce", ""), odvozene)
+                        obnov_prehled()
                 self._json(r)
             elif u.path in ("/api/zaloha_repa/ted", "/api/zaloha_repa/obnov"):
                 from . import spravci as SP
@@ -2419,20 +2502,22 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     SYNC.bezi = False
                 self._json({"ok": True, **r, "zalohy": ZR.seznam()})
-            elif u.path in ("/api/podezrele/proverit", "/api/podezrele/v_poradku"):
+            elif u.path in ("/api/podezrele/proverit", "/api/podezrele/v_poradku", "/api/podezrele/vratit"):
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
                 from . import podezrele as PZ
                 if u.path.endswith("proverit"):
                     PZ.spust()
+                elif u.path.endswith("vratit"):
+                    PZ.vrat(str(d.get("klic") or ""))
                 else:
                     PZ.oznac_v_poradku(str(d.get("klic") or ""))
-                self._json(dict(PZ.STAV))
-            elif u.path == "/api/kvalita/v_poradku":
+                self._json(PZ.prehled())
+            elif u.path in ("/api/kvalita/v_poradku", "/api/kvalita/vratit"):
                 if not _jsem_spravce():
                     return self._json({"chyba": _("Tohle smí jen správce.")}, 403)
                 from . import kvalita as KV
-                KV.v_poradku(str(d.get("klic") or ""))
+                (KV.vrat if u.path.endswith("vratit") else KV.v_poradku)(str(d.get("klic") or ""))
                 self._json({"ok": True, **KV.kontrola()})
             elif u.path == "/api/kontrola/publikum":
                 from . import kontrola as K

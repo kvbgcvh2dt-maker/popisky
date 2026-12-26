@@ -53,6 +53,7 @@ VYCHOZI = {
     "MIN_TVAR": 0.012,         # minimální šířka tváře (podíl šířky snímku)
     "PUBLIKUM_OD": 20,         # od kolika tváří je fotka „publikum“ – nečte dresy, nehlásí neznámé, nejde do Kontroly (0 = vypnuto)
     "JISTOTA_CISLA": 0.45,     # minimální jistota přečtení čísla dresu
+    "UCIT_SE_SAMO": "ano",      # po popsání se sám naučí tváře z velmi jistých shod (jen na tomto počítači)
     "KLICOVE_SLOVO_KONTROLA": "KONTROLA",
     "MAX_NAUCENYCH": 300,
     "ZNAK_KODU": "=",

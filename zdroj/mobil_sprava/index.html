@@ -21,7 +21,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-s
 body{min-height:100vh;padding:0 0 calc(76px + env(safe-area-inset-bottom));
  background:radial-gradient(120% 60% at 10% -10%,var(--x6) 0,transparent 60%),radial-gradient(90% 50% at 100% 0,var(--x7) 0,transparent 55%),var(--bg);background-attachment:fixed}
 header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:var(--x8);border-bottom:1px solid var(--edge)}
-h1{font-size:28px;line-height:1.1;margin:0}h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px;color:var(--mut);font-weight:600}
+h1{font-size:28px;line-height:1.1;margin:0}h2{font-size:20px;margin:0 0 10px;overflow-wrap:anywhere}h3{font-size:15px;margin:0 0 6px;color:var(--mut);font-weight:600}
 main{padding:12px 14px;max-width:760px;margin:0 auto}
 .sub{color:var(--mut);font-size:13px;margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -33,10 +33,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--x10);color:var(--ink)}
 label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 .radek{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--edge);cursor:pointer}.radek:last-child{border:0}
-.radek .t{flex:1}.radek .t b{display:block;font-weight:600}.radek .t small{color:var(--mut);display:block;font-size:13px}
+.radek .t{flex:1;overflow-wrap:anywhere}.radek .t b{display:block;font-weight:600}.radek .t small{color:var(--mut);display:block;font-size:13px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:9px;background:var(--sel);color:var(--acc);font-weight:600;margin:2px 4px 2px 0}
 .tag.w{background:rgba(255,159,10,.18);color:var(--warn)}.tag.b{background:rgba(255,69,58,.16);color:var(--bad)}.tag.g{background:rgba(48,209,88,.16);color:var(--ok)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips button{min-height:34px;font-size:14px;padding:0 12px;flex:none;border-radius:17px}.chips button.on{background:var(--acc);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips button{min-height:44px;font-size:14px;padding:0 12px;flex:none;border-radius:17px}.chips button.on{background:var(--acc);color:#fff}
 .mut{color:var(--mut)}.malo{font-size:13px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:var(--x11);border-top:1px solid var(--edge)}
 nav button{flex:1;background:none;min-height:52px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;position:relative}
@@ -54,7 +54,7 @@ nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);
 .tocka{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite;vertical-align:-1px}
 @keyframes toc{to{transform:rotate(360deg)}}
 .prazdne{text-align:center;color:var(--mut);padding:26px 10px}
-.vyber{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vyber label{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--ink);padding:8px 10px;border-radius:12px;background:var(--x15)}
+.vyber{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vyber label{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--ink);min-height:44px;padding:8px 10px;border-radius:12px;background:var(--x15)}
 .vyber input{width:22px;min-height:22px;height:22px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -80,7 +80,8 @@ const JAZYKY={cs:"čeština",sk:"slovenčina",en:"angličtina",hu:"maďarština"
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bezDia=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");
-const norm=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("cs");   // jako normalizuj() v Popiscích
+const nfc=s=>String(s??"").normalize("NFC");      // audit 10 M: macOS (APFS) posílá jména rozložená (NFD)
+const norm=s=>nfc(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("cs");   // jako normalizuj() v Popiscích
 const volne=s=>bezDia(norm(s));
 let CFG=null, D=null, VIEW="prehled", HLEDAT="", SKUP="*", JAZYK_F="cs", MOJE=[];
 const ulozit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -103,9 +104,11 @@ const naPlose=()=>window.navigator.standalone===true||matchMedia("(display-mode:
 
 // ---------- GitHub
 async function gh(cesta,opt={}){
-  const r=await fetch(API+cesta,{...opt,headers:{Authorization:"Bearer "+CFG.token,Accept:opt.raw?"application/vnd.github.raw":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
+  let r; try{r=await fetch(API+cesta,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+CFG.token,Accept:opt.raw?"application/vnd.github.raw":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}})}
+  catch(e){throw new Error(navigator.onLine===false?"Telefon je offline – připoj se k internetu a zkus to znovu.":"Nepodařilo se spojit s GitHubem – zkontroluj připojení a zkus to znovu.")}
   if(r.status===401)throw new Error("Přístup ke sdílené databázi neplatí – propoj mobil znovu z Popisků na Macu.");
   if(r.status===404)throw new Error("Sdílený repozitář nenalezen nebo k němu nemáš přístup.");
+  if(r.status===403||r.status===429){const e=new Error(r.headers.get("x-ratelimit-remaining")==="0"||r.status===429?"GitHub dočasně omezil počet požadavků – zkus to za pár minut.":"Klíč sdílení nemá oprávnění k zápisu do sdílené databáze – na Macu ho obnov (Nastavení → Sdílení) a propoj mobil znovu."); e.kod=r.status; throw e}
   if(!r.ok){const e=new Error("GitHub odpověděl chybou "+r.status+"."); e.kod=r.status; throw e}
   return opt.raw?r.text():r.json()}
 async function poKouskach(polozky,fn,naraz=6){const out=[];let i=0;
@@ -121,10 +124,11 @@ async function nacti(){
   const infa=bloby.filter(e=>/^clenove\/[^/]+\/info\.json$/.test(e.path));
   const navrhy=bloby.filter(e=>/^navrhy\/[^/]+\.json$/.test(e.path));
   const opravy=bloby.filter(e=>/^opravy\/[^/]+\.json$/.test(e.path)).sort((a,b)=>b.path.localeCompare(a.path)).slice(0,60);
+  const hlaseni=bloby.filter(e=>/^hlaseni\/[^/]+\.json$/.test(e.path)&&(e.size||0)<64e3).sort((a,b)=>b.path.localeCompare(a.path)).slice(0,30);
   const cti=e=>gh(`/repos/${CFG.repo}/git/blobs/${e.sha}`,{raw:true}).then(t=>JSON.parse(t));
-  const [i1,n1,o1]=await Promise.all([poKouskach(infa,cti),poKouskach(navrhy,cti),poKouskach(opravy,cti)]);
+  const [i1,n1,o1,h1]=await Promise.all([poKouskach(infa,cti),poKouskach(navrhy,cti),poKouskach(opravy,cti),poKouskach(hlaseni,cti)]);
   D={cas:Date.now(),vetev,clenove:infa.map((e,i)=>({jmeno:e.path.split("/")[1],info:i1[i]})).filter(c=>c.info),
-     navrhy:n1.filter(Boolean),opravy:o1.filter(Boolean)};
+     navrhy:n1.filter(x=>x&&typeof x==="object"),opravy:o1.filter(x=>x&&typeof x==="object"),hlaseni:h1.filter(x=>x&&typeof x==="object"&&typeof x.id==="string")};
   ulozit(KLIC_DATA,D); zpracuj(); kresli()}
 
 // ---------- model
@@ -134,17 +138,21 @@ function zpracuj(){
   for(const c of D.clenove){const seznam=Array.isArray(c.info.osoby)?c.info.osoby:[];
     for(const x of seznam){if(!x||!x.j)continue; const k=volne(x.j);
       let o=mapa.get(k); if(!o){o={k,zaznamy:[]};mapa.set(k,o)}
-      o.zaznamy.push({clen:c.jmeno,j:String(x.j),s:String(x.s||""),f:+x.f||0,t:String(x.t||""),p:(x.p&&typeof x.p==="object")?x.p:{},kl:String(x.k||""),c:String(x.c||"")})}}
+      const slov=v=>{const o={}; if(v&&typeof v==="object")for(const [a,b] of Object.entries(v))if(typeof b==="string")o[a]=nfc(b); return o};
+      o.zaznamy.push({clen:c.jmeno,j:nfc(x.j),s:nfc(x.s||""),f:+x.f||0,t:nfc(x.t||""),p:slov(x.p),n:slov(x.n),znamN:!!(x.n&&typeof x.n==="object"),kl:nfc(x.k||""),c:String(x.c||"")})}}
   OSOBY=[...mapa.values()].map(o=>{const z=o.zaznamy, cetn=a=>{const m=new Map();a.filter(Boolean).forEach(v=>m.set(v,(m.get(v)||0)+1));return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
-    const popisy={}; for(const j of Object.keys(JAZYKY)){popisy[j]=cetn(z.map(x=>x.p[j]))}
-    return {...o,jmena:cetn(z.map(x=>x.j)),jmeno:cetn(z.map(x=>x.j))[0],skupiny:cetn(z.map(x=>x.s)),strany:cetn(z.map(x=>x.t)),popisy,
+    const popisy={}, podoby={}; for(const j of Object.keys(JAZYKY)){popisy[j]=cetn(z.map(x=>x.p[j])); podoby[j]=cetn(z.map(x=>x.n[j]))}
+    return {...o,jmena:cetn(z.map(x=>x.j)),jmeno:cetn(z.map(x=>x.j))[0],skupiny:cetn(z.map(x=>x.s)),strany:cetn(z.map(x=>x.t)),popisy,podoby,znamPodoby:z.some(x=>x.znamN),
+      dresy:[...new Map(z.filter(x=>x.kl).map(x=>[x.kl,{kl:x.kl,c:x.c}])).values()],
       kluby:cetn(z.map(x=>x.kl?x.kl+(x.c?" #"+x.c:""):"")),fotek:z.reduce((a,x)=>a+x.f,0),clenove:z.map(x=>x.clen)}})
     .sort((a,b)=>a.jmeno.localeCompare(b.jmeno,"cs"));
   najdiChyby()}
 
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1; let p=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){let c=[i],min=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));min=Math.min(min,c[j])} if(min>max)return max+1; p=c} return p[b.length]}
-const titul=s=>s.split(" ").map(w=>w.split("-").map(c=>c&&(["ml.","st.","von","van","der","de","da","di","la","le","du"].includes(c.toLowerCase())?c.toLowerCase():c[0].toLocaleUpperCase("cs")+c.slice(1).toLocaleLowerCase("cs"))).join("-")).join(" ");
+const RIMSKE=["II","III","IV","VI","VII","VIII"];
+const rozliseni=s=>{const m=String(s).match(/^(.*?\S)(\s*\([^()]*\))$/); return m?[m[1],m[2]]:[String(s),""]};   // „Jakub Lev (Plzeň)“ – jmenovci (2.9.0)
+const titul=s=>{const [z,r]=rozliseni(s); return z.split(" ").map(w=>RIMSKE.includes(w)?w:w.split("-").map(c=>c&&(["ml.","st.","von","van","der","de","da","di","la","le","du"].includes(c.toLowerCase())?c.toLowerCase():c[0].toLocaleUpperCase("cs")+c.slice(1).toLocaleLowerCase("cs"))).join("-")).join(" ")+r};
 const stranaKlic=s=>volne(s).replace(/[\s.\-–]/g,"");
 
 function najdiChyby(){const I=[];
@@ -158,9 +166,10 @@ function najdiChyby(){const I=[];
   const kl=OSOBY.map(o=>({o,v:volne(o.jmeno)}));
   for(let i=0;i<kl.length;i++)for(let j=i+1;j<kl.length;j++){const a=kl[i],b=kl[j]; if(vidno.has(a.o.k)&&vidno.has(b.o.k))continue;
     const n=Math.min(a.v.length,b.v.length); if(n<7)continue; const max=n>=14?2:1;
+    const ra=rozliseni(a.v), rb=rozliseni(b.v); if(ra[1]&&rb[1]&&ra[0]===rb[0])continue;   // jmenovci „(ml.)“ / „(st.)“ rozlišení záměrně
     if(Math.abs(a.v.length-b.v.length)<=max&&lev(a.v,b.v,max)<=max)I.push({druh:"podobna",osoby:[a.o,b.o],txt:`Podobná jména: ${a.o.jmeno} / ${b.o.jmeno}`})}
   // 3) velká / malá písmena, jedno slovo
-  for(const o of OSOBY){const j=o.jmeno; if(titul(j)!==j&&j.split(" ").some(w=>w.length>1&&(w===w.toLocaleLowerCase("cs")||w===w.toLocaleUpperCase("cs"))))I.push({druh:"velikost",o,navrh:titul(j),txt:`Velká a malá písmena: ${j} → ${titul(j)}`});
+  for(const o of OSOBY){const j=o.jmeno; if(titul(j)!==j&&rozliseni(j)[0].split(" ").some(w=>w.length>1&&!RIMSKE.includes(w)&&(w===w.toLocaleLowerCase("cs")||w===w.toLocaleUpperCase("cs"))))I.push({druh:"velikost",o,navrh:titul(j),txt:`Velká a malá písmena: ${j} → ${titul(j)}`});
     else if(!j.includes(" "))I.push({druh:"jedno",o,txt:`Jen jedno slovo: ${j}`})}
   // 4) kolegové mají u osoby různé údaje
   for(const o of OSOBY){
@@ -202,7 +211,8 @@ async function provedNavrh(opravy,zprava,tl){if(tl)tl.disabled=true;
 // ---------- vykreslení
 function badge(){const cek=MOJE.filter(m=>stavNavrhu(m)==="ceka").length; const b=$("#bHistorie"); b.hidden=!cek; b.textContent=cek}
 function stavNavrhu(m){if(D.navrhy.some(n=>n.id===m.id))return "ceka";
-  if(D.opravy.some(o=>o.navrhl&&o.typ===m.typ&&JSON.stringify(o.data)===JSON.stringify(m.data)))return "hotovo"; return "odeslano"}
+  if(D.opravy.some(o=>o.navrh_id===m.id||(o.navrhl&&o.typ===m.typ&&JSON.stringify(o.data)===JSON.stringify(m.data))))return "hotovo";
+  if(m.typ==="vyridit_navrh"&&m.data&&!D.navrhy.some(n=>n.id===m.data.navrh))return "hotovo"; return "odeslano"}
 function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
   if(!CFG){$("#titulek").textContent="Popisky";$("#stav").textContent="Správa sdílené databáze";
     $("#obsah").innerHTML=`<div class="card"><h2>Propoj mobil s Popisky</h2><p>V Popiscích na Macu otevři <b>Editace databáze → Správa z mobilu</b> a naskenuj QR kód Fotoaparátem iPhonu.</p><p class="mut malo">Pak v Safari dej <b>Sdílet → Přidat na plochu</b>. Přístup ke sdílené databázi zůstává jen v tomto telefonu.</p>
@@ -210,32 +220,57 @@ function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList
     $("#vlozSchranka").onclick=async()=>{try{$("#vlozOdkaz").value=await navigator.clipboard.readText(); $("#vlozOk").click()}catch(e){toast("Schránku se nepodařilo přečíst – podrž prst v poli a dej Vložit.")}};
     $("#vlozOk").onclick=()=>{if(zOdkazu($("#vlozOdkaz").value)){history.replaceState(null,"",location.pathname+"#p="+$("#vlozOdkaz").value.split("#p=")[1]); kresli(); nacti().then(filtrIgnor).then(kresli).catch(e=>toast(e.message))}};return}
   if(!D){$("#obsah").innerHTML='<div class="prazdne"><span class="tocka"></span> Načítám…</div>';return}
-  const kdy=new Date(D.cas); $("#stav").innerHTML=`${OSOBY.length} osob · ${D.clenove.length} fotografů · načteno ${kdy.toLocaleTimeString("cs",{hour:"2-digit",minute:"2-digit"})} <button style="min-height:28px;padding:0 10px;font-size:13px" id="obnov">Obnovit</button>`;
+  const kdy=new Date(D.cas); $("#stav").innerHTML=`${OSOBY.length} osob · ${D.clenove.length} fotografů · načteno ${kdy.toLocaleTimeString("cs",{hour:"2-digit",minute:"2-digit"})} <button style="min-height:44px;padding:0 12px;font-size:13px" id="obnov">Obnovit</button>`;
   $("#obnov").onclick=()=>nacti().catch(e=>{toast(e.message);kresli()});
   ({prehled:kPrehled,osoby:kOsoby,kontrola:kKontrola,historie:kHistorie})[VIEW]();badge()}
 
 function kPrehled(){$("#titulek").textContent="Přehled";
   const tip=!naPlose()?`<div class="card" style="border-color:var(--acc)"><b>Tip:</b> dej v Safari <b>Sdílet → Přidat na plochu</b>. Ikona na ploše si propojení pamatuje a otevře se rovnou jako aplikace.</div>`:"";
   const sk=new Map(); OSOBY.forEach(o=>{const s=o.skupiny[0]||"—";sk.set(s,(sk.get(s)||0)+1)});
-  const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=D.navrhy.filter(n=>!MOJE.some(m=>m.id===n.id)).length;
+  const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=navrhyKolegu(), hl=(D.hlaseni||[]);
   $("#obsah").innerHTML=tip+`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${ISSUES.length?"var(--warn)":"var(--ok)"}">${ISSUES.length}</b><span>ke kontrole</span></div></div>
+   ${cizi.length?`<div class="card" id="navrhyKolegu"><h3>Návrhy kolegů ke schválení · ${cizi.length}</h3>${cizi.slice(0,50).map((n,i)=>{const ceka=MOJE.some(m=>m.typ==="vyridit_navrh"&&m.data&&m.data.navrh===n.id);
+       return `<div class="radek" data-n="${i}"><div class="t"><b>${esc(popisOpravy(n))}</b><small>${esc(n.kdo||"?")} · ${esc(String(n.kdy||"").replace("T"," "))}</small></div>${ceka?'<span class="tag w">čeká na Mac</span>':'<span class="mut">›</span>'}</div>`}).join("")}
+       ${umiVyridit()?"":'<p class="mut malo">Schválit nebo zamítnout je půjde i odsud, až budou Popisky na Macu aktualizované. Zatím v Editaci databáze na Macu.</p>'}</div>`:""}
+   ${hl.length?`<div class="card"><h3>Hlášení problémů · ${hl.length}</h3>${hl.map((h,i)=>`<div class="radek" data-h="${i}"><div class="t"><b>${esc(h.kdo||"?")}</b><small>${esc(String(h.kdy||"").replace("T"," "))} · verze ${esc(h.verze||"?")}</small><small>${esc(String(h.popis||"(bez popisu)").slice(0,140))}</small></div><span class="mut">›</span></div>`).join("")}</div>`:""}
    <div class="card" style="margin-top:12px"><h3>Fotografové</h3>${D.clenove.map(c=>{const i=c.info||{};const n=Array.isArray(i.osoby)?i.osoby.length:0;
      return `<div class="radek" style="cursor:default"><div class="t"><b>${esc(c.jmeno)}</b><small>${n} osob · verze ${esc(i.verze_programu||"?")} · ${esc(i.datum||"")}</small></div>${Array.isArray(i.osoby)&&i.osoby.some(x=>"p" in x||"t" in x)?"":'<span class="tag w">starší přehled</span>'}</div>`}).join("")||'<p class="mut">Zatím nikdo nesdílí.</p>'}</div>
-   <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>
-   ${cizi?`<div class="card"><h3>Návrhy kolegů</h3><p>${cizi} návrhů čeká na schválení v Popiscích na Macu (Editace databáze).</p></div>`:""}`;
-  document.querySelectorAll("[data-sk]").forEach(r=>r.onclick=()=>{SKUP=r.dataset.sk;VIEW="osoby";kresli()})}
+   <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>`;
+  document.querySelectorAll("[data-sk]").forEach(r=>r.onclick=()=>{SKUP=r.dataset.sk;VIEW="osoby";kresli()});
+  document.querySelectorAll("[data-n]").forEach(r=>r.onclick=()=>navrhKolegy(cizi[+r.dataset.n]));
+  document.querySelectorAll("[data-h]").forEach(r=>r.onclick=()=>hlaseniDetail(hl[+r.dataset.h]))}
+const navrhyKolegu=()=>D.navrhy.filter(n=>!n.mobil&&typeof n.id==="string"&&typeof n.typ==="string"&&n.data&&typeof n.data==="object"&&!MOJE.some(m=>m.id===n.id));
+// Mac správce umí pokyn „vyřídit návrh“ od verze, která do přehledu osob přidává podoby jmen („n“) – stejná změna
+function umiVyridit(){const ja=String(CFG.kdo||"").replace(/ \(mobil\)$/,""); const c=D.clenove.find(c=>c.jmeno===ja);
+  const ma=c=>Array.isArray(c.info.osoby)&&c.info.osoby.some(x=>x&&typeof x==="object"&&"n" in x); return c?ma(c):D.clenove.some(ma)}
+function navrhKolegy(n){if(!n)return; const ceka=MOJE.some(m=>m.typ==="vyridit_navrh"&&m.data&&m.data.navrh===n.id);
+  otevri(`<h2>Návrh od ${esc(n.kdo||"?")}</h2><p class="mut malo">${esc(String(n.kdy||"").replace("T"," "))}</p><div class="card"><b>${esc(popisOpravy(n))}</b></div>
+    ${ceka?'<p>Už jsi ho vyřídil – provede se při příští synchronizaci Popisků na Macu.</p>':umiVyridit()?'<p class="mut malo">Schválený návrh se provede u všech kolegů. Zamítnutý zmizí a kolega to uvidí.</p>':'<p class="mut malo">Aktualizuj Popisky na Macu – pak půjde návrh schválit i z mobilu. Zatím ho vyřiď v Editaci databáze.</p>'}
+    <div class="tlac"><button id="nZ">Zpět</button>${!ceka&&umiVyridit()?'<button class="bad" id="nNe">Zamítnout</button><button class="pri" id="nOk">Schválit</button>':""}</div>`);
+  $("#nZ").onclick=zavri;
+  if($("#nOk")){$("#nOk").onclick=e=>provedNavrh([["vyridit_navrh",{navrh:n.id,vysledek:"schvalit",typ:n.typ,data:n.data}]],`schválení: ${popisOpravy(n)}`,e.target);
+    $("#nNe").onclick=e=>provedNavrh([["vyridit_navrh",{navrh:n.id,vysledek:"zamitnout"}]],`zamítnutí: ${popisOpravy(n)}`,e.target)}}
+function hlaseniDetail(h){
+  otevri(`<h2>Hlášení od ${esc(h.kdo||"?")}</h2><p class="mut malo">${esc(String(h.kdy||"").replace("T"," "))} · verze Popisků ${esc(h.verze||"?")}${h.velikost?` · diagnostika ${Math.round(+h.velikost/1e5)/10||0} MB`:""}</p>
+    <div class="card" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(h.popis||"(bez popisu)")}</div>
+    <p class="mut malo">Diagnostiku stáhneš, odpovíš a hlášení vyřídíš v Popiscích na Macu (Editace databáze → Hlášení).</p><div class="tlac"><button id="hZ">Zavřít</button></div>`);
+  $("#hZ").onclick=zavri}
 
 function kOsoby(){$("#titulek").textContent="Osoby";
   const sk=["*",...new Set(OSOBY.map(o=>o.skupiny[0]||"—"))];
-  const q=volne(HLEDAT);
-  const os=OSOBY.filter(o=>(SKUP==="*"||(o.skupiny[0]||"—")===SKUP)&&(!q||o.jmena.some(j=>volne(j).includes(q))||o.strany.some(s=>volne(s).includes(q))||Object.values(o.popisy).flat().some(p=>volne(p).includes(q))));
-  $("#obsah").innerHTML=`<input type="search" id="hledat" placeholder="Hledat jméno, stranu, funkci…" value="${esc(HLEDAT)}" autocomplete="off">
+  $("#obsah").innerHTML=`<input type="search" id="hledat" placeholder="Hledat jméno, stranu, funkci…" value="${esc(HLEDAT)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
    <div class="chips">${sk.map(s=>`<button data-s="${esc(s)}" class="${s===SKUP?"on":""}">${s==="*"?"Všechny":esc(s)}</button>`).join("")}</div>
-   <div class="card" style="margin-top:8px;padding:4px 14px" id="seznam">${os.slice(0,400).map(o=>radekOsoby(o)).join("")||'<div class="prazdne">Nic nenalezeno.</div>'}</div>
+   <div id="vysledky"></div>`;
+  const h=$("#hledat"); let cas=0; h.oninput=()=>{HLEDAT=h.value; clearTimeout(cas); cas=setTimeout(kSeznamOsob,120)};
+  h.onkeydown=e=>{if(e.key==="Enter")h.blur()};
+  document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{SKUP=b.dataset.s;document.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",x===b));kSeznamOsob()});
+  kSeznamOsob()}
+function kSeznamOsob(){const q=volne(HLEDAT);
+  const os=OSOBY.filter(o=>(SKUP==="*"||(o.skupiny[0]||"—")===SKUP)&&(!q||o.jmena.some(j=>volne(j).includes(q))||o.strany.some(s=>volne(s).includes(q))||Object.values(o.popisy).flat().some(p=>volne(p).includes(q))||Object.values(o.podoby).flat().some(p=>volne(p).includes(q))));
+  const v=$("#vysledky"); if(!v)return;
+  v.innerHTML=`<div class="card" style="margin-top:8px;padding:4px 14px" id="seznam">${os.slice(0,400).map(o=>radekOsoby(o)).join("")||'<div class="prazdne">Nic nenalezeno.</div>'}</div>
    ${os.length>400?`<p class="mut malo">Zobrazeno prvních 400 z ${os.length} – upřesni hledání.</p>`:""}`;
-  const h=$("#hledat"); h.oninput=()=>{HLEDAT=h.value; const p=h.selectionStart; kOsoby(); const n=$("#hledat"); n.focus(); n.setSelectionRange(p,p)};
-  document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{SKUP=b.dataset.s;kOsoby()});
-  document.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)))}
+  v.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)))}
 function radekOsoby(o){const f=o.popisy[JAZYK_F][0]||Object.values(o.popisy).flat()[0]||"";
   return `<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} </span></div>`}
 
@@ -255,14 +290,38 @@ function kHistorie(){$("#titulek").textContent="Opravy";
   const st={ceka:'<span class="tag w">čeká na Mac</span>',hotovo:'<span class="tag g">provedeno</span>',odeslano:'<span class="tag">odesláno</span>'};
   $("#obsah").innerHTML=`<div class="card"><h3>Moje opravy z mobilu</h3>${MOJE.slice(0,60).map(m=>`<div class="radek" style="cursor:default"><div class="t"><b>${esc(m.popis||m.typ)}</b><small>${esc(m.kdy.replace("T"," "))}</small></div>${st[stavNavrhu(m)]}</div>`).join("")||'<p class="mut">Zatím žádné.</p>'}
     <p class="mut malo">„Čeká na Mac“ = provede se, až se Popisky na tvém Macu příště synchronizují (každých 15 minut, když běží).</p></div>
-   <div class="card"><h3>Poslední opravy v databázi</h3>${D.opravy.slice(0,40).map(o=>`<div class="radek" style="cursor:default"><div class="t"><b>${esc(popisOpravy(o))}</b><small>${esc((o.kdy||"").replace("T"," "))} · ${esc(o.navrhl||o.kdo||"")}</small></div></div>`).join("")||'<p class="mut">Zatím žádné.</p>'}</div>`}
-function popisOpravy(o){const d=o.data||{};return ({prejmenovat:`Přejmenování ${d.z} → ${d.na}`,sloucit:`Sloučení ${d.z} → ${d.do}`,smazat_osobu:`Smazání ${d.jmeno}`,smazat_tvar:`Smazání tváře u ${d.jmeno}`,zrusit:"Vrácení opravy",
+   <div class="card"><h3>Poslední opravy v databázi</h3>${D.opravy.slice(0,40).map((o,i)=>{const st=stavOpravy(o);
+     return `<div class="radek" data-v="${i}" style="cursor:${st==="lze"?"pointer":"default"}"><div class="t"><b>${esc(popisOpravy(o))}</b><small>${esc(String(o.kdy||"").replace("T"," "))} · ${esc(o.navrhl||o.kdo||"")}</small></div>${st==="vraceno"?'<span class="tag">vráceno</span>':st==="ceka"?'<span class="tag w">čeká na Mac</span>':st==="lze"?'<span class="mut">›</span>':""}</div>`}).join("")||'<p class="mut">Zatím žádné.</p>'}
+     <p class="mut malo">Klepnutím na opravu ji můžeš vrátit (sloučení vrátit nejde).</p></div>`;
+  document.querySelectorAll("#obsah [data-v]").forEach(r=>r.onclick=()=>{const o=D.opravy[+r.dataset.v]; if(stavOpravy(o)==="lze")vratit(o)})}
+// vrácení opravy – stejně jako „Vrátit“ v historii oprav na Macu (opravy.vrat)
+function stavOpravy(o){if(!o||typeof o.id!=="string"||o.typ==="zrusit"||["sloucit","vycistit_naucene"].includes(o.typ))return "";
+  if(D.opravy.some(x=>x.typ==="zrusit"&&x.data&&x.data.id===o.id))return "vraceno";
+  if(MOJE.some(m=>m.typ==="zrusit"&&m.data&&m.data.id===o.id&&stavNavrhu(m)!=="hotovo"))return "ceka"; return "lze"}
+function vratit(o){
+  otevri(`<h2>Vrátit opravu?</h2><div class="card"><b>${esc(popisOpravy(o))}</b><br><small class="mut">${esc(String(o.kdy||"").replace("T"," "))} · ${esc(o.navrhl||o.kdo||"")}</small></div>
+    <p class="mut malo">${o.typ==="smazat_osobu"?"Osoba se vrátí z koše u tebe i u kolegů.":o.typ==="prejmenovat"?"Osoba se přejmenuje zpět u všech.":"Oprava se přestane uplatňovat; údaje se vrátí z dat kolegů."}</p>
+    <div class="tlac"><button id="rZ">Zpět</button><button class="pri" id="rOk">Vrátit u všech</button></div>`);
+  $("#rZ").onclick=zavri;
+  $("#rOk").onclick=e=>{const d=o.data||{}, ops=[["zrusit",o.typ==="smazat_osobu"?{id:o.id,z_kose:"ano"}:{id:o.id}]];
+    if(o.typ==="prejmenovat"&&d.z&&d.na)ops.push(["prejmenovat",{z:d.na,na:d.z}]);
+    provedNavrh(ops,`vrácení: ${popisOpravy(o)}`,e.target)}}
+function popisStruktury(co,d){return ({prejmenovat:`${co} ${d.z} → ${d.na}`,sloucit:`${co} ${d.z} → ${d.do}`,smazat:`${co}: smazání ${d.nazev}`,zkratka:`${co} ${d.klub}: zkratka pro PM ${d.zkratka||"–"}`,
+  sport:`${co} ${d.klub}: sport ${d.sport||"–"}`,typ:`${co} ${d.skupina}: typ ${d.typ||"–"}`})[d.akce]||co}
+function popisOpravy(o){try{return popisOpravy_(o)}catch(e){return String(o&&o.typ||"?")}}   // návrh kolegy nemusí být platný
+function popisOpravy_(o){const d=(o&&o.data&&typeof o.data==="object")?o.data:{};
+  if(o.typ==="zrusit"){const p=D&&D.opravy.find(x=>x.id===d.id&&x.typ!=="zrusit"); return p?"Vrácení: "+popisOpravy(p):"Vrácení opravy"}
+  if(o.typ==="vyridit_navrh")return (d.vysledek==="zamitnout"?"Zamítnutí návrhu":"Schválení návrhu")+(d.typ?": "+popisOpravy({typ:d.typ,data:d.data}):"");
+  return ({prejmenovat:`Přejmenování ${d.z} → ${d.na}`,sloucit:`Sloučení ${d.z} → ${d.do}`,smazat_osobu:`Smazání ${d.jmeno}`,smazat_tvar:`Smazání tváře u ${d.jmeno}`,
+  vycistit_naucene:`Vyčištění naučených tváří ${d.jmeno}`,klub:popisStruktury("Klub",d),skupina:popisStruktury("Skupina",d),strana:popisStruktury("Strana",d),
+  dres:`Čísla dresů v klubu ${d.klub}: ${(Array.isArray(d.hraci)?d.hraci:[]).slice(0,6).map(h=>Array.isArray(h)?h.join(" "):"").join(", ")}`,
   upravit:`Úprava ${d.jmeno}: ${Object.entries(d.zmeny||{}).map(([k,v])=>k==="popisy"?Object.entries(v).map(([j,t])=>`funkce ${j} ${t||"—"}`).join(", "):k==="jmena"?Object.entries(v).map(([j,t])=>`jméno ${j} ${t||"—"}`).join(", "):`${k} ${v||"—"}`).join(", ")}`})[o.typ]||o.typ}
 
 // ---------- detail osoby a opravy
 function otevri(html){$("#sheetIn").innerHTML='<div class="grip"></div>'+html;$("#sheet").classList.add("on");document.body.style.overflow="hidden"}
 function zavri(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")zavri()};
+$("#sheet").addEventListener("focusin",e=>{if(e.target.matches("input:not([type=radio])"))setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),350)});
 const vsechnaJmena=o=>[...new Set(o.jmena.map(norm))].map(n=>o.jmena.find(j=>norm(j)===n));
 
 function detail(o){if(!o)return;
@@ -281,14 +340,23 @@ function upravit(o){
     <label>Skupina</label><input id="uS" value="${esc(o.skupiny[0]||"")}" list="dlSk"><datalist id="dlSk">${[...new Set(OSOBY.flatMap(x=>x.skupiny))].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
     <label>Strana</label><input id="uT" value="${esc(o.strany[0]||"")}" list="dlSt"><datalist id="dlSt">${[...new Set(OSOBY.flatMap(x=>x.strany))].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
     ${Object.entries(JAZYKY).map(([j,n])=>`<label>Funkce – ${n}</label><input data-j="${j}" value="${esc(o.popisy[j][0]||"")}">`).join("")}
+    <h3 style="margin-top:16px">Jméno v jiném jazyce</h3><p class="mut malo" style="margin:0">Jen když se v popisku v tom jazyce píše jinak (např. maďarsky příjmení první).${o.znamPodoby?"":" Současné podoby mobil nezná – vyplň jen tu, kterou chceš nastavit."}</p>
+    ${Object.entries(JAZYKY).map(([j,n])=>`<label>Jméno – ${n}</label><input data-pj="${j}" value="${esc(o.podoby[j][0]||"")}" placeholder="${esc(o.jmeno)}" autocapitalize="words">`).join("")}
+    ${o.dresy.length===1?`<label>Číslo dresu (${esc(o.dresy[0].kl)})</label><input id="uC" value="${esc(o.dresy[0].c)}" inputmode="numeric" pattern="[0-9]*" maxlength="4">`:""}
     <div class="tlac"><button id="uZ">Zpět</button><button class="pri" id="uOk">Odeslat opravu</button></div>`);
   $("#uZ").onclick=()=>detail(o);
   $("#uOk").onclick=e=>{const z={}, sk=$("#uS").value.trim(), st=$("#uT").value.trim();
     if(o.skupiny.length!==1||sk!==o.skupiny[0]){if(!sk)return toast("Skupina nesmí být prázdná.");z.skupina=sk}
     if(o.strany.length>1||st!==(o.strany[0]||""))z.strana=st;
     const p={}; document.querySelectorAll("[data-j]").forEach(i=>{const j=i.dataset.j,v=i.value.trim(); if(o.popisy[j].length>1||v!==(o.popisy[j][0]||""))p[j]=v}); if(Object.keys(p).length)z.popisy=p;
-    if(!Object.keys(z).length)return toast("Nic se nezměnilo.");
-    provedNavrh(vsechnaJmena(o).map(j=>["upravit",{jmeno:j,zmeny:z}]),`úprava ${o.jmeno}`,e.target)}}
+    const pj={}; document.querySelectorAll("[data-pj]").forEach(i=>{const j=i.dataset.pj,v=i.value.replace(/\s+/g," ").trim(), puv=o.podoby[j][0]||"";
+      if(v===o.jmeno&&!puv)return; if(o.podoby[j].length>1||v!==puv){if(v||o.znamPodoby)pj[j]=v}}); if(Object.keys(pj).length)z.jmena=pj;
+    const ops=Object.keys(z).length?vsechnaJmena(o).map(j=>["upravit",{jmeno:j,zmeny:z}]):[];
+    const c=$("#uC"); if(c){const v=c.value.trim(), d=o.dresy[0]; if(v!==d.c){if(!/^\d{0,4}$/.test(v)||!v)return toast("Číslo dresu: jen číslice.");
+      const kdo=OSOBY.find(x=>x!==o&&x.dresy.some(y=>y.kl===d.kl&&y.c===v)); if(kdo)return toast(`Číslo ${v} má v klubu už ${kdo.jmeno}.`);
+      ops.push(["dres",{klub:d.kl,hraci:[[o.jmeno,v]]}])}}
+    if(!ops.length)return toast("Nic se nezměnilo.");
+    provedNavrh(ops,`úprava ${o.jmeno}`,e.target)}}
 
 function prejmenovat(o,navrh){
   otevri(`<h2>Přejmenovat</h2><p class="mut malo">Opraví se u všech kolegů. Když osoba s novým jménem už existuje, obě se sloučí.</p>

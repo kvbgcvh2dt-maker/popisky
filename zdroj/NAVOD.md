@@ -218,12 +218,18 @@ Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na so
 
 - **Oblíbené popisky:** hvězdička ☆ vedle výběru popisku – oblíbené jsou v nabídce nahoře.
 - **Složka s fotkami** je po spuštění ta naposledy použitá, jinak Plocha; výběr složky se otevře tam.
+- **Rozmazaní lidé v pozadí (2.9.1):** u zápasu se neostrá neznámá tvář vedle ostrého poznaného hráče (divák za sklem) nehlásí a nejde kvůli ní do Kontroly. V Kontrole na ni jde dál kliknout. U divadla, politiky a dalších akcí bez týmů se nic nemění.
+- **Série snímků (2.9.1):** když program člověka na jednom snímku nepozná, ale na snímku pořízeném do 2 sekund ano, doplní jméno (*série snímků*), nebo ho jen navrhne. Z těchto jmen se neučí.
+- **Tvář proti číslu (2.9.1):** když číslo dresu ukazuje na jednoho hráče a tvář na jiného, zapíše se jméno podle čísla, ale fotka jde do Kontroly.
+- **Příprava před zápasem (2.9.1, nepovinné):** u popisku s týmy ukáže tlačítko *Příprava před zápasem* hráče ze soupisek, kteří mají méně než 4 fotky tváře. Kliknutím k nim fotky přidáš.
 - **Publikum:** fotka, na které je aspoň tolik lidí, kolik nastavíš u *Publikum: od … lidí na fotce* (výchozí 20, 0 = vypnuto), se zpracuje rychle: nečtou se dresy (fanoušci v dresech nedostanou jména hráčů), neznámí lidé se nehlásí a fotka nejde do Kontroly. Jméno dostane jen výrazný člověk v popředí, kterého program pozná jistě. Na kartě má šedý štítek **PUBLIKUM**; najdeš ji v Kontrole pod *Publikum* a můžeš ji i tak upravit. Výjimka: když je v popředí výrazně větší tvář (hráč nebo řečník před plnou tribunou), je to normální fotka – čtou se čísla dresů a lidé vzadu se ignorují.
 - **Zrušit načtení:** po kroku *Načíst a rozpoznat* je tlačítko *✕ Zrušit – nic nezapisovat*. Zahodí načtené výsledky (zmizí i z Kontroly) a do fotek se nic nezapíše. Lidé, které jsi mezitím v Kontrole určil, zůstanou v databázi.
 
 ---
 
 ## 7. Kontrola
+
+**Od nejdůležitější fotky (2.9.1):** první jsou fotky, na kterých je neznámý člověk čekající i jinde. U nich je napsáno, na kolika dalších fotkách určení pomůže.
 
 **Fotky podle názvů souborů (2.8.1):** v Databázi tlačítko *Přidat fotky podle názvů* (nebo v menu ⋯ u klubu). Vyber fotky pojmenované jménem (viktor_budinsky.jpg, i bez diakritiky nebo příjmení_jméno) – program je přiřadí lidem se stejným jménem, ukáže přehled ke kontrole a uloží je jako fotky tváře. Když je stejné jméno ve dvou klubech, přednost má klub, odkud importuješ. Stejné fotky podruhé nepřidá. Od 2.8.2 nepřidá ani fotku, kterou už člověk má v jiné podobě (zmenšenou, od kolegy, z doby před 2.8.1).
 
@@ -304,6 +310,8 @@ Program se učí sám z každého rozhodnutí v Kontrole. Stránka **Učení** t
 1. **Kdo je to? – opakující se neznámé tváře.** Program seskupí tváře, které viděl na více fotkách, ale nezná je. Napiš jméno (nabízí lidi z databáze) a klikni *Uložit* – jméno se doplní do všech těch fotek a příště ho program pozná sám. Nového člověka rovnou založí (zeptá se na skupinu). Nevíš-li, klikni *Nevím* a skupina zmizí.
 2. **Opravené v Photo Mechanicu.** Pokud jsi po popsání změnil jména v PM, klikni *Najít opravené fotky* – uvidíš, co program napsal a co jsi opravil. *Naučit se z těchto fotek* si opravy zapamatuje.
 3. **Lidé s málo fotkami.** Ty program pozná hůř. U každého vidíš klub, číslo, stranu nebo funkci a kód; seznam je po stránkách. *Přidat fotky* otevře osobu – přidej 3–10 fotek obličeje.
+4. **Koho si program plete (2.9.1).** Z tvých oprav jmen: kdo byl s kým zaměněn, kolikrát a která uložená tvář to nejspíš způsobila. Když na ní není ten správný člověk, otevři osobu a tvář smaž.
+5. **Co se program naučil sám (2.9.1).** Po popsání fotek si program zapamatuje nové podoby lidí, které poznal bez pochyb (velká podobnost s rezervou, nebo se shodla tvář i číslo dresu). Zůstávají jen na tomto počítači, kolegům se neposílají. Když některá nesedí, klikni na ni a program ji zapomene; když jméno na fotce opravíš v Kontrole, zmizí sama. Vypnout jde přepínačem *Učit se samo z velmi jistých shod*.
 
 Nahoře vidíš souhrn: kolik lidí program zná, kolik tváří se naučil, kolik omylů si pamatuje a kolik fotek čeká v Kontrole.
 
@@ -385,6 +393,7 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
   - **Akce:** fotky podle popisku, kolik program zvládl sám, kolik je ke kontrole a kolik lidí.
   - **Tým:** kolegové s verzí (*aktuální / starší*), mini grafem za 12 týdnů, popsanými fotkami a úspěšností. Dál sdílená databáze podle skupin a tvoje využití. Počítají se jen čísla a jména osob z databáze – žádné fotky ani popisky.
 - **Editace databáze** (2.7.0) má záložky: **Úkoly** (návrhy ke schválení, možné duplicity, hlášení problémů a *Kvalita databáze*; oranžové číslo = co čeká), **Osoby** (osoby ve sdílené databázi – kdo je sdílí, kolik fotek přidal, jestli je i u tebe), **Kolegové** (správci, správa z mobilu, stav kolegů, příkaz na dálku), **Historie** (historie oprav, přestupy hráčů) a **Nástroje**.
+- **Skryté nálezy, hledání a osoby** (2.9.1): co označíš *Je to v pořádku*, najdeš v Úkolech pod *Skryté* a *Vrátit mezi nálezy* to zase ukáže. V **Historii oprav** jde hledat podle jména, kolegy i data (třeba 24. 12. 2026). V záložce **Osoby** klik na řádek otevře osobu k úpravě, pokud ji už máš ve své databázi.
 - **Kvalita databáze:** podezřelá jména (CAPS, číslice, dvojitá mezera, jen jedno slovo…), osoby bez fotky tváře, bez skupiny, hráči týmového sportu bez klubu a dva hráči se stejným číslem ve stejném klubu (číslo dresu pak neurčí, kdo to je). *Upravit* otevře osobu v Databázi, *Je to v pořádku* nález skryje.
 - **Podezřelé fotky tváří** (2.7.6, Úkoly): tlačítko *Prověřit fotky tváří* projde fotky tváří i naučené tváře všech lidí a ukáže ty, které by mohly přitahovat špatné popisky – *bez tváře* (zátylek, helma zezadu), *zátylek / logo*, *z boku / malá* a *nepodobá se ostatním* (fotka vypadá jako jiný člověk než ostatní fotky téže osoby). *Smazat fotku* ji přesune do koše a smazání se rozešle kolegům (u naučené tváře *Zapomenout*), *Je to v pořádku* nález skryje, *Upravit* otevře osobu. Nic se nemaže samo.
 

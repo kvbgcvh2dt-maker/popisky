@@ -21,6 +21,7 @@ CACHE = N.MEZIPAMET / "podezrele_cache.npz"
 V_PORADKU = N.MEZIPAMET / "podezrele_v_poradku.json"
 STAV = {"bezi": False, "hotovo": 0, "celkem": 0, "nalezy": None, "cas": 0, "chyba": ""}
 _ZAMEK = threading.Lock()
+_SKRYTE = {}             # {klíč: nález} – co je podezřelé na fotkách označených „v pořádku“ (od posledního prověření)
 
 
 def _v_poradku():
@@ -31,13 +32,64 @@ def _v_poradku():
         return set()
 
 
-def oznac_v_poradku(klic):
-    s = _v_poradku()
-    s.add(str(klic)[:300])
+def _uloz_v_poradku(s):
     V_PORADKU.parent.mkdir(parents=True, exist_ok=True)
     N.zapis_atomicky(V_PORADKU, json.dumps(sorted(s)[-5000:], ensure_ascii=False))
+
+
+def oznac_v_poradku(klic):
+    klic = str(klic)[:300]
+    _uloz_v_poradku(_v_poradku() | {klic})
+    for x in STAV["nalezy"] or []:
+        if x["klic"] == klic:
+            _SKRYTE[klic] = x
     if STAV["nalezy"] is not None:
         STAV["nalezy"] = [x for x in STAV["nalezy"] if x["klic"] != klic]
+
+
+def vrat(klic):
+    """Skrytou fotku znovu ukazovat. Co je na ní podezřelé, se ví jen po prověření – jinak se ukáže až při dalším."""
+    klic = str(klic)[:300]
+    _uloz_v_poradku(_v_poradku() - {klic})
+    x = _SKRYTE.pop(klic, None)
+    if x and STAV["nalezy"] is not None:
+        STAV["nalezy"] = _serad([y for y in STAV["nalezy"] if y["klic"] != klic] + [x])
+
+
+def _serad(nalezy):
+    return sorted(nalezy, key=lambda x: (-x["vaha"], x["jmeno"].casefold()))
+
+
+def prehled():
+    """Stav pro okno: nálezy bez fotek a naučených tváří, které mezitím někdo smazal, přesunul nebo přejmenoval,
+    a skryté („Je to v pořádku“) – ty jsou vidět i bez nového prověření."""
+    if STAV["bezi"]:
+        return {**STAV, "skryte": []}
+    ok = _v_poradku()
+    if not STAV["nalezy"] and not ok:
+        return {**STAV, "skryte": []}
+    from .databaze import Databaze, vyrezy_osoby
+    osoby = Databaze().osoby
+
+    def je(klic):
+        typ, k, f = (klic.split("|", 2) + ["", ""])[:3]
+        o = osoby.get(k)
+        if not o or not f:
+            return None
+        if typ == "nauceno":
+            return o if f in {p.name for p in vyrezy_osoby(k, "plus")} else None
+        return o if typ == "foto" and f in {p.name for p in o.reference} else None
+    if STAV["nalezy"]:
+        STAV["nalezy"] = [x for x in STAV["nalezy"] if je(x["klic"])]
+    skryte = []
+    for klic in ok:
+        o = je(klic)
+        if o:
+            typ, _k, f = klic.split("|", 2)
+            skryte.append({"klic": klic, "typ": typ, "jmeno": o.jmeno, "klub": o.klub or "", "soubor": f,
+                           "id": f.rsplit(".", 1)[0] if typ == "nauceno" else "", "vaha": 0,
+                           "duvody": (_SKRYTE.get(klic) or {}).get("duvody", [])})
+    return {**STAV, "skryte": _serad(skryte)}
 
 
 def _nacti_cache():
@@ -140,14 +192,15 @@ def proverit(hlaseni=lambda *_a: None):
         if not duvody:
             continue
         klic = f"{typ}|{k}|{f.name}"
-        if klic in ign:
-            continue
         vaha = 3 if "bez_tvare" in duvody or "sum" in duvody else 2 if "neshoda" in duvody else 1
-        nalezy.append({"klic": klic, "typ": typ, "jmeno": o.jmeno, "skupina": o.skupina or "", "klub": o.klub or "",
+        nalez = {"klic": klic, "typ": typ, "jmeno": o.jmeno, "skupina": o.skupina or "", "klub": o.klub or "",
                        "soubor": f.name, "id": f.stem if typ == "nauceno" else "", "duvody": duvody, "vaha": vaha,
-                       "podobnost": z.get("podobnost"), "fotek": len(o.reference)})
-    nalezy.sort(key=lambda x: (-x["vaha"], x["jmeno"].casefold()))
-    return nalezy
+                       "podobnost": z.get("podobnost"), "fotek": len(o.reference)}
+        if klic[:300] in ign:
+            _SKRYTE[klic[:300]] = nalez
+        else:
+            nalezy.append(nalez)
+    return _serad(nalezy)
 
 
 def spust():

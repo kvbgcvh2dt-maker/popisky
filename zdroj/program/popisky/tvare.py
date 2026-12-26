@@ -180,6 +180,7 @@ class TvarovyModel:
         if t.get("emb") is None and not (t.get("_e_hotovo") and not s_vyrezem):
             v = M.zarovnej(img, t["_f"])
             t["emb"] = self.rozpoznavac.otisk(v) if v is not None else None
+            t["ostrost"] = ostrost(v) if v is not None else None
             t["_e_hotovo"] = True
             if s_vyrezem:
                 t["vyrez"] = v
@@ -273,6 +274,14 @@ def proc_neucit(natoceni=None, oci=None, sirka=None):
     if sirka is not None and sirka < MIN_SIRKA:
         return "mala"
     return ""
+
+
+def ostrost(vyrez):
+    """Ostrost tváře ze zarovnaného výřezu 112×112 (kresba detailů vůči kontrastu tváře). Změřeno na hokeji:
+    rozmazaní diváci za hráči do ~0,13, ostří hráči většinou víc."""
+    g = cv2.cvtColor(vyrez, cv2.COLOR_BGR2GRAY)[16:104, 16:96].astype(np.float32)
+    lap = cv2.Laplacian(cv2.GaussianBlur(g, (0, 0), 0.8), cv2.CV_32F)
+    return round(float(lap.std() / (g.std() + 4.0)), 4)
 
 
 def podobnost(emb, galerie):

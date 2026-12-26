@@ -217,6 +217,10 @@ How the app decides: sure face → the name is written; jersey number on a roste
 
 - **Favourite captions:** the ☆ star next to the caption choice – favourites are at the top of the list.
 - **Photo folder** after start is the last one used, otherwise the Desktop; the folder picker opens there.
+- **Blurred people in the background (2.9.1):** at matches, an out-of-focus unknown face next to a sharp recognised player (a spectator behind the glass) is no longer reported and does not send the photo to Review. You can still click it in Review. Theatre, politics and other events without teams are unchanged.
+- **Photo series (2.9.1):** when the app does not recognise a person in one photo but does in a photo taken within 2 seconds, it fills in the name (*photo series*) or only suggests it. It never learns from these names.
+- **Face against number (2.9.1):** when the jersey number points to one player and the face to another, the name follows the number, but the photo goes to Review.
+- **Pre-match check (2.9.1, optional):** for a caption with teams, the *Pre-match check* button lists players on the rosters with fewer than 4 face photos. Click to add photos.
 - **Crowd:** a photo with at least as many people as set in *Crowd: from … people in the photo* (default 20, 0 = off) is processed quickly: no jersey reading (fans in jerseys don't get players' names), unknown people are not reported and the photo doesn't go to Review. Only a prominent person in the foreground the app recognises for sure gets a name. Its card has a grey **CROWD** label; find it in Review under *Crowd* and edit it if you like. Exception: when one face in the foreground is much larger (a player or speaker in front of full stands), it is a normal photo – jersey numbers are read and people in the background are ignored.
 - **Cancel loading:** after *Load and recognise* there is a *✕ Cancel – write nothing* button. It discards the loaded results (they also disappear from Review) and nothing is written into the photos. People you identified in Review meanwhile stay in the database.
 
@@ -225,6 +229,8 @@ How the app decides: sure face → the name is written; jersey number on a roste
 - **Photo in the overview (2.5.0):** in the person window hover a face photo or a learned crop and click **★** – it shows on the gallery card. A person with no face photo shows a learned face. Deleting a learned crop updates the “learned” count and recognition straight away.
 
 ## 7. Review
+
+**Most useful photo first (2.9.1):** photos with an unknown person who is waiting elsewhere too come first. They show on how many more photos naming that person will help.
 
 **Swipe back (2.7.6):** the swipe back / forward gesture on a Magic Mouse or trackpad (or ⌘[ and ⌘]) works as in Safari – between pages and from an open photo in Review back to the list.
 
@@ -286,6 +292,8 @@ The app learns from every decision in Review. The **Learning** page also suggest
 1. **Who is it? – recurring unknown faces.** The app groups faces it has seen in several photos but doesn't know. Type a name (it suggests people from the database) and click *Save* – the name is added to all those photos and next time the app recognises the person itself. A new person is created right away (it asks for the group). If you don't know, click *Don't know* and the group disappears.
 2. **Corrected in Photo Mechanic.** If you changed names in PM after captioning, click *Find corrected photos* – you see what the app wrote and what you corrected. *Learn from these photos* remembers the corrections.
 3. **People with few photos.** The app recognises them less reliably. Each shows club, number, party or role and code; the list is paged. *Add photos* opens the person – add 3–10 face photos.
+4. **Who the program mixes up (2.9.1).** Built from your name corrections: who was mistaken for whom, how often and which stored face most likely caused it. If it does not show the right person, open the person and delete that face.
+5. **What the program learned by itself (2.9.1).** After captioning, the app remembers new looks of people it recognised beyond doubt (high similarity with a margin, or face and jersey number agree). They stay on this computer only and are not sent to colleagues. If one is wrong, click it and the app forgets it; if you correct the name in Review, it disappears by itself. Switch it off with *Learn by itself from very certain matches*.
 
 At the top you see a summary: how many people the app knows, how many faces it has learned, how many mistakes it remembers and how many photos wait in Review.
 
@@ -361,6 +369,7 @@ The **Administration** section in the sidebar (Database editing, Statistics) is 
 - **Player transfers:** anyone can transfer a player and it applies for everyone at once. Administrators see it in *Database editing → Player transfers* (who, when, from where to where); new transfers by colleagues are highlighted and a dot shows at *Database editing* until you click *Got it*. Undo a mistaken transfer with *Undo* – the player returns to the original club for everyone.
 - **Statistics** (2.7.0): *How well the program recognises* (photos without review, faces recognised on their own, mistakes, time saved, 12-week chart), *People* (most photographed, who gets mixed up, who needs more photos – *Add photos*), *Events* and *Team* (version, mini chart, success rate). Only numbers and names of people are counted – no photos or captions.
 - **Database editing** (2.7.0) has tabs *To do* (proposals, duplicates, reports, *Database quality*), *People*, *Colleagues*, *History* and *Tools*. Database quality finds suspicious names, people without a face photo or group, players without a club and two players with the same number at one club.
+- **Hidden findings, search and people** (2.9.1): what you mark *It's fine* is under *Hidden* in To do and *Show again* brings it back. The **fix history** can be searched by name, colleague or date. In **People**, clicking a row opens the person for editing if they are already in your database.
 - **Why isn't he recognised? (2.7.9):** in Database → edit person – re-tests the person on all photos where he is identified and explains why not and what to do.
 - **What an admin's change reaches everyone with (2.7.8):** people, face photos, forgotten learned faces, clubs (rename, merge, delete, PM letter, sport), groups (rename, merge, delete, type), parties (rename, delete), jersey numbers and transfers. A colleague who was offline for a long time gets the correct state and brings back no old names or deleted items.
 - **PM code letter** (2.7.7): changing a club's letter (e.g. L → C) changes its players' codes immediately (C17); then load a new *Export for PM* into Photo Mechanic.

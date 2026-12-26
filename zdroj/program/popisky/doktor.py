@@ -284,6 +284,9 @@ def vycistit_naucene(jmeno):
     if not jmeno:
         raise SP.ChybaSpravcu(_("Zadej jméno."))
     k = normalizuj(jmeno)
+    from .databaze import Databaze, slozka_vyrezu
+    if k not in Databaze().osoby and not slozka_vyrezu(k).exists():      # překlep by se rozeslal všem jako oprava
+        raise SP.ChybaSpravcu(_("Osobu {o} jsem v databázi nenašel.", o=jmeno))
     dh = []
     for typ in ("plus", "minus"):
         for f in vyrezy_osoby(k, typ):
@@ -413,9 +416,11 @@ def kontrola():
                                          _("Poslat příkaz: znovu provést opravy")))
                     continue
                 jmena.setdefault(bez(jm), {}).setdefault(jm, set()).add(cc[1])
+    # při stejném počtu kolegů má přednost jméno s diakritikou (bez ní je to skoro vždy neúplný zápis)
+    hacku = lambda t: sum(1 for c in unicodedata.normalize("NFD", t) if unicodedata.combining(c))
     for varianty in jmena.values():
         if len(varianty) > 1:
-            poradi = sorted(varianty.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+            poradi = sorted(varianty.items(), key=lambda kv: (-len(kv[1]), -hacku(kv[0]), kv[0]))
             cil = poradi[0][0]
             for jm, kdo in poradi[1:]:
                 nalezy.append(_nalez("varovani", _("Stejná osoba pod více jmény: „{a}“ ({ka}) a „{b}“ ({kb}).",

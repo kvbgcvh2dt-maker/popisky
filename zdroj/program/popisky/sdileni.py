@@ -10,6 +10,7 @@ Pravidla sloučení (nic se nepřepisuje):
 """
 import base64
 import json
+import re
 import time
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -151,6 +152,8 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                     zaz["t"] = o.strana
                 if o.popisy:
                     zaz["p"] = dict(o.popisy)
+                # audit 10 M: podoby jména v jazycích (pro úpravu z mobilu); klíč je vždy – mobil pozná, že je zná
+                zaz["n"] = {j: t for j, t in (o.jmena or {}).items() if isinstance(t, str) and t}
                 if o.klub:
                     zaz["k"], zaz["c"] = o.klub, o.cislo
                 pocty["seznam"].append(zaz)
@@ -183,6 +186,12 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
                         pocty["vyrezu"] = pocty.get("vyrezu", 0) + 1
                         if typ == "plus":
                             pocty["naucenych"] += 1
+        # moje „Není to on“, které jsem vzal zpět: u kolegů, kteří si je převzali, přestanou platit taky
+        from .sprava import nacti_zrusene_omyly
+        zrusene = {osoby_ven[k].jmeno: [h for h, muj in v.items() if muj]
+                   for k, v in nacti_zrusene_omyly().items() if k in osoby_ven}
+        pocty["zruseno"] = sum(len(v) for v in zrusene.values())
+        z.writestr("zrusene_omyly.json", json.dumps({j: v for j, v in zrusene.items() if v}, ensure_ascii=False))
         z.writestr("zkratky.json", json.dumps({k: v for k, v in zkr.items() if k in kluby_ven}, ensure_ascii=False))
         from . import sporty as _sp                       # ke kterému sportu klub patří, typy vlastních skupin
         z.writestr("sporty.json", json.dumps({"kluby": {k: v for k, v in _sp.nacti_kluby().items() if k in kluby_ven},
@@ -205,6 +214,23 @@ def export_databaze(skupiny=None, kluby=None, s_akcemi=False, cil_slozka=None, v
 
 
 # ------------------------------------------------------------------ IMPORT (sloučení)
+def _zrusene_omyly_z_balicku(z):
+    """{jméno: [dhash]} – „Není to on“, které kolega vzal zpět (starší verze programu soubor neposílají)."""
+    try:
+        if z.getinfo("zrusene_omyly.json").file_size > 4_000_000:
+            return {}
+        d = json.loads(z.read("zrusene_omyly.json"))
+    except (KeyError, ValueError):
+        return {}
+    out = {}
+    for j, v in d.items() if isinstance(d, dict) else []:
+        if isinstance(v, list):
+            hashe = [int(h, 16) for h in v[:1000] if isinstance(h, str) and re.fullmatch(r"[0-9a-f]{1,64}", h)]
+            if hashe:
+                out[j] = hashe
+    return out
+
+
 def _otevri_balicek(cesta):
     try:
         z = zipfile.ZipFile(cesta)
@@ -407,8 +433,21 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, 
     # modelem. Surové otisky z naucene.json (starší verze) se ignorují – šlo by jimi neviditelně „přeučit“
     # rozpoznávání (plus = cizí tvář pod jménem osoby, minus = vypnout rozpoznání osoby).
     nove_vyrezy = {}
-    from .sprava import nacti_zapomenute
+    from .sprava import nacti_zapomenute, nacti_zrusene_omyly, _cizi_soubory, _rel
     from .databaze import vyrezy_osoby
+    zrusene_moje = {k: [int(h, 16) for h in v] for k, v in nacti_zrusene_omyly().items()}
+    prepocitat = set()
+    if provest:
+        cizi = None
+        for jm_v, hashe in _zrusene_omyly_z_balicku(z).items():
+            jm_v = prevod(jm_v)
+            k = normalizuj(jm_v) if jm_v else None
+            for f in vyrezy_osoby(k, "minus") if k else []:
+                cizi = _cizi_soubory() if cizi is None else cizi
+                # jen omyly převzaté od kolegů – co jsem řekl já, mi nikdo nezruší
+                if _rel(f) in cizi and any(_stejne(_dhash_souboru(f), h) for h in hashe):
+                    f.unlink(missing_ok=True)
+                    prepocitat.add(k)
     zapomenute = {k: {int(h, 16) for h in v} for k, v in nacti_zapomenute().items()}
     try:
         limit = max(1, int(N.nacti_nastaveni()["MAX_NAUCENYCH"]))
@@ -432,6 +471,8 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, 
                 continue
             if k in zapomenute and any(_stejne(hb, h) for h in zapomenute[k]):
                 continue                         # tuhle tvář jsem zapomněl – nevracet
+            if p.parts[2] == "minus" and any(_stejne(hb, h) for h in zrusene_moje.get(k, ())):
+                continue                         # „Není to on“ jsem u téhle tváře zrušil – nevracet
             kandidati.setdefault((k, jm_v, p.parts[2]), []).append((cil, n))
     for (k, jm_v, typ), seznam_ in kandidati.items():
         # limit naučených: převzaté výřezy nad limit se nekopírují (vlastní naučené tváře se kvůli nim nemažou)
@@ -440,7 +481,8 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, 
             nove_vyrezy[(k, jm_v, typ)] = seznam_[:volno]
     r["vyrezy"] = sum(len(v) for v in nove_vyrezy.values())
     r["naucene"] = sum(len(v) for (_k, _j, t), v in nove_vyrezy.items() if t == "plus")
-    if provest and nove_vyrezy:
+    prepocitat |= {k for (k, _j, _t) in nove_vyrezy}
+    if provest and prepocitat:
         for seznam_ in nove_vyrezy.values():
             for cil, n in seznam_:
                 data_v = z.read(n)
@@ -454,7 +496,7 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, 
         from .sprava import _prepocitej_naucene
         from .tvare import TvarovyModel
         model = TvarovyModel()
-        for k in sorted({k for (k, _j, _t) in nove_vyrezy}):
+        for k in sorted(prepocitat):
             _prepocitej_naucene(k, model)
 
     # ---------------- zkratky a akce

@@ -1,6 +1,6 @@
 """1.8.0: správa sdílené databáze z mobilu – návrhy podepsané párovacím klíčem, které Mac správce
 sám podepíše a rozešle; nový typ opravy „upravit“ (strana, skupina, funkce v jazycích)."""
-import base64, hashlib, hmac, json
+import base64, hashlib, hmac, json, time
 import pytest
 from conftest import N, DATA, osoba
 from popisky import synchronizace as Y, spravci as SP, opravy as O, sprava as S, mobil as M
@@ -19,8 +19,8 @@ def _parovani(odkaz):
     return json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))
 
 
-def _navrh_z_mobilu(par, nid, typ, data, podpis_klic=None):
-    obsah = json.dumps({"id": nid, "typ": typ, "data": data, "kdo": par["j"], "kdy": "2026-12-15T15:30:00"}, ensure_ascii=False)
+def _navrh_z_mobilu(par, nid, typ, data, podpis_klic=None, kdy=None):
+    obsah = json.dumps({"id": nid, "typ": typ, "data": data, "kdo": par["j"], "kdy": kdy or time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False)
     tajne = podpis_klic or base64.urlsafe_b64decode(par["k"] + "=" * (-len(par["k"]) % 4))
     mac = base64.b64encode(hmac.new(tajne, obsah.encode(), hashlib.sha256).digest()).decode()
     return {**json.loads(obsah), "mobil": {"obsah": obsah, "hmac": mac}}

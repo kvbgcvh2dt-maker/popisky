@@ -18,6 +18,7 @@ from .nastaveni import normalizuj
 
 TYPY = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "zrusit", "upravit", "vycistit_naucene",
         "klub", "skupina", "strana", "dres")
+MAX_HISTORIE = 3000          # kolik oprav dostane okno (hledá se ve všech, najednou se jich ukáže 300)
 OSOBNI = ("prejmenovat", "sloucit", "smazat_osobu", "smazat_tvar", "upravit", "vycistit_naucene")
 MAX_HRACU_DRES = 120
 MAX_DHASHU = 2000
@@ -173,6 +174,8 @@ def _uloz_schvalenou(o, navrh):
     s.setdefault("opravy", {})[o["id"]] = o
     s.setdefault("k_odeslani", {})[cesta_opravy(o)] = json.dumps(o, ensure_ascii=False)
     s["k_odeslani"][f"navrhy/{navrh['id']}.json"] = None
+    if o.get("typ") == "zrusit":
+        s["stazeno"] = {}                              # audit 10 M: jako u vlastní opravy – data kolegů sloučit znovu
     s.get("navrhy", {}).pop(navrh["id"], None)
     _uloz(s)
 
@@ -917,7 +920,7 @@ def prehled():
         "historie": [{"id": o["id"], "typ": o["typ"], "data": o.get("data", {}), "popis": popis(o), "kdo": o.get("kdo", ""),
                       "navrhl": o.get("navrhl", ""), "kdy": o.get("kdy", ""), "vraceno": o["id"] in zrusene,
                       "podepsal": klice.get(o.get("klic")) or SP.jmeno_klice(o.get("klic")),
-                      "nevratna": o.get("typ") in NEVRATNE} for o in opravy[:300]],
+                      "nevratna": o.get("typ") in NEVRATNE} for o in opravy[:MAX_HISTORIE]],
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
         "muj_otisk": SP.otisk_klice(SP.muj_verejny()) if SP.muj_verejny() else "",
         "spravci_neovereni": SP.nelze_overit(),

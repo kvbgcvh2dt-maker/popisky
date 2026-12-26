@@ -212,6 +212,10 @@ Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben eg
 
 - **Kedvenc képaláírások:** ☆ csillag a képaláírás választó mellett – a kedvencek a lista tetején vannak.
 - **Fotómappa** indításkor az utoljára használt, egyébként az Asztal; a mappaválasztó ott nyílik meg.
+- **Elmosódott emberek a háttérben (2.9.1):** meccsen az éles, felismert játékos melletti életlen ismeretlen arcot (néző az üveg mögött) a program nem jelzi, és a fotó emiatt nem kerül az Ellenőrzésbe. Ott továbbra is rá lehet kattintani. Színháznál, politikánál és más, csapat nélküli eseménynél semmi sem változik.
+- **Képsorozat (2.9.1):** ha a program valakit az egyik képen nem ismer fel, de egy 2 másodpercen belül készült képen igen, beírja a nevet (*képsorozat*), vagy csak javasolja. Ezekből a nevekből nem tanul.
+- **Arc és mezszám ellentmondása (2.9.1):** ha a mezszám az egyik, az arc egy másik játékosra utal, a név a szám szerint íródik be, de a fotó az Ellenőrzésbe kerül.
+- **Felkészülés a meccsre (2.9.1, nem kötelező):** csapatos képaláírásnál a *Felkészülés a meccsre* gomb megmutatja a keretek azon játékosait, akiknek 4-nél kevesebb arcfotójuk van. Kattintással adhatsz hozzájuk fotókat.
 - **Közönség:** az a fotó, amelyen legalább annyi ember van, amennyit a *Közönség: … embertől a képen* mezőben megadsz (alapból 20, 0 = ki), gyorsan feldolgozódik: nincs mezolvasás, ismeretlenek nem jelennek meg, nem kerül Ellenőrzésre. Szürke **KÖZÖNSÉG** címkét kap. Kivétel: ha az előtérben egy arc jóval nagyobb (játékos vagy szónok a teli lelátó előtt), az normál fotó – a mezszámokat olvassa, a háttérben lévőket figyelmen kívül hagyja.
 - **Betöltés elvetése:** a *Betöltés és felismerés* után megjelenik a *✕ Mégse – semmit sem ír* gomb. Elveti a betöltött eredményeket (az Ellenőrzésből is eltűnnek), és a fotókba semmi sem íródik. Akiket közben az Ellenőrzésben megadtál, az adatbázisban maradnak.
 
@@ -220,6 +224,8 @@ Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben eg
 - **Fotó az áttekintésben (2.5.0):** a személy ablakában vidd az egeret egy arcfotóra vagy tanult kivágásra és kattints a **★**-ra – ez jelenik meg a galéria kártyáján. Arcfotó nélküli személynél tanult arc látszik. Egy tanult kivágás törlése azonnal frissíti a „tanult” számot és a felismerést.
 
 ## 7. Ellenőrzés
+
+**A leghasznosabb fotó elöl (2.9.1):** elöl vannak azok a fotók, amelyeken máshol is várakozó ismeretlen ember van. Rajtuk látszik, hány további fotón segít a megnevezése.
 
 **Vissza húzással (2.7.6):** a vissza / előre gesztus Magic Mouse-on vagy trackpaden (illetve ⌘[ és ⌘]) úgy működik, mint a Safariban.
 
@@ -281,6 +287,8 @@ A program az Ellenőrzés minden döntéséből tanul. A **Tanulás** oldal ezen
 1. **Ki ez? – ismétlődő ismeretlen arcok.** A program csoportosítja a több fotón látott, de ismeretlen arcokat. Írd be a nevet és kattints a *Mentés* gombra – a név bekerül az összes fotóba, és legközelebb felismeri. Új személyt azonnal létrehoz (rákérdez a csoportra). Ha nem tudod, kattints a *Nem tudom* gombra, és a csoport eltűnik.
 2. **Photo Mechanicben javítva.** Ha feliratozás után a PM-ben módosítottad a neveket, kattints a *Javított fotók keresése* gombra – látod, mit írt a program és mit javítottál. A *Tanulás ezekből a fotókból* megjegyzi a javításokat.
 3. **Kevés fotóval rendelkezők.** Őket a program nehezebben ismeri fel. Mindegyiknél látod a klubot, számot, pártot vagy tisztséget és a kódot; a lista lapozható. A *Fotók hozzáadása* megnyitja a személyt – adj hozzá 3–10 arcfotót.
+4. **Kiket kever össze a program (2.9.1).** A névjavításaidból: kit kivel cserélt fel, hányszor, és melyik tárolt arc okozta valószínűleg. Ha nem a megfelelő ember van rajta, nyisd meg a személyt és töröld az arcot.
+5. **Mit tanult meg magától a program (2.9.1).** Feliratozás után a program megjegyzi a kétségtelenül felismert emberek új arcait (nagy hasonlóság tartalékkal, vagy az arc és a mezszám is egyezik). Csak ezen a gépen maradnak, a kollégák nem kapják meg. Ha valamelyik téves, kattints rá, és a program elfelejti; ha a nevet az Ellenőrzésben javítod, magától eltűnik. Kikapcsolható a *Tanuljon magától a nagyon biztos egyezésekből* kapcsolóval.
 
 Fent összesítés: hány embert ismer a program, hány arcot tanult, hány tévedésre emlékszik és hány fotó vár az Ellenőrzésben.
 
@@ -355,6 +363,7 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 - **Átigazolások:** bárki végezheti, mindenkinél azonnal érvényes. A kezelők az *Adatbázis szerkesztése → Átigazolások* részben látják; az újak kiemelve, amíg a *Tudomásul vettem* gombra nem kattintasz. Tévedést a *Visszavonás* gombbal javíthatsz.
 - **Statisztika** (2.7.0): *Mennyire jól ismer fel a program* (fotók ellenőrzés nélkül, magától felismert arcok, tévedések, megtakarított idő, 12 hetes grafikon), *Személyek* (leggyakrabban, kit kever össze, kevés fotó – *Kiegészítés*), *Események* és *Csapat* (verzió, mini grafikon, sikeresség). Csak számok és nevek – fotók és feliratok nem.
 - **Adatbázis szerkesztése** (2.7.0) fülei: *Teendők* (javaslatok, duplikátumok, bejelentések, *Adatbázis minősége*), *Személyek*, *Kollégák*, *Előzmények*, *Eszközök*. Az adatbázis minősége gyanús neveket, arcfotó vagy csoport nélküli személyeket, klub nélküli játékosokat és azonos mezszámokat keres.
+- **Rejtett találatok, keresés és személyek** (2.9.1): amit *Rendben van* jelöléssel látsz el, a Teendőkben a *Rejtett* alatt található, és a *Vissza a találatok közé* újra megmutatja. A **javítások előzményeiben** név, kolléga és dátum szerint lehet keresni. A **Személyek** fülön egy sorra kattintva megnyílik a személy, ha már benne van az adatbázisodban.
 - **Miért nem ismeri fel? (2.7.9):** az Adatbázisban a személy szerkesztésénél – elemzés és tanácsok.
 - **Mit küld szét az admin mindenkinek (2.7.8):** személyek, arcfotók, elfelejtett tanult arcok, klubok (átnevezés, összevonás, törlés, PM-betű, sportág), csoportok, pártok, mezszámok és átigazolások. A sokáig offline kolléga nem hoz vissza régi neveket vagy törölt elemeket.
 - **PM-rövidítés** (2.7.7): a klub betűjének módosítása (pl. L → C) azonnal megváltoztatja a játékosok kódjait (C17); utána tölts be új *PM-exportot* a Photo Mechanicba.

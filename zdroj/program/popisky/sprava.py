@@ -173,7 +173,12 @@ def _prejmenuj_v_naucenych(stare, nove):
     _osoba_v_mistnich(ks, kn, nove)
     if ks == kn:
         return
+    from . import samouceni
+    from . import zameny
+    samouceni.prejmenuj(ks, kn, nove)
+    zameny.prejmenuj(ks, kn)
     _prejmenuj_v_zapomenutych(ks, kn)                  # zapomenuté tváře platí i pod novým jménem
+    _prejmenuj_ve_zrusenych_omylech(ks, kn)
     try:                                               # „v pořádku“ u podezřelých fotek tváří (audit 7 P)
         from . import podezrele as _PZ
         ok = _PZ._v_poradku()
@@ -222,6 +227,8 @@ def _smaz_z_naucenych(jmeno):
         if g.pop(k, None) is not None:
             uloz_naucene(g, mid)
     _do_kose(slozka_vyrezu(k))
+    from . import samouceni
+    samouceni.smaz_osobu(k)
 
 
 # ------------------------------------------------------------------ přehled
@@ -1718,6 +1725,8 @@ def zapomen_vyrez(jmeno, typ, vid):
             _zapomenute_soubor().write_text(json.dumps(zap, ensure_ascii=False), encoding="utf-8")
     except Exception:
         pass
+    if typ == "minus":
+        zrus_omyl_vyrez(k, p)
     p.unlink(missing_ok=True)
     _prepocitej_naucene(k)
     return naucene_osoby(jmeno)
@@ -1746,6 +1755,73 @@ def nacti_zapomenute():
         return _nfc_klice(d) if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+# ---- zrušené omyly („Není to on“, které fotograf vzal zpět)
+MAX_ZRUSENYCH_OMYLU = 300                      # na osobu
+
+
+def _zrusene_omyly_soubor():
+    from .nastaveni import NAUCENE
+    return NAUCENE / "zrusene_omyly.json"
+
+
+def _spoj_omyly(a, b):
+    return {h: bool(a.get(h)) or bool(b.get(h)) for h in {**a, **b}}
+
+
+def nacti_zrusene_omyly():
+    """{klíč osoby: {dhash výřezu: True = byl to můj omyl, False = převzatý od kolegy}}."""
+    try:
+        d = json.loads(_zrusene_omyly_soubor().read_text(encoding="utf-8"))
+        return _nfc_klice({k: v for k, v in d.items() if isinstance(v, dict)}, _spoj_omyly) if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _uloz_zrusene_omyly(d):
+    from .nastaveni import zapis_atomicky
+    try:
+        zapis_atomicky(_zrusene_omyly_soubor(), json.dumps({k: v for k, v in d.items() if v}, ensure_ascii=False))
+    except OSError:
+        pass
+
+
+def zrus_omyl_vyrez(klic, f):
+    """Smaže zapamatované „Není to on“ (výřez f) a zapamatuje si to: ze sdílení se nevrátí, a když byl omyl můj,
+    zruší se i u kolegů, kteří si ho převzali (seznam jde s mými daty)."""
+    from .sdileni import _dhash_souboru
+    f = Path(f)
+    h = _dhash_souboru(f)
+    muj = _rel(f) not in _cizi_soubory()
+    f.unlink(missing_ok=True)
+    try:                                       # smazaný soubor už není „od kolegy“ – příští „Není to on“ je moje
+        from .synchronizace import _cizi_orez
+        if not muj:
+            _cizi_orez()
+    except Exception:  # noqa: BLE001 – jen evidence, uklidí se i při synchronizaci
+        pass
+    if h is None:
+        return
+    d = nacti_zrusene_omyly()
+    v = d.setdefault(klic, {})
+    hx = format(h, "x")
+    v[hx] = muj or bool(v.pop(hx, False))
+    d[klic] = dict(list(v.items())[-MAX_ZRUSENYCH_OMYLU:])
+    _uloz_zrusene_omyly(d)
+
+
+def plati_omyl(klic, f):
+    """Nové „Není to on“ (výřez f): dřívější zrušení stejné tváře už neplatí."""
+    d = nacti_zrusene_omyly()
+    if klic not in d:
+        return
+    from .sdileni import _dhash_souboru, _stejne
+    h = _dhash_souboru(f)
+    zbyva = {x: v for x, v in d[klic].items() if not _stejne(int(x, 16), h)}
+    if zbyva != d[klic]:
+        d[klic] = zbyva
+        _uloz_zrusene_omyly(d)
 
 
 def slozky_osoby(jmeno):
@@ -2101,6 +2177,13 @@ def _odeber_z_kodu(jmena):
                 zaz["osoby"], zmena = zbyva, True
     if zmena:
         _uk(kd)
+
+
+def _prejmenuj_ve_zrusenych_omylech(ks, kn):
+    d = nacti_zrusene_omyly()
+    if ks in d:
+        d[kn] = _spoj_omyly(d.pop(ks), d.get(kn, {}))
+        _uloz_zrusene_omyly(d)
 
 
 def _prejmenuj_v_zapomenutych(ks, kn):

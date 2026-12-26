@@ -167,6 +167,22 @@ def zapni_gesta(w):
         pass
 
 
+def vypni_opravy_pri_psani():
+    """Okno na Macu: macOS nenabízí při psaní opravy ani velká písmena („kalu“ → bublina „Kalu“).
+    Hodnoty platí jen pro tento běh (NSArgumentDomain) – nastavení macOS ani jiných programů se nemění.
+    Musí proběhnout před vytvořením okna: WebKit si je přečte jen jednou. Totéž hlídá i stránka (ui/index.html)."""
+    try:
+        from Foundation import NSUserDefaults, NSArgumentDomain
+        d = NSUserDefaults.standardUserDefaults()
+        hodnoty = dict(d.volatileDomainForName_(NSArgumentDomain) or {})
+        hodnoty.update({"WebAutomaticSpellingCorrectionEnabled": False, "NSAutomaticSpellingCorrectionEnabled": False,
+                        "NSAutomaticCapitalizationEnabled": False, "NSAutomaticInlinePredictionEnabled": False})
+        d.removeVolatileDomainForName_(NSArgumentDomain)
+        d.setVolatileDomain_forName_(hodnoty, NSArgumentDomain)
+    except Exception:
+        pass                           # starší macOS / jiný systém – zůstává ochrana ve stránce
+
+
 def main():
     srv, port = spust_server(next((int(a) for a in sys.argv[1:] if a.isdigit()), 0))
     from popisky import kontrola as _K
@@ -183,6 +199,8 @@ def main():
     except Exception:
         webview = None
     if webview is not None and "--prohlizec" not in sys.argv:
+        if sys.platform == "darwin":
+            vypni_opravy_pri_psani()
         sirka, vyska, x, y = velikost_okna(webview)
         w = webview.create_window("Popisky", url, width=sirka, height=vyska, x=x, y=y, min_size=(940, 640),
                                   background_color="#E9EEF6")
