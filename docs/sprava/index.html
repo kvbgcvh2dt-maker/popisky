@@ -49,8 +49,10 @@ nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);
 #sheet .grip{width:40px;height:5px;border-radius:3px;background:var(--edge);margin:6px auto 10px}
 @keyframes nahoru{from{transform:translateY(40px);opacity:.4}}
 .tlac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tlac button{flex:1 1 140px}
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;background:var(--x13);color:var(--x14);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.on{opacity:1}
+#toast{position:fixed;left:12px;right:12px;width:fit-content;margin:0 auto;display:flex;align-items:center;gap:4px;top:calc(14px + env(safe-area-inset-top));z-index:20;background:var(--x13);color:var(--x14);padding:0 0 0 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}#toast.on .krizek{pointer-events:auto}#toast:not(.on) .krizek{visibility:hidden}#toast span{padding:10px 0;overflow-wrap:anywhere;min-width:0}
+.krizek{flex:none;width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;background:none;color:inherit;display:grid;place-items:center;opacity:.7}.krizek svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tip{border-color:var(--acc);display:flex;align-items:flex-start;gap:4px}.tip>div{flex:1;min-width:0}.tip .krizek{margin:-12px -12px -12px 0}
 .tocka{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite;vertical-align:-1px}
 @keyframes toc{to{transform:rotate(360deg)}}
 .prazdne{text-align:center;color:var(--mut);padding:26px 10px}
@@ -91,7 +93,8 @@ let CFG=null, D=null, VIEW="prehled", HLEDAT="", SKUP="*", JAZYK_F="cs", MOJE=[]
 const ulozit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const nacist=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200)}
+const KRIZEK='<button class="krizek" type="button" aria-label="Zavřít"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>';
+function toast(t){const e=$("#toast"),pryc=()=>{clearTimeout(e._t);e.classList.remove("on")};e.innerHTML=`<span>${esc(t)}</span>`+KRIZEK;e.querySelector(".krizek").onclick=pryc;clearTimeout(e._t);e.classList.add("on");e._t=setTimeout(pryc,3200)}
 
 // ---------- propojení (odkaz z Popisků na Macu: #p=…)
 // Odkaz se v adrese NECHÁVÁ: iPhone má pro ikonu na ploše vlastní úložiště (oddělené od Safari),
@@ -280,7 +283,7 @@ function kresli(){document.querySelectorAll("nav button").forEach(b=>b.classList
   ({prehled:kPrehled,osoby:kOsoby,kontrola:kKontrola,historie:kHistorie})[VIEW]();badge()}
 
 function kPrehled(){$("#titulek").textContent="Přehled";
-  const tip=!naPlose()?`<div class="card" style="border-color:var(--acc)"><b>Tip:</b> dej v Safari <b>Sdílet → Přidat na plochu</b>. Ikona na ploše si propojení pamatuje a otevře se rovnou jako aplikace.</div>`:"";
+  const tip=!naPlose()&&!nacist("tip_plocha_zavreny")?`<div class="card tip" id="tipPlocha"><div><b>Tip:</b> dej v Safari <b>Sdílet → Přidat na plochu</b>. Ikona na ploše si propojení pamatuje a otevře se rovnou jako aplikace.</div>${KRIZEK}</div>`:"";
   const sk=new Map(); OSOBY.forEach(o=>{const s=o.skupiny[0]||"—";sk.set(s,(sk.get(s)||0)+1)});
   const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=navrhyKolegu(), hl=(D.hlaseni||[]);
   $("#obsah").innerHTML=tip+`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${POCET?"var(--warn)":"var(--ok)"}">${POCET}</b><span>ke kontrole</span></div></div>${kartaZdravi()}
@@ -291,6 +294,7 @@ function kPrehled(){$("#titulek").textContent="Přehled";
    <div class="card" style="margin-top:12px"><h3>Fotografové</h3>${D.clenove.map(c=>{const i=c.info||{};const n=Array.isArray(i.osoby)?i.osoby.length:0;
      return `<div class="radek" style="cursor:default"><div class="t"><b>${esc(c.jmeno)}</b><small>${n} osob · verze ${esc(i.verze_programu||"?")} · ${esc(i.datum||"")}</small></div>${Array.isArray(i.osoby)&&i.osoby.some(x=>"p" in x||"t" in x)?"":'<span class="tag w">starší přehled</span>'}</div>`}).join("")||'<p class="mut">Zatím nikdo nesdílí.</p>'}</div>
    <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>`;
+  const kt=$("#tipPlocha .krizek"); if(kt)kt.onclick=()=>{ulozit("tip_plocha_zavreny",1);$("#tipPlocha").remove()};
   document.querySelectorAll("[data-zd]").forEach(r=>r.onclick=()=>kUkolu(r.dataset.zd));
   document.querySelectorAll("[data-sk]").forEach(r=>r.onclick=()=>{SKUP=r.dataset.sk;VIEW="osoby";kresli()});
   document.querySelectorAll("[data-n]").forEach(r=>r.onclick=()=>navrhKolegy(cizi[+r.dataset.n]));

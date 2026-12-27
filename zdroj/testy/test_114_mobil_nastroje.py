@@ -214,3 +214,35 @@ def test_starsi_mac_bez_nastroju(svet, web):
         assert pg.locator("#dilky").count() == 0
         b.close()
     assert not chyby, chyby
+
+
+def test_krizek_tip_a_hlaska(svet, web):
+    """Tip „Přidat na plochu“ i tmavá hláška jdou zavřít křížkem; zavřený tip se už nevrátí."""
+    from playwright.sync_api import sync_playwright
+    g = svet
+    _spravce(g); _priprav()
+    odkaz = M.propojit()["odkaz"]; _sync()
+    chyby = []
+    with sync_playwright() as p:
+        b, ctx = _iphone(p)
+        pg = _otevri(ctx, g, web, odkaz, chyby)
+        pg.evaluate("()=>toast('Mobil je propojený s Popisky.')"); pg.wait_for_timeout(300)
+        r = _rozmery(pg)
+        assert not r["male"] and r["sirka"] <= 390, r
+        for k in ("#toast .krizek", "#tipPlocha .krizek"):
+            m = pg.locator(k).bounding_box()
+            assert m["width"] >= 44 and m["height"] >= 44 and m["x"] + m["width"] <= 390, (k, m)
+        _snimek(pg, "m-krizek")
+        pg.tap("#toast .krizek")
+        assert pg.locator("#toast.on").count() == 0
+        pg.evaluate("t=>toast(t)", XSS)
+        assert XSS in pg.text_content("#toast") and pg.locator("#toast img").count() == 0
+        pg.tap("#toast .krizek")
+        pg.tap("#tipPlocha .krizek")
+        assert pg.locator("#tipPlocha").count() == 0
+        pg.tap("nav button[data-v=osoby]"); pg.tap("nav button[data-v=prehled]"); pg.wait_for_selector(".cislo b")
+        assert pg.locator("#tipPlocha").count() == 0
+        pg.reload(); pg.wait_for_selector(".cislo b")
+        assert pg.locator("#tipPlocha").count() == 0
+        b.close()
+    assert not chyby, chyby
