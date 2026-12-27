@@ -173,7 +173,9 @@ Jobbra az **Előnézet**: kép, kész felirat, adatok és ellenőrzés; *2 felis
 
 **Sablonjaim:** a szokásos feliratodat mentsd el a *+ Mentés sablonként* gombbal – legközelebb egy kattintással használhatod, és csak a feliratot és a kulcsszavakat töltöd ki. A csillagos sablon (*Alapértelmezett az új feliratokhoz*) minden új feliratnál érvényes. A sablonok csak nálad maradnak.
 
-**Képaláírás átnevezése vagy törlése (2.9.2):** *Fotók feliratozása → Kezelés*. A fotókat nem érinti, az Ellenőrzésben várakozó fotók az átnevezett képaláírásnál maradnak. A törölt képaláírás alul, a *Törölt képaláírások* alatt található, a *Visszavonás* visszaállítja. Ha a nevet közvetlenül a szerkesztőben változtatod meg, a program megkérdezi, hogy újként mentse, vagy az eredetit nevezze át.
+**Képaláírás átnevezése vagy törlése (2.9.2):** *Fotók feliratozása → Kezelés*. A fotókat nem érinti, az Ellenőrzésben várakozó fotók az átnevezett képaláírásnál maradnak. A törölt képaláírás alul, a *Törölt* alatt található, a *Visszavonás* visszaállítja. Ha a nevet közvetlenül a szerkesztőben változtatod meg, a program megkérdezi, hogy újként mentse, vagy az eredetit nevezze át.
+
+**Képaláírás-kategóriák (2.9.3):** a *Fotók feliratozása* oldalon és a szerkesztő tetején a lista *Kedvencek*, *Képaláírásaim* és *Minták* kategóriára oszlik; a kategória nevére kattintva kinyithatod vagy becsukhatod. Minden képaláírásnál ott a *Törlés*, a mintáknál az *Összes minta törlése* is. A törölteket a *Törölt* alatt találod, a *Visszavonás* visszaállítja őket. Ha egy mintát módosítasz és mentesz, a program felajánlja a *Mentés sajátként* lehetőséget: a képaláírás saját nevet kap, a minta változatlan marad. A közvetlenül módosított minta a Képaláírásaim közé kerül.
 
 **Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 
@@ -284,6 +286,8 @@ Ha a fotón az utolsó személyt is megadod, a fotó **nyitva marad** – még j
 
 ## 8. Tanulás
 
+**Hogyan tanul a program (2.9.3).** A Tanulás tetején lévő kártya mutatja, hány arcot ismert fel magától az elmúlt 4 hétben, hetente hányat tanult, honnan ismeri az arcokat (a döntéseid az Ellenőrzésben, magától nagyon biztos egyezésekből, javítások a Photo Mechanicben, hozzáadott fotók, kollégák), mennyire ismeri az embereket, és kit tanult meg legutóbb. Kattints egy arcra, és megnyílik a személy. Az arány attól is függ, kit fotózol: új embereknél alacsonyabb.
+
 A program az Ellenőrzés minden döntéséből tanul. A **Tanulás** oldal ezen felül maga ajánlja fel, mit tanulhat még – elég fentről végigmenni rajta:
 
 1. **Ki ez? – ismétlődő ismeretlen arcok.** A program csoportosítja a több fotón látott, de ismeretlen arcokat. Írd be a nevet és kattints a *Mentés* gombra – a név bekerül az összes fotóba, és legközelebb felismeri. Új személyt azonnal létrehoz (rákérdez a csoportra). Ha nem tudod, kattints a *Nem tudom* gombra, és a csoport eltűnik.
@@ -392,6 +396,8 @@ A közös adatbázis áttekintését és a javításokat iPhone-ról is végezhe
 **Ugyanazok a találatok, mint a Macen (2.9.2).** A telefon Ellenőrzés lapja a *Lehetséges ismétlődéseket* és az *Adatbázis minőségét* közvetlenül a Maceden futó Popiskyból veszi át, azt is, amit *Rendben van* jelöléssel elrejtettél. A telefonon megadott *Rendben van*, *Vissza a találatok közé* és *Különböző emberek* a következő szinkronizáláskor a Macen is érvényes lesz. Felül látszik, mikoriak a találatok; ha a Mac több mint 2 napja nem futott, a telefon figyelmeztet. A kollégák közti eltérések külön vannak, és nem számítanak bele a számba. A nem megosztott személyek nem kerülnek a telefonra.
 
 **Javítás számítógép nélkül (2.9.2).** Az áttekintés mutatja az *Adatbázis állapotát*, egy koppintás a javítandóhoz visz. Az ellenőrzésnek négy része van: *találatok* (ugyanazokkal a szűrőkkel, mint a Macen; megadható a játékos klubja vagy módosítható a klub rövidítése), *klubok* (kinek hiányzik mezszám vagy fotó, mezszám módosítása, átnevezés, lehetséges kettőzések), *arcfotók* (gyanús fotók előnézettel; az ellenőrzés a Macen fut, az eredmény a következő szinkronizálással érkezik) és *tévesztések* (kit kever össze a program). Ha a Mac valamit nem tud végrehajtani, a javításnál látszik az oka. Fotók hozzáadása, mentés visszaállítása és a kulcsok csak a Macen maradnak.
+
+**Kis fotók a személyeknél (2.9.3).** A Személyek listában a név mellett kis arckép látható. A Maced készíti el szinkronizáláskor; nagy adatbázisnál ez több szinkronizálás is lehet. Akinek nincs fotója, annál a monogram jelenik meg. A nem megosztott személyek nem kerülnek a mobilra.
 
 A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szinkronizáláskor maga írja alá és küldi ki őket** – a kezelői kulcs sosem kerül a telefonra. Ha elveszíted a telefont, használd a *Telefon leválasztása* gombot.
 

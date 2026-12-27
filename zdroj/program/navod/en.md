@@ -178,7 +178,9 @@ On the right is the **Caption preview**: a picture with recognised faces, the fi
 
 **My templates:** save your standard caption (creator, rights, location, names, whom to look for…) with *+ Save as template* – next time apply it with one click on its name and fill in just the caption and keywords. The template marked with a star (*Default for new captions*) is used for every *+ New caption*. *Manage* = change the default or delete. Templates stay on your computer and are not shared.
 
-**Rename or delete a caption (2.9.2):** *Caption photos → Manage*. Photos are not touched, and photos waiting in Review stay with the renamed caption. A deleted caption is listed at the bottom under *Deleted captions*, where *Undo* restores it. If you change the name directly in *Edit caption*, the app asks whether to save it as a new one or rename the original.
+**Rename or delete a caption (2.9.2):** *Caption photos → Manage*. Photos are not touched, and photos waiting in Review stay with the renamed caption. A deleted caption is listed at the bottom under *Deleted*, where *Undo* restores it. If you change the name directly in *Edit caption*, the app asks whether to save it as a new one or rename the original.
+
+**Caption categories (2.9.3):** the list in *Caption photos* and at the top of *Edit caption* is split into *Favourites*, *My captions* and *Samples*; click a category name to open or close it. Every caption has *Delete*, and in Samples you can *Delete all samples* at once. Deleted ones are listed under *Deleted*, where *Undo* restores them. When you edit and save a sample, the app offers *Save as mine*: the caption gets its own name and the sample stays as it was. A sample you change directly moves to My captions.
 
 **Photo fields** (like in Photo Mechanic): city, region, country, source, author, copyright, urgency, **keywords** and **Special Instructions** (notes for the newsroom). Empty fields stay unchanged in the photo. Empty author, copyright and source are taken from *My details*.
 
@@ -289,6 +291,8 @@ When you identify the last person in a photo, the photo **stays open** – you c
 
 ## 8. Learning
 
+**How the program learns (2.9.3).** The card at the top of Learning shows how many faces it recognised on its own in the last 4 weeks, how many it learned each week, where it knows faces from (your decisions in Review, by itself from very certain matches, corrections in Photo Mechanic, photos you added, colleagues), how well it knows people and whom it learned most recently. Click a face to open the person. The percentage also depends on whom you photograph: it is lower with new people.
+
 The app learns from every decision in Review. The **Learning** page also suggests what else it can learn – just go through it from the top:
 
 1. **Who is it? – recurring unknown faces.** The app groups faces it has seen in several photos but doesn't know. Type a name (it suggests people from the database) and click *Save* – the name is added to all those photos and next time the app recognises the person itself. A new person is created right away (it asks for the group). If you don't know, click *Don't know* and the group disappears.
@@ -398,6 +402,8 @@ You can see the shared database and make fixes from an iPhone too, without the A
 **The same findings as on the Mac (2.9.2).** Checks on the phone now come straight from *Possible duplicates* and *Database quality* in Popisky on your Mac, including what you hid with *It's fine*. *It's fine*, *Show again* and *They are different people* tapped on the phone are applied on the Mac at the next sync. The top shows how old the findings are; if the Mac hasn't run for more than 2 days, the phone says so. Differences between colleagues (group, party or role) are listed separately and not counted. People you don't share are not sent to the phone.
 
 **Fixing without the computer (2.9.2).** The overview shows *Database health*; tap an item to go to what needs fixing. Checks have four parts: *findings* (with the same filters as on the Mac; you can add a player's club or change a club code), *clubs* (who is missing a number or a photo, change a number, rename, possible duplicates), *face photos* (suspicious photos with a preview; the check runs on the Mac and the result arrives with the next sync) and *mix-ups* (who the app confuses). If the Mac cannot carry a request out, the reason is shown with the fix. Adding photos, restoring a backup and keys stay on the Mac. The mobile page is in Czech.
+
+**Small photos next to people (2.9.3).** People now shows a small face photo next to each name. Your Mac prepares them while syncing; a large database may take several syncs. People without a photo show their initials. People you do not share are not sent to the phone.
 
 Fixes from the phone (rename, merge, delete, group, party and roles) are sent as a proposal. **Popisky on your Mac signs and distributes them at the next sync** – the administrator key never goes to the phone. So fixes are applied once Popisky runs on your Mac (it syncs every 15 minutes). If you lose the phone, use *Unlink phone*: the existing link stops working.
 

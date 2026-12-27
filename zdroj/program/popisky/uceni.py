@@ -7,11 +7,13 @@
 """
 import hashlib
 import json
+import time
 
 import cv2
 import numpy as np
 
 from . import kontrola as K
+from . import nastaveni as N
 from .databaze import Databaze, nacti_naucene
 from .i18n import _
 from .nastaveni import ZAZNAMY, normalizuj
@@ -353,3 +355,93 @@ def _sirka_jpeg(f):
             return int.from_bytes(data[i + 7:i + 9], "big")
         i += 2 + delka
     return 0
+
+
+# ------------------------------------------------------------------ 2.9.3: panel „Jak se program učí“
+TYDNU = 8
+OKNO_USPESNOSTI = 4             # úspěšnost: poslední 4 týdny proti předchozím 4
+MIN_TVARI_USPESNOST = 30        # z méně tváří by procento skákalo náhodou
+HROMADNE = 120                  # tolik tváří uložených během jedné minuty = obnova zálohy, ne učení: datum neplatí
+ZNA_DOBRE, ZNA = 5, 3           # kolik tváří (fotky + naučené) stačí
+
+
+def prehled_uceni(naposledy=12):
+    """Z čeho a jak rychle se program učí. Jen čte: fotky tváře (z Kontroly mají v názvu „kontrola-“), naučené
+    výřezy (z oprav v Photo Mechanicu), samoučení, evidenci tváří od kolegů a týdenní statistiky."""
+    import datetime as dt
+    from collections import Counter
+    from . import samouceni, statistiky
+    from .databaze import VYREZY, slozka_vyrezu
+    from .synchronizace import nacti_stav
+    db = Databaze()
+    try:
+        cizi = set(nacti_stav().get("cizi", []))
+    except Exception:
+        cizi = set()
+    koren = str(N.DATABAZE).rstrip("/") + "/"
+    rel = lambda p: str(p)[len(koren):] if str(p).startswith(koren) else str(p)                       # noqa: E731
+    try:
+        slozky = {N.normalizuj(p.name) for p in VYREZY.iterdir()} if VYREZY.is_dir() else set()
+    except OSError:
+        slozky = set()
+    pocty, zna, udalosti = Counter(), Counter(), []              # udalosti: (čas, zdroj, jméno, typ, id)
+    samo = {}
+    for x in samouceni.nacti():
+        if x["k"] in db.osoby:
+            samo[x["k"]] = samo.get(x["k"], 0) + 1
+            pocty["samo"] += 1
+            udalosti.append((float(x.get("cas") or 0), "samo", db.osoby[x["k"]].jmeno, "samo", x["vid"]))
+    for k, o in db.osoby.items():
+        tvari = samo.get(k, 0) + len(o.reference)
+        soubory = [("foto", f) for f in o.reference]
+        d = slozka_vyrezu(k)
+        if N.normalizuj(d.name) in slozky:
+            vyrezy = list((d / "plus").glob("*.jpg"))
+            tvari += len(vyrezy)
+            soubory += [("vyrez", f) for f in vyrezy]
+        zna["dobre" if tvari >= ZNA_DOBRE else "zna" if tvari >= ZNA else "malo" if tvari else "nic"] += 1
+        for typ, f in soubory:
+            zdroj = "kolegove" if rel(f) in cizi else "pm" if typ == "vyrez" else \
+                "kontrola" if f.name.startswith("kontrola-") else "fotky"
+            pocty[zdroj] += 1
+            if zdroj in ("pm", "kontrola"):
+                try:
+                    udalosti.append((f.stat().st_mtime, zdroj, o.jmeno, typ, f.name if typ == "foto" else f.stem))
+                except OSError:
+                    pass
+    minuty = Counter(int(u[0] // 60) for u in udalosti if u[1] != "samo")
+    udalosti = [u for u in udalosti if u[0] > 0 and (u[1] == "samo" or minuty[int(u[0] // 60)] <= HROMADNE)]
+    dnes = dt.date.today()
+    pondeli = [dnes - dt.timedelta(days=dnes.weekday() + 7 * i) for i in range(TYDNU - 1, -1, -1)]
+    tydny = {p: {"od": p.isoformat(), "ty": 0, "samo": 0} for p in pondeli}
+    tyden, lide, hranice = Counter(), set(), time.time() - 7 * 86400
+    for cas, zdroj, jmeno, _typ, _id in udalosti:
+        d = dt.date.fromtimestamp(cas)
+        t = tydny.get(d - dt.timedelta(days=d.weekday()))
+        if t:
+            t["samo" if zdroj == "samo" else "ty"] += 1
+        if cas >= hranice:
+            tyden[zdroj] += 1
+            lide.add(jmeno)
+    statistiky.uloz_ted()
+    st = statistiky.nacti().get("tydny", {})
+
+    def uspesnost(dny):
+        b = [st.get(statistiky._tyden(p), {}) for p in dny]
+        a, n = (sum(int(x.get(k, 0) or 0) for x in b) for k in ("tvari_poznano", "tvari_nejiste"))
+        return {"procent": round(100 * a / (a + n)) if a + n >= MIN_TVARI_USPESNOST else None, "tvari": a + n}
+    predchozi = [pondeli[-1] - dt.timedelta(days=7 * i) for i in range(OKNO_USPESNOSTI, 2 * OKNO_USPESNOSTI)]
+    posledni, videt = [], set()
+    for cas, zdroj, jmeno, typ, ident in sorted(udalosti, reverse=True):
+        if jmeno in videt:
+            continue
+        videt.add(jmeno)
+        posledni.append({"cas": cas, "zdroj": zdroj, "jmeno": jmeno, "typ": typ, "id": ident})
+        if len(posledni) >= naposledy:
+            break
+    return {"uspesnost": {"ted": uspesnost(pondeli[-OKNO_USPESNOSTI:]), "pred": uspesnost(predchozi)},
+            "tydny": list(tydny.values()), "tyden": sum(tyden.values()), "tyden_lidi": len(lide),
+            "zdroje": [{"zdroj": z, "celkem": pocty[z], "tyden": tyden[z] if z in ("kontrola", "samo", "pm") else None}
+                       for z in ("kontrola", "samo", "pm", "fotky", "kolegove")],
+            "zna": {k: zna[k] for k in ("dobre", "zna", "malo", "nic")}, "samo_zapnuto": samouceni.zapnuto(),
+            "naposledy": posledni}

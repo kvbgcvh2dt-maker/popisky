@@ -179,7 +179,9 @@ Vpravo je **Ukázka popisku**: obrázek s rozpoznanými tvářemi, hotový popis
 
 **Moje šablony:** svůj standardní popisek (autor, práva, místo, jména, koho hledat…) si ulož tlačítkem *+ Uložit jako šablonu* – příště ho použiješ jedním klikem na jeho název a doplníš jen popisek a klíčová slova. Šablonu označenou hvězdičkou (*Výchozí pro nové popisky*) program použije pro každý *+ Nový popisek*. *Spravovat* = změnit výchozí nebo smazat. Šablony jsou jen u tebe, s kolegy se nesdílejí.
 
-**Přejmenovat nebo smazat popisek (2.9.2):** *Popsat fotky → Spravovat*. Fotek se to nedotkne, fotky čekající v Kontrole zůstanou u přejmenovaného popisku. Smazaný popisek najdeš dole pod *Smazané popisky* a *Vrátit* ho obnoví. Když změníš název přímo v *Upravit popisek*, program se zeptá, jestli ho uložit jako nový, nebo původní přejmenovat.
+**Přejmenovat nebo smazat popisek (2.9.2):** *Popsat fotky → Spravovat*. Fotek se to nedotkne, fotky čekající v Kontrole zůstanou u přejmenovaného popisku. Smazaný popisek najdeš dole pod *Smazané* a *Vrátit* ho obnoví. Když změníš název přímo v *Upravit popisek*, program se zeptá, jestli ho uložit jako nový, nebo původní přejmenovat.
+
+**Kategorie popisků (2.9.3):** výběr v *Popsat fotky* i nahoře v *Upravit popisek* je rozdělený na *Oblíbené*, *Moje popisky* a *Vzory*; klepnutím na název kategorii rozbalíš nebo sbalíš. *Smazat* je u každého popisku, v kategorii Vzory jde *Smazat všechny vzory* najednou. Co smažeš, najdeš pod *Smazané* a *Vrátit* to obnoví. Když vzor upravíš a uložíš, program nabídne *Uložit jako můj*: popisek dostane vlastní název a vzor zůstane, jak byl. Vzor, který změníš přímo, se zařadí mezi Moje popisky.
 
 **Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
 
@@ -307,6 +309,8 @@ Když určíš posledního člověka na fotce, fotka **zůstane otevřená** –
 
 ## 8. Učení
 
+**Jak se program učí (2.9.3).** Karta nahoře v Učení ukazuje, kolik tváří pozná sám za poslední 4 týdny, kolik se jich naučil po týdnech, odkud tváře zná (tvoje rozhodnutí v Kontrole, sám z velmi jistých shod, opravy v Photo Mechanicu, přidané fotky, kolegové), jak dobře koho zná a koho se naučil naposledy. Klikni na tvář a otevře se osoba. Procento závisí i na tom, koho fotíš: u nových lidí bývá nižší.
+
 Program se učí sám z každého rozhodnutí v Kontrole. Stránka **Učení** ti navíc sama nabídne, co dalšího se může naučit – stačí ji projít odshora:
 
 1. **Kdo je to? – opakující se neznámé tváře.** Program seskupí tváře, které viděl na více fotkách, ale nezná je. Napiš jméno (nabízí lidi z databáze) a klikni *Uložit* – jméno se doplní do všech těch fotek a příště ho program pozná sám. Nového člověka rovnou založí (zeptá se na skupinu). Nevíš-li, klikni *Nevím* a skupina zmizí.
@@ -427,6 +431,8 @@ Přehled sdílené databáze a opravy můžeš dělat i z iPhonu, bez App Store.
 **Stejné nálezy jako na Macu (2.9.2).** Kontrola na mobilu přebírá *Možné duplicity* a *Kvalitu databáze* přímo z Popisků na tvém Macu, i to, co máš skryté jako *Je to v pořádku*. *Je to v pořádku*, *Vrátit mezi nálezy* a *Jsou to různí lidé* z mobilu se při synchronizaci provedou i na Macu. Nahoře je vidět, z kdy nálezy jsou; když Mac déle než 2 dny neběžel, mobil na to upozorní. Rozdíly mezi kolegy (různá skupina, strana nebo funkce) jsou zvlášť a do počtu se nepočítají. Osoby, které nesdílíš, se na mobil neposílají.
 
 **Opravy bez počítače (2.9.2).** Přehled ukazuje *Zdraví databáze* a klepnutí tě vezme k tomu, co opravit. Kontrola má čtyři části: *Nálezy* (s filtry jako na Macu, jde doplnit klub hráče nebo změnit zkratku klubu), *Kluby* (komu chybí číslo nebo fotka, změna čísla, přejmenování, možní dvojníci), *Fotky tváří* (podezřelé fotky s náhledem; *Prověřit fotky tváří* spustí prověření na Macu, výsledek přijde s další synchronizací) a *Záměny* (koho si program plete). Když Mac něco provést nemůže, v Opravách je u pokynu *nešlo provést* a důvod. Přidávání fotek, obnova zálohy a klíče zůstávají jen na Macu.
+
+**Malé fotky u osob (2.9.3).** V Osobách je u jména malá fotka tváře. Připraví ji tvůj Mac při synchronizaci, u velké databáze to může trvat několik synchronizací. Kdo fotku nemá, má místo ní iniciály. Osoby, které nesdílíš, se do mobilu nepošlou.
 
 Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany a funkcí) se odešlou jako návrh. **Popisky na tvém Macu ho při synchronizaci samy podepíšou a rozešlou** – klíč správce do mobilu nikdy nejde. Opravy se tedy provedou, až na Macu poběží Popisky (synchronizují se každých 15 minut). Při ztrátě telefonu dej *Odpojit mobil*: dosavadní propojení přestane platit.
 

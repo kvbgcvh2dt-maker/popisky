@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.3",
+  "datum": "2026-12-27",
+  "poznamky": {
+   "cs": "• Výběr popisků má kategorie Oblíbené, Moje popisky a Vzory. Vzory jdou smazat a zase vrátit.\n• Učení nově ukazuje, jak se program učí, kolik tváří pozná sám a co se naučil naposledy.\n• Správce vidí v mobilu u osob malé fotky.",
+   "en": "• The caption list is sorted into Favourites, My captions and Samples. Samples can be deleted and restored.\n• Learning now shows how the program learns, how many faces it recognises on its own and what it learned most recently.\n• Administrators see small photos next to people on their phone.",
+   "sk": "• Výber popisov má kategórie Obľúbené, Moje popisy a Vzory. Vzory sa dajú zmazať a zase vrátiť.\n• Učenie novo ukazuje, ako sa program učí, koľko tvárí spozná sám a čo sa naučil naposledy.\n• Správca vidí v mobile pri osobách malé fotky.",
+   "hu": "• A képaláírások listája kategóriákra oszlik: Kedvencek, Képaláírásaim és Minták. A minták törölhetők és visszaállíthatók.\n• A Tanulás mostantól mutatja, hogyan tanul a program, hány arcot ismer fel magától, és mit tanult legutóbb.\n• Az adminisztrátor a mobilon kis fotókat lát a személyek mellett."
+  },
+  "spravci": {
+   "cs": "• Mobil: náhledy tváří v Osobách a v detailu. Dělá je Mac správce s propojeným mobilem do soukromého repozitáře (nalezy/tvare/<jméno>/<písmeno>.json, podepsané, 96 px), bez osob z „nesdílet“. První příprava běží nejdéle 20 s za synchronizaci, telefon stahuje jen písmena, která jsou vidět (tvare_mobil.py).\n• Mobil: tip a hláška jdou zavřít křížkem, počet oprav čekajících na Mac už není červený.\n• Učení: panel Jak se program učí (uceni.prehled_uceni): úspěšnost za 4 týdny z místních statistik, naučené tváře po týdnech, zdroje tváří, jak dobře koho zná.\n• Vzor, ve kterém se cokoli změní (i jen autor nebo práva), patří mezi vlastní popisky; hromadné mazání ani změna jazyka ho nevezme.",
+   "en": "• Phone: face thumbnails in People and in the detail. The administrator's Mac with a linked phone prepares them in the private repository (nalezy/tvare/<name>/<letter>.json, signed, 96 px), without people marked as not shared. The first run takes at most 20 s per sync; the phone downloads only the letters in view (tvare_mobil.py).\n• Phone: the tip and the message can be closed with a cross; the count of fixes waiting for the Mac is no longer red.\n• Learning: panel How the program learns (uceni.prehled_uceni): 4-week success rate from local statistics, learned faces per week, sources of faces, how well it knows people.\n• A sample with any change (even just the author or rights) counts as the user's own caption; bulk delete and a language change leave it alone.",
+   "sk": "• Mobil: náhľady tvárí v Osobách a v detaile. Robí ich Mac správcu s prepojeným mobilom do súkromného repozitára (nalezy/tvare/<meno>/<písmeno>.json, podpísané, 96 px), bez osôb z „nezdieľať“. Prvá príprava beží najdlhšie 20 s za synchronizáciu, telefón sťahuje len písmená, ktoré vidno (tvare_mobil.py).\n• Mobil: tip a hlášku možno zavrieť krížikom, počet opráv čakajúcich na Mac už nie je červený.\n• Učenie: panel Ako sa program učí (uceni.prehled_uceni): úspešnosť za 4 týždne z miestnych štatistík, naučené tváre po týždňoch, zdroje tvárí, ako dobre koho pozná.\n• Vzor, v ktorom sa čokoľvek zmení (aj len autor alebo práva), patrí medzi vlastné popisy; hromadné mazanie ani zmena jazyka ho nevezme.",
+   "hu": "• Mobil: arcképek a Személyek listában és a részletekben. Az adminisztrátor Macje készíti a privát tárolóba (nalezy/tvare/<név>/<betű>.json, aláírva, 96 px), a nem megosztott személyek nélkül. Az első előkészítés szinkronizálásonként legfeljebb 20 mp, a telefon csak a látható betűket tölti le (tvare_mobil.py).\n• Mobil: a tipp és az üzenet kereszttel bezárható, a Macre váró javítások száma már nem piros.\n• Tanulás: Hogyan tanul a program panel (uceni.prehled_uceni): 4 heti pontosság a helyi statisztikából, heti tanult arcok, az arcok forrásai, mennyire ismeri az embereket.\n• Az a minta, amelyben bármi módosul (akár csak a szerző vagy a jogok), saját képaláírásnak számít; a tömeges törlés és a nyelvváltás nem érinti."
+  }
+ },
+ {
   "verze": "2.9.2",
   "datum": "2026-12-27",
   "poznamky": {

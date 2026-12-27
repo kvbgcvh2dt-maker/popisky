@@ -173,7 +173,9 @@ Vpravo je **Ukážka popisu** s obrázkom, hotovým popisom, údajmi a kontrolou
 
 **Moje šablóny:** svoj štandardný popis si ulož tlačidlom *+ Uložiť ako šablónu* – nabudúce ho použiješ jedným klikom a doplníš len popis a kľúčové slová. Šablóna s hviezdičkou (*Predvolená pre nové popisy*) sa použije pre každý nový popis. Šablóny zostávajú len u teba.
 
-**Premenovať alebo zmazať popis (2.9.2):** *Popísať fotky → Spravovať*. Fotiek sa to nedotkne, fotky čakajúce v Kontrole zostanú pri premenovanom popise. Zmazaný popis nájdeš dole pod *Zmazané popisy* a *Vrátiť* ho obnoví. Keď zmeníš názov priamo v *Upraviť popis*, program sa opýta, či ho uložiť ako nový, alebo pôvodný premenovať.
+**Premenovať alebo zmazať popis (2.9.2):** *Popísať fotky → Spravovať*. Fotiek sa to nedotkne, fotky čakajúce v Kontrole zostanú pri premenovanom popise. Zmazaný popis nájdeš dole pod *Zmazané* a *Vrátiť* ho obnoví. Keď zmeníš názov priamo v *Upraviť popis*, program sa opýta, či ho uložiť ako nový, alebo pôvodný premenovať.
+
+**Kategórie popisov (2.9.3):** výber v *Popísať fotky* aj hore v *Upraviť popis* je rozdelený na *Obľúbené*, *Moje popisy* a *Vzory*; ťuknutím na názov kategóriu rozbalíš alebo zbalíš. *Zmazať* je pri každom popise, v kategórii Vzory ide *Zmazať všetky vzory* naraz. Čo zmažeš, nájdeš pod *Zmazané* a *Vrátiť* to obnoví. Keď vzor upravíš a uložíš, program ponúkne *Uložiť ako môj*: popis dostane vlastný názov a vzor zostane, ako bol. Vzor, ktorý zmeníš priamo, sa zaradí medzi Moje popisy.
 
 **Údaje do fotky** (ako v Photo Mechanicu): mesto, kraj, krajina, zdroj, autor, copyright, naliehavosť, **kľúčové slová** a **Special Instructions**. Prázdne polia zostanú vo fotke bez zmeny. Prázdny autor, copyright a zdroj sa doplnia z *Moje údaje*.
 
@@ -284,6 +286,8 @@ Keď určíš posledného človeka na fotke, fotka **zostane otvorená** – mô
 
 ## 8. Učenie
 
+**Ako sa program učí (2.9.3).** Karta hore v Učení ukazuje, koľko tvárí spozná sám za posledné 4 týždne, koľko sa ich naučil po týždňoch, odkiaľ tváre pozná (tvoje rozhodnutia v Kontrole, sám z veľmi istých zhôd, opravy v Photo Mechanicu, pridané fotky, kolegovia), ako dobre koho pozná a koho sa naučil naposledy. Klikni na tvár a otvorí sa osoba. Percento závisí aj od toho, koho fotíš: pri nových ľuďoch býva nižšie.
+
 Program sa učí sám z každého rozhodnutia v Kontrole. Stránka **Učenie** ti navyše sama ponúkne, čo ďalšie sa môže naučiť – stačí ju prejsť odhora:
 
 1. **Kto je to? – opakujúce sa neznáme tváre.** Program zoskupí tváre, ktoré videl na viacerých fotkách, ale nepozná ich. Napíš meno a klikni *Uložiť* – meno sa doplní do všetkých tých fotiek a nabudúce ho program spozná sám. Nového človeka rovno založí (spýta sa na skupinu). Ak nevieš, klikni *Neviem* a skupina zmizne.
@@ -392,6 +396,8 @@ Prehľad zdieľanej databázy a opravy môžeš robiť aj z iPhonu, bez App Stor
 **Rovnaké nálezy ako na Macu (2.9.2).** Kontrola na mobile preberá *Možné duplicity* a *Kvalitu databázy* priamo z Popiskov na tvojom Macu, aj to, čo máš skryté ako *Je to v poriadku*. *Je to v poriadku*, *Vrátiť medzi nálezy* a *Sú to rôzni ľudia* z mobilu sa pri synchronizácii vykonajú aj na Macu. Hore je vidieť, z kedy nálezy sú; keď Mac dlhšie ako 2 dni nebežal, mobil na to upozorní. Rozdiely medzi kolegami sú zvlášť a do počtu sa nerátajú. Osoby, ktoré nezdieľaš, sa na mobil neposielajú.
 
 **Opravy bez počítača (2.9.2).** Prehľad ukazuje *Zdravie databázy* a ťuknutie ťa vezme k tomu, čo opraviť. Kontrola má štyri časti: *nálezy* (s filtrami ako na Macu, dá sa doplniť klub hráča alebo zmeniť skratku klubu), *kluby* (komu chýba číslo alebo fotka, zmena čísla, premenovanie, možní dvojníci), *fotky tvárí* (podozrivé fotky s náhľadom; preverenie beží na Macu, výsledok príde s ďalšou synchronizáciou) a *zámeny* (koho si program pletie). Keď Mac niečo vykonať nemôže, pri oprave je dôvod. Pridávanie fotiek, obnova zálohy a kľúče zostávajú len na Macu.
+
+**Malé fotky pri osobách (2.9.3).** V Osobách je pri mene malá fotka tváre. Pripraví ju tvoj Mac pri synchronizácii, pri veľkej databáze to môže trvať niekoľko synchronizácií. Kto fotku nemá, má namiesto nej iniciály. Osoby, ktoré nezdieľaš, sa do mobilu nepošlú.
 
 Opravy z mobilu sa odošlú ako návrh. **Popisky na tvojom Macu ich pri synchronizácii samy podpíšu a rozošlú** – kľúč správcu do mobilu nikdy nejde. Pri strate telefónu daj *Odpojiť mobil*.
 

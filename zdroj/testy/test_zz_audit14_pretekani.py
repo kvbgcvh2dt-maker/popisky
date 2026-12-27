@@ -168,6 +168,12 @@ def test_databaze(okno):
     assert not chyby, "\n".join(chyby)
 
 
+NAPLN_JAK_UCI = r"""()=>kresliJakUci({uspesnost:{ted:{procent:87,tvari:12345},pred:{procent:93,tvari:9876}},tyden:1234,tyden_lidi:321,samo_zapnuto:false,
+ tydny:[...Array(8)].map((_,i)=>({od:"2026-11-"+String(2+i).padStart(2,"0"),ty:i*140,samo:i*33})),zna:{dobre:612,zna:301,malo:399,nic:6},
+ zdroje:["kontrola","samo","pm","fotky","kolegove"].map(zdroj=>({zdroj,celkem:12345,tyden:zdroj==="kontrola"?1234:null})),
+ naposledy:[...Array(12)].map((_,i)=>({cas:1.79e9,zdroj:"kontrola",typ:"foto",id:"x",jmeno:"Maximilián Konstantin Schwarzenberský-Lobkovický"}))})"""
+
+
 def test_naucene_fotky_a_uceni(okno):
     pg, chyby = okno, []
     pg.route("**/api/nauceno?*", lambda r: r.fulfill(json={"plus": [f"p{i}" for i in range(60)], "minus": [f"m{i}" for i in range(9)]}))
@@ -189,6 +195,7 @@ def test_naucene_fotky_a_uceni(okno):
             assert m[0] >= 72 and m[1] >= 300, m
             pg.evaluate("()=>zavriDlg()"); pg.wait_for_timeout(120)
         pg.evaluate("()=>ukaz('uceni')"); pg.wait_for_timeout(900)
+        pg.evaluate(NAPLN_JAK_UCI)
         for sirka in SIRKY:
             pg.set_viewport_size({"width": sirka, "height": 900})
             pg.evaluate(NAPLN_UCENI)

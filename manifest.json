@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.2",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.2.zip",
-  "sha256": "7acb22a80cf1e7aafb1c73525d732aa2093e01b69e1847ae274aa9ed3c45c7a5",
-  "velikost": 1085244,
+  "verze": "2.9.3",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.3.zip",
+  "sha256": "5627530064ab0660e7fc93f0b4b3d711b0cc1dc49d1cb05dd78ce1cf6719cd72",
+  "velikost": 1100680,
   "poznamky": {
-   "cs": "• Popisky jdou přejmenovat a smazat (Popsat fotky → Spravovat).\n• Správa nově ukazuje zdraví databáze a kluby s neúplnou soupiskou.\n• Správce může databázi opravovat i z mobilu.",
-   "en": "• Captions can be renamed and deleted (Caption photos → Manage).\n• Administration now shows database health and clubs with an incomplete roster.\n• Administrators can now fix the database from their phone too.",
-   "sk": "• Popisy sa dajú premenovať a zmazať (Popísať fotky → Spravovať).\n• Správa novo ukazuje zdravie databázy a kluby s neúplnou súpiskou.\n• Správca môže databázu opravovať aj z mobilu.",
-   "hu": "• A képaláírások átnevezhetők és törölhetők (Fotók feliratozása → Kezelés).\n• A Kezelés mutatja az adatbázis állapotát és a hiányos keretű klubokat.\n• Az adminisztrátor mobilról is javíthatja az adatbázist."
+   "cs": "• Výběr popisků má kategorie Oblíbené, Moje popisky a Vzory. Vzory jdou smazat a zase vrátit.\n• Učení nově ukazuje, jak se program učí, kolik tváří pozná sám a co se naučil naposledy.\n• Správce vidí v mobilu u osob malé fotky.",
+   "en": "• The caption list is sorted into Favourites, My captions and Samples. Samples can be deleted and restored.\n• Learning now shows how the program learns, how many faces it recognises on its own and what it learned most recently.\n• Administrators see small photos next to people on their phone.",
+   "sk": "• Výber popisov má kategórie Obľúbené, Moje popisy a Vzory. Vzory sa dajú zmazať a zase vrátiť.\n• Učenie novo ukazuje, ako sa program učí, koľko tvárí spozná sám a čo sa naučil naposledy.\n• Správca vidí v mobile pri osobách malé fotky.",
+   "hu": "• A képaláírások listája kategóriákra oszlik: Kedvencek, Képaláírásaim és Minták. A minták törölhetők és visszaállíthatók.\n• A Tanulás mostantól mutatja, hogyan tanul a program, hány arcot ismer fel magától, és mit tanult legutóbb.\n• Az adminisztrátor a mobilon kis fotókat lát a személyek mellett."
   }
  },
  "vydano": "2026-12-27",
  "historie": [
+  {
+   "verze": "2.9.3",
+   "datum": "2026-12-27",
+   "poznamky": {
+    "cs": "• Výběr popisků má kategorie Oblíbené, Moje popisky a Vzory. Vzory jdou smazat a zase vrátit.\n• Učení nově ukazuje, jak se program učí, kolik tváří pozná sám a co se naučil naposledy.\n• Správce vidí v mobilu u osob malé fotky.",
+    "en": "• The caption list is sorted into Favourites, My captions and Samples. Samples can be deleted and restored.\n• Learning now shows how the program learns, how many faces it recognises on its own and what it learned most recently.\n• Administrators see small photos next to people on their phone.",
+    "sk": "• Výber popisov má kategórie Obľúbené, Moje popisy a Vzory. Vzory sa dajú zmazať a zase vrátiť.\n• Učenie novo ukazuje, ako sa program učí, koľko tvárí spozná sám a čo sa naučil naposledy.\n• Správca vidí v mobile pri osobách malé fotky.",
+    "hu": "• A képaláírások listája kategóriákra oszlik: Kedvencek, Képaláírásaim és Minták. A minták törölhetők és visszaállíthatók.\n• A Tanulás mostantól mutatja, hogyan tanul a program, hány arcot ismer fel magától, és mit tanult legutóbb.\n• Az adminisztrátor a mobilon kis fotókat lát a személyek mellett."
+   }
+  },
   {
    "verze": "2.9.2",
    "datum": "2026-12-27",
@@ -432,18 +442,8 @@
     "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
     "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
    }
-  },
-  {
-   "verze": "2.2.0",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Upravit popisek: ukázka popisku je stále vidět vpravo i s tlačítkem Uložit; načtení šablony z Photo Mechanicu je nahoře; vzácná pole jsou ve sbalené části „Další pole a pokročilé“ (s počtem vyplněných).\n• Popsat fotky: hlídání složky, popsání znovu a publikum jsou v „Dalších možnostech“ – zapnutá volba je vidět i po sbalení; hotové kroky mají fajfku; po načtení je jen jedno hlavní tlačítko.\n• Rychlejší: už popsané fotky se při dalším načtení vůbec neotevírají a další fotka se načítá na pozadí.",
-    "en": "• Edit caption: the caption preview stays visible on the right with the Save button; loading a Photo Mechanic template is at the top; rarely used fields are in the collapsed “More fields and advanced” (with a count of filled ones).\n• Caption photos: watch folder, caption again and crowd are under “More options” – an option that is on stays visible when collapsed; finished steps get a tick; after loading there is a single main button.\n• Faster: already captioned photos are not opened at all when loading again, and the next photo is read in the background.",
-    "sk": "• Upraviť popis: ukážka je stále vidieť vpravo aj s tlačidlom Uložiť; načítanie šablóny z Photo Mechanicu je hore; zriedkavé polia sú v zbalenej časti „Ďalšie polia a pokročilé“.\n• Popísať fotky: sledovanie priečinka, popísanie znova a publikum sú v „Ďalších možnostiach“; hotové kroky majú fajku; po načítaní je len jedno hlavné tlačidlo.\n• Rýchlejšie: už popísané fotky sa pri ďalšom načítaní vôbec neotvárajú.",
-    "hu": "• Képaláírás szerkesztése: az előnézet jobbra mindig látszik a Mentés gombbal; a Photo Mechanic-sablon betöltése felül van; a ritka mezők a „További mezők, haladó” részben.\n• Feliratozás: mappafigyelés, újrafeliratozás és közönség a „További beállítások” alatt; a kész lépések pipát kapnak.\n• Gyorsabb: a már feliratozott fotókat újbóli betöltéskor meg sem nyitja."
-   }
   }
  ],
- "sekvence": 1798369502,
- "podpis": "lY5z1dW4GpmN66itOma4Grpa1yyMWV0OsBoskCzOdNbbVCFZsU19bzDlbqBsUGlAfIJ/o/GLTINPq8AG24UFCg=="
+ "sekvence": 1798376713,
+ "podpis": "827QGJQcq1KJUphefE4R1gAM82Q1QAeEQw2H+f919uPfKKoorlN7q72DSez56iVoVGJuN23Xq5C9bf9lR6D/Bg=="
 }

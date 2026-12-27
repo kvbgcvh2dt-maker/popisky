@@ -1301,7 +1301,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(b)
             elif u.path == "/api/stav":
                 db = _JenKluby()                  # jen skupiny a kluby – ne celá databáze (audit 4 G)
-                self._json({"akce": [p.stem for p in N.seznam_akci()], "skupiny": db.skupiny(),
+                self._json({"akce": [p.stem for p in N.seznam_akci()], "vzory": _vzory_nezmenene(),
+                            "skupiny": db.skupiny(),
                             "kluby": list(db.soupisky), "vstup": str(_vychozi_vstup()),
                             "zkratky": _zkratky_pm(),
                             "oblibene_akce": _oblibene_akce(),
@@ -1479,6 +1480,9 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/uceni/navrhy":
                 from . import uceni as U
                 self._json(U.navrhy(s_pm=q.get("pm") == "1"))
+            elif u.path == "/api/uceni/prehled":
+                from . import uceni as U
+                self._json(U.prehled_uceni())
             elif u.path == "/api/zameny":
                 from . import zameny
                 self._json({"zameny": zameny.prehled()})
@@ -1631,6 +1635,20 @@ class Handler(BaseHTTPRequestHandler):
                 oblibene.zaznamenej(a)
                 KONCEPT.unlink(missing_ok=True)       # uložený popisek už není rozpracovaný
                 self._json({"ok": True, "nazev": nazev})
+            elif u.path in ("/api/akce/smazat_vzory", "/api/akce/obnovit_vic"):
+                from . import kontrola as K
+                from . import popisky_sprava as PS
+                nazvy = [str(x) for x in d.get("nazvy") or []][:500]
+                with _ULOHA_START:
+                    if ULOHA.bezi or K.PREPOCET["bezi"]:
+                        return self._json({"chyba": _("Právě se zpracovávají fotky – chvilku počkej.")}, 409)
+                    if u.path.endswith("smazat_vzory"):   # jen nezměněné vzory, vlastní popisek nikdy
+                        hotovo = [n for n in _vzory_nezmenene() if n in nazvy]
+                        for n in hotovo:
+                            PS.smaz(n)
+                    else:
+                        hotovo = PS.obnov_vic(nazvy)
+                self._json({"ok": True, "hotovo": hotovo, "smazane": PS.smazane()})
             elif u.path in ("/api/akce/prejmenovat", "/api/akce/smazat", "/api/akce/obnovit"):
                 from . import kontrola as K
                 from . import popisky_sprava as PS
@@ -2680,7 +2698,38 @@ def _otisk_vzoru(p: Path):
     except Exception:
         return None
     return (N.normalizuj_znacky(a.popisek).split(), a.format_jmena, a.zleva, a.spojka, sorted(a.skupiny), a.tymy,
-            a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi, a.dresy)
+            a.klicova_slova, a.mesto, a.zeme, a.nalehavost, a.dalsi, a.dresy,
+            # 2.9.3: i jen doplněný autor nebo práva je uživatelova práce – takový vzor se nesmí tiše nahradit ani smazat
+            a.kraj, a.zdroj, a.autor, a.prava, a.instrukce, a.jazyk, a.prepsat_popisek)
+
+
+_VZORY_PAMET = {}
+
+
+def _otisk_z_pameti(p: Path):
+    """Otisk souboru, znovu se čte jen po změně (stav se načítá často)."""
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    k, stav = str(p), (st.st_mtime_ns, st.st_size)
+    if k not in _VZORY_PAMET or _VZORY_PAMET[k][0] != stav:
+        _VZORY_PAMET[k] = (stav, _otisk_vzoru(p))
+    return _VZORY_PAMET[k][1]
+
+
+def _vzory_nezmenene():
+    """Názvy vzorů z programu, které uživatel nezměnil. Upravený vzor už je jeho vlastní popisek."""
+    ven = []
+    for p in N.seznam_akci():
+        for j in JAZYKY_VZORU:
+            v = N.PROGRAM / "vzory" / j / p.name
+            if v.exists():
+                o = _otisk_z_pameti(p)
+                if o is not None and o == _otisk_z_pameti(v):
+                    ven.append(p.stem)
+                    break
+    return ven
 
 
 def _box(b):

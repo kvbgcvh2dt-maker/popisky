@@ -64,6 +64,18 @@ def obnov(nazev):
     os.replace(p, N.AKCE / p.name)
 
 
+def obnov_vic(nazvy):
+    """Vrátí víc smazaných najednou; co vrátit nejde (název je mezitím obsazený), zůstane mezi smazanými."""
+    hotovo = []
+    for n in nazvy:
+        try:
+            obnov(n)
+            hotovo.append(n)
+        except ChybaPopisku:
+            continue
+    return hotovo
+
+
 def prejmenuj(stary, novy):
     """Vrací nový název. Existující popisek se nikdy nepřepíše."""
     p, novy = _existujici(stary), cisty_nazev(novy)

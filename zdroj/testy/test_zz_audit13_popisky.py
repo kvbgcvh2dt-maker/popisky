@@ -113,7 +113,7 @@ def test_okno_popisky():
             assert nazvy() == ["Alfa", "Delta", "Gama"]                  # první kliknutí se jen zeptá
             radek("Gama").get_by_role("button", name="Opravdu smazat?").click(); pg.wait_for_timeout(600)
             assert nazvy() == ["Alfa", "Delta"]
-            pg.click("#dlgPopisky summary"); radek("Gama").get_by_role("button", name="Vrátit").click(); pg.wait_for_timeout(600)
+            pg.click("#dlgPopisky details[data-k=smazane] summary"); radek("Gama").get_by_role("button", name="Vrátit").click(); pg.wait_for_timeout(600)
             assert nazvy() == ["Alfa", "Delta", "Gama"]
             pg.click("#dlg .btns .pri")
             # Upravit popisek → jiný název: program se zeptá

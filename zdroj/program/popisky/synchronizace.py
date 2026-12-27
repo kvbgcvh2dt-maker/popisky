@@ -868,7 +868,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             stav.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
             stav.pop("spravci_repo", None)
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "stazeno_chyba", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha", "nalezy_mobil"):
+            for k in ("stazeno", "stazeno_chyba", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha", "nalezy_mobil", "tvare_mobil"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
@@ -1069,6 +1069,14 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
     except Exception as ex:
         from .diagnostika import zapis_vyjimku
         zapis_vyjimku("nálezy pro mobil", ex)
+    try:                                               # 2.9.3: malé náhledy tváří do seznamu osob v mobilu
+        from . import tvare_mobil as TM
+        TM.zapis(repo, vetev, nas["jmeno"], soubory)
+    except ChybaSynchronizace:
+        pass
+    except Exception as ex:
+        from .diagnostika import zapis_vyjimku
+        zapis_vyjimku("náhledy pro mobil", ex)
     # ---------- 3) statistiky využití (jen počty) – nejvýš jednou za pár hodin
     from . import statistiky as ST
     ST.pricti(synchronizaci=1)

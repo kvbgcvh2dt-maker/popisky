@@ -41,7 +41,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:var(--x11);border-top:1px solid var(--edge)}
 nav button{flex:1;background:none;min-height:52px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;position:relative}
 nav button svg{width:24px;height:24px}nav button.on{color:var(--acc)}
-nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:17px}
+nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:17px}nav #bHistorie{background:var(--mut);color:var(--bg,#fff)}
 .list{max-height:none}
 #sheet{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.42)}
 #sheet.on{display:block}
@@ -57,6 +57,7 @@ nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);
 @keyframes toc{to{transform:rotate(360deg)}}
 .prazdne{text-align:center;color:var(--mut);padding:26px 10px}
 .pruh{height:8px;border-radius:4px;background:var(--x9);overflow:hidden;margin:8px 0 4px}.pruh i{display:block;height:100%;border-radius:4px}
+.tv{width:44px;height:44px;border-radius:50%;flex:none;background:var(--x9);color:var(--mut);display:grid;place-items:center;font-size:14px;font-weight:600;overflow:hidden}.tv img{width:100%;height:100%;object-fit:cover;display:block}.tv.velky{width:72px;height:72px;font-size:22px}.osHl{display:flex;align-items:center;gap:14px;margin-bottom:10px}.osHl h2{margin:0;min-width:0}
 .foto{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--x9);flex:none}.fotov{display:block;max-width:100%;width:240px;border-radius:16px;margin:0 auto 12px}
 .dilky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--x9);border-radius:14px;padding:3px;margin-bottom:10px}
 .dilky button{padding:4px 2px;font-size:13px;line-height:1.2;background:none;border-radius:11px}.dilky button.on{background:var(--acc);color:#fff}.dilky small{display:block;font-size:11px;opacity:.8}
@@ -134,11 +135,12 @@ async function nacti(){
   const hlaseni=bloby.filter(e=>/^hlaseni\/[^/]+\.json$/.test(e.path)&&(e.size||0)<64e3).sort((a,b)=>b.path.localeCompare(a.path)).slice(0,30);
   const nalezy=bloby.filter(e=>/^nalezy\/[^/]+\.json$/.test(e.path)&&(e.size||0)<2e6);
   const fotky=bloby.filter(e=>/^nalezy\/fotky\/[^/]+\.json$/.test(e.path)&&(e.size||0)<3e6).map(e=>e.sha);
+  const tvare=bloby.filter(e=>/^nalezy\/tvare\/[^/]+\/[a-z_]\.json$/.test(e.path)&&(e.size||0)<8e6).map(e=>[e.path.slice(-6,-5),e.sha]);
   const cti=e=>gh(`/repos/${CFG.repo}/git/blobs/${e.sha}`,{raw:true}).then(t=>JSON.parse(t));
   const [i1,n1,o1,h1,m1]=await Promise.all([poKouskach(infa,cti),poKouskach(navrhy,cti),poKouskach(opravy,cti),poKouskach(hlaseni,cti),poKouskach(nalezy,cti).then(nalezyMehoMacu)]);
-  D={cas:Date.now(),vetev,nalezy:m1,fotky,clenove:infa.map((e,i)=>({jmeno:e.path.split("/")[1],info:i1[i]})).filter(c=>c.info),
+  D={cas:Date.now(),vetev,nalezy:m1,fotky,tvare,clenove:infa.map((e,i)=>({jmeno:e.path.split("/")[1],info:i1[i]})).filter(c=>c.info),
      navrhy:n1.filter(x=>x&&typeof x==="object"),opravy:o1.filter(x=>x&&typeof x==="object"),hlaseni:h1.filter(x=>x&&typeof x==="object"&&typeof x.id==="string")};
-  ulozit(KLIC_DATA,D); zpracuj(); kresli()}
+  ulozit(KLIC_DATA,D); zpracuj(); kresli(); tvareUklid()}
 
 // ---------- nálezy, které spočítal Mac (nalezy/<jméno>.json podepsané párovacím klíčem – cizí nebo podvržené se nepoužijí)
 async function nalezyMehoMacu(soubory){let out=null;
@@ -344,9 +346,38 @@ function kSeznamOsob(){const q=volne(HLEDAT);
   const v=$("#vysledky"); if(!v)return;
   v.innerHTML=`<div class="card" style="margin-top:8px;padding:4px 14px" id="seznam">${os.slice(0,400).map(o=>radekOsoby(o)).join("")||'<div class="prazdne">Nic nenalezeno.</div>'}</div>
    ${os.length>400?`<p class="mut malo">Zobrazeno prvních 400 z ${os.length} – upřesni hledání.</p>`:""}`;
-  v.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)))}
+  v.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));
+  sledujTvare(v)}
+// ---------- malé náhledy tváří (nalezy/tvare/<jméno>/<písmeno>.json z Macu): stáhne se jen písmeno, které je vidět,
+// a telefon si ho pamatuje podle sha, takže podruhé už se nestahuje
+const TVARE_KES="popisky_tvare_v1", TVARE=new Map();          // písmeno → {sha, f:{jméno: obrázek}}
+const maTvare=()=>!!(D&&Array.isArray(D.tvare)&&D.tvare.length);
+const tvarSoubor=j=>{const c=volne(j)[0]||""; return c>="a"&&c<="z"?c:"_"};
+const tvarShy=p=>(D.tvare||[]).filter(x=>x[0]===p).map(x=>x[1]);
+const tvarOsoby=o=>{for(const j of o.jmena){const t=TVARE.get(tvarSoubor(j)), f=t&&t.f.get(norm(j)); if(f)return f} return ""};
+const inicialy=j=>rozliseni(j)[0].split(" ").filter(Boolean).map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join("").toLocaleUpperCase("cs");
+const tvarObsah=o=>{const f=tvarOsoby(o); return f?`<img alt="" src="${f}">`:esc(inicialy(o.jmeno))};
+const tvar=(o,tr="")=>maTvare()?`<div class="tv ${tr}" data-tv="${esc(o.k)}" aria-hidden="true">${tvarObsah(o)}</div>`:"";
+let TVARE_DB=null;                                            // IndexedDB: do localStorage by se megabajty nevešly
+const tvareDb=()=>TVARE_DB||(TVARE_DB=new Promise((ok,ne)=>{const q=indexedDB.open(TVARE_KES,1); q.onupgradeneeded=()=>q.result.createObjectStore("t"); q.onsuccess=()=>ok(q.result); q.onerror=()=>ne(q.error)}));
+const tvareOp=async(rezim,fn)=>{const db=await tvareDb(); return new Promise((ok,ne)=>{const t=db.transaction("t",rezim), q=fn(t.objectStore("t")); t.oncomplete=()=>ok(q.result); t.onerror=t.onabort=()=>ne(t.error)})};
+async function tvarText(sha){try{const t=await tvareOp("readonly",s=>s.get(sha)); if(typeof t==="string")return t}catch(e){}
+  const t=await gh(`/repos/${CFG.repo}/git/blobs/${encodeURIComponent(sha)}`,{raw:true}); try{await tvareOp("readwrite",s=>s.put(t,sha))}catch(e){} return t}
+async function tvareUklid(){try{const platne=new Set(D.tvare.map(x=>x[1])); for(const k of await tvareOp("readonly",s=>s.getAllKeys()))if(!platne.has(k))await tvareOp("readwrite",s=>s.delete(k))}catch(e){}}
+const TVARE_BEZI=new Map();
+function nactiTvare(p){const shy=tvarShy(p), klic=shy.join(); if(!klic||(TVARE.get(p)||{}).sha===klic||TVARE_BEZI.get(p)===klic)return;
+  TVARE_BEZI.set(p,klic);
+  (async()=>{for(const s of shy){try{const o=JSON.parse(await tvarText(s)); if(typeof o.obsah!=="string"||o.hmac!==await hmac(o.obsah))continue;
+      const f=new Map(); for(const [j,v] of Object.entries(JSON.parse(o.obsah).tvare||{}))if(typeof v==="string"&&/^[A-Za-z0-9+/=]+$/.test(v))f.set(norm(j),"data:image/jpeg;base64,"+v);
+      TVARE.set(p,{sha:klic,f}); break}catch(e){}}
+    TVARE_BEZI.delete(p);
+    const podle=new Map(OSOBY.map(o=>[o.k,o]));
+    document.querySelectorAll("[data-tv]").forEach(e=>{const o=podle.get(e.dataset.tv); if(o&&!e.querySelector("img")&&tvarOsoby(o))e.innerHTML=tvarObsah(o)})})()}
+function sledujTvare(kde){if(!maTvare()||!kde)return; const podle=new Map(OSOBY.map(o=>[o.k,o]));
+  const oko=new IntersectionObserver(z=>z.forEach(x=>{if(!x.isIntersecting)return; oko.unobserve(x.target); const o=podle.get(x.target.dataset.tv); if(o)new Set(o.jmena.map(tvarSoubor)).forEach(nactiTvare)}),{rootMargin:"300px"});
+  kde.querySelectorAll("[data-tv]").forEach(e=>oko.observe(e))}
 function radekOsoby(o){const f=o.popisy[JAZYK_F][0]||Object.values(o.popisy).flat()[0]||"";
-  return `<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} </span></div>`}
+  return `<div class="radek" data-o="${esc(o.k)}">${tvar(o)}<div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],f].filter(Boolean).join(" · "))||"&nbsp;"}</small></div><span class="mut malo">${o.fotek} </span></div>`}
 
 let KCAST="nalezy", KTYP="*", FOTKY={}, FOTKY_SHA="";
 function kKontrola(){$("#titulek").textContent="Kontrola"; const jde=maNastroje(); if(!jde)KCAST="nalezy";
@@ -377,6 +408,7 @@ function kNalezy(){
   document.querySelectorAll("#ktypy button").forEach(b=>b.onclick=()=>{KTYP=b.dataset.k;const x=$("#ktypy").scrollLeft;kNalezy();if($("#ktypy"))$("#ktypy").scrollLeft=x});
   document.querySelectorAll("[data-i]").forEach(r=>r.onclick=()=>oprav(vse[+r.dataset.i]));
   document.querySelectorAll("[data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));
+  sledujTvare($("#cast"));
   if($("#jf"))$("#jf").onchange=e=>{JAZYK_F=e.target.value;kNalezy()}}
 
 // ---------- nástroje Správy z Macu: Kluby a soupisky, Podezřelé fotky tváří, Koho si program plete
@@ -542,13 +574,14 @@ const vsechnaJmena=o=>[...new Set(o.jmena.map(norm))].map(n=>o.jmena.find(j=>nor
 
 function detail(o){if(!o)return;
   const pole=(n,v)=>v.length?`<div class="radek" style="cursor:default"><div class="t"><small>${n}</small><b>${v.map(esc).join(" / ")}</b></div>${v.length>1?'<span class="tag w">různé</span>':""}</div>`:"";
-  otevri(`<h2>${esc(o.jmeno)}</h2>
+  otevri(`<div class="osHl">${tvar(o,"velky")}<h2>${esc(o.jmeno)}</h2></div>
     ${o.jmena.length>1?`<p class="malo"><span class="tag w">zápisy</span> ${o.jmena.map(esc).join(" / ")}</p>`:""}
     <div class="card" style="padding:4px 14px">${pole("Skupina",o.skupiny)}${pole("Strana",o.strany)}${Object.entries(JAZYKY).map(([j,n])=>pole("Funkce – "+n,o.popisy[j])).join("")}${pole("Klub",o.kluby)}
       <div class="radek" style="cursor:default"><div class="t"><small>Fotky tváří</small><b>${o.fotek} · ${[...new Set(o.clenove)].map(esc).join(", ")}</b></div></div></div>
     <div class="tlac"><button class="pri" id="dUpr">Upravit údaje</button><button id="dJm">Přejmenovat</button></div>
     <div class="tlac"><button id="dSl">Sloučit s…</button><button class="bad" id="dSm">Smazat osobu</button></div>
     <div class="tlac"><button id="dZav">Zavřít</button></div>`);
+  if(maTvare())new Set(o.jmena.map(tvarSoubor)).forEach(nactiTvare);
   $("#dZav").onclick=zavri; $("#dUpr").onclick=()=>upravit(o); $("#dJm").onclick=()=>prejmenovat(o); $("#dSl").onclick=()=>sloucit(o); $("#dSm").onclick=()=>smazat(o)}
 
 function upravit(o){

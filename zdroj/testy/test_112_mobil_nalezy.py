@@ -81,7 +81,10 @@ def test_zmena_jmena_presune_soubor(svet):
     _spravce(g); _lide_s_nalezy(); M.propojit(); _sync()
     N.nastav_hodnotu("SDILENI_JMENO", "Lukas K")
     _sync()
-    assert [k for k in g.soubory() if k.startswith("nalezy/")] == ["nalezy/Lukas K.json"]
+    nalezy = [k for k in g.soubory() if k.startswith("nalezy/")]
+    assert [k for k in nalezy if "/tvare/" not in k] == ["nalezy/Lukas K.json"]
+    nahledy = [k for k in nalezy if "/tvare/" in k]                     # 2.9.3: náhledy tváří se přestěhují taky
+    assert nahledy and all(k.startswith("nalezy/tvare/Lukas K/") for k in nahledy)
 
 
 def test_nesdilena_osoba_v_nalezech_neni(svet):
