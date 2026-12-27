@@ -138,21 +138,21 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .kl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .kl-h b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15.5px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}   /* 2.8.7: dlouhý název na dva řádky místo useknutí */
 .kl[data-k]{cursor:pointer}.kl[data-k]:hover{border-color:rgba(255,255,255,.28)}
-.kl-meta small{display:block;color:var(--text2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.kl-meta small{display:block;color:var(--text2);font-size:12.5px;overflow-wrap:anywhere;margin-top:4px}
 .db-pozor-x{padding:4px 9px!important;margin-left:2px}
 .kl-meta small.kl-autor{font-size:11px;color:var(--text3);margin-top:1px}
-.kl-h{flex-wrap:wrap}.kl-h select.sp{min-width:0!important;max-width:100%;flex:none;font-size:12.5px}   /* audit 7 W: „Hokej – odhad“ / „— sport nezadán —“ se nevešlo (useknuté) – výběr sportu radši pod název */
+.kl-h{flex-wrap:wrap}.kl-h>.row{min-width:0;max-width:100%}.kl-h select.sp{min-width:0!important;max-width:100%;flex:0 1 auto;font-size:12.5px}   /* audit 7 W: „Hokej – odhad“ / „— sport nezadán —“ se nevešlo (useknuté) – výběr sportu radši pod název */
 .kl-mini{display:flex;align-items:center;margin-top:10px;height:30px;overflow:hidden}
 .kl-mini img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid var(--glass-strong);margin-right:-8px;background:#2b3448}
 .kl-mini em{font-style:normal;font-size:12px;color:var(--text2);margin-left:16px}
 .kl-mini img+em{margin-left:16px}.kl-mini em:first-child{margin-left:0}
 .kl-bar{height:6px;border-radius:99px;background:rgba(127,127,127,.18);margin:10px 0 4px;overflow:hidden}.kl-bar i{display:block;height:100%;border-radius:99px}
-.kl-poz{display:block;color:var(--text2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl-poz{display:block;color:var(--text2);font-size:12.5px}
 .kl-pm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--text2)}
 .kl-pm input.zk{width:56px;padding:4px 8px;text-align:center}
 .kl-pm .kd{font-family:ui-monospace,Menlo,monospace}
 .kl-akce{display:flex;gap:6px;margin-top:auto;padding-top:12px;align-items:center;position:relative;flex-wrap:wrap}
-.kl-vice{margin-left:auto;font-size:16px;line-height:1}
+.kl-vice{margin-left:auto;font-size:16px;line-height:1;min-height:25px}
 .kl-menu{display:none;position:absolute;right:0;bottom:36px;z-index:5;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:var(--glass-strong);border:1px solid var(--edge);box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .kl-menu.on{display:flex}.kl-menu .btn{justify-content:flex-start}
 .db-lay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
@@ -192,12 +192,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .gk-chk.on::after{content:"\2713";color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;height:100%;line-height:1}
 .gk:hover .gk-chk,.gk.vyb .gk-chk,.gk-mriz.vyber .gk-chk{opacity:1}
 .gk-i{padding:9px 11px 10px;position:relative}
-.gk-i b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gk-i small{display:block;font-size:12px;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
-.gk-k{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--text2);white-space:nowrap;overflow:hidden}
+.gk-i b{display:block;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.gk-i small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.3;color:var(--text2);margin-top:2px;overflow:hidden;overflow-wrap:anywhere;min-height:15px}
+.gk-k{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;line-height:1.3;color:var(--text2)}
 .gk-k i{width:9px;height:9px;border-radius:3px;flex:none}
-.gk-k span{overflow:hidden;text-overflow:ellipsis}
-.gk-k em{font-style:normal;margin-left:auto;color:var(--text3);flex:none;padding-left:6px}
+.gk-k span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+.gk-k em{font-style:normal;margin-left:auto;color:var(--text3);flex:none;padding-left:6px;white-space:nowrap}
 @media (max-width:1100px){.db-lay{grid-template-columns:minmax(0,1fr)}.db-side{position:static}}
 .jm-volby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #p-akce .jm-v{display:block;text-align:left;width:100%;padding:10px 13px;border-radius:13px;border:1.5px solid var(--edge);background:var(--glass2);font:inherit;color:var(--text);cursor:pointer}
@@ -332,7 +332,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;
 .k-prubeh{display:inline-block;width:120px;height:6px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}
 .k-prubeh i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
 .k-zbyva.hotovo .k-prubeh i{background:var(--ok,#30d158)}
-.nauc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}
+.nauc{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:max(320px,calc(100vh - 540px));overflow:auto;padding:2px}
 .nauc>div{position:relative;aspect-ratio:1;border-radius:10px;background:#111 center/cover;box-shadow:inset 0 0 0 2px rgba(48,209,88,.55)}
 .nauc>div.minus{box-shadow:inset 0 0 0 2px rgba(255,69,58,.6);opacity:.85}
 .nauc>div .x{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:10px;display:none;place-items:center;cursor:pointer}
@@ -429,7 +429,7 @@ th.raz{cursor:default;user-select:none;white-space:nowrap}th.raz:hover{color:var
 .nav-h{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);padding:16px 12px 4px}
 .u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .u-karta{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.u-tvare{display:flex;gap:6px}.u-tvare img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--hover)}
+.u-tvare{display:flex;flex-wrap:wrap;gap:6px}.u-tvare img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--hover)}
 .u-karta input{flex:1;min-width:0}
 .statbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .stat{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
@@ -449,13 +449,23 @@ input[type=date]{color-scheme:light dark}
 .kv-r:last-child{border-bottom:0}.kv-r .t b{font-weight:600}.kv-r .t small{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
 .kv-r .c{display:flex;gap:6px}
 .kv-zn{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--text3)}.kv-zn.v2{background:#ff9f0a}.kv-zn.v1{background:var(--accent)}
+.zd{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.zd-s b{display:block;font-size:40px;line-height:1.1;letter-spacing:-1px}.zd-s.dobre b{color:#30b158}.zd-s.pozor b{color:#ff9f0a}.zd-s.spatne b{color:#ff453a}
+.zd-s .hint{margin:4px 0 0}.zd .kv-r .t b.n{display:inline-block;min-width:26px;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.zd{grid-template-columns:1fr;gap:10px}}
+.klp{border-bottom:1px solid var(--edge2);padding:9px 0;font-size:13px}.klp:last-child{border-bottom:0}
+.klp summary{font-weight:400;display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(130px,1fr) minmax(170px,1.6fr) auto;gap:12px;align-items:center;cursor:pointer;list-style:none}
+.klp summary::-webkit-details-marker{display:none}.klp summary small{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
+.klp summary .kl-bar{margin:0 0 4px}.klp .stare{color:#ff9f0a}
+.klp-d{padding:8px 0 4px}.klp-d h4{margin:8px 0 4px;font-size:12px;color:var(--text2)}.klp-d .chip{cursor:pointer}
+@media (max-width:900px){.klp summary{grid-template-columns:minmax(0,1fr) auto}.klp summary>:nth-child(2),.klp summary>:nth-child(3){grid-column:1/-1}.klp summary>:nth-child(4){grid-row:1;grid-column:2}}
 .pz-mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:560px;overflow:auto;margin-top:8px}
 .pz{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;padding:9px;border-radius:14px;background:rgba(120,120,128,.10);border:1px solid var(--edge2)}
 .pz img{width:72px;height:72px;border-radius:10px;object-fit:cover;grid-row:span 2;background:#222}
 .pz-t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz-t small{display:block;color:var(--text3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pz-d{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}.pz-d .tag{font-size:10.5px}
 .pz-a{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}.pz-a .btn{padding:3px 8px;font-size:11.5px}
-.st-hlava{gap:10px;align-items:center;margin-bottom:12px}.st-hlava .seg{margin:0}
+.st-hlava{gap:10px;align-items:center;margin-bottom:12px}.st-hlava .seg{margin:0}.st-hlava .btn.sm{height:34px;box-sizing:border-box}.kl-h .btn.sm{height:28px;min-height:0!important;box-sizing:border-box}.ak-akce .btn{min-height:32px;box-sizing:border-box}
 .st-usp .stat b{font-size:26px}.st-usp .stat.dobre b{color:#30b158}.st-usp .stat.pozor b{color:#ff9f0a}
 .st-graf{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
 .st-graf>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
@@ -477,6 +487,26 @@ input[type=date]{color-scheme:light dark}
 .sloupce div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
 .sloupce i{display:block;width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px}
 .sloupce small{font-size:10px;color:var(--text3);white-space:nowrap}
+/* Databáze: lišta výběru i tlačítka v řádcích se zalomí (dřív v menším okně vyjely ven); tabulka osob v užším okně
+   ukáže stranu a funkci pod jménem místo dalších sloupců; výběr skupin je v malém okně v řádcích, ne přes celou obrazovku */
+.selbar{flex-wrap:wrap}.selbar b{white-space:nowrap}#p-db .selbar select{max-width:260px}
+#p-db .card{min-width:0;overflow-wrap:break-word}#p-db .tbl .akc{white-space:normal;min-width:198px}
+#dbSkupiny td:first-child,#dbStrany td:first-child{min-width:120px}#dbSkupiny .tbl td{padding-left:6px;padding-right:6px}#dbSkupiny select.typ{min-width:158px!important;width:100%!important;max-width:240px}#p-db .tbl .tag{white-space:normal}
+.os-dop{display:none}
+#soInfo{order:9;flex:1 0 100%;min-height:18px}
+@media (max-width:1500px){#osScroll .sl-dop{display:none}#osScroll small.os-dop{display:block;color:var(--text2);font-size:11.5px;margin-top:2px}#osScroll th.raz:nth-child(2){white-space:normal}#osScroll th .os-dop{display:inline-block;margin-left:8px;font-weight:500;cursor:pointer}#osScroll .tbl td,#osScroll .tbl th{padding-left:6px;padding-right:6px}#osScroll td:nth-child(2){min-width:170px}#osScroll td:nth-child(4){min-width:145px}}
+#osScroll .os-dop.sk,#osScroll small.os-dop .sk{display:none}
+@media (max-width:1350px){#osScroll .sl-sk{display:none}#osScroll td:nth-child(4){min-width:120px}#osScroll .os-dop.sk{display:inline-block}#osScroll small.os-dop .sk{display:inline}}
+@media (max-width:1100px){.db-side a.on{font-weight:400;-webkit-text-stroke:.35px currentColor}.db-side{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}.db-side h4{flex:1 0 100%;margin:6px 8px 2px}.db-side a b{margin-left:4px}.db-side .vel{flex:1 0 100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 10px}}
+/* Editace databáze: dlouhá jména a texty se zalomí, nic nevyjede z karty; v úzkém okně jdou karty a tlačítka pod sebe */
+#p-editace .card{min-width:0;overflow-wrap:anywhere}.karta-ovl{white-space:nowrap}
+#p-editace .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+#p-editace .seg{flex-wrap:wrap;height:auto;border-radius:18px;max-width:100%}#p-editace .seg a{white-space:nowrap}
+#p-editace .card .btn{white-space:normal;max-width:100%;overflow-wrap:break-word}
+#p-editace .nt-blok{display:flex;flex-wrap:wrap;gap:8px 16px}#p-editace .nt-t{flex:1 1 300px;min-width:0}#p-editace .nt-c{max-width:100%;margin-left:auto}
+#p-editace table.tab th{overflow-wrap:normal;vertical-align:bottom}#ksTabulka td{vertical-align:top}#ksTabulka td:first-child{min-width:110px}#ksTabulka td:last-child{min-width:150px}#ksTabulka th,#ksTabulka td{padding-left:6px;padding-right:6px}
+#p-editace .pz-t b,#p-editace .pz-t small{white-space:normal;overflow:visible}
+.ed-okno,#p-editace .pz-mriz{max-height:max(520px,calc(100vh - 220px));overflow:auto}
 table.tab{width:100%;border-collapse:collapse;font-size:12.5px}table.tab th{text-align:left;color:var(--text2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--edge2)}
 table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n,table.tab th.n{text-align:right;font-variant-numeric:tabular-nums}
 .misto-r{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--edge2)}
@@ -497,6 +527,8 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
   font-weight:600;transition:.3s;pointer-events:none;z-index:10050}   /* 2.8.9: nad oknem dialogu – chyba při Uložit byla schovaná pod oknem */
 .toast.on{opacity:1;transform:translateX(-50%)}
 .dlg-hlaska{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.45);color:var(--text);font-size:13px;font-weight:600}
+/* dlouhé okno s vlastním rolováním: hláška přes obsah těsně nad tlačítky, ať je vidět a tlačítka neposune */
+.dlg .btns{position:relative}.dlg-hlaska.nad{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;pointer-events:none;background:#fff1d9;color:#1d1d1f;z-index:3}
 .toast.akce{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 20px}
 .fpj-tym{gap:10px;margin:10px 0 8px;align-items:center}.fpj-tym label{color:var(--text2);font-size:13px;white-space:nowrap}.fpj-tym select{flex:1}
 .fpj-n{display:flex;gap:8px;align-items:center}.fpj-n input{flex:1;min-width:0;padding:4px 8px}
@@ -534,14 +566,14 @@ table.tab td{padding:7px 8px;border-bottom:1px solid var(--edge2)}table.tab td.n
 .ovl{position:fixed;inset:0;background:rgba(10,14,30,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .ovl.on{display:flex;animation:in .2s ease}
-.dlg{width:min(620px,100%);max-height:calc(100vh - 60px);overflow:auto;border-radius:26px;padding:24px 26px;background:var(--glass-strong)}
+.dlg{position:relative;width:min(620px,100%);max-height:calc(100vh - 60px);overflow:auto;border-radius:26px;padding:24px 26px;background:var(--glass-strong)}
 .dlg h2{margin:0 0 4px;font:700 20px -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.3px}
 .dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;align-items:center}
 .dlg .btns .sp{flex:1}
 .g2,.dlg .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 @media (max-width:720px){.g2{grid-template-columns:1fr}}
 input[type=number]{-moz-appearance:textfield}
-#dlg.siroky{width:min(980px,100%)}
+#dlg.siroky{width:min(980px,100%);align-self:flex-start}
 .eo-hlava{display:flex;gap:16px;align-items:center;margin-bottom:16px}
 .eo-portret{width:84px;height:84px;border-radius:22px;flex:none;background:rgba(120,120,128,.18) center 30%/cover;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--text2);border:1px solid var(--edge)}
 .eo-hl-tx{flex:1;min-width:0}
@@ -712,6 +744,7 @@ nav a .badge.on{display:block}
           <div class="row" style="margin-top:10px">
             <button class="btn sm" onclick="upravAkci()" data-t="upravit"></button>
             <button class="btn sm ghost" onclick="novaAkce()" data-t="nova_akce"></button>
+            <button class="btn sm ghost" id="btnPopisky" onclick="popiskySprava()" data-t="ak_sab_sprava" data-tt="pop_sprava_tt"></button>
             <button class="btn sm ghost" id="btnPriprava" style="display:none" onclick="priprava()" data-t="prz_btn" data-tt="prz_btn_tt"></button>
           </div>
           <div class="preview" id="akceInfo" style="margin-top:12px"></div>
@@ -992,7 +1025,7 @@ nav a .badge.on{display:block}
           <select id="fPuvod" onchange="kresliOsoby()" style="display:none"><option value="*" data-t="puvod_vse"></option><option value="moje" data-t="puvod_moje"></option><option value="sdilene" data-t="puvod_sdilene"></option><option value="bez_funkce" id="optBezFunkce"></option><option value="novi" data-t="puvod_novi"></option><option value="bez_fotky" data-t="puvod_bez_fotky"></option></select>
           <button class="btn sm ghost" id="fZrusit" onclick="zrusFiltry()" data-t="zrusit_filtry"></button>
           <div style="flex:1"></div>
-          <button class="btn sm" id="btnOznacVse" onclick="oznacVse()" data-t="oznacit_vse"></button>
+          <button class="btn sm" id="btnOznacVse" style="min-width:150px;justify-content:center" onclick="oznacVse()" data-t="oznacit_vse"></button>
           <div class="seg db-pohled" id="dbPohled"><a data-po="mrizka" onclick="dbPohled('mrizka')" data-t="db_mrizka"></a><a data-po="tabulka" onclick="dbPohled('tabulka')" data-t="db_tabulka"></a></div>
           <button class="btn sm" onclick="fotkyPodleJmen()" data-t="fpj_tl"></button>
           <button class="btn sm pri" onclick="editOsoba(null)" data-t="pridat_osobu"></button>
@@ -1121,27 +1154,38 @@ nav a .badge.on{display:block}
       <p class="sub" data-t="editace_sub"></p>
       <div class="seg ed-taby" id="edTaby">
         <a class="on" data-e="ukoly"><span data-t="ed_ukoly"></span><i class="ed-n" id="edN_ukoly"></i></a>
+        <a data-e="kluby"><span data-t="ed_kluby"></span></a>
         <a data-e="osoby"><span data-t="ed_osoby"></span></a>
         <a data-e="kolegove"><span data-t="ed_kolegove"></span><i class="ed-n" id="edN_kolegove"></i></a>
         <a data-e="historie"><span data-t="ed_historie"></span><i class="ed-n" id="edN_historie"></i></a>
         <a data-e="nastroje" id="edTabNastroje"><span data-t="ed_nastroje"></span></a></div>
 
       <div class="ed-pane on" data-pane="ukoly">
+        <div class="card" id="kartaZdravi"><h3 data-t="zd_h"></h3><div id="zdObsah"><p class="hint" data-t="u_hledam"></p></div></div>
         <div class="grid2">
           <div class="card"><h3 data-t="sp_navrhy_h"></h3><div id="spNavrhy"></div></div>
-          <div class="card"><h3 data-t="sp_dupl_h"></h3><p class="hint" style="margin-top:0" data-t="sp_dupl_hint"></p><div id="spDupl"></div></div>
+          <div class="card" id="kartaDupl"><h3 data-t="sp_dupl_h"></h3><p class="hint" style="margin-top:0" data-t="sp_dupl_hint"></p><div id="spDupl"></div></div>
         </div>
         <div class="card" id="kartaHlaseni"><h3 data-t="hl_h"></h3><p class="hint" style="margin-top:0" data-t="hl_spr_hint"></p>
           <div class="row" style="gap:10px;margin-bottom:10px"><div class="seg" id="hlTaby"><a data-h="otevrena" class="on"></a><a data-h="historie"></a></div>
             <input type="text" id="hlHledat" data-tp="hledat" style="max-width:240px;display:none" oninput="kresliHlaseni(SPR)"></div>
-          <div id="spHlaseni" style="max-height:480px;overflow:auto"></div></div>
+          <div id="spHlaseni" class="ed-okno"></div></div>
         <div class="card" id="kartaPodezrele"><h3 data-t="pz_h"></h3><p class="hint" style="margin-top:0" data-t="pz_hint"></p>
           <div class="toolbar"><button class="btn sm pri" id="pzBtn" onclick="pzProverit()" data-t="pz_proverit"></button><div class="seg" id="pzFiltr"></div><div style="flex:1"></div><span class="hint" id="pzInfo"></span></div>
           <div class="pz-mriz" id="pzSeznam"></div></div>
         <div class="card" id="kartaKvalita"><h3 data-t="kv_h"></h3><p class="hint" style="margin-top:0" data-t="kv_hint"></p>
           <div class="toolbar"><div class="seg" id="kvFiltr"></div><div style="flex:1"></div><span class="hint" id="kvInfo"></span>
             <button class="btn sm" onclick="nactiKvalitu()" data-t="obnovit"></button></div>
-          <div id="kvSeznam" style="max-height:520px;overflow:auto"></div></div>
+          <div id="kvSeznam" class="ed-okno"></div></div>
+      </div>
+
+      <div class="ed-pane" data-pane="kluby">
+        <div class="card" id="kartaDvojnici" style="display:none"><h3 data-t="klp_dv_h"></h3><p class="hint" style="margin-top:0" data-t="klp_dv_hint"></p><div id="klpDvojnici"></div></div>
+        <div class="card"><h3 data-t="klp_h"></h3><p class="hint" style="margin-top:0" id="klpHint"></p>
+          <div class="toolbar"><input type="text" id="klpHledat" data-tp="hledat" oninput="kresliKlp()"><select id="klpSport" onchange="kresliKlp()"></select>
+            <select id="klpRadit" onchange="kresliKlp()"></select><div style="flex:1"></div><span class="hint" id="klpInfo"></span>
+            <button class="btn sm" onclick="nactiKlp().then(ok=>ok&&toast(t('obnoveno')))" data-t="obnovit"></button></div>
+          <div id="klpSeznam"><p class="hint" data-t="u_hledam"></p></div></div>
       </div>
 
       <div class="ed-pane" data-pane="osoby">
@@ -1150,7 +1194,7 @@ nav a .badge.on{display:block}
         <div class="toolbar"><input type="text" id="soHledat" data-tp="hledat" oninput="kresliSdileneOsoby()">
           <select id="soSkupina" onchange="kresliSdileneOsoby()"></select><div style="flex:1"></div>
           <span class="hint" id="soInfo"></span><button class="btn sm" onclick="nactiSdileneOsoby(true)" data-t="obnovit"></button></div>
-        <div id="soSeznam" style="max-height:calc(100vh - 300px);overflow:auto"></div></div>
+        <div id="soSeznam" class="ed-okno"></div></div>
       </div>
 
       <div class="ed-pane" data-pane="kolegove">
@@ -1160,7 +1204,7 @@ nav a .badge.on{display:block}
         </div>
         <div class="card" id="kartaStavKolegu" style="display:none"><h3 data-t="ks_h"></h3><p class="hint" style="margin-top:0" data-t="ks_hint2"></p>
           <div class="row" style="gap:8px"><button class="btn sm" onclick="ksNacist()" data-t="ks_nacist"></button></div>
-          <div id="ksTabulka" style="max-height:480px;overflow:auto;margin-top:6px"></div></div>
+          <div id="ksTabulka" class="ed-okno" style="margin-top:6px"></div></div>
         <div class="card" id="kartaPrikaz" style="display:none"><h3 data-t="pk_h"></h3><p class="hint" style="margin-top:0" data-t="pk_hint"></p>
           <div class="nt-r"><select id="pkTyp"></select><select id="pkCil"></select><button class="btn sm" onclick="pkOdeslat()" data-t="pk_odeslat"></button></div></div>
       </div>
@@ -1168,17 +1212,17 @@ nav a .badge.on{display:block}
       <div class="ed-pane" data-pane="historie">
         <div class="card"><h3 data-t="sp_hist_h"></h3>
           <div class="toolbar"><input type="text" id="histHledat" data-tp="hledat" oninput="kresliHistorii(SPR)"><div style="flex:1"></div><span class="hint" id="histInfo"></span></div>
-          <div id="spHist" style="max-height:calc(100vh - 300px);overflow:auto"></div></div>
+          <div id="spHist" class="ed-okno"></div></div>
       <div class="card" id="kartaPrestupy"><h3 data-t="pr_sp_h"></h3>
-        <p class="hint" style="margin-top:0" data-t="pr_sp_hint"></p><div class="row" id="prNoveBtn" style="gap:8px;margin-bottom:8px"></div><div id="spPrestupy" style="max-height:420px;overflow:auto"></div></div>
+        <p class="hint" style="margin-top:0" data-t="pr_sp_hint"></p><div class="row" id="prNoveBtn" style="gap:8px;margin-bottom:8px"></div><div id="spPrestupy" class="ed-okno"></div></div>
       </div>
 
       <div class="ed-pane" data-pane="nastroje">
       <div class="card" id="kartaNastroje" style="display:none"><h3 data-t="nt_h"></h3><p class="hint" style="margin-top:0" data-t="nt_hint"></p>
         <div id="ntUpoz"></div>
         <div class="nt-blok"><div class="nt-t"><h4 data-t="dr_h"></h4></div>
-          <div class="nt-c"><button class="btn sm pri" id="drBtn" onclick="drSpustit()" data-t="dr_spustit"></button><span class="hint" id="drInfo"></span></div></div>
-        <div id="drNalezy" style="max-height:420px;overflow:auto;margin-top:6px"></div>
+          <div class="nt-c"><span class="hint" id="drInfo"></span><button class="btn sm pri" id="drBtn" onclick="drSpustit()" data-t="dr_spustit"></button></div></div>
+        <div id="drNalezy" class="ed-okno" style="margin-top:6px"></div>
         <div class="nt-blok"><div class="nt-t"><h4 data-t="zr_h"></h4><p class="hint" data-t="zr_hint"></p><p class="hint" id="zrInfo"></p></div>
           <div class="nt-c"><button class="btn sm" id="zrTed" onclick="zrTed()" data-t="zr_ted"></button></div></div>
         <div class="nt-blok"><div class="nt-t"><h4 data-t="ps_h"></h4><p class="hint" data-t="ps_hint"></p></div>
@@ -1234,7 +1278,7 @@ nav a .badge.on{display:block}
         <div class="row" style="margin-top:10px"><button class="btn" onclick="nactiUceni(true)" data-t="u_pm_hledat"></button>
           <button class="btn pri" id="btnUcit" onclick="naucit()" data-t="u_btn" style="display:none"></button></div>
         <div class="log" id="logUceni" style="margin-top:10px"></div></div>
-      <div class="card"><h3 data-t="u_zam_h"></h3><p class="hint" style="margin-top:0" data-t="u_zam_hint"></p><div id="uZameny"></div></div>
+      <div class="card" id="kartaZameny"><h3 data-t="u_zam_h"></h3><p class="hint" style="margin-top:0" data-t="u_zam_hint"></p><div id="uZameny"></div></div>
       <div class="card"><h3 data-t="u_samo_h"></h3><p class="hint" style="margin-top:0" data-t="u_samo_hint"></p>
         <label class="sw"><input type="checkbox" id="uSamoZap" onchange="ulozUcitSamo(this)"><span></span><div><span data-t="ucit_samo"></span></div></label>
         <div id="uSamo" style="margin-top:10px"></div></div>
@@ -2028,6 +2072,8 @@ na_miste_s:["bez kopií – šetří místo na disku (jako Photo Mechanic)","no 
 btn_zmensit:["Zmenšit databázi","Shrink database","Zmenšiť databázu","Adatbázis tömörítése"],
 btn_kos:["Vysypat koš","Empty bin","Vysypať kôš","Kuka ürítése"],
 velikost_db:["Velikost databáze: <b>{c}</b> · fotky tváří {t} ({f} ks) · naučené {n} · záznamy pro učení {z} · koš {k}","Database size: <b>{c}</b> · face photos {t} ({f}) · learned {n} · learning records {z} · bin {k}","Veľkosť databázy: <b>{c}</b> · fotky tvárí {t} ({f} ks) · naučené {n} · záznamy na učenie {z} · kôš {k}","Adatbázis mérete: <b>{c}</b> · arcfotók {t} ({f} db) · tanult {n} · tanulási rekordok {z} · kuka {k}"],
+kos_vysypan:["Koš je prázdný, uvolněno {u}","Bin emptied, freed {u}","Kôš je prázdny, uvoľnené {u}","A kuka üres, felszabadítva {u}"],
+zadej_nazev_obecne:["Zadej název.","Enter a name.","Zadaj názov.","Adj meg egy nevet."],
 zmenseno:["Zmenšeno {f} fotek, ušetřeno {u}","Shrunk {f} photos, saved {u}","Zmenšených {f} fotiek, ušetrené {u}","{f} fotó tömörítve, megtakarítva {u}"],
 q_kos:["Vysypat koš? Smazané osoby a fotky už nepůjde vrátit.","Empty the bin? Deleted people and photos can no longer be restored.","Vysypať kôš? Zmazané osoby a fotky sa už nebudú dať vrátiť.","Kiüríted a kukát? A törölt személyek és fotók nem lesznek visszaállíthatók."],
 nav_nastaveni:["Nastavení","Settings","Nastavenia","Beállítások"],
@@ -2064,7 +2110,7 @@ dk_znovu:["Znovu rozpoznat","Re-recognise","Znovu rozpoznať","Újrafelismerés"
 dk_hledam:["Znovu rozpoznávám fotky ke kontrole…","Re-recognising photos to review…","Znovu rozpoznávam fotky na kontrolu…","Az ellenőrizendő fotók újrafelismerése…"],
 k_odebrat_tt:["Odebrat z kontroly (fotka zůstane na disku)","Remove from review (the photo stays on disk)","Odobrať z kontroly (fotka zostane na disku)","Eltávolítás (a fotó a lemezen marad)"],
 k_odebrat_vse:["Odebrat zobrazené z kontroly","Remove shown from review","Odobrať zobrazené z kontroly","A látható fotók eltávolítása"],
-k_odebrat_q:["Odebrat {n} fotek z Kontroly?", "Remove {n} photos from Review?", "Odobrať {n} fotiek z Kontroly?", "Eltávolítasz {n} fotót az Ellenőrzésből?"],
+k_odebrat_q:["Odebrat fotky z Kontroly ({n})?", "Remove {n} photos from Review?", "Odobrať fotky z Kontroly ({n})?", "Eltávolítasz {n} fotót az Ellenőrzésből?"],
 k_odebrat_hint:["Fotky zůstanou tam, kde je máš uložené – nic se s nimi nestane. Jen zmizí ze seznamu ke kontrole a z popisků se odebere štítek KONTROLA.", "The photos stay where you saved them – nothing happens to them. They only disappear from the review list and the KONTROLA tag is removed.", "Fotky zostanú tam, kde ich máš uložené – nič sa s nimi nestane. Len zmiznú zo zoznamu na kontrolu a odoberie sa štítok KONTROLA.", "A fotók ott maradnak, ahová mentetted őket – semmi nem történik velük. Csak eltűnnek az ellenőrzési listából, és lekerül róluk a KONTROLA címke."],
 k_jen_odebrat:["Odebrat z Kontroly", "Remove from Review", "Odobrať z Kontroly", "Eltávolítás az Ellenőrzésből"],
 k_presunout:["Přesunout fotky pryč ze složky…", "Move the photos out of the folder…", "Presunúť fotky preč z priečinka…", "Fotók áthelyezése a mappából…"],
@@ -2272,9 +2318,9 @@ z_kontroly_t:["Tvář, kterou program přidal sám, když jsi ji v Kontrole urč
 nacitam:["Načítám…", "Loading…", "Načítavam…", "Betöltés…"],
 st_nauceno:["lidí se naučil poznávat ({t} tváří)", "people learned ({t} faces)", "ľudí sa naučil spoznávať ({t} tvárí)", "személyt tanult meg ({t} arc)"],
 st_nauceno_tt:["Nově naučení:", "Newly learned:", "Novo naučení:", "Újonnan tanult:"],
-k_presun_q:["Opravdu přesunout {n} originálních fotek pryč z jejich složky?", "Really move {n} original photos out of their folder?", "Naozaj presunúť {n} originálnych fotiek preč z ich priečinka?", "Biztosan áthelyezel {n} eredeti fotót a mappájából?"],
+k_presun_q:["Opravdu přesunout originální fotky ({n}) pryč z jejich složky?", "Really move {n} original photos out of their folder?", "Naozaj presunúť originálne fotky ({n}) preč z ich priečinka?", "Biztosan áthelyezel {n} eredeti fotót a mappájából?"],
 k_presun_hint:["Soubory zmizí ze složky, kam sis je uložil, a přesunou se do složky <b>Popisky/Ke smazání</b>. Program je nesmaže – smažeš je tam sám, nebo je odtud vrátíš zpět. Použij jen pro fotky, které opravdu nechceš (rozmazané, prázdné).", "The files leave the folder where you saved them and move to <b>Popisky/Ke smazání</b>. The program doesn't delete them – delete them there yourself, or move them back. Use only for photos you really don't want.", "Súbory zmiznú z priečinka, kam si ich uložil, a presunú sa do <b>Popisky/Ke smazání</b>. Program ich nezmaže – zmažeš ich tam sám alebo ich vrátiš späť.", "A fájlok kikerülnek a mappádból a <b>Popisky/Ke smazání</b> mappába. A program nem törli őket – ott törölheted vagy visszahelyezheted őket."],
-k_presun_ano:["Přesunout {n} fotek", "Move {n} photos", "Presunúť {n} fotiek", "{n} fotó áthelyezése"],
+k_presun_ano:["Přesunout fotky ({n})", "Move {n} photos", "Presunúť fotky ({n})", "{n} fotó áthelyezése"],
 k_odebrat_q1:["Odebrat fotku z Kontroly?", "Remove the photo from Review?", "Odobrať fotku z Kontroly?", "Eltávolítod a fotót az Ellenőrzésből?"],
 k_presun_q1:["Opravdu přesunout originální fotku pryč z její složky?", "Really move the original photo out of its folder?", "Naozaj presunúť originálnu fotku preč z jej priečinka?", "Biztosan áthelyezed az eredeti fotót a mappájából?"],
 k_presun_ano1:["Přesunout fotku", "Move the photo", "Presunúť fotku", "Fotó áthelyezése"],
@@ -2562,6 +2608,48 @@ ed_osoby:["Osoby","People","Osoby","Személyek"],
 ed_kolegove:["Kolegové","Colleagues","Kolegovia","Kollégák"],
 ed_historie:["Historie","History","História","Előzmények"],
 ed_nastroje:["Nástroje","Tools","Nástroje","Eszközök"],
+ed_kluby:["Kluby","Clubs","Kluby","Klubok"],
+zd_h:["Zdraví databáze","Database health","Zdravie databázy","Adatbázis állapota"],
+zd_osob:["Bez závady je {a} z {b} osob.","{a} of {b} people have no issue.","Bez závady je {a} z {b} osôb.","{b} személyből {a} hibátlan."],
+zd_prvni:["Co opravit jako první","What to fix first","Čo opraviť ako prvé","Mit javíts először"],
+zd_nic:["Není co opravovat.","Nothing to fix.","Nie je čo opravovať.","Nincs mit javítani."],
+zd_opravit:["Opravit","Fix","Opraviť","Javítás"],
+zd_dalsi:["Ukázat i zbytek ({n})","Show the rest ({n})","Ukázať aj zvyšok ({n})","A többi mutatása ({n})"],
+zd_mene:["Ukázat méně","Show less","Ukázať menej","Kevesebb"],
+zd_foto_ne:["Fotky tváří zatím nejsou prověřené, skóre je bez nich.","Face photos have not been checked yet, the score leaves them out.","Fotky tvárí zatiaľ nie sú preverené, skóre je bez nich.","Az arcfotók még nincsenek ellenőrizve, a pontszám nélkülük értendő."],
+zd_t_zameny:["Opakované záměny","Repeated mix-ups","Opakované zámeny","Ismétlődő tévesztések"],
+zd_t_foto:["Podezřelé fotky tváří","Suspicious face photos","Podozrivé fotky tvárí","Gyanús arcfotók"],
+zd_t_duplicity:["Možné duplicity osob","Possible duplicate people","Možné duplicity osôb","Lehetséges kettőzött személyek"],
+zd_t_stejne_cislo:["Stejné číslo v klubu","Same number in a club","Rovnaké číslo v klube","Azonos mezszám egy klubban"],
+zd_t_dvojnici:["Možní dvojníci klubů","Possible duplicate clubs","Možní dvojníci klubov","Lehetséges kettőzött klubok"],
+zd_t_jmeno:["Podezřelá jména","Suspicious names","Podozrivé mená","Gyanús nevek"],
+zd_t_bez_fotky:["Osoby bez fotky tváře","People without a face photo","Osoby bez fotky tváre","Arcfotó nélküli személyek"],
+zd_t_stejna_zkratka:["Kluby se stejným písmenem","Clubs with the same letter","Kluby s rovnakým písmenom","Azonos betűjelű klubok"],
+zd_t_stejny_kod:["Stejný kód pro Photo Mechanic","Same Photo Mechanic code","Rovnaký kód pre Photo Mechanic","Azonos Photo Mechanic-kód"],
+zd_t_bez_klubu:["Hráči bez klubu","Players without a club","Hráči bez klubu","Klub nélküli játékosok"],
+zd_t_bez_skupiny:["Osoby bez skupiny","People without a group","Osoby bez skupiny","Csoport nélküli személyek"],
+klp_h:["Kluby a soupisky","Clubs and rosters","Kluby a súpisky","Klubok és keretek"],
+klp_hint:["Kliknutím na klub uvidíš, komu chybí číslo nebo fotky. Připravený hráč má číslo a aspoň {n} fotky tváře. Trenéři a realizační tým se nepočítají.","Click a club to see who is missing a number or photos. A ready player has a number and at least {n} face photos. Coaches and staff are not counted.","Kliknutím na klub uvidíš, komu chýba číslo alebo fotky. Pripravený hráč má číslo a aspoň {n} fotky tváre. Tréneri a realizačný tím sa nepočítajú.","Kattints egy klubra, és látod, kinek hiányzik a mezszáma vagy a fotója. A kész játékosnak van mezszáma és legalább {n} arcfotója. Az edzők és a stáb nem számítanak."],
+klp_r_chybi:["Nejdřív k doplnění","Most to fill in first","Najprv na doplnenie","Legtöbb hiány elöl"],
+klp_r_stare:["Nejstarší soupiska","Oldest roster first","Najstaršia súpiska","Legrégebbi keret elöl"],
+klp_r_nazev:["Podle názvu","By name","Podľa názvu","Név szerint"],
+klp_zmena:["Změněno {d}","Changed {d}","Zmenené {d}","Módosítva: {d}"],
+klp_dnes:["dnes","today","dnes","ma"],
+klp_dni:["před {n} dny","{n} days ago","pred {n} dňami","{n} napja"],
+klp_vcera:["včera","yesterday","včera","tegnap"],
+klp_hotovo:["Připraveno {a} z {b}","{a} of {b} ready","Pripravených {a} z {b}","Kész: {a} / {b}"],
+klp_prazdna:["Soupiska je prázdná","The roster is empty","Súpiska je prázdna","A keret üres"],
+klp_bez_cisla:["Bez čísla: {n}","No number: {n}","Bez čísla: {n}","Mezszám nélkül: {n}"],
+klp_bez_fotky:["Bez fotky tváře: {n}","No face photo: {n}","Bez fotky tváre: {n}","Arcfotó nélkül: {n}"],
+klp_malo:["Málo fotek: {n}","Too few photos: {n}","Málo fotiek: {n}","Kevés fotó: {n}"],
+klp_vse_ok:["Nic nechybí.","Nothing is missing.","Nič nechýba.","Semmi sem hiányzik."],
+klp_soupiska:["Soupiska","Roster","Súpiska","Keret"],
+klp_pocet:["Klubů: {n}","Clubs: {n}","Klubov: {n}","Klubok: {n}"],
+klp_dv_h:["Možná jeden klub pod dvěma názvy","Possibly one club under two names","Možno jeden klub pod dvoma názvami","Talán egy klub két néven"],
+klp_dv_hint:["Nic se neslučuje samo. Při sloučení si vybereš, který název zůstane.","Nothing is merged automatically. When merging, you choose which name stays.","Nič sa nezlučuje samo. Pri zlúčení si vyberieš, ktorý názov zostane.","Semmi sem olvad össze magától. Összevonáskor te választod ki a megmaradó nevet."],
+klp_dv_hracu:["stejných hráčů: {n}","players in common: {n}","rovnakých hráčov: {n}","közös játékosok: {n}"],
+klp_dv_nazev:["podobný název, žádný společný hráč","similar name, no players in common","podobný názov, žiadny spoločný hráč","hasonló név, nincs közös játékos"],
+klp_dv_skryte:["Skryté dvojice ({n})","Hidden pairs ({n})","Skryté dvojice ({n})","Rejtett párok ({n})"],
 kv_h:["Kvalita databáze","Database quality","Kvalita databázy","Adatbázis minősége"],
 kv_hint:["Co v databázi zhoršuje popisky nebo rozpoznávání. „Upravit“ otevře osobu v Databázi (úprava správce se rozešle všem). Když je vše v pořádku (např. jméno o jednom slově), klikni „Je to v pořádku“ a nález se přesune mezi skryté.","What in the database makes captions or recognition worse. “Edit” opens the person in Database (an administrator's edit is sent to everyone). If it's fine (e.g. a one-word name), click “It's fine” and it moves to hidden.","Čo v databáze zhoršuje popisy alebo rozpoznávanie. „Upraviť“ otvorí osobu v Databáze. Ak je všetko v poriadku, klikni „Je to v poriadku“.","Ami rontja a feliratokat vagy a felismerést. A „Szerkesztés” megnyitja a személyt. Ha rendben van, kattints a „Rendben van” gombra."],
 kv_vse:["Vše ({n})","All ({n})","Všetko ({n})","Mind ({n})"],
@@ -2783,6 +2871,17 @@ k_sub:["Fotky, u kterých si program nebyl jistý. Přepni na V pořádku nebo V
 k_jen:["Jen ke kontrole","Only to review","Len na kontrolu","Csak ellenőrizendők"],
 k_vse_akce:["Všechny popisky", "All captions", "Všetky popisy", "Minden képaláírás"],
 k_prazdne:["Všechno je zkontrolované.","Everything has been reviewed.","Všetko je skontrolované.","Minden ellenőrizve."],
+pop_sprava_h:["Moje popisky","My captions","Moje popisy","Képaláírásaim"],
+pop_sprava_tt:["Přejmenovat nebo smazat popisky","Rename or delete captions","Premenovať alebo zmazať popisy","Képaláírások átnevezése vagy törlése"],
+pop_sprava_s:["Fotek se to nedotkne. Smazaný popisek jde kdykoli vrátit.","Photos are not touched. A deleted caption can be restored any time.","Fotiek sa to nedotkne. Zmazaný popis sa dá kedykoľvek vrátiť.","A fotókat nem érinti. A törölt képaláírás bármikor visszaállítható."],
+pop_zadne:["Zatím tu není žádný popisek.","No captions yet.","Zatiaľ tu nie je žiadny popis.","Még nincs képaláírás."],
+pop_smazane_h:["Smazané popisky ({n})","Deleted captions ({n})","Zmazané popisy ({n})","Törölt képaláírások ({n})"],
+pop_prejmenovan:["Popisek se teď jmenuje „{n}“","The caption is now called “{n}”","Popis sa teraz volá „{n}“","A képaláírás új neve: „{n}”"],
+pop_nazev_q:["Změnil jsi název popisku","You changed the caption name","Zmenil si názov popisu","Megváltoztattad a képaláírás nevét"],
+pop_nazev_s:["„{a}“ → „{b}“. Uložit jako nový popisek a původní nechat, nebo původní přejmenovat?","“{a}” → “{b}”. Save as a new caption and keep the original, or rename the original?","„{a}“ → „{b}“. Uložiť ako nový popis a pôvodný nechať, alebo pôvodný premenovať?","„{a}” → „{b}”. Új képaláírásként mented és az eredeti marad, vagy átnevezed az eredetit?"],
+pop_jako_novy:["Uložit jako nový","Save as new","Uložiť ako nový","Mentés újként"],
+sp_vrati_se:["Vrátí se: {x}","Will be restored: {x}","Vráti sa: {x}","Visszaáll: {x}"],
+sp_nevratne_stara:["nevratné, starší oprava bez původní hodnoty","irreversible, older fix without the original value","nevratné, staršia oprava bez pôvodnej hodnoty","visszavonhatatlan, régebbi javítás eredeti érték nélkül"],
 a_existuje_q:["Popisek „{n}“ už existuje. Přepsat ho?","Caption “{n}” already exists. Overwrite it?","Popis „{n}“ už existuje. Prepísať ho?","A(z) „{n}” képaláírás már létezik. Felülírod?"],
 a_existuje_s:["Jeho text, týmy i údaje se nahradí tímto. Chceš-li nový popisek, zruš to a změň název.","Its text, teams and details will be replaced by this one. For a new caption, cancel and change the name.","Jeho text, tímy aj údaje sa nahradia týmto. Ak chceš nový popis, zruš to a zmeň názov.","A szövege, csapatai és adatai lecserélődnek erre. Új képaláíráshoz kattints a Mégse gombra, és változtasd meg a nevet."],
 a_existuje_ano:["Přepsat","Overwrite","Prepísať","Felülírás"],
@@ -2905,8 +3004,11 @@ function toast(x){const e=$("#toast");e.textContent=String(x).replace(/&lt;/g,"<
   /* 2.8.9: s otevřeným oknem se hláška ukáže i přímo v okně nad tlačítky a vydrží déle (bývá to důvod, proč Uložit „nic nedělá“) */
   const o=$("#ovl"), d=$("#dlg"); let ms=2800;
   if(o&&o.classList.contains("on")&&d){ms=6000; let h=d.querySelector(".dlg-hlaska"); const btns=d.querySelector(".btns");
-    if(!h){h=document.createElement("div"); h.className="dlg-hlaska"; if(btns)btns.before(h); else d.appendChild(h)}
-    h.textContent=e.textContent; clearTimeout(h._t); h._t=setTimeout(()=>h.remove(),ms)}
+    /* hláška je pod tlačítky a okno se posune zpět, takže tlačítko zůstane pod kurzorem (dřív ho odsunula dolů a po zmizení nahoru) */
+    const drz=fn=>{const y=btns&&btns.getBoundingClientRect().top; fn(); if(!btns||!btns.isConnected)return; const o=btns.getBoundingClientRect().top-y; if(Math.abs(o)>.5)d.style.top=((parseFloat(d.style.top)||0)-o)+"px"};
+    drz(()=>{if(!h){h=document.createElement("div"); h.className="dlg-hlaska"; d.appendChild(h)}
+      h.textContent=e.textContent; if(btns&&d.scrollHeight>d.clientHeight+1){h.classList.add("nad"); btns.appendChild(h)}});
+    clearTimeout(h._t); h._t=setTimeout(()=>drz(()=>h.remove()),ms)}
   e._t=setTimeout(()=>e.classList.remove("on"),ms)}
 function stavMini(b){$("#stavMini").innerHTML=b?`<span class="dot run"></span>${t("working")}`:`<span class="dot"></span>${t("ready")}`}
 /* Historie pro gesto „zpět“ (Magic Mouse / trackpad přejetím, ⌘[ a ⌘]): každá stránka a otevřená fotka
@@ -2926,10 +3028,42 @@ window.addEventListener("popstate",e=>{const st=e.state||{}; HIST_AKT=JSON.strin
 document.addEventListener("keydown",e=>{if(!e.metaKey||e.altKey||e.ctrlKey)return; const t=e.target;
   if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(e.key==="["){e.preventDefault();history.back()} else if(e.key==="]"){e.preventDefault();history.forward()}});
-function ukaz(p){if(p!=="akce"&&$("#p-akce").classList.contains("on"))konceptHned();
+/* Kliknutý prvek zůstane pod kurzorem: když se po kliknutí změní obsah nad ním nebo se stránka zkrátí (filtr, sbalení, schválení
+   řádku, dopočítané zdraví), posune se pohled o stejný kus zpět. WebKit ukotvení rolování nemá. Drží se do prvního rolování,
+   klávesy, dalšího kliknutí nebo záměrného posunu programu. Překreslený prvek se pozná podle id, jinak drží jeho rámeček s id. */
+const KOTVA_M=document.querySelector("main"); let KOTVA=null, KOTVA_MEZERA=0;
+KOTVA_M.style.overflowAnchor="none";
+function kotvaMezera(px){px=Math.min(KOTVA_M.clientHeight,Math.max(0,Math.ceil(px))); if(px===KOTVA_MEZERA)return; KOTVA_MEZERA=px; KOTVA_M.style.paddingBottom=px?`calc(40px + ${px}px)`:""}
+function kotvaPust(){KOTVA=null}
+const kotvaVidet=e=>e&&e.isConnected&&e.getClientRects().length>0;
+function kotvaChyt(cil){if(!KOTVA_M.contains(cil)){KOTVA=null;return}
+  let el=cil.closest("button,a,summary,label,select,input,.chip,[onclick]")||cil; if(!kotvaVidet(el))el=el.closest("label");   /* skryté políčko přepínače */
+  if(!kotvaVidet(el))return;
+  const body=[[el,el.id]]; for(let k=el.parentElement&&el.parentElement.closest("[id]");k&&k!==KOTVA_M&&KOTVA_M.contains(k);k=k.parentElement.closest("[id]"))body.push([k,k.id]);
+  KOTVA={str:aktStranka(),st:KOTVA_M.scrollTop,body:body.map(([e,id])=>({e,id,y:e.getBoundingClientRect().top}))}}
+function kotvaSrovnej(){const k=KOTVA; if(!k)return; if(aktStranka()!==k.str){KOTVA=null;return}
+  /* mezitím se odrolovalo (i programem) – kromě oříznutí, které způsobí zkrácená stránka: kotva už neplatí */
+  const st=KOTVA_M.scrollTop; if(Math.abs(st-k.st)>1&&!(st<k.st&&st>=KOTVA_M.scrollHeight-KOTVA_M.clientHeight-1)){KOTVA=null;return}
+  for(const b of k.body){let e=b.e; if(!e.isConnected&&b.id)e=document.getElementById(b.id); if(!kotvaVidet(e))continue;
+    const o=e.getBoundingClientRect().top-b.y; if(Math.abs(o)<1)break;
+    const chci=KOTVA_M.scrollTop+o; if(chci>0){const chybi=chci-(KOTVA_M.scrollHeight-KOTVA_M.clientHeight); if(chybi>0)kotvaMezera(KOTVA_MEZERA+chybi)}
+    KOTVA_M.scrollTop=chci; break}
+  k.st=KOTVA_M.scrollTop; KOTVA_MO.takeRecords()}   /* vlastní úprava odsazení nesmí srovnání spustit znovu */
+/* prázdné místo dole zmizí, jakmile není potřeba */
+function kotvaUklid(){if(KOTVA_MEZERA)kotvaMezera(KOTVA_MEZERA-Math.max(0,KOTVA_M.scrollHeight-KOTVA_M.clientHeight-KOTVA_M.scrollTop))}
+document.addEventListener("click",e=>kotvaChyt(e.target),true);
+document.addEventListener("input",e=>{if(/^(INPUT|SELECT)$/.test(e.target.tagName))kotvaChyt(e.target)},true);   /* hledání zkrátí seznam pod políčkem */
+const KOTVA_MO=new MutationObserver(kotvaSrovnej); KOTVA_MO.observe(KOTVA_M,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","style","open"]});
+KOTVA_M.addEventListener("load",kotvaSrovnej,true);
+KOTVA_M.addEventListener("scroll",()=>{if(KOTVA&&Math.abs(KOTVA_M.scrollTop-KOTVA.st)>1)KOTVA=null; kotvaUklid()});
+["wheel","touchmove"].forEach(x=>KOTVA_M.addEventListener(x,kotvaPust,{passive:true})); document.addEventListener("keydown",kotvaPust,true); window.addEventListener("resize",kotvaPust);
+{const o=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(...a){kotvaPust(); return o.apply(this,a)};
+ const s=KOTVA_M.scrollTo; KOTVA_M.scrollTo=function(...a){kotvaPust(); return s.apply(this,a)}}
+function ukaz(p){const jina=aktStranka()!==p; if(jina)kotvaPust(); ukazStranku(p); if(jina){kotvaMezera(0); KOTVA_M.scrollTop=0}}   /* jiná stránka začíná nahoře (dřív zůstalo odrolování z předchozí) */
+function ukazStranku(p){if(p!=="akce"&&$("#p-akce").classList.contains("on"))konceptHned();
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
   histZapis({p});
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil();if(ED_TAB==="ukoly"){nactiKvalitu();nactiPodezrele()}} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"){if($("#kDetail").style.display==="none")nactiKontrolu(); sledujHromadne()}}
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); if(p==="db")nactiDb(); if(p==="zapis")zpHistorie(); if(p==="editace"){nactiSpravu();nactiSdileneOsoby(false);nactiMobil();edNacti()} if(p==="db")syncMini(); if(p==="nastaveni"){nactiNastaveni();nactiMojeHlaseni().then(()=>{if(HL_NOVE)setTimeout(()=>$("#mojeHlaseniBox").scrollIntoView({behavior:"smooth",block:"center"}),250)});nactiMisto();nactiSpravu()} if(p==="statistiky")nactiStatistiky(); if(p==="uceni")nactiUceni(false); if(p==="popsat"&&!BEZI)obnovVysledky(); if(p==="kontrola"){if($("#kDetail").style.display==="none")nactiKontrolu(); sledujHromadne()}}
 document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p==="akce")navAkce();else ukaz(a.dataset.p)});
 
 // --- dialogy
@@ -2939,7 +3073,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ovl").classList
 /* audit 8 R: okno otevřené z tlačítka jiného okna (Smazat osobu → potvrzení) se kreslí do téhož #dlg – „busy“ vnějšího
    okna by vnořenému zablokovalo tlačítka i Esc; každé okno má vlastní pořadí a busy uvolňuje jen to své */
 let DLG_GEN=0;
-function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg"), g=++DLG_GEN; delete d.dataset.busy;d.classList.remove("siroky","tour");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
+function dialog(html,tlacitka){return new Promise(res=>{DLG_RES=res;const d=$("#dlg"), g=++DLG_GEN; delete d.dataset.busy;d.style.top="";d.classList.remove("siroky","tour");d.innerHTML=html+`<div class="btns">${tlacitka.map((b,i)=>b==="|"?'<div class="sp"></div>':`<button class="btn ${b.cls||""}" data-i="${i}">${esc(b.t)}</button>`).join("")}</div>`;
   $("#ovl").classList.add("on"); d.querySelectorAll(".btns button").forEach(el=>el.onclick=async()=>{const b=tlacitka[+el.dataset.i];
     if(d.dataset.busy)return;
     if(b.fn){d.dataset.busy="1"; const vse=d.querySelectorAll(".btns button"); vse.forEach(x=>x.disabled=true);
@@ -2978,6 +3112,29 @@ function hvezdaAkce(){const b=$("#akceHvezda"); if(!b)return; const zap=(STAV.ob
   b.textContent=zap?"★":"☆"; b.classList.toggle("on",zap); b.title=t(zap?"odebrat_z_oblibenych":"pridat_do_oblibenych")}
 async function prepniHvezdu(){const n=$("#selAkce").value; if(!n)return; const zap=!(STAV.oblibene_akce||[]).includes(n);
   try{const r=await api("/api/oblibeny_popisek",{nazev:n,zap}); STAV.oblibene_akce=r.oblibene; kresliAkceVyber(n)}catch(e){toast(e.message)}}
+/* 2.9.2: přejmenování a smazání popisků (smazaný se jen odloží, jde vrátit) */
+let POP_SMAZANE=[];
+function popRadky(){const tl=(f,txt,n,cls="")=>`<button class="btn sm ghost ${cls}" onclick="${f}(this.dataset.n,this)" data-n="${esc(n)}">${esc(txt)}</button>`;
+  return (STAV.akce.map(n=>`<div class="sab-radek"><b>${esc(n)}</b>${tl("popPrejmenovat",t_raw("prejmenovat"),n)}${tl("popSmazat",t_raw("smazat"),n,"dng")}</div>`).join("")||`<p class="hint">${esc(t_raw("pop_zadne"))}</p>`)
+    +(POP_SMAZANE.length?`<details style="margin-top:14px"><summary>${esc(t_raw("pop_smazane_h",{n:POP_SMAZANE.length}))}</summary>${POP_SMAZANE.map(n=>`<div class="sab-radek"><span>${esc(n)}</span><span></span>${tl("popObnovit",t_raw("sp_vratit"),n)}</div>`).join("")}</details>`:"")}
+function popKresli(){const l=$("#dlgPopisky"); if(!l)return; const ote=l.querySelector("details")?.open; l.innerHTML=popRadky(); const d=l.querySelector("details"); if(d&&ote)d.open=true}
+async function popiskySprava(){try{await nactiStav($("#selAkce").value); POP_SMAZANE=(await api("/api/akce/smazane")).smazane}catch(e){toast(e.message);return}
+  await dialog(`<h2>${esc(t_raw("pop_sprava_h"))}</h2><p class="hint">${esc(t_raw("pop_sprava_s"))}</p><div id="dlgPopisky" style="max-height:55vh;overflow:auto">${popRadky()}</div>`,["|",{t:t_raw("ak_zavrit"),cls:"pri",v:true}])}
+/* otevřený editor, rozepsaný popisek i filtr Kontroly musí vědět o novém názvu */
+async function popNazevZmen(stary,novy){const r=await api("/api/akce/prejmenovat",{nazev:stary,novy}), vybr=$("#selAkce").value;
+  if(KONCEPT_ZAKLAD===stary){KONCEPT_ZAKLAD=r.nazev; if($("#aNazev").value.trim()===stary)$("#aNazev").value=r.nazev}
+  if(RES_AKCE.delete(stary))RES_AKCE.add(r.nazev); if(K_CHCI===stary)K_CHCI=r.nazev;
+  await nactiStav(vybr===stary?r.nazev:vybr); return r.nazev}
+function popPrejmenovat(n,b){const r=b.closest(".sab-radek"); r.innerHTML=`<input type="text" value="${esc(n)}"><button class="btn sm">${esc(t_raw("ulozit"))}</button><button class="btn sm ghost">${esc(t_raw("zrusit"))}</button>`;
+  const i=r.querySelector("input"), [ok,zp]=r.querySelectorAll("button"); zp.onclick=popKresli;
+  ok.onclick=()=>{const nn=i.value.trim(); if(!nn||nn===n){popKresli();return}
+    sTlacitkem(ok,async()=>{try{const j=await popNazevZmen(n,nn); popKresli(); toast(t_raw("pop_prejmenovan",{n:j}))}catch(e){toast(e.message)}})};
+  i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); e.stopPropagation(); ok.click()}}; i.focus(); i.select()}
+async function popSmazat(n,b){if(!b.dataset.potvrd){b.dataset.potvrd="1"; b.textContent=t_raw("ak_sab_opravdu"); b.classList.remove("ghost","dng"); b.classList.add("red"); return}
+  await sTlacitkem(b,async()=>{try{POP_SMAZANE=(await api("/api/akce/smazat",{nazev:n})).smazane;
+    if(KONCEPT_ZAKLAD===n){clearTimeout(KONCEPT_T); KONCEPT_ZAKLAD=null; AK_ROZPRAC=false}
+    await nactiStav($("#selAkce").value); popKresli()}catch(e){toast(e.message)}})}
+async function popObnovit(n,b){await sTlacitkem(b,async()=>{try{POP_SMAZANE=(await api("/api/akce/obnovit",{nazev:n})).smazane; await nactiStav($("#selAkce").value); popKresli()}catch(e){toast(e.message)}})}
 async function infoAkce(){const n=$("#selAkce").value; const box=$("#akceInfo");
   if(!n){$("#btnPriprava").style.display="none"; box.innerHTML=t("first_akce");return}
   const a=await api("/api/akce?nazev="+encodeURIComponent(n));
@@ -2996,7 +3153,7 @@ const mb=b=>b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math
 async function nactiVelikost(){const v=await api("/api/velikost");
   $("#dbVelikost").innerHTML=t("velikost_db",{c:mb(v.celkem),t:mb(v.tvare),f:v.fotek,n:mb(v.naucene),z:mb(v.zaznamy),k:mb(v.kos)})}
 async function zmensitDb(){toast(t("working"));try{const r=await api("/api/zmensit",{});toast(t("zmenseno",{f:r.fotek,u:mb(r.usetreno)}));nactiDb()}catch(e){toast(e.message)}}
-async function vysypatKos(){if(!await potvrd(t("q_kos")))return;const r=await api("/api/vysypat_kos",{});toast(t("zmenseno",{f:0,u:mb(r.usetreno)}));nactiVelikost()}
+async function vysypatKos(){if(!await potvrd(t("q_kos")))return;const r=await api("/api/vysypat_kos",{});toast(t("kos_vysypan",{u:mb(r.usetreno)}));nactiVelikost()}
 let NANECISTO=false, SPUSTIT_CEKA=false;   /* audit 7 W: dvojklik na krok 1 / 2 = jediné spuštění (dřív druhý požadavek) */
 async function spustit(nanecisto){if(SPUSTIT_CEKA)return; const a=$("#selAkce").value; if(!a){toast(t("need_akce"));return}
   SPUSTIT_CEKA=true; try{await spustitTelo(a,nanecisto)}finally{SPUSTIT_CEKA=false}}
@@ -3333,7 +3490,7 @@ function kartaOsoby(o){const ini=o.jmeno.split(/\s+/).map(x=>x[0]||"").join("").
     :o.vyrez?`<img loading="lazy" alt="" draggable="false" src="/api/vyrez?jmeno=${encodeURIComponent(o.jmeno)}&typ=plus&id=${encodeURIComponent(o.vyrez)}">`:`<span class="gk-ini">${esc(ini)}</span>`;
   const radek2=o.popis||skupinaNazev(o.skupina)||"", spodek=o.klub||o.strana||"";
   return `<div class="gk ${VYBER.has(o.jmeno)?"vyb":""} ${o.novy?"novy":""}" data-j="${esc(o.jmeno)}" style="--k:${k}"><div class="gk-f">${img}${st}${o.cislo?`<span class="gk-c">#${esc(o.cislo)}</span>`:""}<span class="gk-chk ${VYBER.has(o.jmeno)?"on":""}" role="checkbox" title="${esc(t_raw("gk_vybrat"))}"></span></div>
-    <div class="gk-i"><b title="${esc(o.jmeno)}">${esc(o.jmeno)}</b><small>${esc(radek2)}</small><div class="gk-k">${spodek?`<i style="background:${k}"></i><span>${esc(spodek)}</span>`:`<span class="muted">${o.puvod==="sdilene"?esc(t_raw("puvod_tag_sdilene")):""}</span>`}<em>${velikostTxt(o.velikost)}</em></div></div></div>`}
+    <div class="gk-i"><b title="${esc(o.jmeno)}">${esc(o.jmeno)}</b><small title="${esc(radek2)}">${esc(radek2)}</small><div class="gk-k">${spodek?`<i style="background:${k}"></i><span title="${esc(spodek)}">${esc(spodek)}</span>`:`<span class="muted">${o.puvod==="sdilene"?esc(t_raw("puvod_tag_sdilene")):""}</span>`}<em>${velikostTxt(o.velikost)}</em></div></div></div>`}
 /* audit 6 U: po každé změně (uložení, přestup, přejmenování klubu…) se galerie kreslila celá znovu – 200 karet, nové <img>
    (WebKit je znovu ověřuje na serveru) a skok obrázků. Karta, jejíž HTML se nezměnilo, teď zůstane (i s načtenou fotkou);
    nové / změněné karty se vytvoří jedním vložením. Stav výběru se srovná podle VYBER (mění se i bez překreslení). */
@@ -3454,10 +3611,14 @@ function edPriprav(){const ed=$("#aEditor"); if(!ed)return;
   document.querySelectorAll("#p-akce .ak-bok [data-sek]").forEach(el=>el.addEventListener("click",()=>akSek(el.dataset.sek,true)));
   $("#akStav").addEventListener("click",()=>{const k=AK_PRVNI_PROBLEM; if(k)akSek(k,true)})}
 // sekce: otevřená je vždy jen jedna (klik na otevřenou ji sbalí)
-function akSek(k,otevrit,bezPosunu){let cil=null;
+function akSek(k,otevrit,bezPosunu){let cil=null; const hl=!otevrit&&document.querySelector("#p-akce .ak-sek[data-sek=\""+k+"\"]"), byla=[...document.querySelectorAll("#p-akce .ak-sek.open")].filter(x=>x!==hl), y=hl?hl.getBoundingClientRect().top:0, st=KOTVA_M.scrollTop;
   document.querySelectorAll("#p-akce .ak-sek").forEach(x=>{const on=x.dataset.sek===k&&(otevrit||!x.classList.contains("open")); x.classList.toggle("open",on); if(on)cil=x;
     x.querySelector(".ak-rozb").textContent=t_raw(on?"ak_sbalit":"ak_upravit")});
-  if(cil&&!bezPosunu)setTimeout(()=>cil.scrollIntoView({block:"nearest",behavior:"smooth"}),30)}
+  /* sbalení sekce nad ní by hlavičku odsunulo a není už kam rolovat: nechá se otevřená */
+  if(cil&&hl&&y-hl.getBoundingClientRect().top>KOTVA_M.scrollTop+1){byla.forEach(x=>{if(x.compareDocumentPosition(hl)&4){x.classList.add("open"); x.querySelector(".ak-rozb").textContent=t_raw("ak_sbalit")}}); KOTVA_M.scrollTop=st}
+  /* klik přímo na hlavičku: ta zůstane pod kurzorem; posune se jen odjinud, nebo kousek, když by obsah u spodního okraje nebyl vůbec vidět */
+  const dole=()=>cil.getBoundingClientRect().top>KOTVA_M.getBoundingClientRect().bottom-130;
+  if(cil&&!bezPosunu)setTimeout(()=>{if(otevrit)cil.scrollIntoView({block:"nearest",behavior:"smooth"}); else if(dole())KOTVA_M.scrollTo({top:KOTVA_M.scrollTop+240,behavior:"smooth"})},30)}
 function akNikdo(v){akPocet(v?0:2)}
 function akUklid(t){return t.replace(/,(\s*,)+/g,",").replace(/,\s*([.;:])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/ +([.,;:])/g,"$1").trim()}
 function nahled(){if(!$("#aFormat").value)return; const f=aktualniFormat(), z=$("#aZleva").value.trim(), sp=$("#aSpojka").value.trim()||"a";
@@ -3527,6 +3688,11 @@ async function ulozAkci(tichy){if(AK_ULOZ_BEZI)return false; AK_ULOZ_BEZI=true; 
 async function ulozAkciTelo(tichy){const d=editorData(); clearTimeout(KONCEPT_T); KONCEPT_STOP=Date.now();
   const nn=akNazevSouboru(d.nazev), jiny=nn&&(STAV.akce||[]).find(a=>a.toLowerCase()===nn.toLowerCase()&&a.toLowerCase()!==String(KONCEPT_ZAKLAD||"").toLowerCase());
   if(jiny&&!(await potvrd(t_raw("a_existuje_q",{n:jiny}),`<p class="hint">${esc(t_raw("a_existuje_s"))}</p>`,t_raw("a_existuje_ano"))))return false;
+  /* 2.9.2: změněný název u otevřeného popisku – dřív potichu vznikl nový a starý zůstal */
+  const z=KONCEPT_ZAKLAD; if(z&&nn&&nn!==z&&!jiny&&STAV.akce.includes(z)){let jak=nn.toLowerCase()===z.toLowerCase()?"prejm":"novy";   // jen velikost písmen = na Macu tentýž soubor
+    if(jak==="novy"&&!tichy)jak=await dialog(`<h2>${esc(t_raw("pop_nazev_q"))}</h2><p class="hint">${esc(t_raw("pop_nazev_s",{a:z,b:nn}))}</p>`,[{t:t("zrusit"),cls:"ghost",v:""},"|",{t:t("prejmenovat"),v:"prejm"},{t:t_raw("pop_jako_novy"),cls:"pri",v:"novy"}]);
+    if(!jak)return false;
+    if(jak==="prejm")try{d.nazev=await popNazevZmen(z,nn)}catch(e){toast(e.message);return false}}
   try{const r=await api("/api/akce",d); $("#konceptBar").style.display="none"; if(KONCEPT_ZAKLAD!==null)KONCEPT_ZAKLAD=r.nazev; AK_ROZPRAC=false; KONCEPT_T=null; await nactiStav(r.nazev); if(!tichy){toast(t("akce_ulozena"));ukaz("popsat")} return true}catch(e){toast(e.message);return false}}
 function ctiSoubor(f,jakoText){return new Promise((ok,err)=>{const r=new FileReader();
   r.onload=()=>ok({nazev:f.name,data:jakoText?r.result:r.result.split(",")[1]});r.onerror=err; jakoText?r.readAsText(f,"utf-8"):r.readAsDataURL(f);})}
@@ -3552,7 +3718,7 @@ let DB_BEH=null, DB_ZNOVU=false;
 function nactiDb(){if(DB_BEH){DB_ZNOVU=true; return DB_BEH}
   DB_BEH=(async()=>{try{do{DB_ZNOVU=false; DB=await api("/api/prehled"); $("#znakKodu").value=DB.znak_kodu||"=";
       const jm=new Set(DB.osoby.map(o=>o.jmeno)); [...VYBER].forEach(j=>{if(!jm.has(j))VYBER.delete(j)});
-      if(!DB_ZNOVU){kresliDb(); nactiVelikost().catch(()=>{})}}while(DB_ZNOVU)}
+      if(!DB_ZNOVU){kresliDb(); nactiVelikost().catch(()=>{}); if(edVidet("kluby"))nactiKlp()}}while(DB_ZNOVU)}
     finally{DB_BEH=null}})();
   return DB_BEH}
 function kresliDb(){if(!DB)return; filtry(); kresliOsoby(); kresliKluby(); kresliSkupiny(); kresliStrany(); kresliSdileni();
@@ -3578,9 +3744,9 @@ function aktualizujVyber(){$("#selbar").classList.toggle("on",VYBER.size>0); $("
   const cv=$("#chkVse"); if(cv)cv.checked=OS_SEZNAM.length>0&&OS_SEZNAM.every(o=>VYBER.has(o.jmeno))}
 function novyTip(n){return t_raw("novy_tt").replace("{d}",new Date(n.kdy*1000).toLocaleString()).replace("{a}",n.akce||"–").replace("{f}",n.fotka||"–")}
 function radekOsoby(o){return `<tr class="klik ${VYBER.has(o.jmeno)?"vyb":""}${o.novy?" novy":""}" data-j="${esc(o.jmeno)}"><td class="c"><input type="checkbox" ${VYBER.has(o.jmeno)?"checked":""}></td>
-   <td><b>${esc(o.jmeno)}</b>${o.novy?` <span class="tag novy-tag" title="${esc(novyTip(o.novy))}">${t("novy_tag")}</span><button class="btn sm ghost novy-ok" data-nok="${esc(o.jmeno)}" title="${esc(t_raw("novy_ok_tt"))}">✓</button>`:""}${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}</td><td>${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
+   <td><b>${esc(o.jmeno)}</b>${o.novy?` <span class="tag novy-tag" title="${esc(novyTip(o.novy))}">${t("novy_tag")}</span><button class="btn sm ghost novy-ok" data-nok="${esc(o.jmeno)}" title="${esc(t_raw("novy_ok_tt"))}">✓</button>`:""}${o.puvod==="sdilene"?` <span class="tag" title="${esc(t_raw("puvod_sdilene_tt"))}">${t("puvod_tag_sdilene")}</span>`:o.puvod==="obe"?` <span class="tag" title="${esc(t_raw("puvod_obe_tt"))}">${t("puvod_tag_obe")}</span>`:""}<small class="os-dop"><span class="sk">${o.skupina?esc(skupinaNazev(o.skupina))+(o.strana||o.popis?" · ":""):""}</span>${esc([o.strana,o.popis].filter(Boolean).join(" · "))}</small></td><td class="sl-sk">${esc(skupinaNazev(o.skupina))||'<span class="muted">—</span>'}</td>
    <td>${o.klub?`${esc(o.klub)} <span class="muted">${o.cislo?"#"+esc(o.cislo):""}${o.kod?" · "+esc(o.kod):""}</span>`:'<span class="muted">—</span>'}</td>
-   <td>${o.strana?`<span class="tag">${esc(o.strana)}</span>`:'<span class="muted">—</span>'}</td><td>${esc(o.popis)}</td>
+   <td class="sl-dop">${o.strana?`<span class="tag">${esc(o.strana)}</span>`:'<span class="muted">—</span>'}</td><td class="sl-dop">${esc(o.popis)}</td>
    <td>${o.fotek?o.fotek:'<span class="tag w">0</span>'}</td><td>${o.nauceno?`<span class="tag g">+${o.nauceno}</span>`:'<span class="muted">—</span>'}</td><td class="muted">${velikostTxt(o.velikost)}</td></tr>`}
 function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.textContent=t_raw("bez_funkce").replace("{j}",JP().toUpperCase());
   const os=filtrovane(); OS_SEZNAM=os;
@@ -3596,12 +3762,12 @@ function kresliOsoby(){if(!DB)return; const ob=$("#optBezFunkce"); if(ob)ob.text
   $("#dbOsoby").classList.toggle("galerie",DB_POHLED==="mrizka"&&os.length>0);
   if(DB_POHLED==="mrizka"&&os.length){kresliGalerii(zobr,zbyva); aktualizujVyber(); return}
   $("#dbOsoby").innerHTML=!DB.osoby.length?`<div class="empty">${t("prazdne")}</div>`:!os.length?`<div class="empty">${t("nic_nenalezeno")}</div>`:
-  `<div class="tblScroll" id="osScroll"><table class="tbl"><thead><tr><th class="c"><input type="checkbox" id="chkVse"></th>${th("jmeno","col_jmeno")}${th("skupina","col_skupina")}${th("klub","col_klub")}${th("strana","col_strana")}${th("popis","col_popis").replace("</th>",` <span class="muted">${JP().toUpperCase()}</span></th>`)}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr></thead>
+  `<div class="tblScroll" id="osScroll"><table class="tbl"><thead><tr><th class="c"><input type="checkbox" id="chkVse"></th>${th("jmeno","col_jmeno").replace("</th>",[["skupina","col_skupina"],["strana","col_strana"],["popis","col_popis"]].map(([k,l])=>`<span class="os-dop${k==="skupina"?" sk":""}" data-raz="${k}">${t(l)}${RAZENI.k===k?(RAZENI.smer>0?" ▲":" ▼"):""}</span>`).join("")+"</th>")}${th("skupina","col_skupina","sl-sk")}${th("klub","col_klub")}${th("strana","col_strana","sl-dop")}${th("popis","col_popis","sl-dop").replace("</th>",` <span class="muted">${JP().toUpperCase()}</span></th>`)}${th("fotek","col_fotek")}${th("nauceno","col_nauceno")}${th("velikost","col_velikost")}</tr></thead>
   <tbody>${zobr.map(radekOsoby).join("")}</tbody></table>
   ${zbyva>0?`<div class="dalsi-radky"><button class="btn sm" id="osDalsi">${t("zobrazit_dalsi",{n:Math.min(OS_KROK,zbyva),z:zbyva})}</button></div>`:""}</div>`;
   const sc=$("#osScroll"); if(sc)sc.scrollTop=scroll;
   aktualizujVyber();
-  $("#dbOsoby").querySelectorAll("th[data-raz]").forEach(h=>h.onclick=()=>{const k=h.dataset.raz; RAZENI=RAZENI.k===k?{k,smer:-RAZENI.smer}:{k,smer:["fotek","nauceno","velikost"].includes(k)?-1:1}; kresliOsoby()});
+  $("#dbOsoby").querySelectorAll("[data-raz]").forEach(h=>h.onclick=e=>{e.stopPropagation(); const k=h.dataset.raz; RAZENI=RAZENI.k===k?{k,smer:-RAZENI.smer}:{k,smer:["fotek","nauceno","velikost"].includes(k)?-1:1}; kresliOsoby()});
   const cv=$("#chkVse"); if(cv)cv.onchange=()=>{OS_SEZNAM.forEach(o=>cv.checked?VYBER.add(o.jmeno):VYBER.delete(o.jmeno));   // vše vyfiltrované, i nezobrazené
     $("#dbOsoby").querySelectorAll("tr[data-j]").forEach(tr=>{tr.classList.toggle("vyb",cv.checked);tr.querySelector("input").checked=cv.checked}); aktualizujVyber()};
   const dal=$("#osDalsi"); if(dal)dal.onclick=()=>{OS_LIMIT+=OS_KROK; kresliOsoby()};
@@ -4058,7 +4224,7 @@ function kresliKluby(){const z=DB.znak_kodu||"=";
         <button class="btn sm ghost kl-vice" title="${esc(t_raw("kl_vice"))}">&#8943;</button>
         <div class="kl-menu"><button class="btn sm ghost" data-a="fpj">${t("fpj_tl")}</button><button class="btn sm ghost" data-a="expf">${t("kl_export_fotek")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></div></div></div>`}).join("")}</div>
    ${(DB.podobne_kluby||[]).map(p=>`<div class="row" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);gap:10px"><span style="flex:1">${t("podobne_kluby",{a:esc(p[0]),b:esc(p[1]),n:p[2]})}</span><button class="btn sm pri" data-pa="${esc(p[0])}" data-pb="${esc(p[1])}">${t("sloucit")}</button></div>`).join("")}
-   <div class="row" style="margin-top:12px;gap:12px;align-items:center"><span class="hint" style="flex:1;margin:0">${t("cr_auto")}</span>
+   <div class="row" style="margin-top:12px;gap:12px;align-items:center"><span class="hint" style="flex:1 1 320px;margin:0">${t("cr_auto")}</span>
      <button class="btn sm ghost" onclick="pismenaDlg()">${t("pis_tl")}</button><button class="btn sm ghost" onclick="api('/api/otevrit',{co:'cr'}).catch(e=>toast(e.message))">${t("cr_slozka")}</button><button class="btn sm pri" onclick="exportKody()">${fs.value!=="*"&&fs.value?esc(t_raw("export_vse_sport",{s:skupinaNazev(fs.value)})):t("export_vse")}</button></div>`);
   const pv=$("#spPotvrditVse"); if(pv)pv.onclick=async()=>{try{for(const k of odhady)await api("/api/sprava",{op:"sport_klubu",klub:k.nazev,sport:k.sport});
     toast(t("ulozeno"));nactiDb()}catch(er){toast(er.message)}};
@@ -4107,7 +4273,8 @@ async function novyKlub(){let n="",sp="";const fs=$("#fSportKlub")?$("#fSportKlu
   const ok=await dialog(`<h2>${t("novy_klub_h")}</h2><label class="f">${t("nazev_klubu")}</label><input type="text" id="nkNazev">
     <label class="f">${t("col_sport")}</label><select id="nkSport"><option value="">${t("bez_sportu")}</option>${SPORTY().map(x=>`<option value="${esc(x.nazev)}" ${x.nazev===fs?"selected":""}>${esc(skupinaNazev(x.nazev))}</option>`).join("")}</select>`,
     ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:async d=>{n=d.querySelector("#nkNazev").value.trim();sp=d.querySelector("#nkSport").value;
-      if(n&&!await vOkne(()=>api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp}))){n="";return false}}}]);
+      if(!n){toast(t("zadej_nazev_obecne"));d.querySelector("#nkNazev").focus();return false}
+      if(!await vOkne(()=>api("/api/sprava",{op:"vytvor_klub",nazev:n,sport:sp}))){n="";return false}}}]);
   if(ok&&n){nactiDb();nactiStav($("#selAkce").value)}}
 async function ulozZnak(){try{await api("/api/nastaveni",{klic:"ZNAK_KODU",hodnota:$("#znakKodu").value});toast(t("ulozeno"));nactiDb()}catch(e){toast(e.message)}}
 async function importKody(inp){const f0=inp.files[0];inp.value="";if(!f0)return;try{const f=await ctiSoubor(f0,false);const r=await api("/api/import_kody",{nazev_souboru:f.nazev,data:f.data});
@@ -4161,8 +4328,10 @@ function kresliSkupiny(){const sk=[...DB.skupiny].sort((a,b)=>PORADI_TYPU[a.typ|
 async function novaSkupina(){let n="",typ="jine";
   const ok=await dialog(`<h2>${t("nova_skupina_h")}</h2><label class="f">${t("nazev_skupiny")}</label><input type="text" id="nsNazev">
     <label class="f">${t("col_typ")}</label><select id="nsTyp">${["tym","jednotlivci","jine"].map(x=>`<option value="${x}" ${x==="jine"?"selected":""}>${t("typ_"+x)}</option>`).join("")}</select>`,
-    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:d=>{n=d.querySelector("#nsNazev").value.trim();typ=d.querySelector("#nsTyp").value}}]);
-  if(ok&&n)try{await api("/api/sprava",{op:"vytvor_skupinu",nazev:n,typ});nactiDb();nactiStav($("#selAkce").value)}catch(e){toast(e.message)}}
+    ["|",{t:t("zrusit"),v:false},{t:t("ulozit"),cls:"pri",v:true,fn:async d=>{n=d.querySelector("#nsNazev").value.trim();typ=d.querySelector("#nsTyp").value;
+      if(!n){toast(t("zadej_nazev_obecne"));d.querySelector("#nsNazev").focus();return false}
+      if(!await vOkne(()=>api("/api/sprava",{op:"vytvor_skupinu",nazev:n,typ})))return false}}]);
+  if(ok&&n){nactiDb();nactiStav($("#selAkce").value)}}
 function kresliStrany(){$("#dbStrany").innerHTML=!DB.strany.length?`<div class="empty">${t("prazdne")}</div>`:`<table class="tbl"><tr><th>${t("col_strana")}</th><th>${t("col_pocet")}</th><th></th></tr>
   ${DB.strany.map(s=>`<tr data-s="${esc(s.nazev)}"><td><span class="tag">${esc(s.nazev)}</span></td><td>${s.pocet}</td><td class="akc"><button class="btn sm ghost" data-a="show">${t("zobrazit")}</button><button class="btn sm ghost" data-a="ren">${t("prejmenovat")}</button><button class="btn sm ghost" data-a="sluc">${t("sloucit")}</button><button class="btn sm ghost dng" data-a="del">${t("smazat")}</button></td></tr>`).join("")}</table>`;
   $("#dbStrany").querySelectorAll("tr[data-s]").forEach(tr=>{const s=tr.dataset.s;tr.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
@@ -4405,7 +4574,7 @@ function kKresliSlova(){const d=KDET, el=$("#kSlova"); if(!el||!d)return; const 
   $("#kSlovaHint").textContent=t_raw(d.nanecisto?"k_slova_hint_nac":"k_slova_hint")}
 async function kSlovaUloz(slova){try{const iw=KDET.iw,ih=KDET.ih; const r=await api("/api/kontrola/slova",{id:KDET.id,slova}); KDET=Object.assign(r,{iw,ih}); kKresliSlova(); toast(t("ulozeno"))}catch(e){toast(e.message)}}
 (()=>{const i=document.getElementById("kSlovoNove"); if(i)i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); e.stopPropagation(); kSlovoPridej()}})})();
-function kSlovoPridej(){const i=$("#kSlovoNove"); const nova=i.value.split(",").map(x=>x.trim()).filter(Boolean); if(!nova.length)return; i.value="";
+function kSlovoPridej(){const i=$("#kSlovoNove"); const nova=i.value.split(",").map(x=>x.trim()).filter(Boolean); if(!nova.length){i.focus();return} i.value="";
   kSlovaUloz([...(KDET.slova||[]),...nova.filter(x=>!(KDET.slova||[]).includes(x))])}
 let K_ULOZ_BEZI=false;   /* audit 7 W: dvojklik / dvakrát Enter v „Kdo je to?“ = jedno uložení (dřív druhé skončilo chybou 400) */
 async function kUloz(prirazeni){if(K_ULOZ_BEZI)return false; K_ULOZ_BEZI=true; try{return await kUlozTelo(prirazeni)}finally{K_ULOZ_BEZI=false}}
@@ -4830,12 +4999,12 @@ async function mobAkce(akce,potvrdit){
   if((akce==="odpojit"||potvrdit)&&!await dialog(`<h2>${t(akce==="odpojit"?"mob_odpojit_q":"mob_znovu_q")}</h2><p>${t("mob_odpojit_p")}</p>`,["|",{t:t("zrusit"),v:false},{t:t("ano"),cls:"pri",v:true}]))return;
   try{kresliMobil(await api("/api/mobil",{akce}))}catch(e){toast(e.message)}}
 async function mobKopiruj(){const o=$("#mobObsah").dataset.odkaz; if(!o)return; try{await navigator.clipboard.writeText(o); toast(t("mob_zkopirovano"))}catch(e){toast(e.message)}}
-async function nactiSpravu(){try{SPR=await api("/api/sprava_sdileni")}catch(e){toast(e.message);return} kresliSpravu()}
-async function spAkce(d,potvrzeni){const b=tlKliku(); if(b&&b.disabled)return;
+async function nactiSpravu(){try{SPR=await edApi("/api/sprava_sdileni")}catch(e){toast(e.message);return} kresliSpravu()}
+async function spAkce(d,potvrzeni,podrobne){const b=tlKliku(); if(b&&b.disabled)return;
   const proved=async()=>{SPR=await api("/api/sprava_sdileni",d)};
-  if(potvrzeni){if(!await dialog(`<h2>${esc(potvrzeni)}</h2>`,["|",{t:t("zrusit"),v:false},{t:t("ano"),cls:"pri",v:true,fn:async()=>{if(!await vOkne(proved))return false}}]))return}
+  if(potvrzeni){if(!await dialog(`<h2>${esc(potvrzeni)}</h2>${podrobne?`<p class="hint">${esc(podrobne)}</p>`:""}`,["|",{t:t("zrusit"),v:false},{t:t("ano"),cls:"pri",v:true,fn:async()=>{if(!await vOkne(proved))return false}}]))return}
   else{try{await sTlacitkem(b,proved)}catch(e){toast(e.message);return}}
-  kresliSpravu(); toast(t(d.akce==="zadost"?"sp_zadost_odeslana":"sp_ok")); hlidejRoli();
+  kresliSpravu(); toast(SPR.zprava||t(d.akce==="zadost"?"sp_zadost_odeslana":"sp_ok")); hlidejRoli();
   if(/navrh|^vratit/.test(d.akce))obnovEditaci()}
 /* oprava změnila osoby: Kvalita, podezřelé fotky i Osoby v Editaci databáze ukážou nový stav hned */
 function obnovEditaci(){if(!$("#p-editace").classList.contains("on"))return;
@@ -4896,7 +5065,7 @@ function kresliSpravu(){const r=SPR; if(!r)return; let role=""; kresliPrestupy(r
       <button class="btn sm" data-z="${esc(x.b)}" data-d="${esc(x.a)}" onclick="spSloucit(this.dataset.z,this.dataset.d)">${esc(t("sp_sloucit_do",{j:x.a}))}</button>
       <button class="btn sm" data-z="${esc(x.a)}" data-d="${esc(x.b)}" onclick="spSloucit(this.dataset.z,this.dataset.d)">${esc(t("sp_sloucit_do",{j:x.b}))}</button>
       <button class="btn sm ghost" data-a="${esc(x.a)}" data-b="${esc(x.b)}" onclick="spAkce({akce:'nejsou_stejni',a:this.dataset.a,b:this.dataset.b})">${t("sp_nejsou")}</button></div>`).join(""):`<p class="hint">${t("sp_zadne_dupl")}</p>`;
-  kresliHistorii(r); kresliNastroje(r); edPocty();}
+  kresliHistorii(r); kresliNastroje(r); edPocty(); zdPozdeji();}
 /* Historie oprav: hledá se ve všech (co, kdo, kdy – i 24. 12. 2026), ukáže se nejvýš 300 */
 function kresliHistorii(r){if(!r)return; const slova=bezDiakr($("#histHledat").value).split(/\s+/).filter(Boolean), MAX=300;
   const den=k=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(k||""); return m?`${+m[3]}. ${+m[2]}. ${m[1]} ${+m[3]}.${+m[2]}.${m[1]}`:""};
@@ -4904,7 +5073,7 @@ function kresliHistorii(r){if(!r)return; const slova=bezDiakr($("#histHledat").v
   $("#histInfo").textContent=l.length>MAX?t_raw("hist_zobrazeno",{z:MAX,n:l.length}):slova.length&&l.length?t_raw("hist_nalezeno",{n:l.length}):"";
   $("#spHist").innerHTML=l.length?l.slice(0,MAX).map(h=>`<div class="sp-r"><div class="t" style="${h.vraceno?"opacity:.5;text-decoration:line-through":""}">${esc(spPopis(h))}<br>
       <span class="hint">${esc((h.kdy||"").replace("T"," "))} · ${esc(h.kdo)}${h.navrhl?" · "+esc(t("sp_navrhl",{j:h.navrhl})):""}</span></div>
-      ${r.jsem_spravce&&!h.vraceno&&h.typ!=="zrusit"&&!h.nevratna?`<button class="btn sm ghost" data-i="${esc(h.id)}" onclick="spAkce({akce:'vratit',id:this.dataset.i},t('sp_q_vratit'))">${t("sp_vratit")}</button>`:h.nevratna?`<span class="hint">${t("sp_nevratne")}</span>`:""}</div>`).join(""):`<p class="hint">${t(r.historie.length?"nic_nenalezeno":"sp_zadna_hist")}</p>`}
+      ${r.jsem_spravce&&!h.vraceno&&h.typ!=="zrusit"&&!h.nevratna?`<button class="btn sm ghost" data-i="${esc(h.id)}" data-v="${esc(h.vrati||"")}" onclick="spAkce({akce:'vratit',id:this.dataset.i},t('sp_q_vratit'),this.dataset.v&&t_raw('sp_vrati_se',{x:this.dataset.v}))">${t("sp_vratit")}</button>`:h.nevratna&&!h.vraceno?`<span class="hint">${t(h.proc==="stara"?"sp_nevratne_stara":"sp_nevratne")}</span>`:""}</div>`).join(""):`<p class="hint">${t(r.historie.length?"nic_nenalezeno":"sp_zadna_hist")}</p>`}
 function ntPotvrd(text,tl){return dialog(`<h2>${esc(text)}</h2>`,["|",{t:t("zrusit"),cls:"pri",v:false},{t:tl,cls:"dng",v:true}])}
 function kresliNastroje(r){const k=$("#kartaNastroje"); if(!k)return; k.style.display=r.jsem_spravce?"":"none";
   ["#kartaStavKolegu","#kartaPrikaz"].forEach(x=>{if($(x))$(x).style.display=r.jsem_spravce?"":"none"});
@@ -4922,14 +5091,75 @@ let ED_TAB="ukoly", KV=null, KV_F="*";
 document.querySelectorAll("#edTaby a").forEach(a=>a.onclick=()=>edTab(a.dataset.e));
 function edTab(e){ED_TAB=e; document.querySelectorAll("#edTaby a").forEach(x=>x.classList.toggle("on",x.dataset.e===e));
   document.querySelectorAll("#p-editace .ed-pane").forEach(x=>x.classList.toggle("on",x.dataset.pane===e));
-  if(e==="ukoly"){nactiKvalitu();nactiPodezrele()}}   /* pokaždé: v Osobách šla mezitím osoba upravit */
+  edNacti()}
+function edNacti(){if(ED_TAB==="ukoly"){nactiKvalitu();nactiPodezrele()} if(ED_TAB==="kluby")nactiKlp()}   /* pokaždé: v Osobách šla mezitím osoba upravit */
+/* Zdraví databáze: počítá se až po Kvalitě, duplicitách a fotkách tváří, takže otevření Správy nezdrží */
+let ZD=null, ZD_T=null, ZD_VSE=false, ZD_BEH=0, ED_CEKA=0;
+async function edApi(u){ED_CEKA++; try{return await api(u)}finally{ED_CEKA--; zdPozdeji()}}
+const edVidet=e=>$("#p-editace").classList.contains("on")&&ED_TAB===e;
+function zdPozdeji(){clearTimeout(ZD_T); ZD_T=setTimeout(nactiZdravi,500)}
+async function nactiZdravi(){if(ED_CEKA||!edVidet("ukoly"))return;   /* něco se ještě načítá – po něm se zavolá znovu */
+  const beh=++ZD_BEH; let r;
+  try{r=await api("/api/zdravi")}catch(e){if(beh===ZD_BEH&&!ZD)$("#zdObsah").innerHTML=`<p class="hint">${esc(e.message)}</p>`; return}
+  if(beh===ZD_BEH){ZD=r; kresliZdravi()}}
+function kresliZdravi(){if(!ZD)return; const u=ZD.ukoly, PRVNICH=5, l=ZD_VSE?u:u.slice(0,PRVNICH);
+  $("#zdObsah").innerHTML=`<div class="zd"><div class="zd-s ${ZD.skore>=90?"dobre":ZD.skore>=70?"pozor":"spatne"}"><b>${ZD.skore} %</b><p class="hint">${t("zd_osob",{a:ZD.bez_zavady,b:ZD.osob})}</p></div>
+    <div>${l.length?`<h4 style="margin:0 0 2px">${t("zd_prvni")}</h4>`+l.map(x=>`<div class="kv-r"><div class="t"><b class="n">${x.pocet}</b> <b>${t("zd_t_"+x.typ)}</b><small>${esc(x.priklady.join(", "))}${x.pocet>x.priklady.length?" …":""}</small></div>
+      <div class="c"><button class="btn sm" data-typ="${x.typ}">${t("zd_opravit")}</button></div></div>`).join(""):`<p class="hint" style="margin-top:0">${t("zd_nic")}</p>`}
+    ${u.length>PRVNICH?`<button class="btn sm ghost" id="zdVse" style="margin-top:8px">${ZD_VSE?t("zd_mene"):t("zd_dalsi",{n:u.length-PRVNICH})}</button>`:""}
+    ${ZD.foto==="neprovereno"?`<div class="row" style="gap:10px;margin-top:10px"><span class="hint" style="margin:0">${t("zd_foto_ne")}</span><button class="btn sm" id="zdFoto">${t("pz_proverit")}</button></div>`:""}</div></div>`;
+  const v=$("#zdVse"); if(v)v.onclick=()=>{ZD_VSE=!ZD_VSE; kresliZdravi()};
+  const f=$("#zdFoto"); if(f)f.onclick=()=>{f.disabled=true; zdNa("#kartaPodezrele"); pzProverit()};
+  $("#zdObsah").querySelectorAll("[data-typ]").forEach(b=>b.onclick=()=>zdOpravit(b.dataset.typ))}
+function zdNa(k){$(k).scrollIntoView({behavior:"smooth",block:"start"})}
+function zdOpravit(typ){
+  if(typ==="zameny"){ukaz("uceni"); setTimeout(()=>zdNa("#kartaZameny"),300)}
+  else if(typ==="dvojnici")edTab("kluby");
+  else if(typ==="foto"){PZ_F="*"; kresliPodezrele(); zdNa("#kartaPodezrele")}
+  else if(typ==="duplicity")zdNa("#kartaDupl");
+  else{KV_F=typ; kresliKvalitu(); zdNa("#kartaKvalita")}}
+/* Kluby a soupisky */
+let KLP=null, KLP_BEH=0, KLP_SKR=false;
+async function nactiKlp(){const beh=++KLP_BEH; let r; try{r=await api("/api/zdravi/kluby")}catch(e){if(beh===KLP_BEH&&!KLP)$("#klpSeznam").innerHTML=`<p class="hint">${esc(e.message)}</p>`; else toast(e.message); return}
+  if(beh===KLP_BEH){KLP=r; kresliKlp()} return true}
+function klpKdy(s){if(!s)return ["",0]; const d=new Date(s*1000), p=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()), n=Math.max(0,Math.round((p(new Date())-p(d))/864e5));
+  return [`${d.toLocaleDateString(LANG,{day:"numeric",month:"numeric",year:"numeric"})} (${n===0?t_raw("klp_dnes"):n===1?t_raw("klp_vcera"):t_raw("klp_dni",{n})})`,n]}
+function kresliKlp(){if(!KLP)return; const sp=$("#klpSport"), ra=$("#klpRadit"), cs=sp.value||"*", cr=ra.value||"chybi";
+  $("#klpHint").textContent=t_raw("klp_hint",{n:KLP.dost});
+  const sporty=[...new Set(KLP.kluby.map(k=>k.sport).filter(Boolean))].sort((a,b)=>skupinaNazev(a).localeCompare(skupinaNazev(b)));
+  sp.innerHTML=`<option value="*">${t("vse_sporty")}</option>`+sporty.map(x=>`<option value="${esc(x)}">${esc(skupinaNazev(x))}</option>`).join(""); sp.value=sporty.includes(cs)?cs:"*";
+  ra.innerHTML=["chybi","stare","nazev"].map(x=>`<option value="${x}">${t("klp_r_"+x)}</option>`).join(""); ra.value=cr;
+  const q=bezDiakr($("#klpHledat").value.trim()), otevrene=new Set([...document.querySelectorAll("#klpSeznam details[open]")].map(x=>x.dataset.k));
+  const nazev=(a,b)=>a.nazev.localeCompare(b.nazev), razeni={chybi:(a,b)=>(b.hracu-b.hotovo)-(a.hracu-a.hotovo)||nazev(a,b),stare:(a,b)=>a.zmeneno-b.zmeneno||nazev(a,b),nazev};
+  const l=KLP.kluby.filter(k=>(sp.value==="*"||k.sport===sp.value)&&(!q||bezDiakr(k.nazev).includes(q))).sort(razeni[cr]);
+  $("#klpInfo").textContent=t_raw("klp_pocet",{n:l.length});
+  const chipy=(klic,jm)=>jm.length?`<h4>${t(klic,{n:jm.length})}</h4><div class="chips">${jm.map(j=>`<span class="chip" data-j="${esc(j)}">${esc(j)}</span>`).join("")}</div>`:"";
+  $("#klpSeznam").innerHTML=l.length?l.map(k=>{const [kdy,dni]=klpKdy(k.zmeneno), pr=k.hracu?Math.round(100*k.hotovo/k.hracu):0;
+    const chybi=[["klp_bez_cisla",k.bez_cisla],["klp_bez_fotky",k.bez_fotky],["klp_malo",k.malo_fotek]].filter(x=>x[1].length);
+    return `<details class="klp" data-k="${esc(k.nazev)}"${otevrene.has(k.nazev)?" open":""}><summary><div><b>${esc(k.nazev)}</b><small>${esc(k.sport?skupinaNazev(k.sport):t_raw("bez_sportu"))}</small></div>
+      <div class="${dni>180?"stare":""}">${kdy?esc(t_raw("klp_zmena",{d:kdy})):""}</div>
+      <div>${k.hracu?`<div class="kl-bar"><i style="width:${pr}%;background:${pr>=70?"#30b158":pr>=30?"#ff9f0a":"#ff453a"}"></i></div>${t("klp_hotovo",{a:k.hotovo,b:k.hracu})}<small>${chybi.map(x=>t(x[0],{n:x[1].length})).join(" · ")}</small>`:`<span class="stare">${t("klp_prazdna")}</span>`}</div>
+      <button class="btn sm" data-s>${t("klp_soupiska")}</button></summary>
+      <div class="klp-d">${chybi.map(x=>chipy(...x)).join("")||`<p class="hint" style="margin:0">${t(k.hracu?"klp_vse_ok":"klp_prazdna")}</p>`}</div></details>`}).join(""):`<p class="hint">${t(KLP.kluby.length?"nic_nenalezeno":"prazdne")}</p>`;
+  $("#klpSeznam").querySelectorAll("[data-s]").forEach(b=>b.onclick=e=>{e.preventDefault(); klpSoupiska(b.closest("details").dataset.k)});
+  $("#klpSeznam").querySelectorAll(".chip").forEach(c=>c.onclick=()=>otevriOsobu(c.dataset.j).catch(e=>toast(e.message)));
+  kresliKlpDvojniky()}
+function kresliKlpDvojniky(){const d=KLP.dvojnici, s=KLP.skryte; if(!s.length)KLP_SKR=false;
+  $("#kartaDvojnici").style.display=d.length||s.length?"":"none";
+  const radek=(x,skr)=>`<div class="sp-r"><div class="t"><b>${esc(x.zdroj)}</b> ↔ <b>${esc(x.cil)}</b><br><span class="hint">${x.spolecnych?t("klp_dv_hracu",{n:x.spolecnych}):t("klp_dv_nazev")}</span></div>
+    ${skr?"":`<button class="btn sm" data-z="${esc(x.zdroj)}" data-c="${esc(x.cil)}">${t("sloucit")}</button>`}<button class="btn sm ghost" data-klic="${esc(x.klic)}" data-op="${skr?"vratit":"nejsou_dvojnici"}">${t(skr?"kv_vratit":"sp_nejsou")}</button></div>`;
+  $("#klpDvojnici").innerHTML=d.map(x=>radek(x)).join("")+(s.length?`<button class="btn sm ghost" id="klpSkryte" style="margin-top:8px">${t("klp_dv_skryte",{n:s.length})}</button>`:"")+(KLP_SKR?s.map(x=>radek(x,true)).join(""):"");
+  const sk=$("#klpSkryte"); if(sk)sk.onclick=()=>{KLP_SKR=!KLP_SKR; kresliKlpDvojniky()};
+  $("#klpDvojnici").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{await slucDialog("klub",b.dataset.z,KLP.kluby.map(k=>k.nazev),b.dataset.c); nactiKlp()});
+  $("#klpDvojnici").querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{try{await sTlacitkem(b,async()=>{KLP=await api("/api/zdravi/"+b.dataset.op,{klic:b.dataset.klic})}); kresliKlp()}catch(e){toast(e.message)}})}
+async function klpSoupiska(k){ukaz("db"); try{await(DB_BEH||nactiDb())}catch(e){toast(e.message);return} klOtevriSoupisku(k)}
 function edPocty(){const r=SPR||{}, n=(id,v)=>{const el=$("#edN_"+id); if(!el)return; el.textContent=v>99?"99+":v; el.classList.toggle("on",v>0)};
   const kv=KV?KV.nalezy.filter(x=>x.vaha>=2).length:0;
   n("ukoly",(r.jsem_spravce?(r.navrhy||[]).length:0)+(r.hlaseni||[]).length+(r.duplicity||[]).length+kv);
   n("kolegove",r.jsem_spravce?(r.zadosti||[]).length:0); n("historie",r.prestupy_nove||0)}
 const KV_TYPY=["jmeno","stejna_zkratka","stejny_kod","stejne_cislo","bez_fotky","bez_skupiny","bez_klubu"];
 async function nactiKvalitu(){$("#kvInfo").textContent=t_raw("u_hledam");
-  try{KV=await api("/api/kvalita")}catch(e){$("#kvInfo").textContent="";$("#kvSeznam").innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}
+  try{KV=await edApi("/api/kvalita")}catch(e){$("#kvInfo").textContent="";$("#kvSeznam").innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}
   kresliKvalitu()}
 function kvPopis(x){if(x.typ==="jmeno"){const [d,z]=String(x.detail||"").split(":"); return t_raw("kv_jm_"+d,{z:z?[...z].map(c=>c===" "?"␣":c).join(" "):"?"})}
   if(x.typ==="stejne_cislo"){const [kl,c]=String(x.detail).split("|"); return t_raw("kv_stejne_cislo_d",{c:esc(c),k:esc(kl)})}
@@ -4950,7 +5180,7 @@ function kresliKvalitu(){if(!KV)return; const pocty={}; KV.nalezy.forEach(x=>poc
       ${KV_F==="skryte"?`<button class="btn sm ghost" data-k="${esc(x.klic)}" onclick="kvVPoradku(this.dataset.k,true)">${t("kv_vratit")}</button>`
         :`<button class="btn sm ghost" data-k="${esc(x.klic)}" onclick="kvVPoradku(this.dataset.k)">${t("kv_v_poradku")}</button>`}</div></div>`}).join("")
     :`<p class="hint">${t("kv_nic")}</p>`;
-  edPocty()}
+  edPocty(); zdPozdeji()}
 function naKluby(){ukaz("db"); const a=document.querySelector('#dbTabs a[data-tab="kluby"]'); if(a)a.click()}
 async function kvVPoradku(k,zpet){try{await sTlacitkem(tlKliku(),async()=>{KV=await api(zpet?"/api/kvalita/vratit":"/api/kvalita/v_poradku",{klic:k})}); kresliKvalitu()}catch(e){toast(e.message)}}
 /* záloha celé sdílené databáze z GitHubu (u hlavního správce jednou denně) */
@@ -4967,10 +5197,10 @@ async function zrObnov(){const d=$("#zrDatum").value; if(!d)return;
   try{const r=await api("/api/zaloha_repa/obnov",{datum:d}); ZR=Object.assign(ZR||{},r); kresliZalohyRepa(); toast(t("zr_obnoveno",{n:r.obnoveno}))}catch(e){toast(e.message)}}
 /* Podezřelé fotky tváří: zátylky, helmy, profily a fotky, které se nepodobají ostatním fotkám člověka */
 let PZ=null, PZ_F="*", PZ_T=null;
-async function nactiPodezrele(){try{PZ=await api("/api/podezrele")}catch(e){return} kresliPodezrele(); if(PZ.bezi){clearTimeout(PZ_T); PZ_T=setTimeout(nactiPodezrele,800)}}
+async function nactiPodezrele(){try{PZ=await edApi("/api/podezrele")}catch(e){return} kresliPodezrele(); if(PZ.bezi){clearTimeout(PZ_T); PZ_T=setTimeout(nactiPodezrele,800)}}
 async function pzProverit(){try{PZ=await api("/api/podezrele/proverit",{})}catch(e){toast(e.message);return} kresliPodezrele(); clearTimeout(PZ_T); PZ_T=setTimeout(nactiPodezrele,500)}
 const PZ_DUVODY=["bez_tvare","sum","neshoda","profil"];
-function kresliPodezrele(){if(!PZ)return; const b=$("#pzBtn"); b.disabled=!!PZ.bezi;
+function kresliPodezrele(){if(!PZ)return; const b=$("#pzBtn"); b.disabled=!!PZ.bezi; if(!PZ.bezi)zdPozdeji();
   $("#pzInfo").textContent=PZ.bezi?t_raw("pz_bezi",{h:PZ.hotovo,c:PZ.celkem}):PZ.chyba?PZ.chyba:PZ.cas?t_raw("pz_hotovo",{n:(PZ.nalezy||[]).length,c:PZ.celkem}):"";
   const l=PZ.nalezy||[]; const pocty={}; l.forEach(x=>x.duvody.forEach(d=>pocty[d]=(pocty[d]||0)+1));
   const skr=PZ.skryte||[], vSkr=()=>PZ_F==="skryte"; if(vSkr()?!skr.length:PZ_F!=="*"&&!pocty[PZ_F])PZ_F="*";

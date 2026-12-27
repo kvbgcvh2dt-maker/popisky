@@ -145,14 +145,14 @@ def opravene_v_pm(limit=50, max_cteni=300):
         return []
     out = []
     from .kody import kluby_akce, najdi_v_textu
-    from .nastaveni import AKCE, nacti_akci
+    from .nastaveni import cesta_akce, nacti_akci
     _ka = {}
 
     def kluby_zaznamu(z):
         nazev = z.get("akce") or ""
         if nazev not in _ka:
             try:
-                p = AKCE / f"{nazev}.txt"
+                p = cesta_akce(nazev)
                 _ka[nazev] = kluby_akce(nacti_akci(p), db) if nazev and p.exists() else None
             except Exception:
                 _ka[nazev] = None

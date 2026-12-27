@@ -131,6 +131,12 @@ def odpojit():
     return {"propojeno": False}
 
 
+def podpis(text):
+    """HMAC textu párovacím klíčem (pro nálezy, které čte jen propojený mobil); bez propojení ''."""
+    tajemstvi = _cti()
+    return base64.b64encode(hmac.new(tajemstvi, text.encode("utf-8"), hashlib.sha256).digest()).decode() if tajemstvi else ""
+
+
 def over(navrh):
     """Návrh z propojeného mobilu → data návrhu (dict), jinak None."""
     m = navrh.get("mobil") if isinstance(navrh, dict) else None

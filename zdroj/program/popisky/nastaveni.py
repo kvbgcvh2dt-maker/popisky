@@ -14,6 +14,7 @@ NAUCENE = DATABAZE / "naucene"
 ZAZNAMY = NAUCENE / "zaznamy"
 MEZIPAMET = DATABAZE / ".mezipamet"
 AKCE = KOREN / "akce"
+AKCE_SMAZANE = AKCE / ".smazane"      # smazané popisky (2.9.2) – jdou vrátit a Kontrola z nich dočte tvar jmen
 VSTUP = KOREN / "vstup"
 HOTOVO = KOREN / "hotovo"
 MODELY = PROGRAM / "modely"
@@ -332,6 +333,14 @@ def uloz_akci(a: Akce, cesta: Path):
         radky += [f"{k} = {' '.join(str(v).replace(chr(10), ' ').split())}" for k, v in a.dalsi.items() if str(v).strip()]
     radky += [""]
     zapis_atomicky(cesta, "\n".join(radky))
+
+
+def cesta_akce(nazev) -> Path:
+    """Soubor popisku pro fotky, které podle něj vznikly – i když ho fotograf mezitím smazal."""
+    p = AKCE / f"{nazev}.txt"
+    if nazev and not p.exists() and (AKCE_SMAZANE / p.name).is_file():
+        return AKCE_SMAZANE / p.name
+    return p
 
 
 def seznam_akci():

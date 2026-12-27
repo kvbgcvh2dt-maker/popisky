@@ -388,6 +388,16 @@ def _cizi_orez():
             _uloz_stav(st)
 
 
+def uz_neni_cizi(cesty):
+    """Soubory, které odteď posílám kolegům já (2.9.2: tvář vrácená z koše)."""
+    with STAV_ZAMEK:
+        st = nacti_stav()
+        nove = [x for x in st.get("cizi", []) if x not in set(cesty)]
+        if len(nove) != len(st.get("cizi", [])):
+            st["cizi"] = nove
+            _uloz_stav(st)
+
+
 def presun_cizi(pary):
     """Přesun souborů / složek v databázi (přejmenování osoby nebo skupiny, sloučení, zmenšení fotky):
     převzaté od kolegů zůstanou převzaté i pod novou cestou – jinak by je fotograf nahrál do repa znovu jako
@@ -551,6 +561,7 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         pass
     # návrhy a žádosti (pro správce v okně); návrh z mého propojeného mobilu se rovnou podepíše a rozešle
     from . import mobil as M
+    from . import nalezy_mobil as NM
     navrhy, zadosti, vyrizene = {}, {}, set()
     z_mobilu_vyridit = []                              # audit 10 M: schválení / zamítnutí návrhu kolegy z mobilu
     ja_spravce = SP.jsem_spravce()
@@ -560,6 +571,9 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
                 d = maly_json(e)
                 if ja_spravce and (z_mobilu := M.over(d)) and M.platne_vyrizeni(z_mobilu):
                     z_mobilu_vyridit.append(z_mobilu)   # až po načtení všech návrhů (návrh kolegy může být dál)
+                    continue
+                if ja_spravce and (z_mobilu := M.over(d)) and NM.platny(z_mobilu):
+                    NM.proved(z_mobilu, hlaseni)        # 2.9.2: „Je to v pořádku“ / „Jsou to různí lidé“ z mobilu
                     continue
                 if ja_spravce and (z_mobilu := M.over(d)) and O._platna_data(z_mobilu.get("typ"), z_mobilu.get("data")):
                     with STAV_ZAMEK:
@@ -854,7 +868,7 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
             stav.get("k_odeslani", {}).pop(SP.SOUBOR_REPO, None)
             stav.pop("spravci_repo", None)
         if stav.get("repo") != repo:                   # jiný repozitář = stahování začne načisto (fronta zůstane)
-            for k in ("stazeno", "stazeno_chyba", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha"):
+            for k in ("stazeno", "stazeno_chyba", "cizi", "nahrany_otisk", "opravy", "opravy_neplatne", "navrhy", "zadosti", "prestupy", "hlaseni", "hlaseni_historie", "hlaseni_zpravy", "moje_info_sha", "nalezy_mobil"):
                 stav.pop(k, None)
             stav["repo"] = repo
             _uloz_stav(stav)
@@ -1047,6 +1061,14 @@ def _synchronizovat(hlaseni, vynutit, jen_nahrat=False):
         pass
     except Exception:
         pass
+    try:                                               # 2.9.2: hotové nálezy pro propojený mobil správce
+        from . import nalezy_mobil as NM
+        NM.zapis(repo, vetev, nas["jmeno"], soubory)
+    except ChybaSynchronizace:
+        pass                                           # zkusí se při další synchronizaci
+    except Exception as ex:
+        from .diagnostika import zapis_vyjimku
+        zapis_vyjimku("nálezy pro mobil", ex)
     # ---------- 3) statistiky využití (jen počty) – nejvýš jednou za pár hodin
     from . import statistiky as ST
     ST.pricti(synchronizaci=1)

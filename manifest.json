@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.1.zip",
-  "sha256": "95b2a8613dfe874c9e90c99ed49f28fc225ef8d5e4d98bcd7a1406d283538f97",
-  "velikost": 1047461,
+  "verze": "2.9.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.2.zip",
+  "sha256": "7acb22a80cf1e7aafb1c73525d732aa2093e01b69e1847ae274aa9ed3c45c7a5",
+  "velikost": 1085244,
   "poznamky": {
-   "cs": "• Kratší Kontrola: program využije sousední snímky série, sám se učí z jistých shod a rozmazané diváky v pozadí nehlásí.\n• Kontrola začíná fotkou, která vyřeší nejvíc dalších. V Učení nově vidíš, koho si program plete.\n• Správa z mobilu umí víc a při psaní už nevyskakuje bublina s opravou.",
-   "en": "• Shorter Review: the app uses neighbouring photos of a series, learns by itself from certain matches and ignores blurred spectators in the background.\n• Review starts with the photo that solves the most others. Learning now shows who the app mixes up.\n• Mobile admin can do more, and no more correction bubble while typing.",
-   "sk": "• Kratšia Kontrola: program využije susedné snímky série, sám sa učí z istých zhôd a rozmazaných divákov v pozadí nehlási.\n• Kontrola začína fotkou, ktorá vyrieši najviac ďalších. V Učení novo vidíš, koho si program pletie.\n• Správa z mobilu dokáže viac a pri písaní už nevyskakuje bublina s opravou.",
-   "hu": "• Rövidebb Ellenőrzés: a program felhasználja a sorozat szomszédos képeit, magától tanul a biztos egyezésekből, és nem jelzi a háttér elmosódott nézőit.\n• Az Ellenőrzés azzal a fotóval kezdődik, amely a legtöbb másikat megoldja. A Tanulásban látszik, kiket kever össze a program.\n• A mobilos kezelés többet tud, és gépelés közben nem ugrik fel javító buborék."
+   "cs": "• Popisky jdou přejmenovat a smazat (Popsat fotky → Spravovat).\n• Správa nově ukazuje zdraví databáze a kluby s neúplnou soupiskou.\n• Správce může databázi opravovat i z mobilu.",
+   "en": "• Captions can be renamed and deleted (Caption photos → Manage).\n• Administration now shows database health and clubs with an incomplete roster.\n• Administrators can now fix the database from their phone too.",
+   "sk": "• Popisy sa dajú premenovať a zmazať (Popísať fotky → Spravovať).\n• Správa novo ukazuje zdravie databázy a kluby s neúplnou súpiskou.\n• Správca môže databázu opravovať aj z mobilu.",
+   "hu": "• A képaláírások átnevezhetők és törölhetők (Fotók feliratozása → Kezelés).\n• A Kezelés mutatja az adatbázis állapotát és a hiányos keretű klubokat.\n• Az adminisztrátor mobilról is javíthatja az adatbázist."
   }
  },
- "vydano": "2026-12-26",
+ "vydano": "2026-12-27",
  "historie": [
+  {
+   "verze": "2.9.2",
+   "datum": "2026-12-27",
+   "poznamky": {
+    "cs": "• Popisky jdou přejmenovat a smazat (Popsat fotky → Spravovat).\n• Správa nově ukazuje zdraví databáze a kluby s neúplnou soupiskou.\n• Správce může databázi opravovat i z mobilu.",
+    "en": "• Captions can be renamed and deleted (Caption photos → Manage).\n• Administration now shows database health and clubs with an incomplete roster.\n• Administrators can now fix the database from their phone too.",
+    "sk": "• Popisy sa dajú premenovať a zmazať (Popísať fotky → Spravovať).\n• Správa novo ukazuje zdravie databázy a kluby s neúplnou súpiskou.\n• Správca môže databázu opravovať aj z mobilu.",
+    "hu": "• A képaláírások átnevezhetők és törölhetők (Fotók feliratozása → Kezelés).\n• A Kezelés mutatja az adatbázis állapotát és a hiányos keretű klubokat.\n• Az adminisztrátor mobilról is javíthatja az adatbázist."
+   }
+  },
   {
    "verze": "2.9.1",
    "datum": "2026-12-26",
@@ -432,18 +442,8 @@
     "sk": "• Upraviť popis: ukážka je stále vidieť vpravo aj s tlačidlom Uložiť; načítanie šablóny z Photo Mechanicu je hore; zriedkavé polia sú v zbalenej časti „Ďalšie polia a pokročilé“.\n• Popísať fotky: sledovanie priečinka, popísanie znova a publikum sú v „Ďalších možnostiach“; hotové kroky majú fajku; po načítaní je len jedno hlavné tlačidlo.\n• Rýchlejšie: už popísané fotky sa pri ďalšom načítaní vôbec neotvárajú.",
     "hu": "• Képaláírás szerkesztése: az előnézet jobbra mindig látszik a Mentés gombbal; a Photo Mechanic-sablon betöltése felül van; a ritka mezők a „További mezők, haladó” részben.\n• Feliratozás: mappafigyelés, újrafeliratozás és közönség a „További beállítások” alatt; a kész lépések pipát kapnak.\n• Gyorsabb: a már feliratozott fotókat újbóli betöltéskor meg sem nyitja."
    }
-  },
-  {
-   "verze": "2.1.1",
-   "datum": "2026-12-20",
-   "poznamky": {
-    "cs": "• Okno osoby: text „Zatím nic – naučí se…“ u naučených tváří je na jednom řádku (byl zalomený po slovech).",
-    "en": "• Person window: the “Nothing yet – it learns…” text under learned faces is on one line (it was wrapped word by word).",
-    "sk": "• Okno osoby: text „Zatiaľ nič“ pri naučených tvárach je na jednom riadku.",
-    "hu": "• Személy ablak: a „Még semmi” szöveg egy sorban van."
-   }
   }
  ],
- "sekvence": 1798325289,
- "podpis": "OIYPvKl1hw9gpnDcYsxXHMKVEZ/Y4NVeLjvf+2VyrKY5tfySOKlbkLzTbOqteV/GLUODndE5+27a9g3r+m0IDg=="
+ "sekvence": 1798369502,
+ "podpis": "lY5z1dW4GpmN66itOma4Grpa1yyMWV0OsBoskCzOdNbbVCFZsU19bzDlbqBsUGlAfIJ/o/GLTINPq8AG24UFCg=="
 }

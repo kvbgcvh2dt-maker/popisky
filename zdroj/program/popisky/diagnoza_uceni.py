@@ -29,7 +29,7 @@ def _sk(sims):
 
 def _v_akci(akce_nazev, osoba, cache):
     if akce_nazev not in cache:
-        p = N.AKCE / f"{akce_nazev}.txt"
+        p = N.cesta_akce(akce_nazev)
         try:
             a = N.nacti_akci(p) if p.exists() else None
         except Exception:

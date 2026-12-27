@@ -159,14 +159,32 @@ def schval_navrh(navrh):
         raise SP.ChybaSpravcu(_("Tohle smí jen správce."))
     if not _platna_data(navrh.get("typ"), navrh.get("data")):
         raise SP.ChybaSpravcu(_("Neplatný návrh."))
-    o = SP.podepis({"id": secrets.token_hex(8), "typ": navrh["typ"], "data": navrh["data"],
+    from . import vraceni as V
+    zpet = None
+    if navrh["typ"] == "zrusit":
+        # vrácení z mobilu: i tady se vrátí původní hodnota (2.9.2). Když to nejde (starší oprava, novější úprava),
+        # platí dosavadní chování – oprava se jen přestane uplatňovat.
+        puv = _stav().get("opravy", {}).get(navrh["data"]["id"])
+        if puv and puv.get("typ") in V.HODNOTOVE and puv["id"] not in _zrusene_id():
+            try:
+                zpet = V.proved(puv)
+            except SP.ChybaSpravcu:
+                pass
+    o = SP.podepis({"id": secrets.token_hex(8), "typ": navrh["typ"], "data": V.dopln_pred(navrh["typ"], navrh["data"]),
                     "kdo": _ja(), "navrhl": str(navrh.get("kdo", ""))[:60],
                     "navrh_id": str(navrh.get("id", ""))[:40],
                     "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"), "ms": _ms()})
     proved(o)
     with _zamek():
         _uloz_schvalenou(o, navrh)
+    if zpet and zpet[0]:
+        zaznamenej(zpet[0], zpet[1])
     return o
+
+
+def _zrusene_id():
+    return {o["data"].get("id") for o in _stav().get("opravy", {}).values()
+            if isinstance(o, dict) and o.get("typ") == "zrusit" and isinstance(o.get("data"), dict)}
 
 
 def _uloz_schvalenou(o, navrh):
@@ -195,8 +213,10 @@ def zamitni_navrh(navrh_id):
 
 
 def vrat(oprava_id):
-    """Vrácení opravy: smazání/sloučení se přestane uplatňovat (data se vrátí od kolegů),
-    přejmenování se vrátí opačným přejmenováním."""
+    """Vrácení opravy u všech → hláška pro správce ("" = vrátilo se všechno). Smazaná osoba se vrátí z koše,
+    přejmenování opačným přejmenováním, úprava údajů, čísel, klubů, skupin a stran uloženou původní hodnotou
+    (vraceni.py, 2.9.2). Co vrátit nejde, se odmítne a nic se nezapíše."""
+    from . import vraceni as V
     from . import sprava as S
     s = _stav()
     o = s.get("opravy", {}).get(oprava_id)
@@ -212,15 +232,31 @@ def vrat(oprava_id):
     if o.get("typ") == "smazat_osobu":
         # audit 2 B: osoba se vrátí z koše (u mě i u kolegů) – dřív jen náhodou ze zastaralého balíčku kolegy
         zaznamenej("zrusit", {"id": oprava_id, "z_kose": "ano"})
-        _vrat_smazanou(o)
-        return
-    zaznamenej("zrusit", {"id": oprava_id})
+        if not _vrat_smazanou(o) and not S._slozka_osoby(str(o["data"].get("jmeno") or "")):
+            return _("V koši tohohle počítače už osoba není. Vrátí se, jen pokud ji v koši ještě má některý kolega.")
+        return ""
+    if o.get("typ") == "zrusit":
+        raise SP.ChybaSpravcu(_("Neplatný požadavek."))
+    if oprava_id in _zrusene_id():
+        raise SP.ChybaSpravcu(_("Tahle oprava už je vrácená."))
     if o["typ"] == "prejmenovat":
-        try:
-            S.uloz_osobu(o["data"]["na"], {"jmeno": o["data"]["z"]}, cast=["jmeno"])
-        except S.Chyba:
-            pass
-        zaznamenej("prejmenovat", {"z": o["data"]["na"], "na": o["data"]["z"]})
+        ted = V._dnesni_osoba(o["data"]["na"]) or o["data"]["na"]        # mezitím znovu přejmenovaná osoba
+        if ted == o["data"]["z"]:
+            raise SP.ChybaSpravcu(_("Tenhle údaj mezitím změnila novější úprava, ta zůstane. Vrátit není co."))
+        if S._slozka_osoby(ted) or _na_soupisce(ted):
+            try:
+                S.uloz_osobu(ted, {"jmeno": o["data"]["z"]}, cast=["jmeno"])
+            except S.Chyba as e:
+                # původní jméno už patří někomu jinému – rozeslané vrácení by oba lidi u kolegů sloučilo
+                raise SP.ChybaSpravcu(str(e))
+        zaznamenej("zrusit", {"id": oprava_id})
+        zaznamenej("prejmenovat", {"z": ted, "na": o["data"]["z"]})
+        return ""
+    typ, data, hlaska = V.proved(o)
+    zaznamenej("zrusit", {"id": oprava_id})
+    if typ:
+        zaznamenej(typ, data)
+    return hlaska
 
 
 NEVRATNE = ("sloucit", "vycistit_naucene")
@@ -442,6 +478,9 @@ def zpracuj_z_repa(soubory_opravy, hlaseni=lambda *_a: None):
             proved(o)
         elif o["data"].get("z_kose"):
             _vrat_smazanou(znama.get(o["data"].get("id")))
+        else:
+            from .vraceni import po_zruseni
+            po_zruseni(znama.get(o["data"].get("id")))
         znama[o["id"]] = o
         hlaseni(_("Oprava od {k}: {p}", k=o.get("kdo", "?"), p=popis(o)))
     # audit 2 B: provedené opravy samy mění stav synchronizace (přejmenování přesune evidenci převzatých souborů,
@@ -656,14 +695,15 @@ def zaznamenej_dresy(pred, po, prejmenovani=None):
         nk = normalizuj(prejmenovani.get(k, k))
         for kl, c in (po.get(nk) or {}).items():
             if kl in kl_pred and kl_pred[kl] != c and c:
-                jmena.setdefault(kl, []).append([nk, c])
+                jmena.setdefault(kl, []).append([nk, c, kl_pred[kl]])
     vysl = None
     for kl, hraci in jmena.items():
         # skutečné jméno ze soupisky (normalizovaný klíč se do opravy nedává)
         from . import sprava as S
         skut = {normalizuj(j): j for _c, j, _p in S._cti_soupisku(kl)}
-        hraci = [[skut.get(k, k), c] for k, c in hraci][:MAX_HRACU_DRES]
-        vysl = zaznamenej("dres", {"klub": kl, "hraci": hraci}) or vysl
+        hraci = hraci[:MAX_HRACU_DRES]
+        vysl = zaznamenej("dres", {"klub": kl, "hraci": [[skut.get(k, k), c] for k, c, _p in hraci],
+                                   "pred": [[skut.get(k, k), p] for k, _c, p in hraci]}) or vysl
     return vysl
 
 
@@ -868,22 +908,23 @@ def zaznamenej_upravy(pred, prejmenovani=None):
         b = po.get(nj)
         if not b:
             continue
-        zmeny = {}
+        zmeny, pred_ = {}, {}                      # pred = původní hodnoty pro „Vrátit u všech“ (2.9.2)
         for pole in ("strana", "skupina"):
             if (a.get(pole) or "") != (b.get(pole) or ""):
-                zmeny[pole] = b.get(pole) or ""
+                zmeny[pole], pred_[pole] = b.get(pole) or "", a.get(pole) or ""
         pp = {jz: b["popisy"].get(jz, "") for jz in set(a["popisy"]) | set(b["popisy"])
               if a["popisy"].get(jz, "") != b["popisy"].get(jz, "")}
         if pp:
-            zmeny["popisy"] = pp
+            zmeny["popisy"], pred_["popisy"] = pp, {jz: a["popisy"].get(jz, "") for jz in pp}
         if zmeny and _platna_uprava(zmeny):
-            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": zmeny}) or vysl
+            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": zmeny, "pred": pred_}) or vysl
         # audit 7 P: jméno v jiném jazyce (hu „Babiš Andrej“) – zvlášť, aby starší verze kolegů, které pole
         # „jmena“ neznají, nezahodily s ním i stranu / skupinu / funkci
         aj, bj = a.get("jmena") or {}, b.get("jmena") or {}
         pj = {jz: bj.get(jz, "") for jz in set(aj) | set(bj) if aj.get(jz, "") != bj.get(jz, "")}
         if pj and _platna_uprava({"jmena": pj}):
-            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": {"jmena": pj}}) or vysl
+            vysl = zaznamenej("upravit", {"jmeno": nj, "zmeny": {"jmena": pj},
+                                          "pred": {"jmena": {jz: aj.get(jz, "") for jz in pj}}}) or vysl
     return vysl
 
 
@@ -907,6 +948,7 @@ def _sdileni_nastaveno():
 
 def prehled():
     """Pro záložku Správa."""
+    from . import vraceni as V
     s = _stav()
     klice = SP.duveryhodne_klice()
     opravy = sorted(s.get("opravy", {}).values(), key=_poradi, reverse=True)
@@ -920,7 +962,9 @@ def prehled():
         "historie": [{"id": o["id"], "typ": o["typ"], "data": o.get("data", {}), "popis": popis(o), "kdo": o.get("kdo", ""),
                       "navrhl": o.get("navrhl", ""), "kdy": o.get("kdy", ""), "vraceno": o["id"] in zrusene,
                       "podepsal": klice.get(o.get("klic")) or SP.jmeno_klice(o.get("klic")),
-                      "nevratna": o.get("typ") in NEVRATNE} for o in opravy[:MAX_HISTORIE]],
+                      "vrati": V.popis(o),              # co se vrácením obnoví (do potvrzení)
+                      **({} if o.get("typ") == "zrusit" or V.vratna(o) else {"nevratna": True, "proc": V.duvod(o)})}
+                     for o in opravy[:MAX_HISTORIE]],
         "ceka_na_odeslani": len(s.get("k_odeslani", {})),
         "muj_otisk": SP.otisk_klice(SP.muj_verejny()) if SP.muj_verejny() else "",
         "spravci_neovereni": SP.nelze_overit(),

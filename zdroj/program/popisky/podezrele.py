@@ -19,6 +19,7 @@ from . import nastaveni as N
 
 CACHE = N.MEZIPAMET / "podezrele_cache.npz"
 V_PORADKU = N.MEZIPAMET / "podezrele_v_poradku.json"
+POSLEDNI = N.MEZIPAMET / "podezrele_posledni.json"      # výsledek posledního prověření (pro mobil i po restartu)
 STAV = {"bezi": False, "hotovo": 0, "celkem": 0, "nalezy": None, "cas": 0, "chyba": ""}
 _ZAMEK = threading.Lock()
 _SKRYTE = {}             # {klíč: nález} – co je podezřelé na fotkách označených „v pořádku“ (od posledního prověření)
@@ -90,6 +91,70 @@ def prehled():
                            "id": f.rsplit(".", 1)[0] if typ == "nauceno" else "", "vaha": 0,
                            "duvody": (_SKRYTE.get(klic) or {}).get("duvody", [])})
     return {**STAV, "skryte": _serad(skryte)}
+
+
+def _uloz_posledni():
+    try:
+        POSLEDNI.parent.mkdir(parents=True, exist_ok=True)
+        N.zapis_atomicky(POSLEDNI, json.dumps({"cas": STAV["cas"], "nalezy": STAV["nalezy"]}, ensure_ascii=False))
+    except Exception:
+        pass                                           # jen pohodlí, prověření samo proběhlo
+
+
+def posledni():
+    """Nálezy posledního prověření i po novém spuštění programu: {"bezi", "cas", "nalezy" (None = neprověřeno)}.
+    Bez fotek, které mezitím zmizely, a bez těch, které jsou „v pořádku“."""
+    from .databaze import Databaze
+    if STAV["bezi"]:
+        return {"bezi": True, "cas": STAV["cas"], "nalezy": None}
+    if STAV["nalezy"] is not None:
+        nalezy, cas = prehled()["nalezy"], STAV["cas"]
+    else:
+        try:
+            d = json.loads(POSLEDNI.read_text(encoding="utf-8"))
+            nalezy, cas = d["nalezy"], float(d["cas"])
+            ok = _v_poradku()
+            osoby = Databaze().osoby
+            nalezy = [x for x in nalezy if x["klic"][:300] not in ok and soubor_nalezu(x["klic"], osoby)]
+        except Exception:
+            return {"bezi": False, "cas": 0, "nalezy": None}
+    return {"bezi": False, "cas": cas, "nalezy": nalezy}
+
+
+def soubor_nalezu(klic, osoby):
+    """Cesta k fotce nebo naučené tváři nálezu; None = už neexistuje. osoby = Databaze().osoby"""
+    from .sprava import cesta_fotky, cesta_vyrezu
+    typ, k, f = (str(klic).split("|", 2) + ["", ""])[:3]
+    o = osoby.get(k)
+    if not o or not f:
+        return None
+    return cesta_fotky(o.jmeno, f) if typ == "foto" else cesta_vyrezu(o.jmeno, "plus", f.rsplit(".", 1)[0]) if typ == "nauceno" else None
+
+
+def smaz(klic):
+    """Smaže podezřelou fotku stejně jako „Smazat fotku“ / „Zapomenout“ v okně: tady do koše, u kolegů opravou.
+    Vrací jméno osoby, nebo None, když fotka mezitím zmizela."""
+    from . import opravy as O
+    from . import sprava as S
+    from .databaze import Databaze
+    from .sdileni import _dhash_souboru
+    osoby = Databaze().osoby
+    p = soubor_nalezu(klic, osoby)
+    if not p:
+        return None
+    typ, k, _f = klic.split("|", 2)
+    jmeno = osoby[k].jmeno
+    h = _dhash_souboru(p)
+    if typ == "foto":
+        S.smaz_fotku(jmeno, p.name)
+    else:
+        S.zapomen_vyrez(jmeno, "plus", p.stem)
+    if h is not None:
+        O.zaznamenej("smazat_tvar", {"jmeno": jmeno, "dhash": format(h, "x"),
+                                     "pred": {"typ": "foto" if typ == "foto" else "plus", "soubor": p.name}})
+    if STAV["nalezy"] is not None:
+        STAV["nalezy"] = [x for x in STAV["nalezy"] if x["klic"] != klic]
+    return jmeno
 
 
 def _nacti_cache():
@@ -212,6 +277,7 @@ def spust():
         try:
             STAV["nalezy"] = proverit()
             STAV["cas"] = time.time()
+            _uloz_posledni()
         except Exception as e:  # noqa: BLE001
             STAV["chyba"] = str(e)
             from . import diagnostika as DG

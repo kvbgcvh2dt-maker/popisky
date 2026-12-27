@@ -179,6 +179,8 @@ Vpravo je **Ukázka popisku**: obrázek s rozpoznanými tvářemi, hotový popis
 
 **Moje šablony:** svůj standardní popisek (autor, práva, místo, jména, koho hledat…) si ulož tlačítkem *+ Uložit jako šablonu* – příště ho použiješ jedním klikem na jeho název a doplníš jen popisek a klíčová slova. Šablonu označenou hvězdičkou (*Výchozí pro nové popisky*) program použije pro každý *+ Nový popisek*. *Spravovat* = změnit výchozí nebo smazat. Šablony jsou jen u tebe, s kolegy se nesdílejí.
 
+**Přejmenovat nebo smazat popisek (2.9.2):** *Popsat fotky → Spravovat*. Fotek se to nedotkne, fotky čekající v Kontrole zůstanou u přejmenovaného popisku. Smazaný popisek najdeš dole pod *Smazané popisky* a *Vrátit* ho obnoví. Když změníš název přímo v *Upravit popisek*, program se zeptá, jestli ho uložit jako nový, nebo původní přejmenovat.
+
 **Údaje do fotky** (jako v Photo Mechanicu): město, kraj, země, zdroj, autor, copyright, naléhavost, **klíčová slova** a **Special Instructions** (pokyny pro redakci). Prázdná pole zůstanou ve fotce beze změny. Prázdný autor, copyright a zdroj se doplní z *Moje údaje*.
 
 **Agenturní pole** (AP, EPA, Reuters…) jsou v Údajích do fotky stálá a seřazená jako v Photo Mechanicu: Pozice autora (Creator's Job Title), Credit, Autor popisku (Caption Writer), Title / Object Name, Job ID (Transmission Reference), Kategorie, Doplňkové kategorie (oddělené čárkou) a Kód země. Při načtení šablony agentury se vyplní sama; jedinečná ID konkrétní fotky (AP Item Id apod.) se nikdy nepřebírají. Styl data **English AP** píše „Thursday, Dec. 10, 2026“, **English** „10 December 2026“ (EPA).
@@ -214,7 +216,7 @@ Pod výsledky je panel **co dál**: *Zkontrolovat*, *Zapsat popisky*, *Znovu roz
 
 **Opakované načtení je rychlé:** už popsané fotky, které se od té doby nezměnily, program pozná podle názvu, velikosti a času změny a vůbec je neotevírá. Další fotku si přitom vždy načítá z disku na pozadí, zatímco rozpoznává tu předchozí.
 
-Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na soupisce s jasným týmem → zapíše se; nejistá tvář → nezapíše se a fotka dostane **KONTROLA**; tvář a číslo si odporují → vyhraje tvář a fotka dostane KONTROLA. Jména se řadí zleva doprava, lidé v pozadí se ignorují. Důvody jsou i v `hotovo/<popisek>/_prehled.csv`.
+Jak program rozhoduje: jistá tvář → jméno se zapíše; číslo dresu na soupisce s jasným týmem → zapíše se; nejistá tvář → nezapíše se a fotka dostane **KONTROLA**; tvář a číslo si odporují → zapíše se jméno podle čísla a fotka dostane KONTROLA. Jména se řadí zleva doprava, lidé v pozadí se ignorují. Důvody jsou i v `hotovo/<popisek>/_prehled.csv`.
 
 - **Oblíbené popisky:** hvězdička ☆ vedle výběru popisku – oblíbené jsou v nabídce nahoře.
 - **Složka s fotkami** je po spuštění ta naposledy použitá, jinak Plocha; výběr složky se otevře tam.
@@ -393,6 +395,8 @@ Sekce **Správa** v levém panelu (Editace databáze, Statistiky) je skrytá –
   - **Akce:** fotky podle popisku, kolik program zvládl sám, kolik je ke kontrole a kolik lidí.
   - **Tým:** kolegové s verzí (*aktuální / starší*), mini grafem za 12 týdnů, popsanými fotkami a úspěšností. Dál sdílená databáze podle skupin a tvoje využití. Počítají se jen čísla a jména osob z databáze – žádné fotky ani popisky.
 - **Editace databáze** (2.7.0) má záložky: **Úkoly** (návrhy ke schválení, možné duplicity, hlášení problémů a *Kvalita databáze*; oranžové číslo = co čeká), **Osoby** (osoby ve sdílené databázi – kdo je sdílí, kolik fotek přidal, jestli je i u tebe), **Kolegové** (správci, správa z mobilu, stav kolegů, příkaz na dálku), **Historie** (historie oprav, přestupy hráčů) a **Nástroje**.
+- **Zdraví databáze** (2.9.2, nahoře v Úkolech): kolik procent osob je bez závady a co opravit jako první. Nejdřív to, kvůli čemu program píše špatná jména (opakované záměny, podezřelé fotky, duplicity, stejná čísla), pak osoby bez fotky a nakonec pořádek v kódech a skupinách. *Opravit* tě vezme rovnou na místo. Fotky tváří se započítají, až je prověříš.
+- **Kluby a soupisky** (2.9.2, záložka **Kluby**): u každého klubu vidíš, kdy se soupiska naposledy změnila, kolik hráčů je připravených (číslo a aspoň 4 fotky tváře) a po kliknutí komu co chybí. Nahoře jsou kluby, které jsou nejspíš v databázi dvakrát pod jiným názvem. Nic se neslučuje samo.
 - **Skryté nálezy, hledání a osoby** (2.9.1): co označíš *Je to v pořádku*, najdeš v Úkolech pod *Skryté* a *Vrátit mezi nálezy* to zase ukáže. V **Historii oprav** jde hledat podle jména, kolegy i data (třeba 24. 12. 2026). V záložce **Osoby** klik na řádek otevře osobu k úpravě, pokud ji už máš ve své databázi.
 - **Kvalita databáze:** podezřelá jména (CAPS, číslice, dvojitá mezera, jen jedno slovo…), osoby bez fotky tváře, bez skupiny, hráči týmového sportu bez klubu a dva hráči se stejným číslem ve stejném klubu (číslo dresu pak neurčí, kdo to je). *Upravit* otevře osobu v Databázi, *Je to v pořádku* nález skryje.
 - **Podezřelé fotky tváří** (2.7.6, Úkoly): tlačítko *Prověřit fotky tváří* projde fotky tváří i naučené tváře všech lidí a ukáže ty, které by mohly přitahovat špatné popisky – *bez tváře* (zátylek, helma zezadu), *zátylek / logo*, *z boku / malá* a *nepodobá se ostatním* (fotka vypadá jako jiný člověk než ostatní fotky téže osoby). *Smazat fotku* ji přesune do koše a smazání se rozešle kolegům (u naučené tváře *Zapomenout*), *Je to v pořádku* nález skryje, *Upravit* otevře osobu. Nic se nemaže samo.
@@ -406,6 +410,7 @@ Každá oprava je **digitálně podepsaná** klíčem správce – kolega bez pr
   - **Vyčistit naučené tváře osoby u všech** (když se program u někoho naučil cizí tvář), **Vrátit přestupy od kolegy** (podle kolegy a data).
   - **Přepodepsat seznam správců hlavním klíčem (.pem)** a **Nejnižší verze programu** (kolegové se starší verzí uvidí upozornění). Po aktualizaci na 2.6.0 doporučuji jednou přepodepsat a spustit *Zkontrolovat*.
 - **Sloučení osob je nevratné** (v historii má popisek „nevratné“); smazání, přejmenování a úpravu jde vrátit.
+- **Vrátit u všech (2.9.2)** obnoví původní hodnotu u tebe i u kolegů: údaje osoby, čísla dresů, smazanou tvář (dokud je v koši), zkratku a sport klubu, typ skupiny i přejmenování. Potvrzovací okno ukáže, co se vrátí. Novější úprava má přednost a zůstane. Vrátit nejde sloučení, smazání klubu, skupiny nebo strany a úpravy ze starších verzí, které původní hodnotu neuložily.
 - U **žádosti o správcovství** je otisk klíče (12 znaků) – porovnej ho s kolegou (telefonem), než žádost schválíš.
 
 ---
@@ -418,6 +423,10 @@ Přehled sdílené databáze a opravy můžeš dělat i z iPhonu, bez App Store.
 1. *Editace databáze → Správa z mobilu → Propojit mobil* ukáže QR kód.
 2. Na iPhonu na něj namiř Fotoaparát, otevři odkaz v Safari a dej *Sdílet → Přidat na plochu*.
 3. Na mobilu máš **Přehled** (osoby, fotografové, skupiny), **Osoby** (hledání, detail), **Kontrolu** (různý zápis jména, podobná a prohozená jména, velká a malá písmena, různé strany a funkce u kolegů, chybějící funkce) a **Opravy**.
+
+**Stejné nálezy jako na Macu (2.9.2).** Kontrola na mobilu přebírá *Možné duplicity* a *Kvalitu databáze* přímo z Popisků na tvém Macu, i to, co máš skryté jako *Je to v pořádku*. *Je to v pořádku*, *Vrátit mezi nálezy* a *Jsou to různí lidé* z mobilu se při synchronizaci provedou i na Macu. Nahoře je vidět, z kdy nálezy jsou; když Mac déle než 2 dny neběžel, mobil na to upozorní. Rozdíly mezi kolegy (různá skupina, strana nebo funkce) jsou zvlášť a do počtu se nepočítají. Osoby, které nesdílíš, se na mobil neposílají.
+
+**Opravy bez počítače (2.9.2).** Přehled ukazuje *Zdraví databáze* a klepnutí tě vezme k tomu, co opravit. Kontrola má čtyři části: *Nálezy* (s filtry jako na Macu, jde doplnit klub hráče nebo změnit zkratku klubu), *Kluby* (komu chybí číslo nebo fotka, změna čísla, přejmenování, možní dvojníci), *Fotky tváří* (podezřelé fotky s náhledem; *Prověřit fotky tváří* spustí prověření na Macu, výsledek přijde s další synchronizací) a *Záměny* (koho si program plete). Když Mac něco provést nemůže, v Opravách je u pokynu *nešlo provést* a důvod. Přidávání fotek, obnova zálohy a klíče zůstávají jen na Macu.
 
 Opravy z mobilu (přejmenování, sloučení, smazání, úprava skupiny, strany a funkcí) se odešlou jako návrh. **Popisky na tvém Macu ho při synchronizaci samy podepíšou a rozešlou** – klíč správce do mobilu nikdy nejde. Opravy se tedy provedou, až na Macu poběží Popisky (synchronizují se každých 15 minut). Při ztrátě telefonu dej *Odpojit mobil*: dosavadní propojení přestane platit.
 

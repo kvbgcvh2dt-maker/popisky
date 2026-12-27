@@ -91,7 +91,13 @@ def _zapis_soupisku(klub, hraci):
     w.writerow(["cislo", "jmeno", "post"])
     for c, j, p in hraci:
         w.writerow([c, j, p])
-    N.zapis_atomicky(SOUPISKY / f"{klub}.csv", buf.getvalue())
+    p = SOUPISKY / f"{klub}.csv"
+    try:                                      # 2.9.2: beze změny se nepřepisuje – čas souboru = poslední změna soupisky
+        if p.read_bytes() == buf.getvalue().encode("utf-8"):
+            return
+    except OSError:
+        pass
+    N.zapis_atomicky(p, buf.getvalue())
 
 
 def _kluby():
@@ -715,6 +721,52 @@ def obnov_z_kose(jmeno):
             pass
         vraceno = True
     return vraceno
+
+
+def obnov_tvar_z_kose(jmeno_tehdy, jmeno, dhash, typ, soubor=""):
+    """Vrácené smazání jedné tváře (2.9.2): fotka („foto“) nebo naučená tvář („plus“) se vrátí z koše k osobě,
+    jak se jmenuje dnes. Hledá se podle obrazu; stejný název souboru má přednost. Vrací True, když se vrátila."""
+    from .databaze import slozka_vyrezu
+    from .sdileni import _dhash_souboru, _stejne
+    kt, k = normalizuj(jmeno_tehdy or ""), normalizuj(jmeno or "")
+    cil_sl = _slozka_osoby(jmeno) if typ == "foto" else slozka_vyrezu(k) / "plus"
+    if not kt or not cil_sl or not KOS.exists():
+        return False
+    kand = []
+    for d in sorted((p for p in KOS.iterdir() if p.is_dir()), reverse=True):
+        if typ == "foto":
+            slozky = [o for sk in (d / "tvare").iterdir() if sk.is_dir() for o in sk.iterdir()
+                      if o.is_dir() and normalizuj(o.name) in (kt, k)] if (d / "tvare").is_dir() else []
+        else:
+            slozky = [d / slozka_vyrezu(x).relative_to(DATABAZE) / "plus" for x in dict.fromkeys((kt, k))]
+        kand += [f for s in slozky if s.is_dir() for f in sorted(s.iterdir()) if f.suffix.lower() in FOTO_PRIPONY]
+    kand.sort(key=lambda f: f.name != soubor)                # stabilní: jinak od nejnovějšího smazání
+    f = next((f for f in kand if _stejne(_dhash_souboru(f), dhash)), None)
+    if f is None:
+        return False
+    cil_sl.mkdir(parents=True, exist_ok=True)
+    cil, i = cil_sl / f.name, 2
+    while cil.exists():
+        cil = cil_sl / f"{f.stem}-{i}{f.suffix}"
+        i += 1
+    shutil.move(str(f), str(cil))
+    from .synchronizace import uz_neni_cizi
+    uz_neni_cizi([_rel(cil)])                                # rozešlu ji já – kolega, od kterého byla, ji už nemá
+    zrus_zapomenuti(jmeno_tehdy, dhash)
+    zrus_zapomenuti(jmeno, dhash)
+    if typ == "plus":
+        _prepocitej_naucene(k)
+    return True
+
+
+def zrus_zapomenuti(jmeno, dhash):
+    """Tvář, kterou správce vrátil, se smí zase převzít od kolegů."""
+    from .sdileni import _stejne
+    zap, k = nacti_zapomenute(), normalizuj(jmeno or "")
+    zbyva = [h for h in zap.get(k, []) if not _stejne(int(h, 16), dhash)]
+    if len(zbyva) != len(zap.get(k, [])):
+        zap[k] = zbyva
+        N.zapis_atomicky(_zapomenute_soubor(), json.dumps({a: b for a, b in zap.items() if b}, ensure_ascii=False))
 
 
 def _sluc_slozky(sz, sc):
@@ -1727,7 +1779,9 @@ def zapomen_vyrez(jmeno, typ, vid):
         pass
     if typ == "minus":
         zrus_omyl_vyrez(k, p)
-    p.unlink(missing_ok=True)
+        p.unlink(missing_ok=True)
+    else:
+        _do_kose(p)                        # do koše, ať jde správcovo „Vrátit u všech“ splnit (2.9.2)
     _prepocitej_naucene(k)
     return naucene_osoby(jmeno)
 

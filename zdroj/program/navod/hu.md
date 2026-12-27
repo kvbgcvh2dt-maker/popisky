@@ -173,6 +173,8 @@ Jobbra az **Előnézet**: kép, kész felirat, adatok és ellenőrzés; *2 felis
 
 **Sablonjaim:** a szokásos feliratodat mentsd el a *+ Mentés sablonként* gombbal – legközelebb egy kattintással használhatod, és csak a feliratot és a kulcsszavakat töltöd ki. A csillagos sablon (*Alapértelmezett az új feliratokhoz*) minden új feliratnál érvényes. A sablonok csak nálad maradnak.
 
+**Képaláírás átnevezése vagy törlése (2.9.2):** *Fotók feliratozása → Kezelés*. A fotókat nem érinti, az Ellenőrzésben várakozó fotók az átnevezett képaláírásnál maradnak. A törölt képaláírás alul, a *Törölt képaláírások* alatt található, a *Visszavonás* visszaállítja. Ha a nevet közvetlenül a szerkesztőben változtatod meg, a program megkérdezi, hogy újként mentse, vagy az eredetit nevezze át.
+
 **Fotóadatok** (mint a Photo Mechanicben): város, megye, ország, forrás, szerző, copyright, sürgősség, **kulcsszavak** és **Special Instructions**. Az üres mezők a fotóban változatlanok maradnak. Az üres szerző, copyright és forrás a *Saját adatok* részből töltődik ki.
 
 **Ügynökségi mezők** (AP, EPA, Reuters…) a fotóadatokban állandóak, és a Photo Mechanic sorrendjében vannak: Creator's Job Title, Credit, Caption Writer, Title / Object Name, Job ID (Transmission Reference), Kategória, Kiegészítő kategóriák és Országkód. Ügynökségi sablon betöltésekor maguktól kitöltődnek; egy adott fotó egyedi azonosítói sosem kerülnek át. Az **English AP** dátumstílus „Thursday, Dec. 10, 2026“, az **English** „10 December 2026“ (EPA).
@@ -208,7 +210,7 @@ Az eredmények alatt a **mi a következő** panel: *Ellenőrzés*, *Feliratok be
 
 **Az újbóli betöltés gyors:** a már feliratozott és azóta nem változott fotókat a program név, méret és módosítási idő alapján felismeri, és meg sem nyitja őket. A következő fotót mindig a háttérben olvassa be.
 
-Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben egyértelmű csapattal → beíródik; bizonytalan arc → nem íródik be, a fotó **KONTROLA** címkét kap; az arc és a szám ellentmond → az arc nyer, a fotó KONTROLA címkét kap. A nevek balról jobbra rendeződnek, a háttérben lévők figyelmen kívül maradnak. Az okok a `hotovo/<képaláírás>/_prehled.csv` fájlban is ott vannak.
+Hogyan dönt a program: biztos arc → a név beíródik; mezszám a keretben egyértelmű csapattal → beíródik; bizonytalan arc → nem íródik be, a fotó **KONTROLA** címkét kap; az arc és a szám ellentmond → a név a szám szerint íródik be, a fotó KONTROLA címkét kap. A nevek balról jobbra rendeződnek, a háttérben lévők figyelmen kívül maradnak. Az okok a `hotovo/<képaláírás>/_prehled.csv` fájlban is ott vannak.
 
 - **Kedvenc képaláírások:** ☆ csillag a képaláírás választó mellett – a kedvencek a lista tetején vannak.
 - **Fotómappa** indításkor az utoljára használt, egyébként az Asztal; a mappaválasztó ott nyílik meg.
@@ -363,6 +365,7 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 - **Átigazolások:** bárki végezheti, mindenkinél azonnal érvényes. A kezelők az *Adatbázis szerkesztése → Átigazolások* részben látják; az újak kiemelve, amíg a *Tudomásul vettem* gombra nem kattintasz. Tévedést a *Visszavonás* gombbal javíthatsz.
 - **Statisztika** (2.7.0): *Mennyire jól ismer fel a program* (fotók ellenőrzés nélkül, magától felismert arcok, tévedések, megtakarított idő, 12 hetes grafikon), *Személyek* (leggyakrabban, kit kever össze, kevés fotó – *Kiegészítés*), *Események* és *Csapat* (verzió, mini grafikon, sikeresség). Csak számok és nevek – fotók és feliratok nem.
 - **Adatbázis szerkesztése** (2.7.0) fülei: *Teendők* (javaslatok, duplikátumok, bejelentések, *Adatbázis minősége*), *Személyek*, *Kollégák*, *Előzmények*, *Eszközök*. Az adatbázis minősége gyanús neveket, arcfotó vagy csoport nélküli személyeket, klub nélküli játékosokat és azonos mezszámokat keres.
+- **Adatbázis állapota** (2.9.2, a *Teendők* tetején): a személyek hány százaléka hibátlan, és mit érdemes először javítani. A *Javítás* rögtön odavisz. Az arcfotók az ellenőrzésük után számítanak bele. **Klubok és keretek** (2.9.2, *Klubok* fül): mikor változott utoljára a keret, hány játékos kész (mezszám és legalább 4 arcfotó), kinek mi hiányzik, és mely klubok szerepelnek valószínűleg kétszer, más néven. Semmi sem olvad össze magától.
 - **Rejtett találatok, keresés és személyek** (2.9.1): amit *Rendben van* jelöléssel látsz el, a Teendőkben a *Rejtett* alatt található, és a *Vissza a találatok közé* újra megmutatja. A **javítások előzményeiben** név, kolléga és dátum szerint lehet keresni. A **Személyek** fülön egy sorra kattintva megnyílik a személy, ha már benne van az adatbázisodban.
 - **Miért nem ismeri fel? (2.7.9):** az Adatbázisban a személy szerkesztésénél – elemzés és tanácsok.
 - **Mit küld szét az admin mindenkinek (2.7.8):** személyek, arcfotók, elfelejtett tanult arcok, klubok (átnevezés, összevonás, törlés, PM-betű, sportág), csoportok, pártok, mezszámok és átigazolások. A sokáig offline kolléga nem hoz vissza régi neveket vagy törölt elemeket.
@@ -373,6 +376,7 @@ Az oldalsáv **Kezelés** része (Adatbázis szerkesztése, Statisztika) rejtett
 Minden javítás **digitálisan aláírt** a kezelő kulcsával – jogosultság nélküli kolléga nem hamisíthatja, még GitHub-hozzáféréssel sem.
 - **Kezelői eszközök** (*Adatbázis szerkesztése → Kezelői eszközök*, 2.6.0): a közös adatbázis **ellenőrzése (Doktor)** egy kattintásos javítással, **kollégák állapota**, **távoli parancsok**, egy személy **tanult arcainak törlése mindenkinél**, **átigazolások visszavonása** kollégánként, a **kezelőlista újraaláírása a fő kulccsal (.pem)** és **minimális programverzió**. Frissítés után egyszer írd alá újra és futtasd az *Ellenőrzés*-t.
 - **A személyek összevonása nem vonható vissza.** Kezelői kérelemnél hasonlítsd össze a kulcs ujjlenyomatát a kollégával.
+- **Visszavonás mindenkinél (2.9.2)** visszaállítja az eredeti értéket nálad és a kollégáknál is: a személy adatait, a mezszámokat, a törölt arcot (amíg a kukában van), a klub rövidítését és sportágát, a csoport típusát és az átnevezést. A megerősítő ablak megmutatja, mi áll vissza. Az újabb módosítás elsőbbséget élvez és megmarad. Nem vonható vissza az egyesítés, a klub, csoport vagy párt törlése, sem a régebbi verziók módosításai, amelyek nem mentették az eredeti értéket.
 
 ---
 
@@ -384,6 +388,10 @@ A közös adatbázis áttekintését és a javításokat iPhone-ról is végezhe
 1. *Adatbázis szerkesztése → Kezelés telefonról → Telefon összekapcsolása* QR-kódot mutat.
 2. iPhone-on irányítsd rá a Kamerát, nyisd meg a linket Safariban, majd *Megosztás → Főképernyőhöz adás*.
 3. A telefonon van **Áttekintés**, **Személyek**, **Ellenőrzés** (eltérő írásmód, hasonló és felcserélt nevek, eltérő pártok és tisztségek a kollégáknál, hiányzó tisztségek) és **Javítások**.
+
+**Ugyanazok a találatok, mint a Macen (2.9.2).** A telefon Ellenőrzés lapja a *Lehetséges ismétlődéseket* és az *Adatbázis minőségét* közvetlenül a Maceden futó Popiskyból veszi át, azt is, amit *Rendben van* jelöléssel elrejtettél. A telefonon megadott *Rendben van*, *Vissza a találatok közé* és *Különböző emberek* a következő szinkronizáláskor a Macen is érvényes lesz. Felül látszik, mikoriak a találatok; ha a Mac több mint 2 napja nem futott, a telefon figyelmeztet. A kollégák közti eltérések külön vannak, és nem számítanak bele a számba. A nem megosztott személyek nem kerülnek a telefonra.
+
+**Javítás számítógép nélkül (2.9.2).** Az áttekintés mutatja az *Adatbázis állapotát*, egy koppintás a javítandóhoz visz. Az ellenőrzésnek négy része van: *találatok* (ugyanazokkal a szűrőkkel, mint a Macen; megadható a játékos klubja vagy módosítható a klub rövidítése), *klubok* (kinek hiányzik mezszám vagy fotó, mezszám módosítása, átnevezés, lehetséges kettőzések), *arcfotók* (gyanús fotók előnézettel; az ellenőrzés a Macen fut, az eredmény a következő szinkronizálással érkezik) és *tévesztések* (kit kever össze a program). Ha a Mac valamit nem tud végrehajtani, a javításnál látszik az oka. Fotók hozzáadása, mentés visszaállítása és a kulcsok csak a Macen maradnak.
 
 A telefonos javítások javaslatként mennek el. **A Macedon futó Popisky a szinkronizáláskor maga írja alá és küldi ki őket** – a kezelői kulcs sosem kerül a telefonra. Ha elveszíted a telefont, használd a *Telefon leválasztása* gombot.
 

@@ -68,7 +68,7 @@ def _problem_jmena(j):
     return ""
 
 
-def kontrola():
+def kontrola(limit=400):
     """Seznam nálezů [{"klic", "typ", "jmeno", "detail", "vaha"}], seřazený od nejzávažnějších."""
     from .databaze import Databaze, nacti_naucene
     from . import sporty as SPT
@@ -137,4 +137,4 @@ def kontrola():
             pridej("stejny_kod", " · ".join(jm), kod, 2, klic=f"stejny_kod|{kod}|{'|'.join(jm)}")
     for sez in (out, skryte):
         sez.sort(key=lambda x: (-x["vaha"], x["typ"], x["jmeno"].casefold()))
-    return {"nalezy": out[:400], "celkem": len(out), "skryto": len(skryte), "skryte": skryte[:400]}
+    return {"nalezy": out[:limit], "celkem": len(out), "skryto": len(skryte), "skryte": skryte[:limit]}

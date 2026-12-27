@@ -380,6 +380,11 @@ def _najdi_prijmeni(slovo, mapa):
     return mapa[blizke[0]] if len(blizke) == 1 else None
 
 
+def soubor_barev(nazev):
+    """Barvy dresů naučené z fotek popisku."""
+    return MEZIPAMET / f"barvy-{''.join(c for c in nazev if c.isalnum() or c in ' -_')[:80]}.json"
+
+
 class Popisovac:
     """Připraví modely a galerie pro jednu akci a popisuje snímky."""
 
@@ -421,7 +426,7 @@ class Popisovac:
                 hlaseni(_("Neznám barvu „{b}“ – zadej např. bílá, červená nebo #RRGGBB", b=barva))
             self.tymy.append((klub, rgb))
         # barvy dresů naučené z fotek této akce (doplní / opraví zadané barvy)
-        self._barvy_soubor = MEZIPAMET / f"barvy-{''.join(c for c in akce.nazev if c.isalnum() or c in ' -_')[:80]}.json"
+        self._barvy_soubor = soubor_barev(akce.nazev)
         try:
             self.vzorky_barev = {k: [tuple(v) for v in vz] for k, vz in
                                  json.loads(self._barvy_soubor.read_text(encoding="utf-8")).items()}
@@ -1709,7 +1714,7 @@ def naucit(hlaseni=print):
         if nazev not in _ka:
             from .kody import kluby_akce
             try:
-                p = N.AKCE / f"{nazev}.txt"
+                p = N.cesta_akce(nazev)
                 _ka[nazev] = kluby_akce(N.nacti_akci(p), db) if nazev and p.exists() else None
             except Exception:
                 _ka[nazev] = None
@@ -1776,8 +1781,8 @@ def naucit(hlaseni=print):
             subj = [s for s in subj if s["emb"] is not None]
             # prohozená jména: program zapsal A, B (zleva), fotograf opravil na B, A -> tváře poznané programem
             # nesedí s pořadím; neučit je jako potvrzené, ale přiřadit znovu podle pořadí zleva
-            from .nastaveni import AKCE as _AKCE, nacti_akci as _nacti_akci
-            p_akce = _AKCE / f"{zaznam.get('akce', '')}.txt"
+            from .nastaveni import nacti_akci as _nacti_akci
+            p_akce = N.cesta_akce(zaznam.get("akce", ""))
             zleva = True
             try:
                 zleva = bool(_nacti_akci(p_akce).zleva) if p_akce.exists() else True

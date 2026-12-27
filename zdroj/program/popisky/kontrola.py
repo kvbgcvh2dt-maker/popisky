@@ -226,7 +226,7 @@ def skupina_akce(nazev, db=None):
     if not nazev:
         return ""
     try:
-        a = N.nacti_akci(N.AKCE / f"{nazev}.txt")
+        a = N.nacti_akci(N.cesta_akce(nazev))
     except Exception:
         return ""
     db = db or Databaze()
@@ -339,7 +339,7 @@ def nedavne(akce, vynechat=(), db=None, pocet=8):
 
 
 def _akce_zaznamu(z):
-    p_akce = N.AKCE / f"{z.get('akce', '')}.txt"
+    p_akce = N.cesta_akce(z.get("akce", ""))
     return N.nacti_akci(p_akce) if p_akce.exists() else N.Akce(nazev=z.get("akce", ""), format_jmena="{jmeno}")
 
 
@@ -852,7 +852,7 @@ def _rozpoznavac(z, Popisovac, TvarovyModel):
     from .databaze import galerie_soubor
     db = Databaze()
     akce = _akce_zaznamu(z)
-    klic = (str(N.KOREN), str(galerie_soubor()), z.get("akce", ""), _stopa_mtime(N.AKCE / f"{z.get('akce', '')}.txt"),
+    klic = (str(N.KOREN), str(galerie_soubor()), z.get("akce", ""), _stopa_mtime(N.cesta_akce(z.get("akce", ""))),
             tuple(sorted((k, o.skupina, o.klub, tuple(sorted(str(f) for f in o.reference)),
                           _stopa_mtime(o.reference[0].parent) if o.reference else None) for k, o in db.osoby.items())),
             _stopa_mtime(galerie_soubor()), _stopa_mtime(N.NASTAVENI_SOUBOR), _stopa_mtime(samouceni.SOUBOR),
@@ -913,7 +913,7 @@ def _prepis_fotku(z, foto):
     db = Databaze()
     n = N.nacti_nastaveni()
     kontrola = n["KLICOVE_SLOVO_KONTROLA"]
-    p_akce = N.AKCE / f"{z.get('akce', '')}.txt"
+    p_akce = N.cesta_akce(z.get("akce", ""))
     akce = N.nacti_akci(p_akce) if p_akce.exists() else N.Akce(nazev=z.get("akce", ""), format_jmena="{jmeno}")
     klice = []
     for s in _zleva(z["subjekty"]):
@@ -1187,7 +1187,7 @@ def prepocitej_akci(akce_nazev, krome=None):
         PREPOCET.update(bezi=True, akce=akce_nazev, celkem=len(zaznamy), hotovo=0, opraveno=0, id=PREPOCET["id"] + 1)
         if not zaznamy:
             return True
-        p_akce = N.AKCE / f"{akce_nazev}.txt"
+        p_akce = N.cesta_akce(akce_nazev)
         if not p_akce.exists():
             return True
         pop = Popisovac(N.nacti_akci(p_akce), hlaseni=lambda *_a: None, na_miste=True)

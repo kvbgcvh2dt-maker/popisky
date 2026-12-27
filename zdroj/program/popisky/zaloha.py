@@ -29,6 +29,8 @@ def _polozky():
     if N.AKCE.exists():
         for f in sorted(N.AKCE.glob("*.txt")):
             yield f, "akce/" + f.name
+        for f in sorted(N.AKCE_SMAZANE.glob("*.txt")):         # čekají podle nich fotky v Kontrole (2.9.2)
+            yield f, "akce/.smazane/" + f.name
     for f in (N.NASTAVENI_SOUBOR, N.KOREN / "muj_popisek.json", N.KOREN / "oblibene.json"):
         if f.exists():
             yield f, f.name
@@ -161,6 +163,9 @@ def _obnov(z, jmena):
             if cil.exists():
                 cil.rename(stara)
             shutil.move(str(zdroj), str(cil))
+            for pod in ("sablony", ".smazane") if nazev == "akce" else ():
+                if (stara / pod).is_dir() and not (cil / pod).exists():      # co v záloze není, obnova nesmí smazat
+                    shutil.move(str(stara / pod), str(cil / pod))
             shutil.rmtree(stara, ignore_errors=True)
     for nazev in ("nastaveni.txt", "muj_popisek.json", "oblibene.json"):
         if (docasna / nazev).exists():
