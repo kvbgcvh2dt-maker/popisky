@@ -683,7 +683,7 @@ input[type=number]{-moz-appearance:textfield}
 .k-prepocet .kp-bar{flex:none;width:180px;height:6px;border-radius:3px;background:rgba(255,159,10,.22);overflow:hidden}
 .k-prepocet .kp-bar i{display:block;height:100%;background:#ff9f0a;border-radius:3px;transition:width .4s}
 .k-akce{margin-bottom:14px;min-height:78px}
-.zp-tbl td{padding:3px 6px}.zp-souhrn{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.7}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
+.zp-tbl td{padding:3px 6px}.zpr-tbl label{display:block;cursor:pointer}.zpr-k{display:block;margin:2px 0}.zp-souhrn{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.7}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
 .k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .k-nahledy div{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;border:1px solid var(--edge)}
@@ -1332,7 +1332,7 @@ nav a .badge.on{display:block}
         <p class="hint" style="margin-bottom:0" data-t="zp_hint"></p>
       </div>
       <div class="zp-prace">
-        <div id="zpTymy"></div>
+        <div id="zpHlavni"><div class="card" id="zpPrestupy" style="display:none"></div><div id="zpTymy"></div></div>
         <div class="zp-bok" id="zpBok" style="display:none">
           <div class="card" id="zpNahledKarta"><h3 data-t="zp_nahled"></h3>
             <div class="zp-volby">
@@ -2861,6 +2861,20 @@ zr_obnoveno:["Obnoveno souborů: {n}.","Files restored: {n}.","Obnovené súbory
 zp_hotovo:["Hotovo","Done","Hotovo","Kész"],
 zp_hotovo_neulozeno:["Soupiska má neuložené změny. Zavřít ji i tak?","The roster has unsaved changes. Close it anyway?","Súpiska má neuložené zmeny. Zavrieť ju aj tak?","A keret nem mentett változásokat tartalmaz. Bezárod?"],
 zp_hotovo_zavrit:["Zavřít bez uložení","Close without saving","Zavrieť bez uloženia","Bezárás mentés nélkül"],
+zpr_z_h:["Přestupy","Transfers","Prestupy","Átigazolások"],
+zpr_z_p:["Tihle lidé jsou v databázi v jiném klubu. Zaškrtnutí přestoupí, až dáš Uložit a nahrát do databáze. Nezaškrtnutí zůstanou v databázi, kde byli; v kódech pro Photo Mechanic budou všichni.","These people are in a different club in the database. Ticked ones transfer when you save and add to the database. Unticked ones stay where they were in the database; everyone is included in the Photo Mechanic codes.","Títo ľudia sú v databáze v inom klube. Zaškrtnutí prestúpia, keď dáš uložiť a nahrať do databázy. Nezaškrtnutí zostanú v databáze, kde boli; v kódoch pre Photo Mechanic budú všetci.","Ezek a személyek az adatbázisban más klubnál vannak. A bejelöltek az adatbázisba mentéskor átigazolnak. A többiek az adatbázisban a helyükön maradnak; a Photo Mechanic-kódokban mindenki benne lesz."],
+zpr_z_zkontroluj:["Přibyly přestupy. Zkontroluj je a ulož znovu.","New transfers were found. Check them and save again.","Pribudli prestupy. Skontroluj ich a ulož znova.","Új átigazolások vannak. Ellenőrizd őket, és mentsd újra."],
+zpr_z_vse:["Vybrat vše","Select all","Vybrať všetko","Összes kijelölése"],
+zpr_z_vybrano:["Přestoupí {n} z {z}","{n} of {z} will transfer","Prestúpi {n} z {z}","{z} közül {n} átigazol"],
+zpr_d_minule:["minule jsi ho nechal v původním klubu","last time you kept them in the original club","minule si ho nechal v pôvodnom klube","legutóbb az eredeti klubban hagytad"],
+zpr_z_souhrn:["Přestoupilo: {n}","Transferred: {n}","Prestúpilo: {n}","Átigazolt: {n}"],
+zpr_z_nechano:["Zůstali v původním klubu: {j}","Stayed in the original club: {j}","Zostali v pôvodnom klube: {j}","Az eredeti klubban maradt: {j}"],
+zpr_d_jmenovec:["v databázi je jmenovec","another person has the same name","v databáze je menovec","van azonos nevű személy"],
+zpr_d_sport:["jiný sport, nejspíš jmenovec","different sport, probably a namesake","iný šport, asi menovec","más sportág, valószínűleg névrokon"],
+zpr_d_rezerva:["béčko nebo mládež téhož klubu","reserve or youth team of the same club","béčko alebo mládež toho istého klubu","ugyanazon klub tartalék- vagy ifjúsági csapata"],
+zpr_d_stary:["starý zápis","old match report","starý zápis","régi jegyzőkönyv"],
+zpr_d_novejsi:["po tomto zápase už přestoupil jinam","transferred elsewhere after this match","po tomto zápase už prestúpil inam","e meccs után már máshová igazolt"],
+zpr_d_hromadne:["velká část týmu: nejsou prohozené týmy?","much of the team: are the teams swapped?","veľká časť tímu: nie sú prehodené tímy?","a csapat nagy része: nincsenek felcserélve a csapatok?"],
 zp_nahrano_h:["Nahráno do databáze","Added to the database","Nahrané do databázy","Hozzáadva az adatbázishoz"],
 zp_nahrano_klub:["{n} hráčů, kódy {p}…","{n} players, codes {p}…","{n} hráčov, kódy {p}…","{n} játékos, kódok {p}…"],
 zp_nahrano_spojeno:["spojeno s existujícím klubem","merged with an existing club","spojené s existujúcim klubom","meglévő klubbal összevonva"],
@@ -4952,7 +4966,7 @@ function zpDuplicity(){const m={}; zpData().forEach(tm=>tm.lide.forEach(o=>{cons
 function zpStejne(){const p=ZP.tymy.map(tm=>(tm.predpona||"").toUpperCase()).filter(Boolean); return p.find((x,i)=>p.indexOf(x)!==i)}
 function zpPocty(tm){const lide=tm.lide.filter(o=>(o.jmeno||"").trim()), cis=lide.filter(o=>(o.cislo||"").trim()), vyb=lide.filter(o=>o.zahrnout);
   return {lide:lide.length, hracu:cis.length, ostatni:lide.length-cis.length, vybrano:vyb.length}}
-function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne();
+function zpNahled(){if(!ZP)return; zpPrestupyBrzy(); const sf=$("#zpFunkce").checked, st=zpStejne();
   ZP.tymy.forEach((tm,ti)=>{const p=zpPocty(tm), el=document.querySelector(`[data-pocet="${ti}"]`);
     if(el)el.innerHTML=t("zp_pocet",{h:`<b>${p.hracu}</b>`,o:p.ostatni,v:p.vybrano,n:p.lide})});
   const sum=ZP.tymy.map(tm=>zpPocty(tm).vybrano).reduce((a,b)=>a+b,0);
@@ -4963,25 +4977,48 @@ function zpNahled(){if(!ZP)return; const sf=$("#zpFunkce").checked, st=zpStejne(
   const zpr=[st?t_raw("zp_stejne",{p:st}):"",...Object.entries(dup).map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))}))].filter(Boolean);
   $("#zpVarovani").style.display=zpr.length?"":"none"; $("#zpVarovani").innerHTML=zpr.join("<br>");
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpDalsi").style.display="none"; $("#zpBok").style.display="none"; $("#zpLista").style.display="none"; $(".zp-prace").classList.remove("dva"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
+function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; zpPrestupyKresli(); $("#zpDalsi").style.display="none"; $("#zpBok").style.display="none"; $("#zpLista").style.display="none"; $(".zp-prace").classList.remove("dva"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 let ZP_ULOZ_BEZI=false;   /* audit 7 W: dvojklik na „Nahrát do databáze“ = jeden import (dřív dva požadavky a dvě položky v historii) */
 async function zpUloz(nahrat){if(ZP_ULOZ_BEZI)return; ZP_ULOZ_BEZI=true; try{await zpUlozTelo(nahrat)}finally{ZP_ULOZ_BEZI=false}}
 async function zpUlozTelo(nahrat){if(!ZP)return;
   const dup=Object.entries(zpDuplicity()); if(dup.length){zpNahled(); const el=document.querySelector("#zpTymy input.dup"); if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
     await dialog(`<h2>${t("zp_dup_h")}</h2><p class="hint">${dup.map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))})).join("<br>")}</p><p class="hint">${t("zp_dup_hint")}</p>`,["|",{t:t("zavrit"),cls:"pri",v:true}]); return}
   const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
-  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
+  if(nahrat&&ZP_PR_CAS){const pred=JSON.stringify((ZP.pr||[]).map(x=>x.id)); await zpPrestupyNacti(); if(!ZP)return;     // přepsaná tabulka: přehled musí být vidět dřív, než se uloží
+    if((ZP.pr||[]).length&&JSON.stringify(ZP.pr.map(x=>x.id))!==pred){$("#zpPrestupy").scrollIntoView({block:"center",behavior:"smooth"}); toast(t("zpr_z_zkontroluj")); return}}
+  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),prestupy:(ZP.pr||[]).filter(zpPrAno).map(x=>x.id),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
       hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",
       akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
     if(r.hid)ZP.hid=r.hid; ZP_ZMENA=false; zpHistorie();
     if(!nahrat){toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); return}
     await nactiStav(r.akce||$("#selAkce").value); nactiDb();
+    const pr=r.prestupy||{hotovo:[],nechano:[]};
     /* souhrn: co přibylo do databáze (Finder se tu neotvírá – to dělá „Uložit soubor pro Photo Mechanic“) */
     const im=(r.import||[]).map(k=>`<li><b>${esc(k.klub)}</b> – ${t_raw("zp_nahrano_klub",{n:k.hracu,p:esc(k.predpona||"")})}${k.spojeno?" · "+t_raw("zp_nahrano_spojeno"):""}${k.bez_cisla?" · "+t_raw("zp_nahrano_bez",{n:k.bez_cisla}):""}${(k.prestoupili||[]).length?" · "+esc(t_raw("kod_prestoupili",{n:k.prestoupili.length})):""}</li>`).join("");
-    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}<p class="hint">${t_raw("zp_nahrano_soubor",{f:esc(r.nazev)})}</p>`,
+    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}${pr.hotovo.length?`<li>${t_raw("zpr_z_souhrn",{n:pr.hotovo.length})}</li>`:""}${pr.nechano.length?`<li>${esc(t_raw("zpr_z_nechano",{j:pr.nechano.join(", ")}))}</li>`:""}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}<p class="hint">${t_raw("zp_nahrano_soubor",{f:esc(r.nazev)})}</p>`,
       [{t:t("zp_ukazat_soubor"),v:"soubor"},"|",{t:t("zp_hotovo"),cls:"pri",v:"hotovo"}]);
     if(v==="soubor")api("/api/otevrit",{co:"soubor_zapisu",soubor:r.nazev});
-    if(v==="hotovo")zpHotovo(true)}catch(e){toast(e.message)}}
+    if(v==="hotovo")zpHotovo(true);
+    if(pr.hotovo.length)toastAkce(t_raw("pr_hotovo",{n:pr.hotovo.length}),t_raw("fpj_vratit"),async()=>{
+      try{await api("/api/sprava",{op:"prestupy_zapisu_vratit",vratit:pr.vratit}); toast(t_raw("pr_vraceno")); nactiDb()}catch(e){toast(e.message)}})}catch(e){toast(e.message)}}
+/* Lidé ze zápisu, kteří jsou v databázi v jiném klubu – přehled nad tabulkou. ZP.pr = návrh ze serveru,
+   ZP.prv = co fotograf sám zaškrtl / odškrtl (platí i po úpravě tabulky). Provede se až s uložením do databáze. */
+let ZP_PR_CAS=0, ZP_PR_GEN=0;
+function zpPrestupyBrzy(){clearTimeout(ZP_PR_CAS); ZP_PR_CAS=setTimeout(zpPrestupyNacti,400)}
+async function zpPrestupyNacti(){clearTimeout(ZP_PR_CAS); ZP_PR_CAS=0; const zp=ZP, g=++ZP_PR_GEN; if(!zp)return;
+  try{const r=await api("/api/zapis/prestupy",{tymy:zpData(),info:zp.info||{},sport:$("#zpSport").value}); if(ZP!==zp||g!==ZP_PR_GEN)return; zp.pr=r.prestupy||[]; zpPrestupyKresli()}
+  catch(e){if(ZP===zp&&g===ZP_PR_GEN){zp.pr=[]; zpPrestupyKresli()}}}
+const zpPrAno=x=>((ZP.prv||{})[x.id])??x.zaskrtnuto;
+function zpPrestupyKresli(){const k=$("#zpPrestupy"), sez=(ZP&&ZP.pr)||[]; k.style.display=sez.length?"":"none"; if(!sez.length){k.innerHTML="";return}
+  const cis=c=>c?esc(t_raw("fpj_cislo",{c})):esc(t_raw("pr_bez"));
+  k.innerHTML=`<h3>${t("zpr_z_h")}<span class="zp-pocet" id="zprPocet"></span></h3><p class="hint" style="margin:0 0 8px">${t("zpr_z_p")}</p>
+    <label class="chk" style="margin:0 0 6px"><input type="checkbox" id="zprVse"><span>${t("zpr_z_vse")}</span></label>
+    <div style="max-height:340px;overflow:auto"><table class="tbl zpr-tbl"><tbody>${sez.map((x,i)=>`<tr><td class="c"><input type="checkbox" class="zpr-i" id="zprI${i}" ${zpPrAno(x)?"checked":""}></td>
+    <td><label for="zprI${i}"><b>${esc(x.jmeno)}</b> <span class="hint">${x.z.every(z=>z.cislo===x.cislo)?cis(x.cislo):x.z.map(z=>cis(z.cislo)).join(", ")+" → "+cis(x.cislo)}</span><span class="zpr-k">${x.z.map(z=>esc(z.klub)).join(", ")} → <b>${esc(x.do)}</b></span>${x.duvod?`<span class="tag w">${esc(t_raw("zpr_d_"+x.duvod))}</span>`:""}</label></td></tr>`).join("")}</tbody></table></div>`;
+  const box=[...k.querySelectorAll(".zpr-i")], vse=$("#zprVse");
+  const upd=()=>{const n=sez.filter(zpPrAno).length; vse.checked=n===sez.length; vse.indeterminate=n>0&&n<sez.length; $("#zprPocet").textContent=t_raw("zpr_z_vybrano",{n,z:sez.length})};
+  const nastav=(i,ano)=>{(ZP.prv=ZP.prv||{})[sez[i].id]=ano; box[i].checked=ano};
+  box.forEach((b,i)=>b.onchange=()=>{nastav(i,b.checked);upd()}); vse.onchange=()=>{const ano=vse.checked; box.forEach((_b,i)=>nastav(i,ano));upd()}; upd()}
 /* Hotovo: zavře rozpracovanou soupisku a vrátí se na začátek stránky (nahrání zápisu, historie) */
 async function zpHotovo(bezDotazu){if(!ZP)return;
   if(!bezDotazu&&ZP_ZMENA&&!(await potvrd(t("zp_hotovo_neulozeno"),"",t("zp_hotovo_zavrit"),"red")))return;

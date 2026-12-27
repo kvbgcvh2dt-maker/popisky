@@ -1870,38 +1870,17 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(r)
             elif u.path == "/api/zapis/uloz":
                 from . import zapis as ZA
-                tymy = d.get("tymy")
-                if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
-                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
-                pred_dresy = None
-                if d.get("nahrat"):                    # jiná čísla dresů u hráčů, kteří už v klubu jsou → kolegům
-                    from . import opravy as O
-                    jm = [str((h or {}).get("jmeno") or "") for t in tymy for h in (t.get("lide") or []) if isinstance(h, dict)]
-                    pred_dresy = O.snimek_dresu([j for j in jm if j])
                 try:
-                    r = ZA.uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=bool(d.get("nahrat")),
-                                akce=d.get("akce") if isinstance(d.get("akce"), dict) else None,
-                                sport=str(d.get("sport") or ""))
+                    r = ZA.uloz_soupisku(d)
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
-                if pred_dresy:
-                    try:
-                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(list(pred_dresy)))
-                    except Exception as e:  # noqa: BLE001
-                        from . import diagnostika as DG
-                        DG.zapis_vyjimku("čísla dresů pro kolegy", e)
-                from . import historie_soupisek as HS
-                try:
-                    r["hid"] = HS.uloz(str(d.get("hid") or ""), tymy, d.get("info") if isinstance(d.get("info"), dict) else {},
-                                       s_funkci=bool(d.get("s_funkci", True)), sport=d.get("sport"), soubor=r.get("nazev"),
-                                       nahrano=bool(d.get("nahrat")), akce=r.get("akce"), zpusob=d.get("zpusob"),
-                                       puvodni_soubor=d.get("puvodni_soubor"))
-                except Exception as e:  # noqa: BLE001 – historie nesmí zkazit uložení soupisky
-                    from . import diagnostika as DG
-                    DG.zapis_vyjimku("historie soupisek", e)
                 if d.get("ukazat", True) and not d.get("nahrat"):     # „nahrát do databáze“ Finder neotvírá – ukáže souhrn
                     _ukaz_soubor(Path(r["soubor"]))
                 self._json(r)
+            elif u.path == "/api/zapis/prestupy":            # kdo ze soupisky je v databázi v jiném klubu (jen čte)
+                from . import prestupy_zapis as PZ
+                info_ = d.get("info") if isinstance(d.get("info"), dict) else {}
+                self._json({"prestupy": PZ.navrh(d.get("tymy"), info_.get("datum"), d.get("sport"))})
             elif u.path == "/api/zapis/historie_smaz":
                 from . import historie_soupisek as HS
                 try:
@@ -2014,6 +1993,9 @@ class Handler(BaseHTTPRequestHandler):
                         r = {"hotovo": hotovo_, "chyby": chy_, "puvodni": puv_}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                         r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(hotovo_)) or r["sdileni"]
+                    elif op == "prestupy_zapisu_vratit":     # „Vrátit“ po uložení soupisky s přestupy
+                        from . import prestupy_zapis as PZ
+                        r = {"hotovo": PZ.vrat(d.get("vratit"))}
                     elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
                         jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
                         # audit 7 P: synchronizace je mezitím mohla rozeslat – pak se smazání rozešle taky

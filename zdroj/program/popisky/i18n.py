@@ -412,6 +412,8 @@ _T = {
     "Naučená data jsou z jiného modelu – přeskočena.": ("Learned data come from a different model – skipped.",
                                                        "Naučené dáta sú z iného modelu – preskočené.",
                                                        "A tanult adatok más modellből származnak – kihagyva."),
+    "Tyhle přestupy už vrátit nejde.": ("These transfers can no longer be undone.", "Tieto prestupy sa už nedajú vrátiť.",
+                                        "Ezeket az átigazolásokat már nem lehet visszavonni."),
     "Nejdřív nahraj soubor s databází.": ("Upload a database file first.", "Najprv nahraj súbor s databázou.",
                                          "Előbb töltsd fel az adatbázisfájlt."),
 }

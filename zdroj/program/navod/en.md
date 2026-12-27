@@ -329,6 +329,8 @@ The **Roster from match sheet** item in the sidebar. Handy when a team comes to 
 
 The two teams of one match must have **different code letters** (otherwise the codes would overwrite each other in Photo Mechanic) – the app warns you. Different clubs from different matches may share a letter; they don't get mixed in the database.
 
+**Transfers from the match report.** When a player or coach is listed for a different club than in your database, a *Transfers* overview appears above the table: name, old and new club and jersey numbers. Ticked people transfer when you save and add to the database. They stay only in the new club and colleagues get the change too; right afterwards you can *Undo* it all. Anyone you untick stays in the database in the original club with the original number, is still included in the Photo Mechanic codes for the match, and will not be ticked in advance next time. Likely mistakes are not ticked either: a namesake, a different sport, a reserve or youth team of the same club, a report older than 60 days, a later transfer or swapped teams. A national team does not count as a transfer.
+
 **Preview and history.** While checking, the original sheet is shown next to the table (click to enlarge). You can also just drag the sheet onto the page. Every saved roster goes to **Roster history** at the bottom of the page with a preview, competition, round and date – *Open* puts it back in the table so you can edit and save it again (the record is updated). *Delete* only removes it from history; codes in Photo Mechanic and the database stay unchanged. The history is only on your computer and is backed up with the database.
 
 ---

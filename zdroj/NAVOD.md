@@ -347,6 +347,8 @@ Položka **Soupiska ze zápisu** v bočním panelu. Hodí se, když na zápas p�
 
 Dva týmy v jednom zápase musí mít **různá písmena** kódu (jinak by se v Photo Mechanicu kódy přepisovaly) – program na to upozorní. Různé kluby z různých zápasů stejné písmeno mít můžou, v databázi se nesmíchají.
 
+**Přestupy ze zápisu.** Když je hráč nebo trenér v zápisu za jiný klub, než ve kterém ho máš v databázi, ukáže se nad tabulkou přehled *Přestupy*: jméno, starý a nový klub i čísla dresů. Kdo je zaškrtnutý, přestoupí, až dáš *Uložit a nahrát do databáze*. Zůstane jen v novém klubu a změna se pošle i kolegům; hned potom jde všechno *Vrátit*. Koho odškrtneš, zůstane v databázi v původním klubu s původním číslem, v kódech pro Photo Mechanic k zápasu ale bude, a příště ho program předem nezaškrtne. Nezaškrtnutí jsou i ti, u kterých jde nejspíš o omyl: jmenovec, jiný sport, béčko nebo mládež téhož klubu, zápis starší než 60 dní, pozdější přestup nebo prohozené týmy. Reprezentace se za přestup nepočítá.
+
 **Náhled a historie.** Při kontrole máš vedle tabulky náhled původního zápisu (kliknutím ho zvětšíš). Zápis můžeš na stránku i jen přetáhnout. Každá uložená soupiska se zapíše do **Historie soupisek** dole na stránce i s náhledem, soutěží, kolem a datem – *Otevřít* ji vrátí do tabulky, upravíš ji a uložíš znovu (záznam se přepíše). *Smazat* ji odebere jen z historie; kódy v Photo Mechanicu ani databáze se nezmění. Historie je jen u tebe a zálohuje se spolu s databází.
 
 ---

@@ -324,6 +324,8 @@ Az oldalsáv **Keret jegyzőkönyvből** pontja. Akkor hasznos, ha olyan csapat 
 
 Egy meccs két csapatának **különböző kódbetűje** kell legyen (különben a Photo Mechanicben a kódok felülírnák egymást) – a program figyelmeztet. Különböző meccsek különböző klubjainak lehet azonos betűje, az adatbázisban nem keverednek.
 
+**Átigazolások a jegyzőkönyvből.** Ha egy játékos vagy edző a jegyzőkönyvben más klubnál szerepel, mint az adatbázisban, a táblázat fölött megjelenik az *Átigazolások* áttekintés: név, régi és új klub, mezszámok. A bejelöltek az adatbázisba mentéskor átigazolnak. Csak az új klubban maradnak, és a kollégák is megkapják a változást; közvetlenül utána minden visszavonható (*Visszavonás*). Akinél kiveszed a pipát, az adatbázisban az eredeti klubban marad az eredeti mezszámával, a meccs Photo Mechanic-kódjaiban viszont benne lesz, és legközelebb a program nem jelöli be előre. A valószínű tévedések sincsenek bejelölve: névrokon, más sportág, ugyanazon klub tartalék- vagy ifjúsági csapata, 60 napnál régebbi jegyzőkönyv, későbbi átigazolás vagy felcserélt csapatok. A válogatott nem számít átigazolásnak.
+
 **Előnézet és előzmények.** Ellenőrzéskor a táblázat mellett látod az eredeti jegyzőkönyvet (kattintással nagyítható). A jegyzőkönyvet egyszerűen az oldalra is húzhatod. Minden mentett keret a lap alján lévő **Keretek előzményei** közé kerül előnézettel, bajnoksággal, fordulóval és dátummal – a *Megnyitás* visszateszi a táblázatba, szerkesztheted és újra mentheted. A *Törlés* csak az előzményekből veszi ki; a kódok és az adatbázis nem változnak. Az előzmények csak nálad vannak, és az adatbázissal együtt mentődnek.
 
 ---
