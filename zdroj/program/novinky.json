@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.5",
+  "datum": "2026-12-29",
+  "poznamky": {
+   "cs": "• Soubor pro Photo Mechanic si uložíš, kam chceš. Program se zeptá a nabídne Plochu.\n• Velká okna se vejdou i na menší obrazovku, tlačítka jsou pořád vidět.",
+   "en": "• Save the Photo Mechanic file wherever you want. The program asks and offers the Desktop.\n• Large windows fit on smaller screens and the buttons always stay visible.",
+   "sk": "• Súbor pre Photo Mechanic si uložíš, kam chceš. Program sa spýta a ponúkne Plochu.\n• Veľké okná sa zmestia aj na menšiu obrazovku, tlačidlá sú stále viditeľné.",
+   "hu": "• A Photo Mechanic-fájlt oda mented, ahová szeretnéd. A program megkérdezi, és az Íróasztalt ajánlja fel.\n• A nagy ablakok kisebb képernyőn is elférnek, a gombok mindig láthatók."
+  },
+  "spravci": {
+   "cs": "• Soupiska ze zápisu: systémové okno Uložit jako (/api/zapis/kam). Nahrání do databáze už soubor do složky export neukládá, nabídne ho v souhrnu. Složka export/Code replacements se dál aktualizuje sama.\n• Okna: nadpis a tlačítka stojí, roluje se jen obsah.",
+   "en": "• Roster from match sheet: system Save As window (/api/zapis/kam). Adding to the database no longer writes a file into the export folder; the summary offers it. The export/Code replacements folder still updates itself.\n• Windows: the title and buttons stay in place, only the content scrolls.",
+   "sk": "• Súpiska zo zápisu: systémové okno Uložiť ako (/api/zapis/kam). Nahratie do databázy už súbor do priečinka export neukladá, ponúkne ho v súhrne. Priečinok export/Code replacements sa ďalej aktualizuje sám.\n• Okná: nadpis a tlačidlá stoja, posúva sa len obsah.",
+   "hu": "• Keret jegyzőkönyvből: rendszerablak a mentéshez (/api/zapis/kam). Az adatbázisba töltés már nem ment fájlt az export mappába, az összegzés ajánlja fel. Az export/Code replacements mappa továbbra is magától frissül.\n• Ablakok: a cím és a gombok a helyükön maradnak, csak a tartalom görög."
+  }
+ },
+ {
   "verze": "2.9.4",
   "datum": "2026-12-28",
   "poznamky": {

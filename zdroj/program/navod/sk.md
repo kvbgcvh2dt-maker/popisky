@@ -318,7 +318,7 @@ Položka **Súpiska zo zápisu** v bočnom paneli. Hodí sa, keď na zápas prí
 2. Vyber **šport** (Hokej, Futbal, Volejbal, Para hokej…) – kluby sa k nemu zaradia a popis zápasu bude čakať jeho hráčov. Pri každom tíme nastav **klub v databáze** (ponúkne podobný, ktorý už máš), **písmeno kódu** (keď ho klub už má, použije sa) a **text za menom** (*z Kladna* – po česky program mesto vyskloňuje sám).
 3. Medzi tímami prepínaš záložkami nad tabuľkou. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. *Uložiť a nahrať do databázy* ukáže súhrn, *Späť* hore zavrie súpisku. Rovnaký kód (B12) pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je pôvodný zápis, pod tabuľkou náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
 4. Ulož:
-   - *Uložiť súbor pre Photo Mechanic* vytvorí `.txt` pre Code Replacements (priečinok `export`),
+   - *Uložiť súbor pre Photo Mechanic* otvorí okno, v ktorom vyberieš, kam uložiť `.txt` pre Code Replacements (ponúkne sa Plocha). Do priečinka programu sa súbor sám neukladá,
    - *Uložiť a nahrať do databázy* zároveň doplní súpisky a môže rovno **založiť popis zápasu**,
    - *Zrušiť* všetko zahodí bez uloženia.
 

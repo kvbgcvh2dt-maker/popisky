@@ -48,14 +48,14 @@ def test_pripony_a_predpony():
     assert Z.kody_lidi(lide, "P") == ["PAH", "PAHA", "PT"]
 
 
-def test_ulozit_nahrat_a_popisek():
+def test_ulozit_nahrat_a_popisek(tmp_path):
     tymy = [{"klub": "FK Teplice", "predpona": "T", "pripona": "z Teplic", "lide": [
         {"kod": "T29", "jmeno": "Matouš Trmal", "post": "", "zahrnout": True},
         {"kod": "T1", "jmeno": "Jan Brankář", "post": "brankář", "zahrnout": True},
         {"kod": "TT", "jmeno": "Zdenko Frťala", "post": "trenér", "zahrnout": True},
         {"kod": "T5", "jmeno": "Vynechaný Hráč", "post": "", "zahrnout": False}]}]
     r = Z.uloz(tymy, nahrat=True, akce={"vytvorit": True, "nazev": "Teplice - Bohemians",
-                                         "popisek": "Zápas: Teplice - Bohemians, %DATUM%. %JMENA%", "mesto": "Teplice"})
+                                         "popisek": "Zápas: Teplice - Bohemians, %DATUM%. %JMENA%", "mesto": "Teplice"}, cil=tmp_path / "kody.txt")
     txt = open(r["soubor"], encoding="utf-8").read()
     assert txt.splitlines() == ["T29\tMatouš Trmal z Teplic", "T1\tbrankář Jan Brankář z Teplic", "TT\ttrenér Zdenko Frťala z Teplic"]
     from popisky.databaze import Databaze

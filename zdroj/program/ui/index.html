@@ -1572,7 +1572,8 @@ zp_akce_mesto:["Město","City","Mesto","Város"],
 zp_akce_hint:["Jména se do popisku zapíšou jako v kódech (brankář Jan Novák z Vítkovic). Popisek najdeš v Popsat fotky.","Names are written like the codes. You will find the caption under Caption photos.","Mená sa zapíšu ako v kódoch.","A nevek a kódok szerint kerülnek be."],
 zp_ulozit:["Uložit soubor pro Photo Mechanic","Save file for Photo Mechanic","Uložiť súbor pre Photo Mechanic","Fájl mentése a Photo Mechanichoz"],
 zp_ulozit_db:["Uložit a nahrát do databáze","Save and add to database","Uložiť a nahrať do databázy","Mentés és hozzáadás az adatbázishoz"],
-zp_ulozeno:["Uloženo: {f} ({n} řádků)","Saved: {f} ({n} lines)","Uložené: {f} ({n} riadkov)","Mentve: {f} ({n} sor)"],
+zp_ulozeno:["Uloženo: {f} – {s}","Saved: {f} – {s}","Uložené: {f} – {s}","Mentve: {f} – {s}"],
+zp_plocha:["Plocha","Desktop","Plocha","Íróasztal"],
 zp_zrusit:["Zrušit","Cancel","Zrušiť","Mégse"],
 zp_zruseno:["Zrušeno – nic se neuložilo.","Cancelled – nothing was saved.","Zrušené – nič sa neuložilo.","Megszakítva – semmi sem lett mentve."],
 zp_stejne:["Oba týmy mají stejné písmeno kódu „{p}“ – v Photo Mechanicu by se stejné kódy (např. {p}12) navzájem přepisovaly. Dej jednomu týmu jiné písmeno.","Both teams use the code letter “{p}” – codes like {p}12 would clash in Photo Mechanic. Give one team a different letter.","Oba tímy majú rovnaké písmeno kódu „{p}“ – kódy by sa v Photo Mechanicu prepisovali.","Mindkét csapat „{p}” kódbetűt használ – a kódok ütköznének a Photo Mechanicban."],
@@ -2943,7 +2944,6 @@ zp_nahrano_klub:["{n} hráčů, kódy {p}…","{n} players, codes {p}…","{n} h
 zp_nahrano_spojeno:["spojeno s existujícím klubem","merged with an existing club","spojené s existujúcim klubom","meglévő klubbal összevonva"],
 zp_nahrano_bez:["{n} bez čísla","{n} without number","{n} bez čísla","{n} szám nélkül"],
 zp_nahrano_akce:["Vytvořen popisek zápasu „{a}“ – je vybraný v Popsat fotky.","Match caption “{a}” created – selected in Caption photos.","Vytvorený popis zápasu „{a}“.","Létrehozva: „{a}” felirat."],
-zp_nahrano_soubor:["Soubor pro Photo Mechanic je uložený taky: {f}","The Photo Mechanic file is saved too: {f}","Súbor pre Photo Mechanic je uložený tiež: {f}","A Photo Mechanic-fájl is elmentve: {f}"],
 zp_ukazat_soubor:["Ukázat soubor ve Finderu","Show file in Finder","Ukázať súbor vo Finderi","Fájl megjelenítése"],
 kl_vytvoril:["Vytvořil: {a}","Created by: {a}","Vytvoril: {a}","Létrehozta: {a}"],
 kl_sdili:["Hráče sdílí: {a}","Players shared by: {a}","Hráčov zdieľa: {a}","Játékosokat megosztja: {a}"],
@@ -5051,24 +5051,30 @@ function zpNahled(){if(!ZP)return; zpPrestupyBrzy(); const sf=$("#zpFunkce").che
 function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; zpPrestupyKresli(); $("#p-zapis").classList.remove("otevreno"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 let ZP_ULOZ_BEZI=false;   /* audit 7 W: dvojklik na „Nahrát do databáze“ = jeden import (dřív dva požadavky a dvě položky v historii) */
 async function zpUloz(nahrat){if(ZP_ULOZ_BEZI)return; ZP_ULOZ_BEZI=true; try{await zpUlozTelo(nahrat)}finally{ZP_ULOZ_BEZI=false}}
+function zpKUlozeni(){return {tymy:zpData(),s_funkci:$("#zpFunkce").checked,sport:$("#zpSport").value,
+  hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",z_mobilu:ZP.z_mobilu||""}}
+function zpPoUlozeni(r){if(r.hid)ZP.hid=r.hid; ZP_ZMENA=false; zpHistorie(); if(ZP.z_mobilu){ZP.z_mobilu=""; zmNacti()}}
+/* Soubor pro Photo Mechanic: systémové okno „kam uložit“ (začíná na Ploše), Zrušit v okně = nic se nestane */
+async function zpUlozSoubor(){try{const d=zpKUlozeni(), k=await api("/api/zapis/kam",{tymy:d.tymy}); if(!k.kam||!ZP)return;
+    const r=await api("/api/zapis/uloz",{...d,nahrat:false,kam:k.kam}); if(ZP)zpPoUlozeni(r);
+    toastAkce(t_raw("zp_ulozeno",{f:r.nazev,s:r.plocha?t_raw("zp_plocha"):r.slozka}),t_raw("zp_ukazat_soubor"),()=>api("/api/otevrit",{co:"soubor_zapisu"}).catch(e=>toast(e.message)))}catch(e){toast(e.message); return false}}
 async function zpUlozTelo(nahrat){if(!ZP)return;
   const dup=Object.entries(zpDuplicity()); if(dup.length){zpNahled(); const el=document.querySelector("#zpTymy input.dup"); if(el)zpTym(+el.dataset.ti); if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
     await dialog(`<h2>${t("zp_dup_h")}</h2><p class="hint">${dup.map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))})).join("<br>")}</p><p class="hint">${t("zp_dup_hint")}</p>`,["|",{t:t("zavrit"),cls:"pri",v:true}]); return}
   const st=zpStejne(); if(st&&!(await potvrd(t("zp_stejne",{p:st})+" "+t("zp_stejne_presto"),"",t("ulozit"),"pri")))return;
   if(nahrat&&ZP_PR_CAS){const pred=JSON.stringify((ZP.pr||[]).map(x=>x.id)); await zpPrestupyNacti(); if(!ZP)return;     // přepsaná tabulka: přehled musí být vidět dřív, než se uloží
     if((ZP.pr||[]).length&&JSON.stringify(ZP.pr.map(x=>x.id))!==pred){$("#zpPrestupy").scrollIntoView({block:"center",behavior:"smooth"}); toast(t("zpr_z_zkontroluj")); return}}
-  try{const r=await api("/api/zapis/uloz",{tymy:zpData(),prestupy:(ZP.pr||[]).filter(zpPrAno).map(x=>x.id),s_funkci:$("#zpFunkce").checked,nahrat,sport:$("#zpSport").value,
-      hid:ZP.hid||"",info:ZP.info||{},zpusob:ZP.zpusob||"",puvodni_soubor:ZP.puvodni_soubor||"",z_mobilu:ZP.z_mobilu||"",
-      akce:{vytvorit:nahrat&&$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
-    if(r.hid)ZP.hid=r.hid; ZP_ZMENA=false; zpHistorie(); if(ZP.z_mobilu){ZP.z_mobilu=""; zmNacti()}
-    if(!nahrat){toast(t("zp_ulozeno",{f:r.nazev,n:r.radku})); return}
+  if(!nahrat)return zpUlozSoubor();
+  try{const r=await api("/api/zapis/uloz",{...zpKUlozeni(),nahrat:true,prestupy:(ZP.pr||[]).filter(zpPrAno).map(x=>x.id),
+      akce:{vytvorit:$("#zpAkce").checked,nazev:$("#zpAkceNazev").value,popisek:naVnitrni($("#zpAkceText").value),mesto:$("#zpAkceMesto").value,format:"{pm}"}});
+    zpPoUlozeni(r);
     await nactiStav(r.akce||$("#selAkce").value); nactiDb();
     const pr=r.prestupy||{hotovo:[],nechano:[]};
-    /* souhrn: co přibylo do databáze (Finder se tu neotvírá – to dělá „Uložit soubor pro Photo Mechanic“) */
+    /* souhrn: co přibylo do databáze; soubor pro PM se neukládá sám, jen tlačítkem (vybere se místo) */
     const im=(r.import||[]).map(k=>`<li><b>${esc(k.klub)}</b> – ${t_raw("zp_nahrano_klub",{n:k.hracu,p:esc(k.predpona||"")})}${k.spojeno?" · "+t_raw("zp_nahrano_spojeno"):""}${k.bez_cisla?" · "+t_raw("zp_nahrano_bez",{n:k.bez_cisla}):""}${(k.prestoupili||[]).length?" · "+esc(t_raw("kod_prestoupili",{n:k.prestoupili.length})):""}</li>`).join("");
-    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}${pr.hotovo.length?`<li>${t_raw("zpr_z_souhrn",{n:pr.hotovo.length})}</li>`:""}${pr.nechano.length?`<li>${esc(t_raw("zpr_z_nechano",{j:pr.nechano.join(", ")}))}</li>`:""}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}<p class="hint">${t_raw("zp_nahrano_soubor",{f:esc(r.nazev)})}</p>`,
-      [{t:t("zp_ukazat_soubor"),v:"soubor"},"|",{t:t("zp_hotovo"),cls:"pri",v:"hotovo"}]);
-    if(v==="soubor")api("/api/otevrit",{co:"soubor_zapisu",soubor:r.nazev});
+    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}${pr.hotovo.length?`<li>${t_raw("zpr_z_souhrn",{n:pr.hotovo.length})}</li>`:""}${pr.nechano.length?`<li>${esc(t_raw("zpr_z_nechano",{j:pr.nechano.join(", ")}))}</li>`:""}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}`,
+      [{t:t("zp_ulozit"),v:"soubor"},"|",{t:t("zp_hotovo"),cls:"pri",v:"hotovo"}]);
+    if(v==="soubor"&&(await zpUlozSoubor())===false&&pr.hotovo.length)await new Promise(ok=>setTimeout(ok,3000));   // chybu stihnout přečíst, pak nabídnout Vrátit
     if(v==="hotovo")zpHotovo(true);
     if(pr.hotovo.length)toastAkce(t_raw("pr_hotovo",{n:pr.hotovo.length}),t_raw("fpj_vratit"),async()=>{
       try{await api("/api/sprava",{op:"prestupy_zapisu_vratit",vratit:pr.vratit}); toast(t_raw("pr_vraceno")); nactiDb()}catch(e){toast(e.message)}})}catch(e){toast(e.message)}}

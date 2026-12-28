@@ -668,12 +668,10 @@ def duplicitni_kody(tymy):
     return [(k, j) for k, j in kody.values() if len(j) > 1]
 
 
-def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=()):
-    """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
-    Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu.
-    jen_soubor: {(pořadí týmu, pořadí člověka)} – do souboru ano, do databáze ne (nezaškrtnutý přestup)."""
-    from . import nastaveni as N
-    from .pm import EXPORT, _bezpecny_nazev
+def radky_souboru(tymy, s_funkci=True, jen_soubor=()):
+    """Zkontroluje soupisku z obrazovky a připraví obsah: (kluby, řádky pro PM, řádky do databáze, název souboru).
+    ValueError = hláška pro uživatele. Nic nezapisuje – volá se i před oknem pro výběr místa uložení."""
+    from .pm import _bezpecny_nazev
     radky_pm, radky_db, kluby = [], [], []
     for ti, t in enumerate(tymy):
         klub = " ".join(str(t.get("klub") or "").split())[:120]
@@ -699,13 +697,27 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=()):
         from .i18n import _
         k, jm = dvojice[0]
         raise ValueError(_("Kód {k} mají {j} – každý kód smí být jen jednou. Oprav ho v tabulce.", k=k, j=", ".join(jm)))
-    EXPORT.mkdir(parents=True, exist_ok=True)
-    cil = EXPORT / f"{_bezpecny_nazev(' - '.join(kluby))} – code replacements.txt"
-    cil.write_text("\n".join(radky_pm) + "\n", encoding="utf-8")
-    vysledek = {"soubor": str(cil), "nazev": cil.name, "radku": len(radky_pm)}
+    return kluby, radky_pm, radky_db, f"{_bezpecny_nazev(' - '.join(kluby))} – code replacements.txt"
+
+
+def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=(), cil=None):
+    """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
+    cil: kam uložit .txt pro Photo Mechanic (kód<TAB>text) – vybral ho uživatel; bez něj se žádný soubor nezapíše
+    (do složky programu se sám neukládá). Volitelně nahraje do databáze a vytvoří popisek zápasu.
+    jen_soubor: {(pořadí týmu, pořadí člověka)} – do souboru ano, do databáze ne (nezaškrtnutý přestup)."""
+    from . import nastaveni as N
+    from .pm import _bezpecny_nazev
+    kluby, radky_pm, radky_db, nazev_souboru = radky_souboru(tymy, s_funkci, jen_soubor)
+    vysledek = {"nazev": nazev_souboru, "radku": len(radky_pm)}
+    if cil:
+        try:
+            Path(cil).write_text("\n".join(radky_pm) + "\n", encoding="utf-8")
+        except OSError:
+            raise ValueError("Soubor se sem nepodařilo uložit. Vyber jiné místo.")
+        vysledek |= {"soubor": str(cil), "nazev": Path(cil).name}
     if nahrat:
         from .kody import import_kodu
-        vysledek["import"] = import_kodu("\n".join(radky_db), cil.name)
+        vysledek["import"] = import_kodu("\n".join(radky_db), nazev_souboru)
         # audit 2 A: import mohl tým spojit s existujícím klubem (stejní hráči pod jiným názvem) – dál se pracuje
         # s klubem, kam hráči opravdu šli (sport, týmy akce)
         from .kody import klic_nazvu
@@ -736,12 +748,13 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=()):
     return vysledek
 
 
-def uloz_soupisku(d):
+def uloz_soupisku(d, cil=None):
     """Celé uložení soupisky – /api/zapis/uloz ji jen zavolá, stejně jde použít i pro soupisku schválenou v mobilu.
     d: {tymy, s_funkci, nahrat, sport, info: {datum…}, akce, hid, zpusob, puvodni_soubor, prestupy: [id z prestupy_zapis.navrh],
     z_mobilu: id čekajícího zápisu z mobilu}
+    cil: soubor pro Photo Mechanic na místě, které uživatel vybral (None = soubor se neukládá).
     „prestupy“ = zaškrtnuté přestupy. Kdo v seznamu není, zůstane v databázi, jak byl (jen v souboru pro PM bude).
-    Vrátí {soubor, nazev, radku, import, akce, hid, sdileni, prestupy: {hotovo, vratit, nechano}}. ValueError = hláška pro uživatele."""
+    Vrátí {soubor (jen s cil), nazev, radku, import, akce, hid, sdileni, prestupy: {hotovo, vratit, nechano}}. ValueError = hláška pro uživatele."""
     from . import diagnostika as DG, historie_soupisek as HS, opravy as O, prestupy_zapis as PZ
     tymy, nahrat = d.get("tymy"), bool(d.get("nahrat"))
     if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
@@ -756,7 +769,7 @@ def uloz_soupisku(d):
         vybrane = {str(x) for x in d.get("prestupy")} if isinstance(d.get("prestupy"), list) else set()
     r = uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=nahrat,
              akce=d.get("akce") if isinstance(d.get("akce"), dict) else None, sport=sport,
-             jen_soubor={tuple(x["radek"]) for x in navrhy if x["id"] not in vybrane})
+             jen_soubor={tuple(x["radek"]) for x in navrhy if x["id"] not in vybrane}, cil=cil)
     if navrhy:
         r["prestupy"] = PZ.proved([x for x in navrhy if x["id"] in vybrane])
         r["prestupy"]["nechano"] = [x["jmeno"] for x in navrhy if x["id"] not in vybrane]

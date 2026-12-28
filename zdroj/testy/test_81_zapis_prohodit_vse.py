@@ -76,8 +76,8 @@ def test_stejny_kod_v_tabulce_cervene_a_ulozeni_zastavi():
         srv.shutdown()
 
 
-def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch):
-    """2.7.4 – „Uložit soubor pro PM“ uloží soubor a ukáže ho ve Finderu (do databáze nic);
+def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch, tmp_path):
+    """2.9.5 – „Uložit soubor pro PM“ uloží soubor na vybrané místo (do databáze nic), Finder ukáže až tlačítko v hlášce;
     „Uložit a nahrát do databáze“ nahraje hráče do databáze a ukáže souhrn (Finder neotvírá);
     „Hotovo“ zavře soupisku a vrátí se na začátek."""
     from playwright.sync_api import sync_playwright
@@ -86,6 +86,7 @@ def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch):
         N.nastav_hodnotu(k, v)
     ukazano = []
     monkeypatch.setattr(server, "_ukaz_soubor", lambda c: ukazano.append(c.name))
+    monkeypatch.setattr(server, "_plocha", lambda: tmp_path)
     srv, port = server.spust_server(0)
     try:
         with sync_playwright() as p:
@@ -98,7 +99,11 @@ def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch):
                 zpKresli(); $("#zpLista").style.display=""}""")
             # 1) jen soubor pro PM
             pg.evaluate("()=>{zpUloz(false)}"); pg.wait_for_timeout(800)
-            assert len(ukazano) == 1 and "code replacements" in ukazano[0]
+            ulozeno = list(tmp_path.glob("*code replacements.txt"))
+            assert len(ulozeno) == 1 and "L42\tbrankář Matej Tomek z Testlitu" in ulozeno[0].read_text(encoding="utf-8")
+            assert not list(N.KOREN.rglob("HC Testlit – code replacements.txt")) and not ukazano   # do složky programu nic
+            pg.click("#toast button"); pg.wait_for_timeout(300)
+            assert ukazano == [ulozeno[0].name]
             assert not Databaze().najdi_klub("HC Testlit")                       # do databáze nic
             # 2) nahrát do databáze: souhrn, Finder se neotevře
             pg.evaluate("()=>{zpUloz(true)}"); pg.wait_for_timeout(1200)
@@ -106,9 +111,10 @@ def test_tlacitka_ulozit_pm_a_nahrat_a_hotovo(monkeypatch):
             assert pg.is_visible("#dlg") and "HC Testlit" in pg.inner_text("#dlg") and "2" in pg.inner_text("#dlg")
             db = Databaze()
             assert db.najdi_klub("HC Testlit") and {c for c, _j, _p in db.soupisky[db.najdi_klub("HC Testlit")]} == {"42", "30"}
-            # „Ukázat soubor ve Finderu“ v souhrnu
-            pg.click("#dlg .btn:not(.pri)"); pg.wait_for_timeout(400)
-            assert len(ukazano) == 2
+            # sám se soubor neuložil; „Uložit soubor pro Photo Mechanic“ v souhrnu ho uloží (druhý nepřepíše první)
+            assert len(list(tmp_path.iterdir())) == 1
+            pg.click("#dlg .btn:not(.pri)"); pg.wait_for_timeout(700)
+            assert len(list(tmp_path.iterdir())) == 2
             # 3) Hotovo zavře soupisku
             pg.evaluate("()=>{zpHotovo()}"); pg.wait_for_timeout(300)
             assert pg.evaluate("ZP") is None and pg.is_hidden("#zpLista")

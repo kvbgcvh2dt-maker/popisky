@@ -28,11 +28,11 @@ def _navrh(*tymy, datum=DNES, sport=""):
     return PZ.navrh(list(tymy), datum, sport)
 
 
-def _uloz(*tymy, ano=None, datum=DNES):
+def _uloz(*tymy, ano=None, datum=DNES, cil=None):
     """Uloží soupisku do databáze; ano = zaškrtnutá jména (None = co je zaškrtnuté předem)."""
     r = _navrh(*tymy, datum=datum)
     return ZA.uloz_soupisku({"tymy": list(tymy), "nahrat": True, "info": {"datum": datum}, "prestupy": [
-        x["id"] for x in r if (x["zaskrtnuto"] if ano is None else x["jmeno"] in ano)]})
+        x["id"] for x in r if (x["zaskrtnuto"] if ano is None else x["jmeno"] in ano)]}, cil)
 
 
 def _kluby(jmeno):
@@ -65,10 +65,10 @@ def test_pozna_provede_a_vrati():
         PZ.vrat(v["vratit"])
 
 
-def test_nezaskrtnuty_zustane_jak_byl_a_je_jen_v_souboru_pro_pm():
+def test_nezaskrtnuty_zustane_jak_byl_a_je_jen_v_souboru_pro_pm(tmp_path):
     _zaklad()
     tym = _tym("HC Hosté", "H", ("9", "Jan Novák"), ("12", "Petr Starý"), ("20", "Nový Hráč"))
-    r = _uloz(tym, ano=["Petr Starý"])
+    r = _uloz(tym, ano=["Petr Starý"], cil=tmp_path / "kody.txt")
     assert r["prestupy"]["hotovo"] == ["Petr Starý"] and r["prestupy"]["nechano"] == ["Jan Novák"]
     assert _kluby("Jan Novák") == {"HC Domácí": "49"} and _kluby("Petr Starý") == {"HC Hosté": "12"}
     assert _kluby("Nový Hráč") == {"HC Hosté": "20"}

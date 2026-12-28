@@ -20,6 +20,7 @@ from .i18n import _
 
 UI = N.PROGRAM / "ui"
 OKNO = {"window": None}      # nastaví app.py (pywebview)
+SOUBOR_PM = {"id": "", "cil": None, "ulozeny": None}   # Soupiska ze zápisu: místo vybrané v okně a naposledy uložený soubor
 
 
 class Uloha:
@@ -1006,6 +1007,43 @@ def _zapamatuj_vstup(cesta):
         pass
 
 
+def _plocha():
+    """Plocha, jinak domovská složka."""
+    return next((p for p in (Path.home() / "Desktop", Path.home() / "Plocha") if p.is_dir()), Path.home())
+
+
+def _volny_nazev(cil: Path):
+    """Stejný soubor už existuje → „název 2.txt“ (nic se nepřepíše bez dotazu)."""
+    n, x = cil, 2
+    while n.exists():
+        n, x = cil.with_name(f"{cil.stem} {x}{cil.suffix}"), x + 1
+    return n
+
+
+def _vyber_kam_ulozit(nazev):
+    """Systémové okno Uložit jako, předvyplněný název, vždy začíná na Ploše. None = zrušeno.
+    Na přepsání existujícího souboru se ptá samo okno. V prohlížeči okno není → rovnou volný název na Ploše."""
+    start = _plocha()
+    w = OKNO["window"]
+    if w is None:
+        return _volny_nazev(start / nazev)
+    try:
+        import webview
+        typ = getattr(getattr(webview, "FileDialog", None), "SAVE", None) or webview.SAVE_DIALOG
+        r = w.create_file_dialog(typ, directory=str(start), save_filename=nazev)
+    except Exception:                          # okno se nepodařilo otevřít – soubor se neztratí, bude na Ploše
+        traceback.print_exc()
+        return _volny_nazev(start / nazev)
+    if r and not isinstance(r, str):           # macOS vrací text, jiné systémy seznam
+        r = r[0]
+    if not r:
+        return None
+    cil = Path(str(r))
+    if cil.suffix.lower() != ".txt":           # uživatel příponu smazal – na tenhle název se okno neptalo
+        cil = _volny_nazev(cil.with_name(cil.name + ".txt"))
+    return cil
+
+
 def _vyber_slozku(vychozi=None):
     w = OKNO["window"]
     if w is None:
@@ -1781,10 +1819,10 @@ class Handler(BaseHTTPRequestHandler):
                     if cil.parent != N.HOTOVO.resolve():
                         cil = None
                 if d.get("co") == "soubor_zapisu":            # uložený soubor pro PM ze Soupisky ze zápisu – ukázat ve Finderu
-                    from .pm import EXPORT
-                    f = (EXPORT / Path(str(d.get("soubor") or "")).name).resolve()
-                    if f.parent == EXPORT.resolve() and f.is_file():
-                        _ukaz_soubor(f)
+                    f = SOUBOR_PM["ulozeny"]
+                    if not f or not f.is_file():
+                        return self._json({"chyba": _("Nenalezeno.")}, 404)
+                    _ukaz_soubor(f)
                     return self._json({"ok": True})
                 if d.get("cesta"):
                     cil = Path(str(d["cesta"])).expanduser()
@@ -1955,14 +1993,34 @@ class Handler(BaseHTTPRequestHandler):
                 except (M.ChybaMobilu, ValueError) as e:
                     return self._json({"chyba": _(str(e))}, 400)
                 self._json(ZM.stav() | navic)
-            elif u.path == "/api/zapis/uloz":
+            elif u.path == "/api/zapis/kam":                 # okno „kam uložit“ – mimo ZAPISY_DB, čeká na uživatele
                 from . import zapis as ZA
+                tymy = d.get("tymy")
+                if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
+                    raise ValueError(_("Neplatný požadavek."))
                 try:
-                    r = ZA.uloz_soupisku(d)
+                    nazev = ZA.radky_souboru(tymy)[3]         # chyba v tabulce se řekne dřív, než okno vyskočí
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
-                if d.get("ukazat", True) and not d.get("nahrat"):     # „nahrát do databáze“ Finder neotvírá – ukáže souhrn
-                    _ukaz_soubor(Path(r["soubor"]))
+                cil = _vyber_kam_ulozit(nazev)
+                SOUBOR_PM.update(id=secrets.token_urlsafe(16) if cil else "", cil=cil)
+                self._json({"kam": SOUBOR_PM["id"]})
+            elif u.path == "/api/zapis/uloz":
+                from . import zapis as ZA
+                cil = None
+                if not d.get("nahrat"):                      # cestu zná jen server, stránka posílá jen klíč z /api/zapis/kam
+                    if not SOUBOR_PM["cil"] or d.get("kam") != SOUBOR_PM["id"]:
+                        return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                    cil = SOUBOR_PM["cil"]
+                    SOUBOR_PM.update(id="", cil=None)
+                try:
+                    r = ZA.uloz_soupisku(d, cil)
+                except ValueError as e:
+                    return self._json({"chyba": _(str(e))}, 400)
+                if cil:
+                    SOUBOR_PM["ulozeny"] = cil
+                    r["slozka"] = cil.parent.name
+                    r["plocha"] = cil.parent == _plocha()
                 self._json(r)
             elif u.path == "/api/zapis/prestupy":            # kdo ze soupisky je v databázi v jiném klubu (jen čte)
                 from . import prestupy_zapis as PZ
