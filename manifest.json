@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.4",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.4.zip",
-  "sha256": "80bc383ce447c8bc9e3060154750257a7cd59676bd666aad02f81bd3db646870",
-  "velikost": 1131938,
+  "verze": "2.9.5",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.5.zip",
+  "sha256": "850b5a33fdb3516241287429a902b1b39631c222c27b20d63a4604e48d244951",
+  "velikost": 1134801,
   "poznamky": {
-   "cs": "• Zápis o utkání vyfotíš mobilem, soupiska pak čeká na Macu. Schválit ji jde i v mobilu.\n• Program pozná přestupy hráčů. Potvrdíš je najednou a jdou vrátit.\n• Stránka Soupiska ze zápisu má nový vzhled a dlouhé názvy se vejdou i do malého okna.",
-   "en": "• Photograph the match sheet with your phone and the roster waits on your Mac. You can approve it on the phone too.\n• The program recognises player transfers. Confirm them all at once; you can undo it.\n• The Roster from match sheet page has a new look, and long names fit even in a small window.",
-   "sk": "• Zápis o stretnutí odfotíš mobilom, súpiska potom čaká na Macu. Schváliť sa dá aj v mobile.\n• Program spozná prestupy hráčov. Potvrdíš ich naraz a dajú sa vrátiť.\n• Stránka Súpiska zo zápisu má nový vzhľad a dlhé názvy sa zmestia aj do malého okna.",
-   "hu": "• A jegyzőkönyvet lefotózod a telefonnal, a keret pedig a Macen vár. A telefonon is jóváhagyható.\n• A program felismeri az átigazolásokat. Egyszerre megerősítheted és visszavonhatod őket.\n• A Keret jegyzőkönyvből oldal új külsőt kapott, a hosszú nevek kis ablakban is elférnek."
+   "cs": "• Soubor pro Photo Mechanic si uložíš, kam chceš. Program se zeptá a nabídne Plochu.\n• Velká okna se vejdou i na menší obrazovku, tlačítka jsou pořád vidět.",
+   "en": "• Save the Photo Mechanic file wherever you want. The program asks and offers the Desktop.\n• Large windows fit on smaller screens and the buttons always stay visible.",
+   "sk": "• Súbor pre Photo Mechanic si uložíš, kam chceš. Program sa spýta a ponúkne Plochu.\n• Veľké okná sa zmestia aj na menšiu obrazovku, tlačidlá sú stále viditeľné.",
+   "hu": "• A Photo Mechanic-fájlt oda mented, ahová szeretnéd. A program megkérdezi, és az Íróasztalt ajánlja fel.\n• A nagy ablakok kisebb képernyőn is elférnek, a gombok mindig láthatók."
   }
  },
- "vydano": "2026-12-28",
+ "vydano": "2026-12-29",
  "historie": [
+  {
+   "verze": "2.9.5",
+   "datum": "2026-12-29",
+   "poznamky": {
+    "cs": "• Soubor pro Photo Mechanic si uložíš, kam chceš. Program se zeptá a nabídne Plochu.\n• Velká okna se vejdou i na menší obrazovku, tlačítka jsou pořád vidět.",
+    "en": "• Save the Photo Mechanic file wherever you want. The program asks and offers the Desktop.\n• Large windows fit on smaller screens and the buttons always stay visible.",
+    "sk": "• Súbor pre Photo Mechanic si uložíš, kam chceš. Program sa spýta a ponúkne Plochu.\n• Veľké okná sa zmestia aj na menšiu obrazovku, tlačidlá sú stále viditeľné.",
+    "hu": "• A Photo Mechanic-fájlt oda mented, ahová szeretnéd. A program megkérdezi, és az Íróasztalt ajánlja fel.\n• A nagy ablakok kisebb képernyőn is elférnek, a gombok mindig láthatók."
+   }
+  },
   {
    "verze": "2.9.4",
    "datum": "2026-12-28",
@@ -432,18 +442,8 @@
     "sk": "• Rozpoznávanie: zátylky, logá a rozmazané hlavy už nedostanú meno tak ľahko.\n• Kontrola: fotka po určení posledného človeka zostane otvorená.\n• Kontrola: panel Kľúčové slová.\n• Bodka na konci popisu sama, nikdy dve.",
     "hu": "• Felismerés: tarkó, logó és elmosódott fej már nem kap könnyen nevet.\n• Ellenőrzés: az utolsó személy után a fotó nyitva marad.\n• Ellenőrzés: Kulcsszavak panel.\n• A nevekkel végződő felirat magától kap pontot, sosem kettőt."
    }
-  },
-  {
-   "verze": "2.4.0",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Jména v popisku: formát vybíráš z dlaždic s hotovou ukázkou, rozdělených na Sport / Politika / Ostatní, s jednotnými názvy. Doporučené: Kód z Photo Mechanicu a Funkce jméno (strana).\n• „(zleva) A z klubu, B z klubu a C z klubu“ – pravidlo s ukázkou pro 1, 2 a 3 jména; ukázka bere tvoje týmy.\n• Vlastní formát jména ze štítků; chybná značka (např. „<z klub>“) se opraví nebo ji kontrola označí – do fotky se už nezapíše.\n• Databáze: lidé jako galerie tváří s panelem skupin, rychlými filtry, upozorněním „bez fotky“ a velikostí; přepínač na tabulku.\n• Kluby jako karty s lištou „Pozná podle tváře X z Y“; přejmenovat, sloučit a smazat pod ⋯.",
-    "en": "• Names in captions: choose the format from tiles with live examples, grouped Sport / Politics / Other, with consistent names. Recommended: Photo Mechanic code and Role name (party).\n• “(from left) A, B and C” – a rule with examples for 1, 2 and 3 names; the preview uses your teams.\n• Custom name format built from tags; a wrong tag (e.g. “<z klub>”) is fixed or flagged – it is no longer written into photos.\n• Database: people as a face gallery with a groups panel, quick filters, a “no photo” warning and sizes; switch to table.\n• Clubs as cards with a “Recognises by face X of Y” bar; rename, merge and delete under ⋯.",
-    "sk": "• Mená v popise: formát z dlaždíc s ukážkou (Šport / Politika / Ostatné). Odporúčané: Kód z Photo Mechanicu a Funkcia meno (strana).\n• „(zľava) A, B a C“ s ukážkou pre 1, 2 a 3 mená.\n• Databáza: galéria tvárí s panelom skupín a veľkosťou; kluby ako karty.",
-    "hu": "• Nevek: formátum csempékből élő példával (Sport / Politika / Egyéb).\n• „(balról) A, B és C” szabály példákkal.\n• Adatbázis: arcgaléria csoportpanellel és mérettel; klubok kártyákként."
-   }
   }
  ],
- "sekvence": 1798416574,
- "podpis": "2KIu2ou672WpfidOl5db7JrDgUOtzdjFoH2wLJfzq3Xqt7EamyE3FF5QMVlsZ1+dv/QG/lpDxR97gj2IjvZ6BQ=="
+ "sekvence": 1798499258,
+ "podpis": "ZGm8LxQdnBEmxaNEkABCo39lDngE4w2pHHn1rUzw6c/8Z2O1d66kGFRctn02+AvFCFhNymjP6zM7eNH7osQADA=="
 }
