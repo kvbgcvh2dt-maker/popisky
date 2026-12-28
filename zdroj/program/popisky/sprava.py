@@ -83,7 +83,7 @@ def _zapis_soupisku(klub, hraci):
     SOUPISKY.mkdir(parents=True, exist_ok=True)
     if not (SOUPISKY / f"{klub}.csv").exists():
         zapis_autora(klub)
-    hraci = sorted(hraci, key=lambda h: (int(h[0]) if str(h[0]).isdigit() else 999, h[1]))
+    hraci = sorted(hraci, key=lambda h: (int(h[0]) if str(h[0]).isdecimal() else 999, h[1]))
     import csv
     import io
     buf = io.StringIO()                       # audit 2 B: středník / uvozovky ve jméně nebo funkci nerozdělí řádek
@@ -127,7 +127,7 @@ def _odeber_ze_soupisek(jmeno):
 
 
 def _pridej_na_soupisku(klub, cislo, jmeno, post=""):
-    cislo = str(int(cislo)) if str(cislo).strip().isdigit() else ""
+    cislo = str(int(cislo)) if str(cislo).strip().isdecimal() else ""
     if not cislo:
         raise Chyba(_("U klubu {k} je potřeba zadat číslo dresu.", k=klub))
     hraci = _cti_soupisku(klub)
@@ -1232,7 +1232,7 @@ def cisla_z_importu(osoby):
 
 def _nazev_exportu(jmeno, cislo):
     zaklad = re.sub(r"[\\/:*?\"<>|]+", "", " ".join(str(jmeno).split())).replace(" ", "_") or "osoba"
-    return f"{int(cislo)}_{zaklad}" if str(cislo or "").isdigit() else zaklad
+    return f"{int(cislo)}_{zaklad}" if str(cislo or "").isdecimal() else zaklad
 
 
 def export_fotek_klubu(klub):

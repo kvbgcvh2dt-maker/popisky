@@ -55,7 +55,7 @@ def test_synchronizace_pocka_kdyz_fotograf_pracuje(monkeypatch):
     monkeypatch.setattr(S, "mam_zmeny", lambda: True)
     monkeypatch.setattr(S, "je_cas", lambda: True)
     monkeypatch.setattr(S, "lze_nahrat_zmenu", lambda: True)
-    monkeypatch.setattr(server, "_sdileni_beh", lambda **k: volani.append((time.time(), k)))
+    monkeypatch.setattr(server, "_sdileni_beh", lambda **k: (volani.append((time.time(), k)), setattr(server.SYNC, "bezi", False)))
     monkeypatch.setitem(server.PRACE, "posledni", time.time())          # fotograf právě klikal v Kontrole
     try:
         server._sdileni_smycka(server._SMYCKA)

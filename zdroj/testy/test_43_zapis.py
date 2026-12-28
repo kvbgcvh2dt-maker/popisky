@@ -165,6 +165,7 @@ def test_zrusit_a_varovani(port):
         pg.click("nav a[data-p='zapis']"); pg.wait_for_timeout(300)
         pg.set_input_files("#zpSoubor", str(DATA / "zapis_fotbal.pdf")); pg.wait_for_timeout(2500)
         assert not pg.is_visible("#zpVarovani")
+        pg.click("[data-zal='1']")                         # druhý tým je na vedlejší záložce
         pg.fill("input[data-ti='1'][data-k='predpona']", "T"); pg.wait_for_timeout(200)
         assert pg.is_visible("#zpVarovani") and "„T“" in pg.inner_text("#zpVarovani")
         pg.click("#zpLista button[data-t=zp_zrusit]"); pg.wait_for_timeout(400)

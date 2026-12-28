@@ -444,7 +444,8 @@ def _trenri(radky, kotvy):
                 jm, j = [], i + len(n)
                 while j < len(r) and re.fullmatch(r"\d|/|zdravotn[ií]k|\(?[a-z]\)?", low[j]):
                     j += 1                                   # „Asistent 1“, „Lékař / Zdravotník“
-                while j < len(r) and len(jm) < 3 and _je_jmeno(texty[j]) and not any(
+                while j < len(r) and len(jm) < 3 and _je_jmeno(texty[j]) and not (
+                        jm and r[j]["x0"] - r[j - 1]["x1"] > 0.05) and not any(      # další sloupec už ke jménu nepatří
                         low[j:j + len(_bez(x).split())] == _bez(x).split() for x, _f in _ROLE):
                     jm.append(texty[j])
                     j += 1
@@ -476,20 +477,27 @@ def _trenri(radky, kotvy):
     return uniq
 
 
+_PREDLOZKY = {"de", "da", "di", "do", "dos", "du", "la", "le", "van", "von", "der", "den", "el", "al"}
+
+
 def _jmeno_z_poradi(slova, prijmeni_prvni):
     """[„ZHUKOV“, „Maksim“] -> „Maksim Zhukov“; [„Trmal“, „Matouš“] + příjmení první -> „Matouš Trmal“."""
     velka = [w.isupper() and len(w) > 1 for w in slova]
     if any(velka) and not all(velka):
         return jmeno_prijmeni(" ".join(slova))
     if prijmeni_prvni and len(slova) >= 2:
-        slova = slova[1:] + slova[:1]
+        n = 1                                                # „De Azevedo Dyjan Carlos“ -> „Dyjan Carlos De Azevedo“
+        while n < len(slova) - 1 and slova[n - 1].casefold() in _PREDLOZKY:
+            n += 1
+        slova = slova[n:] + slova[:n]
     return jmeno_prijmeni(" ".join(slova))
 
 
 def _metadata(radky):
     text = "\n".join(" ".join(w["t"] for w in r) for r in radky)
     out = {}
-    m = re.search(r"(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})", text)
+    den = r"(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})"          # den zápasu má přednost před datem tisku v záhlaví
+    m = re.search(r"\b(?:Den|Datum)\b:?\s*" + den, text) or re.search(den, text)
     if m:
         out["datum"] = f"{int(m.group(1))}.{int(m.group(2))}.{m.group(3)}"
     m = re.search(r"Soutěž:?\s*(.+?)(?:\s+(?:Místo|Kolo|Číslo|Datum)\b|$)", text, re.M)
@@ -513,7 +521,8 @@ def rozeber(slova):
     nazvy = _nazvy_tymu(radky)
     # pořadí jmen: VELKÉ příjmení poznáme samo; jinak tabulky „Příjmení a jméno“ = příjmení první
     texty = " ".join(_bez(w["t"]) for w in slova)
-    prijmeni_prvni = "prijmeni" in texty
+    # u nečitelné hlavičky pomůže značka „(LS)“ za jménem – má ji jen zápis FAČR, a ten píše příjmení první
+    prijmeni_prvni = "prijmeni" in texty or sum(1 for w in slova if _bez(w["t"]).strip("()[]{}.,") == "ls") >= 5
     velka_prijmeni = sum(1 for h in hraci if any(w.isupper() and len(w) > 1 for w in h["slova"])) > len(hraci) / 2
     tymy = []
     for t in ("A", "B"):
@@ -659,19 +668,20 @@ def duplicitni_kody(tymy):
     return [(k, j) for k, j in kody.values() if len(j) > 1]
 
 
-def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
+def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=()):
     """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
-    Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu."""
+    Uloží .txt pro Photo Mechanic (kód<TAB>text), volitelně nahraje do databáze a vytvoří popisek zápasu.
+    jen_soubor: {(pořadí týmu, pořadí člověka)} – do souboru ano, do databáze ne (nezaškrtnutý přestup)."""
     from . import nastaveni as N
     from .pm import EXPORT, _bezpecny_nazev
     radky_pm, radky_db, kluby = [], [], []
-    for t in tymy:
+    for ti, t in enumerate(tymy):
         klub = " ".join(str(t.get("klub") or "").split())[:120]
         prip = " ".join(str(t.get("pripona") or "").split())[:80]
         if not klub:
             raise ValueError("Doplň název klubu.")
         kluby.append(klub)
-        for o in t.get("lide") or []:
+        for oi, o in enumerate(t.get("lide") or []):
             if not o.get("zahrnout", True):
                 continue
             kod = re.sub(r"\s+", "", str(o.get("kod") or ""))[:12]
@@ -680,7 +690,8 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
                 continue
             txt = text_cr({"jmeno": jmeno, "post": " ".join(str(o.get("post") or "").split())[:60]}, prip, s_funkci)
             radky_pm.append(f"{kod}\t{txt}")
-            radky_db.append(f"{kod}\t{txt}\t{klub}")
+            if (ti, oi) not in jen_soubor:
+                radky_db.append(f"{kod}\t{txt}\t{klub}")
     if not radky_pm:
         raise ValueError("Není co uložit – zaškrtni aspoň jednoho člověka.")
     dvojice = duplicitni_kody(tymy)
@@ -723,3 +734,50 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport=""):
         N.uloz_akci(a, N.AKCE / f"{nazev}.txt")
         vysledek["akce"] = nazev
     return vysledek
+
+
+def uloz_soupisku(d):
+    """Celé uložení soupisky – /api/zapis/uloz ji jen zavolá, stejně jde použít i pro soupisku schválenou v mobilu.
+    d: {tymy, s_funkci, nahrat, sport, info: {datum…}, akce, hid, zpusob, puvodni_soubor, prestupy: [id z prestupy_zapis.navrh],
+    z_mobilu: id čekajícího zápisu z mobilu}
+    „prestupy“ = zaškrtnuté přestupy. Kdo v seznamu není, zůstane v databázi, jak byl (jen v souboru pro PM bude).
+    Vrátí {soubor, nazev, radku, import, akce, hid, sdileni, prestupy: {hotovo, vratit, nechano}}. ValueError = hláška pro uživatele."""
+    from . import diagnostika as DG, historie_soupisek as HS, opravy as O, prestupy_zapis as PZ
+    tymy, nahrat = d.get("tymy"), bool(d.get("nahrat"))
+    if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
+        raise ValueError("Neplatný požadavek.")
+    info = d.get("info") if isinstance(d.get("info"), dict) else {}
+    sport = str(d.get("sport") or "")
+    pred_dresy, navrhy, vybrane = None, [], set()
+    if nahrat:                                 # jiná čísla dresů u hráčů, kteří už v klubu jsou → kolegům
+        jm = [str((h or {}).get("jmeno") or "") for t in tymy for h in (t.get("lide") or []) if isinstance(h, dict)]
+        pred_dresy = O.snimek_dresu([j for j in jm if j])
+        navrhy = PZ.navrh(tymy, info.get("datum"), sport)
+        vybrane = {str(x) for x in d.get("prestupy")} if isinstance(d.get("prestupy"), list) else set()
+    r = uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=nahrat,
+             akce=d.get("akce") if isinstance(d.get("akce"), dict) else None, sport=sport,
+             jen_soubor={tuple(x["radek"]) for x in navrhy if x["id"] not in vybrane})
+    if navrhy:
+        r["prestupy"] = PZ.proved([x for x in navrhy if x["id"] in vybrane])
+        r["prestupy"]["nechano"] = [x["jmeno"] for x in navrhy if x["id"] not in vybrane]
+        PZ.zapamatuj(navrhy, vybrane)
+        for x in r.get("import") or []:        # vrátil se do klubu, odkud dřív přestoupil – „nevráceno“ už neplatí
+            x["prestoupili"] = [j for j in x.get("prestoupili") or [] if j not in r["prestupy"]["hotovo"]]
+    if pred_dresy:
+        try:
+            r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(list(pred_dresy)))
+        except Exception as e:  # noqa: BLE001
+            DG.zapis_vyjimku("čísla dresů pro kolegy", e)
+    try:
+        r["hid"] = HS.uloz(str(d.get("hid") or ""), tymy, info, s_funkci=bool(d.get("s_funkci", True)), sport=d.get("sport"),
+                           soubor=r.get("nazev"), nahrano=nahrat, akce=r.get("akce"), zpusob=d.get("zpusob"),
+                           puvodni_soubor=d.get("puvodni_soubor"))
+    except Exception as e:  # noqa: BLE001 – historie nesmí zkazit uložení soupisky
+        DG.zapis_vyjimku("historie soupisek", e)
+    if d.get("z_mobilu"):                      # uložený zápis z mobilu už nečeká (náhled má historie)
+        from . import zapis_mobil as ZM
+        try:
+            ZM.smaz(d["z_mobilu"])
+        except ValueError:
+            pass
+    return r

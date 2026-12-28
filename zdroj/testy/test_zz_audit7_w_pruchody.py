@@ -257,7 +257,7 @@ def test_zapis_dvojklik_nahrat_jeden_import(monkeypatch):
             pg.click("nav a[data-p='zapis']")
             pg.wait_for_timeout(400)
             pg.set_input_files("#zpSoubor", str(DATA / "two_people.jpg"))
-            _cekej(pg, "document.querySelector('#zpLista').style.display!=='none'", 15)
+            _cekej(pg, "document.querySelector('#zpLista').offsetParent!==null", 15)
             req.clear()
             pg.evaluate("()=>{const b=document.querySelector('button[onclick=\"zpUloz(true)\"]'); b.click(); b.click()}")
             pg.wait_for_timeout(2500)

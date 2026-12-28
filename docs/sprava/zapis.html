@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zápis">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0f1222">
+<link rel="apple-touch-icon" href="ikona.png">
+<title>Popisky – zápis o utkání</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f8;--card:#fff;--edge:rgba(0,0,0,.1);--ink:#14161f;--mut:#5d6375;--pole:rgba(0,0,0,.06);--acc:#0a6fe0;--ok:#1a7f37;--warn:#9a5b00;--bad:#c62820;--hl:#1d2030;--hlt:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e1a;--card:#181c2b;--edge:rgba(255,255,255,.12);--ink:#f2f4fb;--mut:#a3a9bc;--pole:rgba(255,255,255,.1);--ok:#30d158;--warn:#ff9f0a;--bad:#ff6961;--hl:#f2f4fb;--hlt:#111}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+h1{font-size:28px;line-height:1.1;margin:0 2px 14px}h2{font-size:17px;margin:0 0 8px}
+h1,p{overflow-wrap:anywhere}p{margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;padding:0 16px;background:var(--pole);color:var(--ink);width:100%;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-top:8px;text-align:center;text-decoration:none}
+.pri{background:var(--acc);color:#fff}.foto{min-height:120px;flex-direction:column;font-size:18px}.foto svg{width:34px;height:34px}
+button:disabled{opacity:.55}:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+input[type=text]{font:inherit;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--pole);color:var(--ink);margin-top:8px}
+.strany{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.strana{position:relative;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--pole);aspect-ratio:3/4;display:grid;place-items:center;text-align:center;padding:0}
+.strana img{width:100%;height:100%;object-fit:cover;display:block}.strana span{padding:8px;font-size:14px}
+.strana button{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff}
+.krizek{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.radek{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}.radek:first-of-type{border-top:0}.radek div{flex:1}.radek small{display:block;color:var(--mut)}
+.st{font-size:14px;font-weight:600;text-align:right}.ok{color:var(--ok)}.warn{color:var(--warn)}
+#hlaska{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:560px;margin:0 auto;background:var(--hl);color:var(--hlt);border-radius:14px;padding:12px 16px;font-size:15px}
+[hidden]{display:none!important}
+.radek[data-k],.radek[data-h]{cursor:pointer;width:100%;background:none;border-radius:0;margin:0;text-align:left;min-height:56px;font-weight:400;justify-content:flex-start;padding:10px 0}.radek b{font-weight:650}
+.zpet{width:auto;min-height:44px;margin:0 0 6px -8px;padding:0 10px;background:none;color:var(--acc);display:inline-flex}
+.tymy{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pole);padding:4px;border-radius:16px;margin-bottom:12px}.tymy button{margin:0;background:none;min-height:48px;font-size:15px;line-height:1.2;overflow-wrap:anywhere;padding:4px 8px}.tymy button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+@media (prefers-color-scheme:dark){.tymy button[aria-selected=true]{background:rgba(255,255,255,.2)}}
+label.p{display:block;font-size:13px;color:var(--mut);margin-top:8px}label.p input,label.p select{margin-top:4px;font-size:16px}
+select{font:inherit;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--pole);color:var(--ink)}
+.dva{display:grid;grid-template-columns:1fr 92px;gap:10px}
+.hrac{display:grid;grid-template-columns:44px 56px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}.hrac:first-of-type{border-top:0}
+.hrac input[type=text]{margin:0}.hrac .c{text-align:center;padding:0 4px;font-weight:650}.hrac button{width:44px;min-height:44px;margin:0;padding:0;font-size:17px;color:var(--acc)}.hrac small{grid-column:3/5;color:var(--mut);padding-left:12px}.hrac.vyp input[type=text],.hrac.vyp small{opacity:.45}.hrac.dup .c{border-color:var(--bad);color:var(--bad)}
+@media (max-width:379px){.hrac{grid-template-columns:44px 52px minmax(0,1fr)}.hrac button{grid-row:2;grid-column:3;justify-self:end}.hrac small{grid-row:2;grid-column:2/4;padding-right:50px}}
+.zas{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.zas input{width:24px;height:24px;margin:0;accent-color:var(--acc)}
+.prestup{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--edge);cursor:pointer}.prestup:first-of-type{border-top:0}.prestup small{display:block;color:var(--mut)}.prestup small.pozor{color:var(--warn)}.prestup.vyp{opacity:.45}
+.kod{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--edge)}.kod:first-of-type{border-top:0}
+.dole{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}.dole button{box-shadow:0 6px 20px rgba(0,0,0,.28);margin:0}
+.fotozapis{display:block;width:100%;border-radius:12px;margin-top:10px}.pozor{color:var(--warn)}.chyba{color:var(--bad)}
+</style>
+</head>
+<body>
+<main id="obsah"></main>
+<div id="hlaska" role="status" hidden></div>
+<script>
+{
+/* Popisky – zápis o utkání z mobilu. © 2026 Lukáš Kaboň
+   Fotka se zašifruje tady v telefonu a uloží do soukromého repozitáře jako samostatná větev zapis/<schránka>/<id>.
+   Otevře ji jen Mac, se kterým je telefon propojený; po převzetí ji z repozitáře smaže. */
+const API="https://api.github.com", ULOZ="popisky_zapis_v1", ODESLANE="popisky_zapis_odeslane_v1", SPRAVA="popisky_sprava_v1";
+const MAX_STRAN=6, MAX_PX=3000, MAX_B=25e6;
+const T={
+ nadpis:["Zápis o utkání","Match sheet","Zápis o stretnutí","Jegyzőkönyv"],
+ foto:["Vyfotit zápis","Photograph the sheet","Odfotiť zápis","Jegyzőkönyv fotózása"],
+ vybrat:["Vybrat fotku nebo PDF","Choose a photo or PDF","Vybrať fotku alebo PDF","Fotó vagy PDF kiválasztása"],
+ rada:["Ať je zápis celý, rovně a ostrý. Na Macu pak bude čekat přečtená soupiska.","Get the whole sheet in, straight and sharp. The roster will be waiting on your Mac.","Nech je zápis celý, rovno a ostrý. Na Macu potom bude čakať prečítaná súpiska.","A teljes lap látsszon, egyenesen és élesen. A keret a Maceden fog várni."],
+ dalsi:["Vyfotit další stranu","Photograph another page","Odfotiť ďalšiu stranu","Újabb oldal fotózása"],
+ odeslat:["Odeslat do Macu","Send to my Mac","Odoslať do Macu","Küldés a Macre"],
+ posilam:["Odesílám…","Sending…","Odosielam…","Küldés…"],
+ odebrat:["Odebrat stranu","Remove page","Odobrať stranu","Oldal eltávolítása"],
+ ok:["Odesláno. Na Macu bude do pár minut, když tam běží Popisky.","Sent. It will reach your Mac within a few minutes if Popisky is running there.","Odoslané. Na Macu bude do pár minút, keď tam beží Popisky.","Elküldve. Néhány percen belül a Maceden lesz, ha ott fut a Popisky."],
+ fronta:["Uloženo v telefonu. Odešle se, až bude připojení.","Saved on the phone. It will be sent once you are online.","Uložené v telefóne. Odošle sa, keď bude pripojenie.","A telefonra mentve. Elküldjük, amint van kapcsolat."],
+ odeslane:["Odeslané zápisy","Sent sheets","Odoslané zápisy","Elküldött jegyzőkönyvek"],
+ stran:["Stran: {n}","Pages: {n}","Strán: {n}","Oldal: {n}"],
+ s_ceka:["Čeká na Mac","Waiting for the Mac","Čaká na Mac","A Macre vár"], s_mac:["Je na Macu","On the Mac","Je na Macu","A Macen van"], s_tel:["Čeká na odeslání","Waiting to be sent","Čaká na odoslanie","Küldésre vár"],
+ dlouho:["Mac si zápis ještě nevyzvedl. Zkontroluj, že na něm běží Popisky a že jsi mobil mezitím nepropojil znovu.","Your Mac has not picked it up yet. Check that Popisky is running there and that you have not linked the phone again since.","Mac si zápis ešte nevyzdvihol. Skontroluj, že na ňom beží Popisky a že si mobil medzitým neprepojil znova.","A Mac még nem vette át. Ellenőrizd, hogy fut-e rajta a Popisky, és hogy azóta nem kapcsoltad-e össze újra a telefont."],
+ znovu:["Zkusit odeslat znovu","Try sending again","Skúsiť odoslať znova","Küldés újra"],
+ tip:["Dej v Safari Sdílet → Přidat na plochu. Příště zápis pošleš na dvě klepnutí.","In Safari tap Share → Add to Home Screen. Next time it takes two taps.","Daj v Safari Zdieľať → Pridať na plochu. Nabudúce zápis pošleš na dve ťuknutia.","Safariban: Megosztás → Főképernyőhöz adás. Legközelebb két koppintás lesz."],
+ kontrola:["Ke kontrole","To check","Na kontrolu","Ellenőrzésre vár"], lidi:["{n} lidí","{n} people","{n} ľudí","{n} fő"],
+ historie:["Historie soupisek","Roster history","História súpisiek","Korábbi keretek"], vse:["Zobrazit všechny ({n})","Show all ({n})","Zobraziť všetky ({n})","Összes mutatása ({n})"],
+ zpet_s:["Zpět","Back","Späť","Vissza"], klub:["Klub","Club","Klub","Klub"], pismeno:["Písmeno","Letter","Písmeno","Betű"], sport:["Sport","Sport","Šport","Sportág"], bez_sportu:["Nevybráno","Not selected","Nevybrané","Nincs kiválasztva"],
+ cislo:["Číslo","Number","Číslo","Szám"], jmeno:["Jméno a příjmení","First and last name","Meno a priezvisko","Név"], zahrnout:["Zahrnout {n}","Include {n}","Zahrnúť {n}","{n} felvétele"],
+ prohodit1:["Prohodit jméno a příjmení: {n}","Swap first and last name: {n}","Prehodiť meno a priezvisko: {n}","Kereszt- és vezetéknév cseréje: {n}"],
+ prohodit:["Prohodit jména a příjmení","Swap first and last names","Prehodiť mená a priezviská","Kereszt- és vezetéknevek cseréje"], pridat:["Přidat hráče","Add player","Pridať hráča","Játékos hozzáadása"],
+ pr_jmenovec:["v databázi je jmenovec","another person has the same name","v databáze je menovec","van azonos nevű személy"], pr_sport:["jiný sport, nejspíš jmenovec","different sport, probably a namesake","iný šport, asi menovec","más sportág, valószínűleg névrokon"], pr_rezerva:["béčko nebo mládež téhož klubu","reserve or youth team of the same club","béčko alebo mládež toho istého klubu","ugyanazon klub tartalék- vagy ifjúsági csapata"], pr_stary:["starý zápis","old match report","starý zápis","régi jegyzőkönyv"], pr_novejsi:["po tomto zápase už přestoupil jinam","transferred elsewhere after this match","po tomto zápase už prestúpil inam","e meccs után már máshová igazolt"], pr_hromadne:["velká část týmu: nejsou prohozené týmy?","much of the team: are the teams swapped?","veľká časť tímu: nie sú prehodené tímy?","a csapat nagy része: nincsenek felcserélve a csapatok?"], pr_minule:["minule jsi ho nechal v původním klubu","last time you kept them in the original club","minule si ho nechal v pôvodnom klube","legutóbb az eredeti klubban hagytad"],
+ pr_hotovo:["Přestoupilo: {n}","Transferred: {n}","Prestúpilo: {n}","Átigazolt: {n}"], pr_nechano:["V původním klubu zůstali: {j}","Stayed in the original club: {j}","V pôvodnom klube zostali: {j}","Az eredeti klubban maradt: {j}"],
+ prestupy:["Přestupy","Transfers","Prestupy","Átigazolások"], prestupy_p:["Hráči, které má databáze v jiném klubu. Zaškrtnutí přestoupí, ostatní zůstanou, kde jsou.","Players the database has in another club. Ticked ones will be moved, the others stay.","Hráči, ktorých má databáza v inom klube. Zaškrtnutí prestúpia, ostatní zostanú, kde sú.","Játékosok, akik az adatbázisban más klubban vannak. A bejelöltek átkerülnek, a többiek maradnak."],
+ foto_u:["Ukázat fotku zápisu","Show the sheet photo","Ukázať fotku zápisu","Jegyzőkönyv fotójának mutatása"], foto_s:["Skrýt fotku zápisu","Hide the sheet photo","Skryť fotku zápisu","Fotó elrejtése"],
+ schvalit:["Schválit a nahrát do databáze","Approve and add to database","Schváliť a nahrať do databázy","Jóváhagyás és mentés az adatbázisba"], schvaleno:["Schváleno. Mac soupisku uloží, jakmile si ji převezme.","Approved. Your Mac will save the roster once it picks it up.","Schválené. Mac súpisku uloží, hneď ako si ju prevezme.","Jóváhagyva. A Mac menti a keretet, amint átveszi."],
+ s_uklada:["Mac ukládá","Mac is saving","Mac ukladá","A Mac menti"], s_ulozeno:["Uloženo","Saved","Uložené","Mentve"], s_db:["V databázi","In database","V databáze","Adatbázisban"],
+ neprecteno:["Zápis se nepodařilo přečíst. Vyfoť ho znovu, nebo ho otevři na Macu.","The sheet could not be read. Photograph it again or open it on the Mac.","Zápis sa nepodarilo prečítať. Odfoť ho znova, alebo ho otvor na Macu.","A jegyzőkönyvet nem sikerült beolvasni. Fotózd le újra, vagy nyisd meg a Macen."],
+ kopirovat:["Kopírovat kódy","Copy codes","Kopírovať kódy","Kódok másolása"], zkopirovano:["Zkopírováno.","Copied.","Skopírované.","Másolva."],
+ e_klub:["Doplň název klubu a písmeno u obou týmů.","Fill in the club name and letter for both teams.","Doplň názov klubu a písmeno pri oboch tímoch.","Add meg mindkét csapat nevét és betűjét."], e_dup:["Kód {k} mají {j}. Oprav číslo, nebo jednoho odškrtni.","{j} share the code {k}. Fix the number or untick one of them.","Kód {k} majú {j}. Oprav číslo, alebo jedného odškrtni.","A(z) {k} kód közös: {j}. Javítsd a számot, vagy vedd ki az egyiket."], e_nikdo:["Není nikdo zaškrtnutý.","Nobody is ticked.","Nikto nie je zaškrtnutý.","Senki sincs bejelölve."],
+ zastarale:["Stav z Macu: {d}","Status from the Mac: {d}","Stav z Macu: {d}","A Mac állapota: {d}"],
+ prop_h:["Propoj telefon s Popisky","Link the phone to Popisky","Prepoj telefón s Popiskami","Kapcsold össze a telefont a Popiskyval"],
+ prop_p:["V Popiscích na Macu otevři Soupiska ze zápisu, klikni na Propojit mobil a QR kód naskenuj Fotoaparátem telefonu.","In Popisky on your Mac open Roster from match sheet, click Link phone and scan the QR code with the phone's Camera.","V Popiskách na Macu otvor Súpiska zo zápisu, klikni na Prepojiť mobil a QR kód naskenuj Fotoaparátom telefónu.","A Maceden a Popiskyban nyisd meg a Keret jegyzőkönyvből oldalt, kattints a Telefon összekapcsolása gombra, és olvasd be a QR-kódot a Kamerával."],
+ prop_vloz:["nebo sem vlož odkaz z Popisků","or paste the link from Popisky here","alebo sem vlož odkaz z Popiskov","vagy illeszd be ide a Popisky hivatkozását"], propojit:["Propojit","Link","Prepojiť","Összekapcsolás"],
+ zpet:["Zpět do správy","Back to management","Späť do správy","Vissza a kezeléshez"],
+ e_odkaz:["Odkaz pro propojení je neplatný.","The link is not valid.","Odkaz na prepojenie je neplatný.","A hivatkozás érvénytelen."],
+ e_pristup:["Přístup už neplatí. Propoj mobil znovu z Popisků na Macu.","Access is no longer valid. Link the phone again from Popisky on your Mac.","Prístup už neplatí. Prepoj mobil znova z Popiskov na Macu.","A hozzáférés már nem érvényes. Kapcsold össze újra a telefont a Popiskyból."],
+ e_verejny:["Úložiště není soukromé, zápis se neodeslal. Dej vědět správci.","The storage is not private, nothing was sent. Tell your administrator.","Úložisko nie je súkromné, zápis sa neodoslal. Daj vedieť správcovi.","A tárhely nem privát, semmi sem lett elküldve. Szólj az adminisztrátornak."],
+ e_soubor:["Tenhle soubor nejde otevřít. Vyber fotku nebo PDF.","This file can't be opened. Choose a photo or PDF.","Tento súbor sa nedá otvoriť. Vyber fotku alebo PDF.","Ez a fájl nem nyitható meg. Válassz fotót vagy PDF-et."],
+ e_velky:["Soubory jsou moc velké. Pošli je po částech.","The files are too large. Send them separately.","Súbory sú príliš veľké. Pošli ich po častiach.","A fájlok túl nagyok. Küldd el őket külön."],
+ e_max:["Najednou jde poslat nejvýš 6 stran.","You can send 6 pages at most.","Naraz sa dá poslať najviac 6 strán.","Egyszerre legfeljebb 6 oldal küldhető."],
+ e_github:["GitHub odpověděl chybou {n}. Zápis zůstal v telefonu, zkus to za chvíli.","GitHub returned error {n}. The sheet is still on the phone, try again later.","GitHub odpovedal chybou {n}. Zápis zostal v telefóne, skús to o chvíľu.","A GitHub {n} hibát adott. A jegyzőkönyv a telefonon maradt, próbáld később."]};
+const JAZYKY=["cs","en","sk","hu"], $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cti=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}, uloz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let CFG=null, STRANY=[], FRONTA=[], CEKA=null, POSILAM=false, MAC=null, MAC_SHA="", VIEW=null, E=null, TYM=0, FOTO=null, VSE=false;
+const MAC_ULOZ="popisky_zapis_mac_v1", SCHVALENE="popisky_zapis_schvalene_v1", KONCEPT="popisky_zapis_koncept_v1";
+const t=(k,p={})=>T[k][Math.max(0,JAZYKY.indexOf(CFG?CFG.l:(navigator.language||"cs").slice(0,2)))].replace(/\{(\w+)\}/g,(m,x)=>p[x]??m);
+function hlas(s){const h=$("#hlaska"); h.textContent=s; h.hidden=false; clearTimeout(h._t); h._t=setTimeout(()=>h.hidden=true,6000)}
+
+// ---------- propojení: vlastní odkaz (#z=…), jinak telefon správce propojený se Správou z mobilu
+// Odkaz v adrese zůstává: ikona na ploše iPhonu má vlastní úložiště a potřebuje ho v adrese.
+const zB64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+function zOdkazu(text){const m=/#z=([A-Za-z0-9_-]+)/.exec(String(text||"")); if(!m)return false;
+  try{const d=JSON.parse(new TextDecoder().decode(zB64(m[1]))); if(!d.r||!d.t||zB64(d.k).length!==32)return false;
+    CFG={r:d.r,t:d.t,k:d.k,l:d.l||"cs"}; uloz(ULOZ,CFG); return true}catch(e){return false}}
+function nactiCfg(){if(location.hash.startsWith("#z=")&&zOdkazu(location.hash))return; CFG=cti(ULOZ);
+  const s=cti(SPRAVA); if(!CFG&&s&&s.token)CFG={r:s.repo,t:s.token,k:s.klic,l:"cs",sprava:true}}
+
+// ---------- šifrování (stejně ho otevírá zapis_mobil.py)
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join(""), bajty=s=>new TextEncoder().encode(s);
+async function odvozeny(ucel){const k=await crypto.subtle.importKey("raw",zB64(CFG.k),{name:"HMAC",hash:"SHA-256"},false,["sign"]); return new Uint8Array(await crypto.subtle.sign("HMAC",k,bajty(ucel)))}
+const schranka=async()=>hex(await odvozeny("popisky-zapis-schranka-1")).slice(0,24);
+function spoj(casti){const o=new Uint8Array(casti.reduce((a,c)=>a+c.length,0)); let i=0; for(const c of casti){o.set(c,i); i+=c.length} return o}
+async function zasifruj(z){const h=bajty(JSON.stringify({kdy:z.kdy,druh:z.druh||"zapis",zid:z.zid,data:z.data,soubory:z.soubory.map(s=>s.length)})), d=new Uint8Array(4); new DataView(d.buffer).setUint32(0,h.length);
+  const iv=crypto.getRandomValues(new Uint8Array(12)), k=await crypto.subtle.importKey("raw",await odvozeny("popisky-zapis-sifra-1"),"AES-GCM",false,["encrypt"]);
+  return spoj([iv,new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bajty("popisky-zapis|"+z.id)},k,spoj([d,h,...z.soubory])))])}
+async function desifruj(b,box){const k=await crypto.subtle.importKey("raw",await odvozeny("popisky-zapis-sifra-1"),"AES-GCM",false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12),additionalData:bajty("popisky-zapis-mac|"+box)},k,b.slice(12))))}
+const naB64=b=>new Promise((ok,ne)=>{const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=ne; r.readAsDataURL(new Blob([b]))});
+
+// ---------- GitHub
+async function gh(cesta,data){let r;
+  try{r=await fetch(API+"/repos/"+CFG.r+cesta,{method:data?"POST":"GET",cache:"no-store",headers:{Authorization:"Bearer "+CFG.t,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(data?{"Content-Type":"application/json"}:{})},body:data?JSON.stringify(data):undefined})}
+  catch(e){throw Object.assign(new Error(t("fronta")),{kod:0})}
+  if(!r.ok)throw Object.assign(new Error([401,404].includes(r.status)?t("e_pristup"):t("e_github",{n:r.status})),{kod:r.status});
+  return r.json()}
+async function posli(z){
+  if((await gh("")).private!==true)throw new Error(t("e_verejny"));
+  const blob=await gh("/git/blobs",{content:await naB64(await zasifruj(z)),encoding:"base64"});
+  const strom=await gh("/git/trees",{tree:[{path:"zapis.bin",mode:"100644",type:"blob",sha:blob.sha}]});
+  const commit=await gh("/git/commits",{message:"Popisky",tree:strom.sha,parents:[]});
+  try{await gh("/git/refs",{ref:`refs/heads/zapis/${await schranka()}/${z.id}`,sha:commit.sha})}
+  catch(e){if(e.kod!==422)throw e}}                       // větev už existuje: minulý pokus dorazil, jen se ztratila odpověď
+
+// ---------- fronta v telefonu (na stadionu nemusí být signál)
+const db=()=>new Promise((ok,ne)=>{const r=indexedDB.open("popisky_zapis",1); r.onupgradeneeded=()=>{r.result.createObjectStore("fronta",{keyPath:"id"}); r.result.createObjectStore("fotky",{keyPath:"id"})}; r.onsuccess=()=>ok(r.result); r.onerror=()=>ne(r.error)});
+async function sklad(rezim,fn,co="fronta"){const d=await db(); try{return await new Promise((ok,ne)=>{const x=d.transaction(co,rezim), q=fn(x.objectStore(co)); x.oncomplete=()=>ok(q.result); x.onerror=x.onabort=()=>ne(x.error)})}finally{d.close()}}
+const nactiFrontu=async()=>{try{FRONTA=(await sklad("readonly",s=>s.getAll())).sort((a,b)=>a.kdy-b.kdy)}catch(e){}};
+async function odesliFrontu(){if(POSILAM||!CFG||!FRONTA.length)return; POSILAM=true; kresli(); let chyba="", n="";
+  for(const z of [...FRONTA]){try{await posli(z); n=z.druh?"schvaleno":"ok"; if(!z.druh)uloz(ODESLANE,[{id:z.id,kdy:z.kdy,stran:z.soubory.length},...(cti(ODESLANE)||[])].slice(0,20));
+      FRONTA=FRONTA.filter(x=>x.id!==z.id); await sklad("readwrite",s=>s.delete(z.id)).catch(()=>{})}
+    catch(e){chyba=e.message; break}}
+  POSILAM=false; if(chyba||n)hlas(chyba||t(n)); await stavy()}
+async function stavy(){try{const box=await schranka(), [moje,mac]=await Promise.all([gh("/git/matching-refs/heads/zapis/"+box+"/"),gh("/git/matching-refs/heads/zapis-mac/"+box)]);
+    CEKA=new Set(moje.map(x=>x.ref.split("/").pop())); const m=mac.find(x=>x.ref.endsWith("/"+box));
+    if(m&&m.object.sha!==MAC_SHA){const c=await gh("/git/commits/"+m.object.sha), st=await gh("/git/trees/"+c.tree.sha), b=await gh("/git/blobs/"+st.tree.find(x=>x.path==="zapis.bin").sha);
+      const d=await desifruj(zB64(b.content.replace(/\s/g,"").replace(/=+$/,"")),box); if(d.format===1){MAC=d; MAC_SHA=m.object.sha; uloz(MAC_ULOZ,{box,d})}}}catch(e){}
+  if(!VIEW)kresli(); hlidej()}
+// dokud se čeká na Mac, ptá se stránka po chvilkách
+const nedavno=k=>Date.now()-k<20*6e4;
+const schvaleno=id=>{const k=(cti(SCHVALENE)||{})[id], v=MAC&&MAC.vysledky[id]; if(!k)return ""; if(v&&!v.ok&&new Date(v.kdy).getTime()>k-6e4)return "chyba"; return Date.now()-k<864e5?"ceka":""};
+function hlidej(){clearTimeout(hlidej.t); if(document.hidden||VIEW)return;
+  if((cti(ODESLANE)||[]).some(z=>nedavno(z.kdy)&&!naMacu(z.id)&&!vysledek(z.id))||Object.entries(cti(SCHVALENE)||{}).some(([i,k])=>nedavno(k)&&naMacu(i)&&schvaleno(i)==="ceka"))hlidej.t=setTimeout(stavy,8000)}
+const naMacu=id=>MAC&&MAC.cekaji.find(z=>z.id===id), vysledek=id=>MAC&&MAC.vysledky[id];
+
+// ---------- strany zápisu
+async function obrazek(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){}
+  const i=new Image(); i.src="data:"+(f.type||"image/jpeg")+";base64,"+await naB64(await f.arrayBuffer()); await i.decode(); return i}
+function platno(o,max){const w=o.width, h=o.height, k=Math.min(1,max/Math.max(w,h)), c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(o,0,0,c.width,c.height); return c}
+async function pridej(soubory){
+  for(const f of soubory){if(STRANY.length>=MAX_STRAN){hlas(t("e_max")); break}
+    try{if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){STRANY.push({data:new Uint8Array(await f.arrayBuffer()),nazev:f.name}); continue}
+      const o=await obrazek(f), c=platno(o,MAX_PX), b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.88));
+      STRANY.push({data:new Uint8Array(await b.arrayBuffer()),nahled:platno(c,500).toDataURL("image/jpeg",.7),velky:platno(c,1600).toDataURL("image/jpeg",.7)})}
+    catch(e){hlas(t("e_soubor"))}}
+  kresli()}
+async function odesli(){if(!STRANY.length)return; if(STRANY.reduce((a,s)=>a+s.data.length,0)>MAX_B)return hlas(t("e_velky"));
+  const z={id:hex(crypto.getRandomValues(new Uint8Array(8))),kdy:Date.now(),soubory:STRANY.map(s=>s.data)};
+  const nahledy=STRANY.map(s=>s.velky).filter(Boolean); if(nahledy.length)await sklad("readwrite",s=>s.put({id:z.id,kdy:z.kdy,nahledy}),"fotky").then(uklidFotek).catch(()=>{});
+  FRONTA.push(z); STRANY=[]; await sklad("readwrite",s=>s.put(z)).catch(()=>{}); await odesliFrontu()}
+
+async function uklidFotek(){const v=await sklad("readonly",s=>s.getAll(),"fotky"); for(const x of v.sort((a,b)=>b.kdy-a.kdy).slice(12))await sklad("readwrite",s=>s.delete(x.id),"fotky")}
+
+// ---------- kontrola přečteného zápisu a schválení
+const kodH=(tm,o)=>/^\d+$/.test(o.cislo)?tm.predpona+o.cislo:o.kod;
+function otevriKontrolu(id){const z=naMacu(id); if(!z)return; const k=cti(KONCEPT); E=k&&k.id===id?k:JSON.parse(JSON.stringify(z)); TYM=0; FOTO=null; VIEW="kontrola"; kresli(); scrollTo(0,0);
+  sklad("readonly",s=>s.get(id),"fotky").then(f=>{if(f&&E&&E.id===id){FOTO={otevrena:false,nahledy:f.nahledy}; kresliFoto()}}).catch(()=>{})}
+const koncept=()=>uloz(KONCEPT,E);
+function zpetNaSeznam(){VIEW=null; E=null; kresli(); scrollTo(0,0); stavy()}
+function duplicity(){const m={}; E.tymy.forEach(tm=>tm.lide.forEach(o=>{const k=kodH(tm,o).replace(/\s/g,"").toUpperCase(); if(o.zahrnout&&k&&o.jmeno.trim())(m[k]=m[k]||[]).push(o)})); return Object.entries(m).filter(([,l])=>l.length>1)}
+function oznacDuplicity(){const d=new Set(duplicity().flatMap(([,l])=>l)); document.querySelectorAll(".hrac").forEach(x=>{const tm=E.tymy[TYM], o=tm.lide[+x.dataset.i]; x.classList.toggle("dup",d.has(o)); x.classList.toggle("vyp",!o.zahrnout); x.querySelector("small").textContent=[kodH(tm,o),o.post].filter(Boolean).join(" · ")})}
+const zalozky=tymy=>`<div class="tymy" role="tablist">${tymy.map((tm,i)=>`<button role="tab" data-t="${i}" aria-selected="${i===TYM}">${esc(tm.klub||tm.nazev||(i?"B":"A"))}</button>`).join("")}</div>`;
+const naZalozky=()=>document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TYM=+b.dataset.t; kresli()});
+const udaje=x=>[(x.info||{}).soutez,(x.info||{}).datum,x.sport].filter(Boolean).map(esc).join(" · ");
+function kresliFoto(){const b=$("#foto"); if(!b||!FOTO)return; b.innerHTML=`<button id="fotoT">${t(FOTO.otevrena?"foto_s":"foto_u")}</button>${FOTO.otevrena?FOTO.nahledy.map(n=>`<img class="fotozapis" alt="" src="${n}">`).join(""):""}`; $("#fotoT").onclick=()=>{FOTO.otevrena=!FOTO.otevrena; kresliFoto()}}
+/* starý klub a číslo → nový; nový klub a číslo podle toho, co je právě v tabulce */
+function popisPrestupu(){if(!E||VIEW!=="kontrola")return; document.querySelectorAll("[data-pp]").forEach(x=>{const p=E.prestupy[+x.dataset.pp], tm=E.tymy[p.radek[0]], h=tm&&tm.lide[p.radek[1]], c=n=>n?" "+n:"";
+  x.textContent=p.z.map(z=>z.klub+c(z.cislo)).join(", ")+" → "+((tm&&tm.klub.trim())||p.do)+c(h?h.cislo:p.cislo); x.closest("label").classList.toggle("vyp",!!h&&!h.zahrnout)})}
+/* příjmení dopředu, podruhé zpátky (i u dvou křestních jmen) */
+const prohod=h=>{const w=h.jmeno.trim().split(/\s+/); if(w.length<2)return; h.jmeno=(h.prohozeno?[...w.slice(1),w[0]]:[w[w.length-1],...w.slice(0,-1)]).join(" "); h.prohozeno=!h.prohozeno};
+function kresliKontrolu(o){const tm=E.tymy[TYM], pr=E.prestupy||[];
+  o.innerHTML=`<button class="zpet" id="zpet">‹ ${t("zpet_s")}</button><h1>${esc(E.tymy.map(x=>x.klub||x.nazev).filter(Boolean).join(" – ")||t("nadpis"))}</h1><p class="mut" style="margin:-8px 2px 14px">${udaje(E)}</p>
+    ${pr.length?`<div class="card" id="prestupy"><h2>${t("prestupy")}</h2><p class="mut">${t("prestupy_p")}</p>${pr.map((p,i)=>`<label class="prestup"><span class="zas"><input type="checkbox" data-p="${i}" ${p.zaskrtnuto?"checked":""}></span><span><b>${esc(p.jmeno)}</b><small><span data-pp="${i}"></span></small>${p.duvod?`<small class="pozor">${T["pr_"+p.duvod]?t("pr_"+p.duvod):""}</small>`:""}</span></label>`).join("")}</div>`:""}
+    <div id="foto"></div><div style="height:12px"></div>${zalozky(E.tymy)}
+    <div class="card"><div class="dva"><label class="p">${t("klub")}<input type="text" id="kKlub" value="${esc(tm.klub)}" autocomplete="off"></label><label class="p">${t("pismeno")}<input type="text" id="kPis" value="${esc(tm.predpona)}" maxlength="4" autocapitalize="characters" autocomplete="off"></label></div>
+      <button id="kProhod">${t("prohodit")}</button></div>
+    <div class="card">${tm.lide.map((h,i)=>`<div class="hrac" data-i="${i}"><label class="zas"><input type="checkbox" ${h.zahrnout?"checked":""} aria-label="${esc(t("zahrnout",{n:h.jmeno}))}"></label><input type="text" class="c" inputmode="numeric" maxlength="3" value="${esc(h.cislo)}" aria-label="${t("cislo")}"><input type="text" class="j" value="${esc(h.jmeno)}" aria-label="${t("jmeno")}" autocomplete="off" autocorrect="off" spellcheck="false"><button class="pr" aria-label="${esc(t("prohodit1",{n:h.jmeno}))}">⇄</button><small></small></div>`).join("")}<button id="kPridat">${t("pridat")}</button></div>
+    <div class="card"><label class="p" style="margin:0">${t("sport")}<select id="kSport"><option value="">${t("bez_sportu")}</option>${(MAC.sporty||[]).map(x=>`<option ${x===E.sport?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
+    <div class="dole"><button class="pri" id="kOk">${t("schvalit")}</button></div>`;
+  $("#zpet").onclick=zpetNaSeznam; naZalozky(); kresliFoto(); oznacDuplicity(); popisPrestupu(); o.oninput=o.onchange=popisPrestupu;
+  document.querySelectorAll("[data-p]").forEach(c=>c.onchange=()=>{pr[+c.dataset.p].zaskrtnuto=c.checked; koncept()});
+  $("#kKlub").oninput=e=>{tm.klub=e.target.value; koncept()}; $("#kSport").onchange=e=>{E.sport=e.target.value; koncept()};
+  $("#kPis").oninput=e=>{const n=e.target.value.trim(); tm.lide.forEach(h=>{if(h.kod.startsWith(tm.predpona))h.kod=n+h.kod.slice(tm.predpona.length)}); tm.predpona=n; koncept(); oznacDuplicity()};
+  $("#kProhod").onclick=()=>{tm.lide.forEach(prohod); koncept(); const y=scrollY; kresli(); scrollTo(0,y)};
+  $("#kPridat").onclick=()=>{tm.lide.push({kod:"",cislo:"",jmeno:"",post:"",zahrnout:true}); koncept(); kresli(); [...document.querySelectorAll(".hrac .c")].pop().focus()};
+  document.querySelectorAll(".hrac").forEach(x=>{const h=tm.lide[+x.dataset.i]; x.querySelector("input[type=checkbox]").onchange=e=>{h.zahrnout=e.target.checked; koncept(); oznacDuplicity()};
+    x.querySelector(".pr").onclick=()=>{prohod(h); x.querySelector(".j").value=h.jmeno; koncept()};
+    x.querySelector(".c").oninput=e=>{h.cislo=e.target.value.trim(); koncept(); oznacDuplicity()}; x.querySelector(".j").oninput=e=>{h.jmeno=e.target.value; koncept()}});
+  $("#kOk").onclick=schval}
+async function schval(){const d=duplicity(); if(E.tymy.some(x=>x.lide.some(h=>h.zahrnout)&&(!x.klub.trim()||!x.predpona.trim())))return hlas(t("e_klub"));
+  if(d.length)return hlas(t("e_dup",{k:d[0][0],j:d[0][1].map(h=>h.jmeno).join(", ")})); if(!E.tymy.some(x=>x.lide.some(h=>h.zahrnout&&h.jmeno.trim())))return hlas(t("e_nikdo"));
+  const z={id:hex(crypto.getRandomValues(new Uint8Array(8))),kdy:Date.now(),druh:"schvaleni",zid:E.id,soubory:[],
+    data:{sport:E.sport||"",prestupy:(E.prestupy||[]).filter(p=>p.zaskrtnuto).map(p=>p.id),tymy:E.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub.trim(),predpona:tm.predpona,pripona:tm.pripona,lide:tm.lide.filter(h=>h.jmeno.trim()).map(h=>({kod:kodH(tm,h),cislo:h.cislo,jmeno:h.jmeno.trim(),post:h.post,zahrnout:h.zahrnout}))}))}};
+  uloz(SCHVALENE,{...(cti(SCHVALENE)||{}),[E.id]:z.kdy}); FRONTA.push(z); await sklad("readwrite",s=>s.put(z)).catch(()=>{}); VIEW=null; E=null; scrollTo(0,0); await odesliFrontu()}
+
+// ---------- historie soupisek z Macu (jen ke čtení)
+function kresliHistorii(o){const h=E, tm=h.tymy[TYM], l=tm.lide.filter(x=>x.zahrnout&&x.jmeno), text=x=>[x.post,x.jmeno,tm.pripona].filter(Boolean).join(" ");
+  o.innerHTML=`<button class="zpet" id="zpet">‹ ${t("zpet_s")}</button><h1>${esc(h.nazev)}</h1><p class="mut" style="margin:-8px 2px 14px">${udaje(h)}</p>${zalozky(h.tymy)}
+    <div class="card" id="kody">${l.map(x=>`<div class="kod"><b>${esc(x.kod)}</b><span>${esc(text(x))}</span></div>`).join("")}<button id="kop">${t("kopirovat")}</button></div>`;
+  $("#zpet").onclick=zpetNaSeznam; naZalozky(); $("#kop").onclick=()=>navigator.clipboard.writeText(l.map(x=>x.kod+"\t"+text(x)).join("\n")).then(()=>hlas(t("zkopirovano")),()=>{})}
+
+// ---------- vykreslení
+const IK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+const vstup=(tr,text,foto,ik="")=>`<label class="btn ${tr}">${ik}${text}<input type="file" ${foto?'accept="image/*" capture="environment"':'accept="image/*,application/pdf" multiple'}></label>`;
+function kresli(){document.documentElement.lang=CFG?CFG.l:"cs"; const o=$("#obsah");
+  if(!CFG){o.innerHTML=`<h1>${t("nadpis")}</h1><div class="card"><h2>${t("prop_h")}</h2><p>${t("prop_p")}</p><p class="mut">${t("prop_vloz")}</p><input type="text" id="odkaz" aria-label="${t("prop_vloz")}" autocomplete="off"><button class="pri" id="propoj">${t("propojit")}</button></div>`;
+    $("#propoj").onclick=()=>{const v=$("#odkaz").value; if(!zOdkazu(v))return hlas(t("e_odkaz")); history.replaceState(null,"",location.pathname+v.slice(v.indexOf("#z="))); start()}; return}
+  if(VIEW==="kontrola")return kresliKontrolu(o); if(VIEW==="historie")return kresliHistorii(o);
+  const plocha=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  const cas=k=>new Date(k).toLocaleString(CFG.l,{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+  const oPrestupech=id=>{const v=vysledek(id)||{}; return (v.hotovo?`<small>${t("pr_hotovo",{n:v.hotovo.length})}</small>`:"")+(v.nechano?`<small>${esc(t("pr_nechano",{j:v.nechano.join(", ")}))}</small>`:"")};
+  const radek=(z,n,tr,s,navic="")=>`<div class="radek"><div>${cas(z.kdy)}<small>${t("stran",{n})}</small>${navic}</div><span class="st ${tr}">${s}</span></div>`;
+  const ceka=z=>CEKA&&CEKA.has(z.id), ode=(cti(ODESLANE)||[]).filter(z=>!naMacu(z.id)&&(ceka(z)||Date.now()-z.kdy<2*864e5)), stare=ode.some(z=>ceka(z)&&Date.now()-z.kdy>864e5);
+  const zapisy=FRONTA.filter(z=>!z.druh), kon=MAC?MAC.cekaji:[], hist=MAC?MAC.historie:[], cekaS=new Set(FRONTA.filter(z=>z.druh).map(z=>z.zid));
+  const kontrola=z=>{const s=schvaleno(z.id), n=(z.tymy||[]).reduce((a,x)=>a+x.lide.length,0), v=vysledek(z.id);
+    if(z.chyba)return `<div class="radek"><div>${cas(z.prijato)}<small class="pozor">${t("neprecteno")}</small></div></div>`;
+    const obsah=`<div><b>${esc(z.nazev||t("nadpis"))}</b><small>${[t("lidi",{n}),cas(z.prijato)].join(" · ")}</small>${s==="chyba"?`<small class="chyba">${esc(v.text)}</small>`:""}</div>`;
+    return s==="ceka"||cekaS.has(z.id)?`<div class="radek">${obsah}<span class="st warn">${t(cekaS.has(z.id)?"s_tel":"s_uklada")}</span></div>`:`<button class="radek" data-k="${esc(z.id)}">${obsah}<span class="mut">›</span></button>`};
+  o.innerHTML=`<h1>${t("nadpis")}</h1>`
+   +(STRANY.length?`<div class="card"><div class="strany">${STRANY.map((s,i)=>`<div class="strana">${s.nahled?`<img alt="" src="${s.nahled}">`:`<span>${esc(s.nazev)}</span>`}<button data-x="${i}" aria-label="${t("odebrat")}"><svg class="krizek" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>`).join("")}</div>
+       <button class="pri" id="odeslat" ${POSILAM?"disabled":""}>${t("odeslat")}</button>${vstup("",t("dalsi"),true)}${vstup("",t("vybrat"),false)}</div>`
+     :`<div class="card">${vstup("pri foto",t("foto"),true,IK)}${vstup("",t("vybrat"),false)}<p class="mut" style="margin:12px 0 0">${t("rada")}</p></div>`)
+   +(kon.length?`<div class="card" id="kontrola"><h2>${t("kontrola")}</h2>${kon.map(kontrola).join("")}</div>`:"")
+   +(FRONTA.length||ode.length?`<div class="card" id="seznam"><h2>${t("odeslane")}</h2>${zapisy.map(z=>radek(z,z.soubory.length,"warn",t(POSILAM?"posilam":"s_tel"))).join("")}${ode.map(z=>CEKA?ceka(z)?radek(z,z.stran,"warn",t("s_ceka")):radek(z,z.stran,"ok",t((vysledek(z.id)||{}).ok?"s_ulozeno":"s_mac"),oPrestupech(z.id)):radek(z,z.stran,"","")).join("")}
+       ${stare?`<p class="mut">${t("dlouho")}</p>`:""}${FRONTA.length&&!POSILAM?`<button id="znovu">${t("znovu")}</button>`:""}</div>`:"")
+   +(hist.length?`<div class="card" id="historie"><h2>${t("historie")}</h2>${hist.slice(0,VSE?99:5).map(h=>`<button class="radek" data-h="${esc(h.id)}"><div><b>${esc(h.nazev)}</b><small>${udaje(h)}</small></div>${h.nahrano?`<span class="st ok">${t("s_db")}</span>`:""}<span class="mut">›</span></button>`).join("")}${hist.length>5&&!VSE?`<button id="vse">${t("vse",{n:hist.length})}</button>`:""}</div>`:"")
+   +(CFG.sprava?`<a class="btn" href="index.html">${t("zpet")}</a>`:plocha?"":`<p class="mut" style="padding:0 4px">${t("tip")}</p>`);
+  o.querySelectorAll("input[type=file]").forEach(i=>i.onchange=()=>pridej([...i.files]));
+  o.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{STRANY.splice(+b.dataset.x,1); kresli()});
+  o.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>otevriKontrolu(b.dataset.k)); if($("#vse"))$("#vse").onclick=()=>{VSE=true; kresli()};
+  o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{E=MAC.historie.find(h=>h.id===b.dataset.h); TYM=0; VIEW="historie"; kresli(); scrollTo(0,0)});
+  if($("#odeslat"))$("#odeslat").onclick=odesli; if($("#znovu"))$("#znovu").onclick=odesliFrontu}
+async function start(){nactiCfg(); VIEW=null; MAC=null; MAC_SHA=""; kresli(); if(!CFG)return; const m=cti(MAC_ULOZ); if(m&&m.box===await schranka())MAC=m.d; await nactiFrontu(); kresli(); if(FRONTA.length)await odesliFrontu(); else await stavy()}
+addEventListener("online",odesliFrontu); addEventListener("hashchange",start);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CFG&&!POSILAM)FRONTA.length?odesliFrontu():stavy()});
+start();
+}
+</script>
+</body>
+</html>

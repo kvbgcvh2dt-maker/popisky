@@ -89,8 +89,8 @@ def test_panel_v_okne():
             pg.wait_for_function("()=>[...document.querySelectorAll('.ju-f img')].every(i=>i.naturalWidth>0)")
             if os.environ.get("SNIMKY"):
                 pg.locator("#kartaJakUci").screenshot(path=os.environ["SNIMKY"] + "/jak-uci.png")
-            pg.click("#juMalo"); pg.wait_for_timeout(700)
-            assert pg.evaluate("()=>document.querySelector('#kartaMalo').getBoundingClientRect().top") < 900
+            pg.click("#juMalo")
+            pg.wait_for_function("()=>document.querySelector('#kartaMalo').getBoundingClientRect().top<900")   # plynulé posunutí
             pg.locator(".ju-f button").first.click(); pg.wait_for_selector("#dlg"); assert pg.is_visible("#dlg")
             b.close()
     finally:

@@ -103,6 +103,22 @@ def test_zapis_znacka_gk_a_brankar_ze_sousedniho_sloupce():
     assert b == {"30": ("Petr Král", "brankář"), "31": ("Ivan Horák", "brankář")}
 
 
+def test_zapis_facr_slozene_prijmeni_sloupce_a_datum():
+    """Zápis FAČR: „De Azevedo“ je celé příjmení, funkce z vedlejšího sloupce nepatří ke jménu trenéra, platí den zápasu
+    (ne datum tisku) a pořadí jmen se pozná i s nečitelnou hlavičkou „Příjmení a jméno“."""
+    hraci = ["De Vzorek Karel Jan (LS)", "Novák Jan (K) (LS)", "Svoboda Adam (LS)", "Dvořák Petr (LS)", "Černý Ivan (LS)"]
+    L = [(0.05, 0.04, "09.08.2021 15:02"), (0.05, 0.07, "Den: 01.08.2021 16:00"),
+         (0.05, 0.10, "Domácí FC Vzor Brno"), (0.55, 0.10, "Hosté FC Ukázka Zlín"),
+         (0.05, 0.15, "Hráči domácí"), (0.55, 0.15, "Hráči hosté")]
+    L += [(0.05, 0.18 + i * 0.03, f"{i + 1} {j}") for i, j in enumerate(hraci)] + [(0.55, 0.18, "7 Malý Ota (LS)")]
+    L += [(0.05, 0.50, "Funkcionáři a pořadatelé domácí"), (0.55, 0.50, "Funkcionáři a pořadatelé hosté"),
+          (0.05, 0.54, "Trenér brankářů Beránek Vít"), (0.55, 0.54, "Technický doprovod Molek Michal")]
+    n = Z.navrh(_slova(L))
+    lide = [o["jmeno"] for o in n["tymy"][0]["lide"]]
+    assert lide == ["Karel Jan De Vzorek", "Jan Novák", "Adam Svoboda", "Petr Dvořák", "Ivan Černý", "Vít Beránek"], lide
+    assert n["info"]["datum"] == "1.8.2021"
+
+
 # ---------------------------------------------------------------- šablona popisku
 def test_sablona_na_snimku_s_dvojteckou():
     r = pm.preved_popisek("Akce, Ostrava. Na snímku: Jméno Příjmení (strana).")

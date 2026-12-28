@@ -106,7 +106,7 @@ def _platny_dres(d):
     return (isinstance(d.get("klub"), str) and 0 < len(d["klub"]) <= 120 and isinstance(h, list)
             and 0 < len(h) <= MAX_HRACU_DRES and all(
                 isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and 0 < len(x[0]) <= 200
-                and isinstance(x[1], str) and len(x[1]) <= 4 and (x[1] == "" or x[1].isdigit()) for x in h))
+                and isinstance(x[1], str) and len(x[1]) <= 4 and (x[1] == "" or x[1].isdecimal()) for x in h))
 
 
 def _platne_dhashe(v):

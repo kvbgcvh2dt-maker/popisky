@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.3",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.3.zip",
-  "sha256": "5627530064ab0660e7fc93f0b4b3d711b0cc1dc49d1cb05dd78ce1cf6719cd72",
-  "velikost": 1100680,
+  "verze": "2.9.4",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.4.zip",
+  "sha256": "80bc383ce447c8bc9e3060154750257a7cd59676bd666aad02f81bd3db646870",
+  "velikost": 1131938,
   "poznamky": {
-   "cs": "• Výběr popisků má kategorie Oblíbené, Moje popisky a Vzory. Vzory jdou smazat a zase vrátit.\n• Učení nově ukazuje, jak se program učí, kolik tváří pozná sám a co se naučil naposledy.\n• Správce vidí v mobilu u osob malé fotky.",
-   "en": "• The caption list is sorted into Favourites, My captions and Samples. Samples can be deleted and restored.\n• Learning now shows how the program learns, how many faces it recognises on its own and what it learned most recently.\n• Administrators see small photos next to people on their phone.",
-   "sk": "• Výber popisov má kategórie Obľúbené, Moje popisy a Vzory. Vzory sa dajú zmazať a zase vrátiť.\n• Učenie novo ukazuje, ako sa program učí, koľko tvárí spozná sám a čo sa naučil naposledy.\n• Správca vidí v mobile pri osobách malé fotky.",
-   "hu": "• A képaláírások listája kategóriákra oszlik: Kedvencek, Képaláírásaim és Minták. A minták törölhetők és visszaállíthatók.\n• A Tanulás mostantól mutatja, hogyan tanul a program, hány arcot ismer fel magától, és mit tanult legutóbb.\n• Az adminisztrátor a mobilon kis fotókat lát a személyek mellett."
+   "cs": "• Zápis o utkání vyfotíš mobilem, soupiska pak čeká na Macu. Schválit ji jde i v mobilu.\n• Program pozná přestupy hráčů. Potvrdíš je najednou a jdou vrátit.\n• Stránka Soupiska ze zápisu má nový vzhled a dlouhé názvy se vejdou i do malého okna.",
+   "en": "• Photograph the match sheet with your phone and the roster waits on your Mac. You can approve it on the phone too.\n• The program recognises player transfers. Confirm them all at once; you can undo it.\n• The Roster from match sheet page has a new look, and long names fit even in a small window.",
+   "sk": "• Zápis o stretnutí odfotíš mobilom, súpiska potom čaká na Macu. Schváliť sa dá aj v mobile.\n• Program spozná prestupy hráčov. Potvrdíš ich naraz a dajú sa vrátiť.\n• Stránka Súpiska zo zápisu má nový vzhľad a dlhé názvy sa zmestia aj do malého okna.",
+   "hu": "• A jegyzőkönyvet lefotózod a telefonnal, a keret pedig a Macen vár. A telefonon is jóváhagyható.\n• A program felismeri az átigazolásokat. Egyszerre megerősítheted és visszavonhatod őket.\n• A Keret jegyzőkönyvből oldal új külsőt kapott, a hosszú nevek kis ablakban is elférnek."
   }
  },
- "vydano": "2026-12-27",
+ "vydano": "2026-12-28",
  "historie": [
+  {
+   "verze": "2.9.4",
+   "datum": "2026-12-28",
+   "poznamky": {
+    "cs": "• Zápis o utkání vyfotíš mobilem, soupiska pak čeká na Macu. Schválit ji jde i v mobilu.\n• Program pozná přestupy hráčů. Potvrdíš je najednou a jdou vrátit.\n• Stránka Soupiska ze zápisu má nový vzhled a dlouhé názvy se vejdou i do malého okna.",
+    "en": "• Photograph the match sheet with your phone and the roster waits on your Mac. You can approve it on the phone too.\n• The program recognises player transfers. Confirm them all at once; you can undo it.\n• The Roster from match sheet page has a new look, and long names fit even in a small window.",
+    "sk": "• Zápis o stretnutí odfotíš mobilom, súpiska potom čaká na Macu. Schváliť sa dá aj v mobile.\n• Program spozná prestupy hráčov. Potvrdíš ich naraz a dajú sa vrátiť.\n• Stránka Súpiska zo zápisu má nový vzhľad a dlhé názvy sa zmestia aj do malého okna.",
+    "hu": "• A jegyzőkönyvet lefotózod a telefonnal, a keret pedig a Macen vár. A telefonon is jóváhagyható.\n• A program felismeri az átigazolásokat. Egyszerre megerősítheted és visszavonhatod őket.\n• A Keret jegyzőkönyvből oldal új külsőt kapott, a hosszú nevek kis ablakban is elférnek."
+   }
+  },
   {
    "verze": "2.9.3",
    "datum": "2026-12-27",
@@ -432,18 +442,8 @@
     "sk": "• Mená v popise: formát z dlaždíc s ukážkou (Šport / Politika / Ostatné). Odporúčané: Kód z Photo Mechanicu a Funkcia meno (strana).\n• „(zľava) A, B a C“ s ukážkou pre 1, 2 a 3 mená.\n• Databáza: galéria tvárí s panelom skupín a veľkosťou; kluby ako karty.",
     "hu": "• Nevek: formátum csempékből élő példával (Sport / Politika / Egyéb).\n• „(balról) A, B és C” szabály példákkal.\n• Adatbázis: arcgaléria csoportpanellel és mérettel; klubok kártyákként."
    }
-  },
-  {
-   "verze": "2.3.0",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Nový panel Upravit popisek: pět přehledných sekcí se shrnutím jednou větou, nahoře stav „Připraveno / K doplnění“ a lišta s Uložit, která zůstává vidět.\n• Značky v textu jsou barevné štítky (Jména, Datum, Město); volitelná část „Na snímku …“ je čárkovaně orámovaná.\n• Popisek, klíčová slova, Headline a Title jsou pohromadě v první sekci.\n• Ukázka jako fotka s přepínačem „Poznal 2 lidi / Nikoho“ a kontrolou; klikem na ukázku se otevře, kde se co upravuje.\n• Moje šablony: ulož svůj standardní popisek a příště ho použij jedním klikem; výchozí šablona předvyplní každý nový popisek.",
-    "en": "• New Edit caption panel: five clear sections with one-line summaries, a “Ready / To fill in” status and a Save bar that stays visible.\n• Placeholders are coloured tags (Names, Date, City); the optional “Pictured …” part has a dashed frame.\n• Caption, keywords, Headline and Title are together in the first section.\n• Preview as a photo with a “2 recognised / Nobody” switch and a check; click the preview to open where it is edited.\n• My templates: save your standard caption and apply it with one click; the default template pre-fills every new caption.",
-    "sk": "• Nový panel Upraviť popis: päť sekcií so zhrnutím, stav „Pripravené / Na doplnenie“ a lišta s Uložiť.\n• Značky sú farebné štítky; voliteľná časť je prerušovane orámovaná.\n• Popis, kľúčové slová, Headline a Title sú spolu v prvej sekcii.\n• Moje šablóny: ulož svoj štandardný popis a použi ho jedným klikom.",
-    "hu": "• Új Képaláírás szerkesztése panel: öt rész összefoglalóval, „Kész / Kitöltendő” állapot, látható Mentés sáv.\n• A jelölők színes címkék; az opcionális rész szaggatott keretes.\n• Felirat, kulcsszavak, Headline és Title együtt az első részben.\n• Sablonjaim: mentsd el a szokásos feliratodat, és használd egy kattintással."
-   }
   }
  ],
- "sekvence": 1798376713,
- "podpis": "827QGJQcq1KJUphefE4R1gAM82Q1QAeEQw2H+f919uPfKKoorlN7q72DSez56iVoVGJuN23Xq5C9bf9lR6D/Bg=="
+ "sekvence": 1798416574,
+ "podpis": "2KIu2ou672WpfidOl5db7JrDgUOtzdjFoH2wLJfzq3Xqt7EamyE3FF5QMVlsZ1+dv/QG/lpDxR97gj2IjvZ6BQ=="
 }

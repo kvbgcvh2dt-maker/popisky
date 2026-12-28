@@ -218,7 +218,7 @@ def pocty_tvari(slozka: Path) -> dict:
                 aktualni[f"{f}|{st.st_mtime_ns}|{st.st_size}"] = f.name
         for klic, pocet, _i in meta:
             casti = str(klic).split("|")
-            zbytek = "|".join(casti[2:] if len(casti) > 1 and casti[1][:1] == "z" and casti[1][1:].isdigit() else casti[1:])
+            zbytek = "|".join(casti[2:] if len(casti) > 1 and casti[1][:1] == "z" and casti[1][1:].isdecimal() else casti[1:])
             if zbytek in aktualni:
                 vysledek[aktualni[zbytek]] = max(int(pocet), vysledek.get(aktualni[zbytek], 0))
     except Exception:
@@ -256,13 +256,18 @@ def nacti_soupisku(p: Path):
     # oddělovač: středník (Excel v češtině), tabulátor (kopie z tabulky) nebo čárka
     pocty = {o: text.count(o) for o in (";", "\t", ",")}
     oddel = max(pocty, key=lambda o: (pocty[o], o == ";", o == "\t"))
-    hraci = []
-    for radek in csv.reader(io.StringIO(text), delimiter=oddel):
-        radek = [c.strip() for c in radek]
+    hraci, radky = [], csv.reader(io.StringIO(text), delimiter=oddel)
+    while True:
+        try:
+            radek = [c.strip() for c in next(radky)]
+        except StopIteration:
+            break
+        except csv.Error:                    # poškozený řádek (neuzavřená uvozovka) – zbytek soupisky platí dál
+            continue
         if len(radek) < 2 or not radek[0]:
             continue
         cislo = radek[0].lstrip("#").strip()
-        if not cislo.isdigit():
+        if not cislo.isdecimal() or len(cislo) > 9:
             continue  # hlavička nebo nesmysl
         hraci.append((str(int(cislo)), radek[1], radek[2] if len(radek) > 2 else ""))
     return hraci

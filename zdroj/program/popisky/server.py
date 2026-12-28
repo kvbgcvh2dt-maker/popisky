@@ -365,6 +365,7 @@ def spust_aktualizace_na_pozadi():
     global _SMYCKA
     _SMYCKA += 1
     threading.Thread(target=_sdileni_smycka, args=(_SMYCKA,), daemon=True).start()
+    threading.Thread(target=_zapisy_smycka, args=(_SMYCKA,), daemon=True).start()
 
     def zaloha():
         from . import zaloha as Z
@@ -410,6 +411,17 @@ def _prepocet_bezi():
 PRACE = {"posledni": 0.0}     # kdy fotograf naposledy něco udělal (Kontrola, Databáze) – automatická synchronizace počká
 PRACE_KLID = 120              # s
 PRACE_MAX_ODKLAD = 20 * 60    # déle synchronizace čekat nebude
+
+
+def _zaber_sync(i_uloha=True):
+    """Kontrola „synchronizace už běží“ a její označení naráz (pod zámkem jako u úloh): dvojklik, hodinová smyčka
+    a tlačítko ve správě dřív uměly spustit dvě synchronizace najednou, nebo synchronizaci těsně po začátku popisu.
+    i_uloha: odmítnout i tehdy, když běží popis nebo jiná úloha."""
+    with _ULOHA_START:
+        if SYNC.bezi or (i_uloha and ULOHA.bezi):
+            return False
+        SYNC.bezi = True
+        return True
 
 
 def _sdileni_beh(vynutit=False, auto=False, jen_nahrat=False):
@@ -477,6 +489,9 @@ def _sdileni_smycka(cislo=0):
                 if plan or (zmena and predchozi_zmena and S.lze_nahrat_zmenu()):   # změna ≥ 1 min, nahrání nejvýš po 5 min
                     if cislo != _SMYCKA:
                         break
+                    if not _zaber_sync():              # mezitím začal popis nebo jiná synchronizace – zkusí to za minutu
+                        time.sleep(60)
+                        continue
                     # vynutit jen při startu: jinak se stáhne jen kolega, který něco změnil, a nahraje se jen změna
                     _sdileni_beh(auto=True, vynutit=prvni, jen_nahrat=not plan)
                     prvni = False
@@ -487,13 +502,26 @@ def _sdileni_smycka(cislo=0):
         time.sleep(60)
 
 
+def _zapisy_smycka(cislo):
+    """Na pozadí: jednou za čas se podívá, jestli z mobilu nepřišel zápis o utkání nebo jeho schválení (jen s propojeným mobilem)."""
+    from . import zapis_mobil as ZM
+    time.sleep(8)
+    while cislo == _SMYCKA:
+        try:
+            if ZM.ceka_na_mobil():
+                ZM.stahni()
+        except Exception:
+            traceback.print_exc()
+        time.sleep(ZM.interval())
+
+
 def sdileni_pri_zavreni(limit=120):
     """Při zavření aplikace nahraje poslední změny (nejvýš ~2 minuty)."""
     from . import synchronizace as S
     from .statistiky import uloz_ted
     uloz_ted()
     try:
-        if SYNC.bezi or not S.mam_zmeny():
+        if SYNC.bezi or not S.mam_zmeny() or not _zaber_sync(i_uloha=False):
             return
     except Exception:
         return
@@ -627,8 +655,7 @@ def _prepocet(akce_nazev, krome):
 def _sync_brzy():
     """Po změně ve správě odeslat co nejdřív (na pozadí)."""
     from . import synchronizace as S
-    if S.nastaveno() and not SYNC.bezi and not ULOHA.bezi:
-        SYNC.bezi = True
+    if S.nastaveno() and _zaber_sync():
         threading.Thread(target=_sdileni_beh, daemon=True).start()
 
 
@@ -1361,6 +1388,22 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(K.detail(q["id"]))
                 except K.ChybaKontroly as e:
                     self._json({"chyba": str(e)}, 404)
+            elif u.path == "/api/zapis/z_mobilu":
+                from . import mobil as M
+                from . import zapis_mobil as ZM
+                try:
+                    self._json(ZM.stav() | (ZM.ukaz_odkaz() if q.get("odkaz") == "1" else {}))
+                except M.ChybaMobilu as e:
+                    self._json({"chyba": str(e)}, 400)
+            elif u.path == "/api/zapis/z_mobilu/nahled":
+                from . import zapis_mobil as ZM
+                try:
+                    p = ZM.soubor_nahledu(q.get("id"))
+                except ValueError:
+                    p = None
+                if not p:
+                    return self._json({"chyba": "nenalezeno"}, 404)
+                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdecimal() else 1600)
             elif u.path == "/api/zapis/historie":
                 from . import historie_soupisek as HS
                 self._json({"historie": HS.seznam()})
@@ -1375,7 +1418,7 @@ class Handler(BaseHTTPRequestHandler):
                 p = HS.nahled(str(q.get("id", "")))
                 if not p:
                     return self._json({"chyba": "nenalezeno"}, 404)
-                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdigit() else 1600)
+                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdecimal() else 1600)
             elif u.path == "/api/kontrola/obrazek":
                 from . import kontrola as K
                 try:
@@ -1384,7 +1427,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": "nenalezeno"}, 404)
                 if not p.is_file():
                     return self._json({"chyba": "nenalezeno"}, 404)
-                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdigit() else 1600)
+                self._obrazek(p, int(q.get("v", 1600)) if str(q.get("v", "")).isdecimal() else 1600)
             elif u.path == "/api/navod":
                 jaz = str(q.get("jazyk", "cs"))
                 jaz = jaz if jaz in ("cs", "en", "sk", "hu") else "cs"
@@ -1604,6 +1647,30 @@ class Handler(BaseHTTPRequestHandler):
                 N.zaznamenej_zmenu()               # audit 2 B: změna z okna během synchronizace se nahraje
                 return self._do_post_telo(u)
         return self._do_post_telo(u)
+
+    def _doplnit_rozbor(self, r, zpusob, hid, nazev):
+        """Co k přečtenému zápisu potřebuje okno: náhled, kluby v databázi a jejich zkratky."""
+        from . import historie_soupisek as HS
+        from .pm import nacti_zkratky
+        return r | {"zpusob": zpusob, "hid": hid, "nahled": bool(HS.nahled(hid)), "puvodni_soubor": nazev,
+                    "kluby": sorted(Databaze().soupisky), "zkratky": nacti_zkratky()}
+
+    def _rozbor_z_mobilu(self, zid):
+        from . import historie_soupisek as HS
+        from . import zapis as ZA
+        from . import zapis_mobil as ZM
+        hid = HS.nove_id()
+        try:
+            slova, zpusob = ZM.slova(zid)
+            r = ZA.navrh(slova)
+            HS.uloz_nahled(hid, ZM.nahled(zid))
+        except ValueError as e:
+            return self._json({"chyba": _(str(e))}, 400)
+        except Exception as e:  # noqa: BLE001
+            from . import diagnostika as DG
+            DG.zapis_vyjimku("rozbor zápisu", e)
+            return self._json({"chyba": _("Zápis se nepodařilo přečíst: {e}", e=e)}, 400)
+        self._json(self._doplnit_rozbor(r, zpusob, hid, _("zápis z mobilu")) | {"z_mobilu": zid})
 
     def _do_post_telo(self, u):
         if u.path == "/api/db_nahrat":
@@ -1837,6 +1904,9 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/zapis/rozbor":
                 import base64 as _b64
                 from . import zapis as ZA
+                z_mobilu = str(d.get("z_mobilu") or "")
+                if z_mobilu:
+                    return self._rozbor_z_mobilu(z_mobilu)
                 nazev = Path(str(d.get("nazev_souboru") or "zapis.jpg")).name
                 pripona = Path(nazev).suffix.lower()
                 if pripona not in ZA.PRIPONY_FOTO | {".pdf"}:
@@ -1862,46 +1932,42 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"chyba": _("Zápis se nepodařilo přečíst: {e}", e=e)}, 400)
                 finally:
                     tmp.unlink(missing_ok=True)
-                r["zpusob"] = zpusob
-                r["hid"], r["nahled"], r["puvodni_soubor"] = hid, bool(HS.nahled(hid)), nazev
-                r["kluby"] = sorted(Databaze().soupisky)
-                from .pm import nacti_zkratky
-                r["zkratky"] = nacti_zkratky()
-                self._json(r)
+                self._json(self._doplnit_rozbor(r, zpusob, hid, nazev))
+            elif u.path == "/api/zapis/z_mobilu":
+                from . import mobil as M
+                from . import zapis_mobil as ZM
+                akce, navic = d.get("akce"), {}
+                try:
+                    if akce == "zkontrolovat":
+                        ZM.stahni()
+                    elif akce == "propojit":
+                        navic = ZM.propojit()
+                    elif akce == "odpojit":
+                        ZM.odpojit()
+                    elif akce == "smazat":
+                        ZM.smaz(d.get("id"))
+                    elif akce == "schranka":
+                        ZM.nastav_schranku(d.get("repo"), d.get("token"))
+                    elif akce == "schranka_vypnout":
+                        ZM.vypni_schranku()
+                    else:
+                        return self._json({"chyba": _("Neplatný požadavek.")}, 400)
+                except (M.ChybaMobilu, ValueError) as e:
+                    return self._json({"chyba": _(str(e))}, 400)
+                self._json(ZM.stav() | navic)
             elif u.path == "/api/zapis/uloz":
                 from . import zapis as ZA
-                tymy = d.get("tymy")
-                if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
-                    return self._json({"chyba": _("Neplatný požadavek.")}, 400)
-                pred_dresy = None
-                if d.get("nahrat"):                    # jiná čísla dresů u hráčů, kteří už v klubu jsou → kolegům
-                    from . import opravy as O
-                    jm = [str((h or {}).get("jmeno") or "") for t in tymy for h in (t.get("lide") or []) if isinstance(h, dict)]
-                    pred_dresy = O.snimek_dresu([j for j in jm if j])
                 try:
-                    r = ZA.uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=bool(d.get("nahrat")),
-                                akce=d.get("akce") if isinstance(d.get("akce"), dict) else None,
-                                sport=str(d.get("sport") or ""))
+                    r = ZA.uloz_soupisku(d)
                 except ValueError as e:
                     return self._json({"chyba": _(str(e))}, 400)
-                if pred_dresy:
-                    try:
-                        r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(list(pred_dresy)))
-                    except Exception as e:  # noqa: BLE001
-                        from . import diagnostika as DG
-                        DG.zapis_vyjimku("čísla dresů pro kolegy", e)
-                from . import historie_soupisek as HS
-                try:
-                    r["hid"] = HS.uloz(str(d.get("hid") or ""), tymy, d.get("info") if isinstance(d.get("info"), dict) else {},
-                                       s_funkci=bool(d.get("s_funkci", True)), sport=d.get("sport"), soubor=r.get("nazev"),
-                                       nahrano=bool(d.get("nahrat")), akce=r.get("akce"), zpusob=d.get("zpusob"),
-                                       puvodni_soubor=d.get("puvodni_soubor"))
-                except Exception as e:  # noqa: BLE001 – historie nesmí zkazit uložení soupisky
-                    from . import diagnostika as DG
-                    DG.zapis_vyjimku("historie soupisek", e)
                 if d.get("ukazat", True) and not d.get("nahrat"):     # „nahrát do databáze“ Finder neotvírá – ukáže souhrn
                     _ukaz_soubor(Path(r["soubor"]))
                 self._json(r)
+            elif u.path == "/api/zapis/prestupy":            # kdo ze soupisky je v databázi v jiném klubu (jen čte)
+                from . import prestupy_zapis as PZ
+                info_ = d.get("info") if isinstance(d.get("info"), dict) else {}
+                self._json({"prestupy": PZ.navrh(d.get("tymy"), info_.get("datum"), d.get("sport"))})
             elif u.path == "/api/zapis/historie_smaz":
                 from . import historie_soupisek as HS
                 try:
@@ -2014,6 +2080,9 @@ class Handler(BaseHTTPRequestHandler):
                         r = {"hotovo": hotovo_, "chyby": chy_, "puvodni": puv_}
                         r["sdileni"] = O.zaznamenej_upravy(pred_udaje)
                         r["sdileni"] = O.zaznamenej_dresy(pred_dresy, O.snimek_dresu(hotovo_)) or r["sdileni"]
+                    elif op == "prestupy_zapisu_vratit":     # „Vrátit“ po uložení soupisky s přestupy
+                        from . import prestupy_zapis as PZ
+                        r = {"hotovo": PZ.vrat(d.get("vratit"))}
                     elif op == "zrus_zalozene":              # „Vrátit“ po importu: jen ti, které import právě založil
                         jm = [str(j) for j in d.get("jmena") or [] if str(j) in ZALOZENO_IMPORTEM]
                         # audit 7 P: synchronizace je mezitím mohla rozeslat – pak se smazání rozešle taky
@@ -2237,12 +2306,9 @@ class Handler(BaseHTTPRequestHandler):
                                                      "fotek": (v.get("pocty") or {}).get("fotek", 0)}
                                                     for k, v in sorted(cl.items())]})
             elif u.path == "/api/sdileni/spustit":
-                if SYNC.bezi:
-                    return self._json({"chyba": _("Synchronizace už běží.")}, 409)
-                if ULOHA.bezi:
-                    return self._json({"chyba": _("Už něco běží.")}, 409)
+                if not _zaber_sync():
+                    return self._json({"chyba": _("Synchronizace už běží.") if SYNC.bezi else _("Už něco běží.")}, 409)
                 SYNC.log, SYNC.vysledek = [], None
-                SYNC.bezi = True
                 threading.Thread(target=_sdileni_beh, args=(bool(d.get("vynutit")),), daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/sdileni/nesdilet":
@@ -2546,9 +2612,8 @@ class Handler(BaseHTTPRequestHandler):
                 from . import synchronizace as S
                 if not SP.jsem_hlavni():
                     return self._json({"chyba": _("Tohle smí jen hlavní správce.")}, 403)
-                if SYNC.bezi:
+                if not _zaber_sync(i_uloha=False):
                     return self._json({"chyba": _("Už něco běží.")}, 409)
-                SYNC.bezi = True
                 try:
                     if u.path.endswith("ted"):
                         r = ZR.zalohuj(SYNC.hlas)
@@ -2631,8 +2696,9 @@ class Handler(BaseHTTPRequestHandler):
                 from . import synchronizace as S
                 if not S.nastaveno():
                     return self._json({"chyba": _("Sdílení není nastavené – otevři Databáze → Sdílení.")}, 400)
+                if not _zaber_sync(i_uloha=False):
+                    return self._json({"chyba": _("Synchronizace už běží.")}, 409)
                 SYNC.log, SYNC.vysledek = [], None
-                SYNC.bezi = True
                 threading.Thread(target=_sdileni_beh, daemon=True).start()
                 self._json({"ok": True})
             elif u.path == "/api/sprava_sdileni":

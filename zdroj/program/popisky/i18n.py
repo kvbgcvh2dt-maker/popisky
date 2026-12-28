@@ -2,6 +2,15 @@
 JAZYKY = ("cs", "en", "sk", "hu")
 
 _T = {
+    'Schválení je moc staré. Otevři zápis v mobilu a schval ho znovu.': ('The approval is too old. Open the match sheet on the phone and approve it again.', 'Schválenie je príliš staré. Otvor zápis v mobile a schváľ ho znova.', 'A jóváhagyás túl régi. Nyisd meg a jegyzőkönyvet a telefonon, és hagyd jóvá újra.'),
+    'Soupisku se nepodařilo uložit. Otevři ji na Macu.': ('The roster could not be saved. Open it on the Mac.', 'Súpisku sa nepodarilo uložiť. Otvor ju na Macu.', 'A keretet nem sikerült menteni. Nyisd meg a Macen.'),
+    'Repozitář je VEŘEJNÝ. V zápisech jsou jména lidí, nastav ho na GitHubu jako soukromý (Private).': ("The repository is PUBLIC. Match sheets contain people's names, make it private on GitHub.", 'Repozitár je VEREJNÝ. V zápisoch sú mená ľudí, nastav ho na GitHube ako súkromný (Private).', 'A tároló NYILVÁNOS. A jegyzőkönyvekben nevek vannak, állítsd privátra a GitHubon.'),
+    'Zápisy potřebují vlastní repozitář, ne ten se sdílenou databází.': ('Match sheets need their own repository, not the one with the shared database.', 'Zápisy potrebujú vlastný repozitár, nie ten so zdieľanou databázou.', 'A jegyzőkönyvekhez külön tároló kell, nem a megosztott adatbázisé.'),
+    'Tenhle klíč otevře i sdílenou databázi. Vytvoř nový, který má přístup jen k repozitáři pro zápisy.': ('This token can also open the shared database. Create a new one with access only to the match sheet repository.', 'Tento kľúč otvorí aj zdieľanú databázu. Vytvor nový, ktorý má prístup len k repozitáru na zápisy.', 'Ez a token a megosztott adatbázist is megnyitja. Hozz létre egy újat, amely csak a jegyzőkönyvek tárolóját éri el.'),
+    'Posílání zápisů z mobilu zatím správce nezapnul.': ('Your administrator has not turned on sending match sheets from the phone yet.', 'Posielanie zápisov z mobilu zatiaľ správca nezapol.', 'Az adminisztrátor még nem kapcsolta be a jegyzőkönyvek küldését telefonról.'),
+    'Zápis z mobilu už tu není.': ('The match sheet from the phone is no longer here.', 'Zápis z mobilu tu už nie je.', 'A telefonról küldött jegyzőkönyv már nincs itt.'),
+    'Zásilka je poškozená. Pošli zápis z mobilu znovu.': ('It arrived damaged. Send the match sheet from the phone again.', 'Zásielka je poškodená. Pošli zápis z mobilu znova.', 'Sérülten érkezett. Küldd el újra a jegyzőkönyvet a telefonról.'),
+    'zápis z mobilu': ('match sheet from phone', 'zápis z mobilu', 'jegyzőkönyv telefonról'),
     'Počkej, až zpracování doběhne.': ('Wait until processing finishes.', 'Počkaj, kým spracovanie dobehne.', 'Várd meg, amíg a feldolgozás befejeződik.'),
     'Nahraj fotku (JPG, HEIC, PNG) nebo PDF zápisu.': ('Upload a photo (JPG, HEIC, PNG) or a PDF of the match sheet.', 'Nahraj fotku (JPG, HEIC, PNG) alebo PDF zápisu.', 'Tölts fel egy fotót (JPG, HEIC, PNG) vagy a jegyzőkönyv PDF-jét.'),
     'Soubor se nepodařilo přečíst.': ('The file could not be read.', 'Súbor sa nepodarilo prečítať.', 'A fájlt nem sikerült beolvasni.'),
@@ -412,6 +421,8 @@ _T = {
     "Naučená data jsou z jiného modelu – přeskočena.": ("Learned data come from a different model – skipped.",
                                                        "Naučené dáta sú z iného modelu – preskočené.",
                                                        "A tanult adatok más modellből származnak – kihagyva."),
+    "Tyhle přestupy už vrátit nejde.": ("These transfers can no longer be undone.", "Tieto prestupy sa už nedajú vrátiť.",
+                                        "Ezeket az átigazolásokat már nem lehet visszavonni."),
     "Nejdřív nahraj soubor s databází.": ("Upload a database file first.", "Najprv nahraj súbor s databázou.",
                                          "Előbb töltsd fel az adatbázisfájlt."),
 }

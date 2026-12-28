@@ -56,7 +56,7 @@ def sestav():
     osoby = Databaze().osoby
     ruzni = [[osoby[a].jmeno, osoby[b].jmeno] for a, b in stav.get("nejsou_duplicity", [])
              if a in osoby and b in osoby and smi(a, b)]
-    return {"format": FORMAT, "verze": _verze(), "duplicity": dupl, "kvalita": zkrat(nalezy),
+    return {"format": FORMAT, "verze": _verze(), "zapis": True, "duplicity": dupl, "kvalita": zkrat(nalezy),
             "kvalita_celkem": kv["celkem"] - (len(kv["nalezy"]) - len(nalezy)), "skryte": zkrat(skryte),
             "ruzni": ruzni, "jen_mac": jen_mac, "vyrizene": stav.get("mobil_vyrizene", [])[-200:],
             "chyby": {i: _bez_tajnych(t, tajne) for i, t in stav.get("mobil_chyby", {}).items()},

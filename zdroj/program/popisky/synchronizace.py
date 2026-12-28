@@ -224,9 +224,9 @@ def prejmenuj_v_nesdilenych(stare, nove):
 
 
 # ------------------------------------------------------------------ GitHub API
-def _pozadavek(metoda, cesta, data=None, raw=False):
-    """Jeden požadavek na GitHub API. Vrací dict (JSON) nebo bytes (raw=True)."""
-    klic = _klic()
+def _pozadavek(metoda, cesta, data=None, raw=False, klic=None):
+    """Jeden požadavek na GitHub API. Vrací dict (JSON) nebo bytes (raw=True). klic = jiný než ke sdílené databázi."""
+    klic = klic or _klic()
     if not klic:
         raise ChybaSynchronizace(_("Chybí přístupový klíč ke sdílené databázi."))
     hl = {"Authorization": f"Bearer {klic}", "X-GitHub-Api-Version": "2022-11-28",
@@ -263,6 +263,12 @@ def _pozadavek(metoda, cesta, data=None, raw=False):
 
 
 def _chyba_http(kod, telo=b""):
+    ch = _hlaska_http(kod, telo)
+    ch.kod = kod
+    return ch
+
+
+def _hlaska_http(kod, telo):
     if kod == 401:
         return ChybaSynchronizace(_("Přístupový klíč je neplatný nebo mu vypršela platnost."))
     if kod == 404:
@@ -525,6 +531,8 @@ def _sprava_faze(repo, vetev, nas, hlaseni):
         spatne = set(s.get("opravy_neplatne", []))
         if s.get("znam_typy") != O.ZNAME_TYPY or s.get("neplatne_seznam") != int(SP.seznam().get("verze", 0) or 0):
             spatne = set()                             # změnil se seznam správců / verze programu → zkusit znovu
+    from . import zapis_mobil as ZM
+    ZM.prijmi_schranku(soubory, maly_json)
     # opravy – stahují se jen nové (id je v názvu souboru); neplatné se poznají podle obsahu (sha)
     nove = []
     for cesta, e in soubory.items():
@@ -1276,7 +1284,10 @@ def je_cas():
     """Stáhnout změny kolegů: každých SDILENI_MINUT minut (výchozí 15)."""
     if not nastaveno() or v_pauze():
         return False
-    minut = max(5.0, float(N.nacti_nastaveni().get("SDILENI_MINUT", 15) or 15))
+    try:
+        minut = max(5.0, float(N.nacti_nastaveni().get("SDILENI_MINUT", 15) or 15))
+    except (TypeError, ValueError):
+        minut = 15.0
     # malý náhodný posun, aby se 10–20 kolegů, kteří zapnuli aplikaci ve stejnou chvíli, nesynchronizovalo naráz
     return N.uplynulo(nacti_stav().get("posledni_pokus", 0)) >= minut * 60 + _POSUN
 

@@ -110,7 +110,7 @@ def zaznamenej(jmeno, z, do, cislo="", sport="", z_cislo=""):
     with _zamek():
         s = _stav()
         s.setdefault("prestupy", {})[d["id"]] = d
-        if str(z_cislo or "").strip().isdigit():
+        if str(z_cislo or "").strip().isdecimal():
             # původní číslo pro „Vrátit“ jen u mě – v souboru přestupu by ho starší verze u kolegů
             # zahodily a soubor by se v repozitáři přepisoval pořád dokola
             s.setdefault("prestupy_z_cislo", {})[d["id"]] = str(z_cislo).strip()[:3]
@@ -137,7 +137,7 @@ def prijmi(zaznamy, hlaseni=lambda *_a: None):
                                          str(d.get("cislo") or "") if k == "cislo" else _txt(d.get(k)))
                                      for k in ("id", "jmeno", "z", "do", "cislo", "sport", "kdo", "kdy")}
                     znam[d["id"]]["prijato"] = time.strftime("%Y-%m-%dT%H:%M:%S")   # kdy přišel (ne kdy tvrdí)
-                    if str(d.get("z_cislo") or "").isdigit():
+                    if str(d.get("z_cislo") or "").isdecimal():
                         s.setdefault("prestupy_z_cislo", {})[d["id"]] = str(d["z_cislo"])[:3]
                 n += 1
                 hlaseni(_("Přestup od {k}: {j} {a} → {b}", k=d.get("kdo", "?"), j=d["jmeno"],
@@ -197,23 +197,32 @@ def _kluby_osoby(jmeno):
     return v_csv, v_kodech
 
 
-def presun(jmeno, do, cislo="", sport=""):
-    """Přesune hráče do klubu „do“ (prázdné = bez klubu) – odebere ho ze všech ostatních soupisek a kódů.
+def _nechat_reprezentaci(kluby, cil, z=""):
+    """Přestup mezi kluby hráče z reprezentace nevyřadí – ledaže přestupuje právě z ní (nebo je nově bez klubu)."""
+    from .kody import klic_nazvu
+    from .prestupy_zapis import je_reprezentace
+    return {kl for kl in kluby if cil and kl != cil and klic_nazvu(kl) != klic_nazvu(z) and je_reprezentace(kl)}
+
+
+def presun(jmeno, do, cislo="", sport="", z=""):
+    """Přesune hráče do klubu „do“ (prázdné = bez klubu) – odebere ho ze všech ostatních soupisek a kódů
+    (jen v reprezentaci zůstane, viz _nechat_reprezentaci).
     Číslo: zadané, jinak dosavadní; když ho v cílovém klubu má někdo jiný, hráč bude bez čísla."""
     from . import sprava as S
     from .kody import nacti as nacti_kody, uloz as uloz_kody
     k = normalizuj(jmeno)
     v_csv, v_kodech = _kluby_osoby(jmeno)
     cil = (S._najdi_klub(do) or S._cisty(do)) if do else ""
-    cislo = str(cislo or "").strip() or next(iter(v_csv.values()), "")
+    nech = _nechat_reprezentaci(set(v_csv) | v_kodech, cil, z)
+    cislo = str(cislo or "").strip() or next((c for kl, c in v_csv.items() if kl not in nech), "") or next(iter(v_csv.values()), "")
     post = next((p for kl in v_csv for c, j, p in S._cti_soupisku(kl) if normalizuj(j) == k), "")
     jmeno_ok = next((j for kl in v_csv for c, j, p in S._cti_soupisku(kl) if normalizuj(j) == k), jmeno)
     for kl in v_csv:
-        if kl != cil:
+        if kl != cil and kl not in nech:
             S._zapis_soupisku(kl, [h for h in S._cti_soupisku(kl) if normalizuj(h[1]) != k])
     kd, zmena = nacti_kody(), False
     for kl, zaz in kd.items():
-        if kl != cil and isinstance(zaz, dict):
+        if kl != cil and kl not in nech and isinstance(zaz, dict):
             zbyva = [o for o in zaz.get("osoby", []) if normalizuj(o.get("jmeno", "")) != k]
             if len(zbyva) != len(zaz.get("osoby", [])):
                 zaz["osoby"], zmena = zbyva, True
@@ -233,7 +242,7 @@ def presun(jmeno, do, cislo="", sport=""):
         if cislo and not any(c == cislo and normalizuj(j) != k for c, j, _p in hraci):
             S._zapis_soupisku(cil, [(cislo if normalizuj(j) == k else c, j, p) for c, j, p in hraci])
         return
-    obsazeno = cislo and any(c == str(int(cislo)) for c, _j, _p in hraci) if cislo.isdigit() else True
+    obsazeno = cislo and any(c == str(int(cislo)) for c, _j, _p in hraci) if cislo.isdecimal() else True
     if cislo and not obsazeno:
         S._pridej_na_soupisku(cil, cislo, jmeno_ok, post)
     elif cil not in v_kodech:
@@ -285,6 +294,7 @@ def proved(d):
         return False
     d = dict(d, do=cil) if cil else d
     kluby = set(v_csv) | v_kodech
+    kluby -= _nechat_reprezentaci(kluby, cil, d.get("z", ""))
     if cil and kluby == {cil}:
         # hráč už v klubu je (třeba přestup tam a zpět): nové číslo z přestupu jen poprvé (2.8.4) –
         # při dalších synchronizacích už ne, aby nepřebíjelo pozdější opravy čísla
@@ -292,7 +302,7 @@ def proved(d):
         if c and v_csv.get(cil) != c and d["id"] not in _stav().get("prestupy_provedene", {}):
             from .kody import mistni_kdy
             if mistni_kdy(cil, d["jmeno"]) <= max(str(d.get("kdy", "")), str(d.get("prijato", ""))):
-                presun(d["jmeno"], d.get("do", ""), c, d.get("sport", ""))
+                presun(d["jmeno"], d.get("do", ""), c, d.get("sport", ""), z=d.get("z", ""))
                 _proveden(d["id"])
                 return True
         _proveden(d["id"])
@@ -304,13 +314,13 @@ def proved(d):
     znam_od = max(str(d.get("kdy", "")), str(d.get("prijato", "")))     # přestup od kolegy platí od chvíle, kdy přišel
     if any(kl != cil and mistni_kdy(kl, d["jmeno"]) > znam_od for kl in kluby):
         return False
-    stare_cislo = next((c for kl, c in v_csv.items() if kl != cil), "")
+    stare_cislo = next((c for kl, c in v_csv.items() if kl != cil and kl in kluby), "")
     if stare_cislo and not d.get("z_cislo"):              # pro „Vrátit“ – zvlášť, podpis záznamu zůstane platný
         with _zamek():
             st = _stav()
             st.setdefault("prestupy_z_cislo", {}).setdefault(d["id"], stare_cislo)
             _uloz(st)
-    presun(d["jmeno"], d.get("do", ""), d.get("cislo", ""), d.get("sport", ""))
+    presun(d["jmeno"], d.get("do", ""), d.get("cislo", ""), d.get("sport", ""), z=d.get("z", ""))
     _proveden(d["id"])
     return True
 
@@ -336,7 +346,7 @@ def vrat(pid):
     # původní klub mohl být mezitím přejmenován / sloučen (audit 2 A) – vrátit do jeho dnešního názvu
     z = (_cilovy_klub({"do": d.get("z", ""), "kdy": d.get("kdy", "")}) or d.get("z", "")) if d.get("z") else ""
     do = (_cilovy_klub({"do": d.get("do", ""), "kdy": d.get("kdy", "")}) or d.get("do", "")) if d.get("do") else ""
-    presun(d["jmeno"], z, z_cislo)                                     # i s původním číslem (2.8.4)
+    presun(d["jmeno"], z, z_cislo, z=do)                                     # i s původním číslem (2.8.4)
     return zaznamenej(d["jmeno"], do, z, z_cislo, z_cislo=d.get("cislo", ""))
 
 

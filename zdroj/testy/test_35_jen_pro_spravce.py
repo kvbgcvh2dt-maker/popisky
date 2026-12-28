@@ -1,5 +1,6 @@
 """1.8.1: informace pro správce (novinky, části návodu) dostanou jen správci."""
 import json
+import re
 import pytest
 from conftest import N
 from popisky import server
@@ -24,12 +25,17 @@ def test_novinky_pro_spravce_jen_spravcum(monkeypatch):
 
 def test_navod_cast_pro_spravce(monkeypatch):
     for j in ("cs", "en", "sk", "hu"):
+        # každý odstavec z části pro správce kolega nevidí a správce ano (od 2.9.4 mají QR kód i kolegové: zápis z mobilu)
+        zdroj = (N.PROGRAM / "navod" / f"{j}.md").read_text(encoding="utf-8")
+        casti = re.findall(r"<!--\s*jen-spravci\s*-->(.*?)<!--\s*/jen-spravci\s*-->", zdroj, re.S)
+        radky = [r for c in casti for r in c.splitlines() if len(r) > 60]
+        assert len(radky) > 5, j
         _role(monkeypatch, False)
         t = server.navod_text(j)
-        assert "jen-spravci" not in t and "QR" not in t, j
+        assert "jen-spravci" not in t and not [r for r in radky if r in t], j
         _role(monkeypatch, True)
         t = server.navod_text(j)
-        assert "jen-spravci" not in t and "QR" in t, j
+        assert "jen-spravci" not in t and all(r in t for r in radky), j
 
 
 def test_kazda_verze_ma_aspon_spolecnou_nebo_spravcovskou_cast():

@@ -316,13 +316,26 @@ Položka **Súpiska zo zápisu** v bočnom paneli. Hodí sa, keď na zápas prí
 
 1. **Nahraj fotku zápisu** z telefónu (JPEG, HEIC) **alebo PDF** (hokej, futbal…). Program prečíta oba tímy, čísla, mená aj trénerov, dátum, súťaž a miesto.
 2. Vyber **šport** (Hokej, Futbal, Volejbal, Para hokej…) – kluby sa k nemu zaradia a popis zápasu bude čakať jeho hráčov. Pri každom tíme nastav **klub v databáze** (ponúkne podobný, ktorý už máš), **písmeno kódu** (keď ho klub už má, použije sa) a **text za menom** (*z Kladna* – po česky program mesto vyskloňuje sám).
-3. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. *Uložiť a nahrať do databázy* ukáže súhrn, *Hotovo* zavrie súpisku. Rovnaký kód (B12) pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom a pod ním pôvodný zápis. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
+3. Medzi tímami prepínaš záložkami nad tabuľkou. V tabuľke môžeš čokoľvek prepísať, riadok vypnúť alebo **⇄** prehodiť meno a priezvisko – pri jednom hráčovi alebo tlačidlom *⇄ Prehodiť všetko* pri celom tíme naraz. *Uložiť a nahrať do databázy* ukáže súhrn, *Späť* hore zavrie súpisku. Rovnaký kód (B12) pri dvoch ľuďoch sa označí červeno a súpiska sa neuloží. Pri každom tíme vidíš, koľko hráčov s číslom a ďalších ľudí program prečítal. Vpravo je pôvodný zápis, pod tabuľkou náhľad kódov v tvare `K12⇥Jan Novák z Kladna` aj so športom. Tlačidlá na uloženie plávajú dole. Popis zápasu sa vytvorí, len keď zaškrtneš *Vytvoriť aj popis zápasu*.
 4. Ulož:
    - *Uložiť súbor pre Photo Mechanic* vytvorí `.txt` pre Code Replacements (priečinok `export`),
    - *Uložiť a nahrať do databázy* zároveň doplní súpisky a môže rovno **založiť popis zápasu**,
    - *Zrušiť* všetko zahodí bez uloženia.
 
 Dva tímy v jednom zápase musia mať **rôzne písmená** kódu (inak by sa v Photo Mechanicu kódy prepisovali) – program na to upozorní. Rôzne kluby z rôznych zápasov rovnaké písmeno mať môžu, v databáze sa nezmiešajú.
+
+**Prestupy zo zápisu.** Keď je hráč alebo tréner v zápise za iný klub, než v ktorom ho máš v databáze, ukáže sa nad tabuľkou prehľad *Prestupy*: meno, starý a nový klub aj čísla dresov. Kto je zaškrtnutý, prestúpi, keď dáš uložiť a nahrať do databázy. Zostane len v novom klube a zmena sa pošle aj kolegom; hneď potom sa dá všetko *Vrátiť*. Koho odškrtneš, zostane v databáze v pôvodnom klube s pôvodným číslom, v kódoch pre Photo Mechanic k zápasu však bude, a nabudúce ho program vopred nezaškrtne. Nezaškrtnutí sú aj tí, pri ktorých ide asi o omyl: menovec, iný šport, béčko alebo mládež toho istého klubu, zápis starší než 60 dní, neskorší prestup alebo prehodené tímy. Reprezentácia sa za prestup nepočíta.
+
+**Zápis z mobilu.** Zápis stačí odfotiť telefónom. Program na tvojom Macu ho prečíta a súpiska čaká na stránke *Súpiska zo zápisu* v časti **Z mobilu**.
+
+1. **Prepojenie (raz).** Na stránke *Súpiska zo zápisu* klikni hore na *Prepojiť mobil* a namier telefón na QR kód. Stránku si v telefóne pridaj na plochu. Správca s prepojenou správou v mobile nič neprepája, odosielanie nájde priamo tam (*Poslat zápis o utkání*).
+2. **Odoslanie.** *Odfotiť zápis* alebo *Vybrať fotku alebo PDF*, prípadne ďalšia strana, a *Odoslať do Macu*. Bez pripojenia zápis počká v telefóne a odošle sa neskôr.
+3. **Kontrola.** Buď na Macu (*Otvoriť* v časti Z mobilu), alebo rovno v telefóne v časti *Na kontrolu*: opravíš meno a číslo, odškrtneš, kto tam nemá byť, a *Schváliť a nahrať do databázy*. Uloženie urobí Mac rovnako, ako keby si klikol pri ňom.
+4. **História súpisiek** aj s kódmi pre Photo Mechanic je v telefóne tiež, kódy sa dajú skopírovať.
+
+Čítanie aj ukladanie robí Mac, takže na ňom musia Popisky bežať. V telefóne vidíš len svoje súpisky. Zápisy cestujú zašifrované a telefón kolegu nemá prístup k databáze. Ak telefón stratíš, klikni na Macu na *Odpojiť*.
+
+**Správca – zapnutie pre kolegov (raz).** Na GitHube založ nový **súkromný** a prázdny repozitár len pre zápisy (napríklad `popisky-zapisy`) a prístupový kľúč, ktorý smie čítať a zapisovať obsah **len tohto** repozitára. Oboje vlož v *Súpiska zo zápisu → Prepojený mobil*. Program overí, že kľúč databázu neotvorí, a kolegom sa prepojenie ponúkne po synchronizácii.
 
 **Náhľad a história.** Pri kontrole máš vedľa tabuľky náhľad pôvodného zápisu (kliknutím ho zväčšíš). Zápis môžeš na stránku aj len pretiahnuť. Každá uložená súpiska sa zapíše do **Histórie súpisiek** dole na stránke aj s náhľadom, súťažou, kolom a dátumom – *Otvoriť* ju vráti do tabuľky, upravíš ju a uložíš znova. *Zmazať* ju odstráni len z histórie; kódy ani databáza sa nezmenia. História je len u teba a zálohuje sa s databázou.
 

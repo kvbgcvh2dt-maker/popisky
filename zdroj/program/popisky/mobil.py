@@ -41,45 +41,45 @@ def _z_b64u(t: str) -> bytes:
     return base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))
 
 
-def _cti():
+def _cti(ucet=UCET, soubor=SOUBOR):
     kr = _klicenka()
     t = None
     if kr:
         try:
-            t = kr.get_password(SLUZBA, UCET)
+            t = kr.get_password(SLUZBA, ucet)
         except Exception:
             t = None
-    if not t and SOUBOR.exists():
-        t = SOUBOR.read_text().strip()
+    if not t and soubor.exists():
+        t = soubor.read_text().strip()
     try:
         return _z_b64u(t) if t else None
     except Exception:
         return None
 
 
-def _zapis(raw):
+def _zapis(raw, ucet=UCET, soubor=SOUBOR):
     kr = _klicenka()
     if kr:
         try:
             if raw is None:
                 try:
-                    kr.delete_password(SLUZBA, UCET)
+                    kr.delete_password(SLUZBA, ucet)
                 except Exception:
                     pass
             else:
-                kr.set_password(SLUZBA, UCET, _b64u(raw))
-                SOUBOR.unlink(missing_ok=True)
+                kr.set_password(SLUZBA, ucet, _b64u(raw))
+                soubor.unlink(missing_ok=True)
                 return
         except Exception:
             pass
     if raw is None:
-        SOUBOR.unlink(missing_ok=True)
+        soubor.unlink(missing_ok=True)
         return
-    SOUBOR.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(SOUBOR, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    soubor.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(soubor, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write(_b64u(raw))
-    os.chmod(SOUBOR, 0o600)
+    os.chmod(soubor, 0o600)
 
 
 def propojeno():

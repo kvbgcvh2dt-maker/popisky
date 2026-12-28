@@ -288,7 +288,7 @@ function kPrehled(){$("#titulek").textContent="Přehled";
   const tip=!naPlose()&&!nacist("tip_plocha_zavreny")?`<div class="card tip" id="tipPlocha"><div><b>Tip:</b> dej v Safari <b>Sdílet → Přidat na plochu</b>. Ikona na ploše si propojení pamatuje a otevře se rovnou jako aplikace.</div>${KRIZEK}</div>`:"";
   const sk=new Map(); OSOBY.forEach(o=>{const s=o.skupiny[0]||"—";sk.set(s,(sk.get(s)||0)+1)});
   const fot=OSOBY.reduce((a,o)=>a+o.fotek,0), cizi=navrhyKolegu(), hl=(D.hlaseni||[]);
-  $("#obsah").innerHTML=tip+`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${POCET?"var(--warn)":"var(--ok)"}">${POCET}</b><span>ke kontrole</span></div></div>${kartaZdravi()}
+  $("#obsah").innerHTML=tip+`<div class="cisla"><div class="cislo"><b>${OSOBY.length}</b><span>osob</span></div><div class="cislo"><b>${fot}</b><span>fotek tváří</span></div><div class="cislo"><b style="color:${POCET?"var(--warn)":"var(--ok)"}">${POCET}</b><span>ke kontrole</span></div></div>${D.nalezy&&D.nalezy.zapis?`<div class="card" id="zapis" style="margin-top:12px"><div class="radek"><div class="t"><b>Poslat zápis o utkání</b><small>Vyfoť ho a na Macu bude čekat soupiska ke kontrole.</small></div><span class="mut">›</span></div></div>`:""}${kartaZdravi()}
    ${cizi.length?`<div class="card" id="navrhyKolegu"><h3>Návrhy kolegů ke schválení · ${cizi.length}</h3>${cizi.slice(0,50).map((n,i)=>{const ceka=MOJE.some(m=>m.typ==="vyridit_navrh"&&m.data&&m.data.navrh===n.id);
        return `<div class="radek" data-n="${i}"><div class="t"><b>${esc(popisOpravy(n))}</b><small>${esc(n.kdo||"?")} · ${esc(String(n.kdy||"").replace("T"," "))}</small></div>${ceka?'<span class="tag w">čeká na Mac</span>':'<span class="mut">›</span>'}</div>`}).join("")}
        ${umiVyridit()?"":'<p class="mut malo">Schválit nebo zamítnout je půjde i odsud, až budou Popisky na Macu aktualizované. Zatím v Editaci databáze na Macu.</p>'}</div>`:""}
@@ -297,6 +297,7 @@ function kPrehled(){$("#titulek").textContent="Přehled";
      return `<div class="radek" style="cursor:default"><div class="t"><b>${esc(c.jmeno)}</b><small>${n} osob · verze ${esc(i.verze_programu||"?")} · ${esc(i.datum||"")}</small></div>${Array.isArray(i.osoby)&&i.osoby.some(x=>"p" in x||"t" in x)?"":'<span class="tag w">starší přehled</span>'}</div>`}).join("")||'<p class="mut">Zatím nikdo nesdílí.</p>'}</div>
    <div class="card"><h3>Skupiny</h3>${[...sk.entries()].sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="radek" data-sk="${esc(s)}"><div class="t"><b>${esc(s)}</b></div><span class="mut">${n}</span></div>`).join("")}</div>`;
   const kt=$("#tipPlocha .krizek"); if(kt)kt.onclick=()=>{ulozit("tip_plocha_zavreny",1);$("#tipPlocha").remove()};
+  if($("#zapis"))$("#zapis").onclick=()=>{location.href="zapis.html"};
   document.querySelectorAll("[data-zd]").forEach(r=>r.onclick=()=>kUkolu(r.dataset.zd));
   document.querySelectorAll("[data-sk]").forEach(r=>r.onclick=()=>{SKUP=r.dataset.sk;VIEW="osoby";kresli()});
   document.querySelectorAll("[data-n]").forEach(r=>r.onclick=()=>navrhKolegy(cizi[+r.dataset.n]));
@@ -624,12 +625,12 @@ function sloucit(o,predvybrany){
     <div class="tlac"><button id="sZ">Zpět</button></div>`);
   $("#sZ").onclick=()=>detail(o); $("#sQ").oninput=e=>{$("#sL").innerHTML=kresliS(e.target.value);vazby()};
   const vazby=()=>document.querySelectorAll("[data-c]").forEach(r=>r.onclick=()=>{const cil=OSOBY.find(x=>x.k===r.dataset.c);
-    otevri(`<h2>Sloučit?</h2><p><b>${esc(o.jmeno)}</b> → <b>${esc(cil.jmeno)}</b></p><div class="tlac"><button id="xZ">Zpět</button><button class="pri" id="xOk">Sloučit u všech</button></div>`);
+    otevri(`<h2>Sloučit?</h2><p><b>${esc(o.jmeno)}</b> → <b>${esc(cil.jmeno)}</b></p><div class="tlac"><button class="pri" id="xZ">Zpět</button><button class="bad" id="xOk">Sloučit u všech</button></div>`);
     $("#xZ").onclick=()=>sloucit(o); $("#xOk").onclick=e=>provedNavrh(vsechnaJmena(o).map(j=>["sloucit",{z:j,do:cil.jmeno}]),`sloučení ${o.jmeno} → ${cil.jmeno}`,e.target)});
   vazby()}
 
 function smazat(o){otevri(`<h2>Smazat ${esc(o.jmeno)}?</h2><p>Osoba zmizí ze sdílené databáze u všech kolegů (u nich do koše). Správce to může v Popiscích vrátit.</p>
-  <div class="tlac"><button id="mZ">Zpět</button><button class="pri" style="background:var(--bad)" id="mOk">Smazat u všech</button></div>`);
+  <div class="tlac"><button class="pri" id="mZ">Zpět</button><button class="bad" id="mOk">Smazat u všech</button></div>`);
   $("#mZ").onclick=()=>detail(o); $("#mOk").onclick=e=>provedNavrh(vsechnaJmena(o).map(j=>["smazat_osobu",{jmeno:j}]),`smazání ${o.jmeno}`,e.target)}
 
 // nález z Macu: možná duplicita (sloučení nejde vrátit, proto není hlavní tlačítko a ptá se ještě jednou)
@@ -682,7 +683,7 @@ function oprav(x){
       provedNavrh(vsechnaJmena(x.o).filter(j=>j!==na).map(j=>["prejmenovat",{z:j,na}]),`sjednocení zápisu ${na}`,e.target)};return}
   if(x.druh==="podobna"){otevri(`<h2>Je to stejný člověk?</h2><div class="card" style="padding:4px 14px">${x.osoby.map(o=>`<div class="radek" data-o="${esc(o.k)}"><div class="t"><b>${esc(o.jmeno)}</b><small>${esc([o.skupiny[0],o.strany[0],o.popisy.cs[0]].filter(Boolean).join(" · "))} · ${o.fotek} </small></div><span class="mut">›</span></div>`).join("")}</div>
       <p class="mut malo">Když ano, sluč je – vyber, které jméno je správné.</p><div class="vyber">${x.osoby.map((o,i)=>`<label><input type="radio" name="v" value="${i}"${i===0?" checked":""}>${esc(o.jmeno)}</label>`).join("")}</div>
-      <div class="tlac"><button id="vZ">Jsou to různí lidé</button><button class="pri" id="vOk">Sloučit u všech</button></div>`);
+      <div class="tlac"><button class="pri" id="vZ">Jsou to různí lidé</button><button class="bad" id="vOk">Sloučit u všech</button></div>`);
     document.querySelectorAll("#sheet [data-o]").forEach(r=>r.onclick=()=>detail(OSOBY.find(o=>o.k===r.dataset.o)));
     $("#vZ").onclick=()=>{zavri();ignoruj(x)}; $("#vOk").onclick=e=>{const cil=x.osoby[+document.querySelector("input[name=v]:checked").value];
       provedNavrh(x.osoby.filter(o=>o!==cil).flatMap(o=>vsechnaJmena(o).map(j=>["sloucit",{z:j,do:cil.jmeno}])),`sloučení do ${cil.jmeno}`,e.target)};return}
