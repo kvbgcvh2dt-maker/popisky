@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.6",
+  "datum": "2026-12-29",
+  "poznamky": {
+   "cs": "• V Kontrole se tlačítkem nebo šipkou vlevo vrátíš na předchozí fotku.\n• Fotka v Kontrole se po otevření vždy hned ukáže.\n• Poznaný hráč už na fotce nezůstane ještě jednou jako neznámý.",
+   "en": "• In Review, go back to the previous photo with a button or the left arrow key.\n• A photo opened in Review now always shows right away.\n• A recognised player no longer appears a second time as unknown.",
+   "sk": "• V Kontrole sa tlačidlom alebo šípkou vľavo vrátiš na predchádzajúcu fotku.\n• Fotka v Kontrole sa po otvorení vždy hneď ukáže.\n• Spoznaný hráč už na fotke nezostane ešte raz ako neznámy.",
+   "hu": "• Az Ellenőrzésben gombbal vagy a balra nyíllal visszaléphetsz az előző fotóra.\n• Az Ellenőrzésben megnyitott fotó mindig azonnal megjelenik.\n• A felismert játékos már nem marad a fotón még egyszer ismeretlenként."
+  },
+  "spravci": {
+   "cs": "• Předchozí fotka jde i na potvrzené; „Další ke kontrole“ už u přeskočených fotek neskáče dokola.\n• Prázdná stránka: detail začíná nahoře, Zpět vrátí seznam na původní místo.\n• Postava poznaná podle čísla dresu a tvář téhož hráče v místě její hlavy = jeden člověk (dřív „neznámá osoba“ nebo „je na fotce dvakrát“). Rámeček se zastaví na okraji fotky. Dřív načtené fotky se nemění.",
+   "en": "• Previous photo also reaches confirmed photos; “Next to review” no longer loops between skipped photos.\n• Blank page: the detail starts at the top, Back returns the list to its place.\n• A body recognised by jersey number and the same player's face at its head = one person (previously “unknown person” or “appears twice”). The frame stops at the photo edge. Photos loaded earlier are not changed.",
+   "sk": "• Predchádzajúca fotka ide aj na potvrdené; „Ďalšia na kontrolu“ už pri preskočených fotkách neskáče dookola.\n• Prázdna stránka: detail začína hore, Späť vráti zoznam na pôvodné miesto.\n• Postava spoznaná podľa čísla dresu a tvár toho istého hráča v mieste jej hlavy = jeden človek (predtým „neznáma osoba“ alebo „je na fotke dvakrát“). Rámček sa zastaví na okraji fotky. Skôr načítané fotky sa nemenia.",
+   "hu": "• Az előző fotó a jóváhagyottakra is visszalép; a „Következő” már nem ugrál körbe a kihagyott fotók között.\n• Üres oldal: a részletek felül kezdődnek, a Vissza a lista eredeti helyére visz.\n• A mezszám alapján felismert alak és ugyanannak a játékosnak az arca a feje helyén = egy ember (korábban „ismeretlen személy” vagy „kétszer szerepel”). A keret a fotó szélén megáll. A korábban betöltött fotók nem változnak."
+  }
+ },
+ {
   "verze": "2.9.5",
   "datum": "2026-12-29",
   "poznamky": {
