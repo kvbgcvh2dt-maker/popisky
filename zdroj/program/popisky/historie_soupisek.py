@@ -43,6 +43,7 @@ def nahled(hid):
 
 
 def _ocisti_tymy(tymy):
+    from .zapis import poradi
     out = []
     for t in (tymy or [])[:4]:
         if not isinstance(t, dict):
@@ -51,9 +52,13 @@ def _ocisti_tymy(tymy):
         for o in (t.get("lide") or [])[:120]:
             if isinstance(o, dict):
                 lide.append({"kod": _txt(o.get("kod"), 12), "cislo": _txt(o.get("cislo"), 4), "jmeno": _txt(o.get("jmeno")),
-                             "post": _txt(o.get("post"), 60), "zahrnout": bool(o.get("zahrnout", True))})
+                             "post": _txt(o.get("post"), 60), "zahrnout": bool(o.get("zahrnout", True))}
+                            | ({"por": o["por"]} if isinstance(o.get("por"), int) else {}) | ({"brankar": True} if o.get("brankar") else {}))
+        razeni = "zapis" if t.get("razeni") == "zapis" else ""
+        if not razeni:
+            lide.sort(key=poradi)
         out.append({"tym": _txt(t.get("tym"), 2), "nazev": _txt(t.get("nazev")), "klub": _txt(t.get("klub")),
-                    "predpona": _txt(t.get("predpona"), 4), "pripona": _txt(t.get("pripona"), 80), "lide": lide})
+                    "predpona": _txt(t.get("predpona"), 4), "pripona": _txt(t.get("pripona"), 80), "razeni": razeni, "lide": lide})
     return out
 
 

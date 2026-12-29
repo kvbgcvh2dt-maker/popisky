@@ -723,7 +723,7 @@ input[type=number]{-moz-appearance:textfield}
 .k-prepocet .kp-bar{flex:none;width:180px;height:6px;border-radius:3px;background:rgba(255,159,10,.22);overflow:hidden}
 .k-prepocet .kp-bar i{display:block;height:100%;background:#ff9f0a;border-radius:3px;transition:width .4s}
 .k-akce{margin-bottom:14px;min-height:78px}
-.zp-tbl td{padding:3px 6px}.zpr-tbl label{display:block;cursor:pointer}.zpr-k{display:block;margin:2px 0}.zp-souhrn{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.7}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
+.zp-tbl td{padding:3px 6px}.zpr-tbl label{display:block;cursor:pointer}.zpr-k{display:block;margin:2px 0}.zp-souhrn{margin:8px 0 12px;padding-left:18px;font-size:13.5px;line-height:1.7}.zp-tbl input.dup{border-color:#ff453a;background:rgba(255,69,58,.14);color:#ff453a;font-weight:600}.zp-tbl tr.pozor td{background:rgba(255,159,10,.13)}.zp-tbl tr.pozor input.hned{border-color:#ff9f0a}#zpKontrola.pozor{border-color:#ff9f0a}#zpKontrola h3{margin:0 0 4px}.zpk-pocet b{font-variant-numeric:tabular-nums}.zpk-r{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid var(--edge)}.zpk-r a{cursor:pointer;flex:1}.zp-swapvse{white-space:nowrap;font-size:11.5px;padding:4px 9px}.zp-tbl input[type=text]{padding:5px 9px}
 .hvezda{font-size:17px;padding:4px 10px}.hvezda.on{color:#f5b301}
 .k-nahledy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .k-nahledy div{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;border:1px solid var(--edge)}
@@ -1380,7 +1380,7 @@ nav a .badge.on{display:block}
       <div class="zp-detail">
         <div class="card" id="zpVarovani" style="display:none;border-color:#ff9f0a;color:#c46f00"></div>
         <div class="zp-prace">
-          <div id="zpHlavni"><div class="card" id="zpPrestupy" style="display:none"></div><div id="zpTymy"></div></div>
+          <div id="zpHlavni"><div class="card" id="zpKontrola" role="status" style="display:none"></div><div class="card" id="zpPrestupy" style="display:none"></div><div id="zpTymy"></div></div>
           <div class="zp-bok" id="zpBok">
             <div class="card" id="zpOriginal" style="display:none"><h3 data-t="zp_original_h"></h3>
               <button type="button" class="zp-orig" onclick="zpZvetsi()"><img id="zpOrigImg" alt=""></button><p class="hint" data-t="zp_zvetsit"></p></div>
@@ -1562,6 +1562,23 @@ zp_klub:["Klub v databázi","Club in database","Klub v databáze","Klub az adatb
 zp_klub_hint:["Vyber existující klub, nebo napiš nový název. Stejný klub se při nahrání spojí.","Choose an existing club or type a new name.","Vyber existujúci klub alebo napíš nový názov.","Válassz meglévő klubot vagy írj új nevet."],
 zp_zkratka:["Písmeno kódu","Code letter","Písmeno kódu","Kódbetű"],
 zp_pripona:["Za jménem","After the name","Za menom","A név után"],
+zp_razeni:["Pořadí","Order","Poradie","Sorrend"],
+zp_raz_cisla:["Podle čísel","By number","Podľa čísel","Szám szerint"],
+zp_raz_zapis:["Jako v zápisu","As on the sheet","Ako v zápise","Mint a jegyzőkönyvben"],
+zpk_h:["Zkontroluj podle zápisu","Check against the sheet","Skontroluj podľa zápisu","Ellenőrizd a jegyzőkönyv alapján"],
+zpk_pocet:["{k}: v zápisu {r} hráčů, na export {e}","{k}: {r} players on the sheet, {e} to export","{k}: v zápise {r} hráčov, na export {e}","{k}: {r} játékos a jegyzőkönyvben, {e} exportálva"],
+zpk_ok:["Počet hráčů sedí.","The number of players matches.","Počet hráčov sedí.","A játékosok száma egyezik."],
+zpk_v_poradku:["V pořádku","It's fine","V poriadku","Rendben"],
+zpk_cislo:["<b>{o}</b>: číslo se nepřečetlo, doplň ho.","<b>{o}</b>: the number could not be read, fill it in.","<b>{o}</b>: číslo sa neprečítalo, doplň ho.","<b>{o}</b>: a szám nem olvasható, írd be."],
+zpk_dvakrat:["<b>{o}</b>: přečetlo se číslo {n}, to už má {j}. Oprav, komu patří.","<b>{o}</b>: read as number {n}, which {j} already has. Correct whose it is.","<b>{o}</b>: prečítalo sa číslo {n}, to už má {j}. Oprav, komu patrí.","<b>{o}</b>: a leolvasott {n} szám már {j} száma. Javítsd, kié."],
+zpk_odhad:["<b>{o}</b>: číslo {n} je špatně čitelné.","<b>{o}</b>: number {n} is hard to read.","<b>{o}</b>: číslo {n} je zle čitateľné.","<b>{o}</b>: a(z) {n} szám nehezen olvasható."],
+zpk_jmeno:["Číslo <b>{c}</b>: jméno se nepřečetlo celé, doplň ho.","Number <b>{c}</b>: the name was not fully read, complete it.","Číslo <b>{c}</b>: meno sa neprečítalo celé, doplň ho.","<b>{c}</b>. szám: a név nem olvasható teljesen, egészítsd ki."],
+zpk_z_db:["<b>{o}</b>: číslo se nepřečetlo, {n} je z databáze.","<b>{o}</b>: the number could not be read, {n} comes from the database.","<b>{o}</b>: číslo sa neprečítalo, {n} je z databázy.","<b>{o}</b>: a szám nem olvasható, a(z) {n} az adatbázisból van."],
+zpk_db_cislo:["<b>{o}</b>: v zápisu {c}, v databázi {n}.","<b>{o}</b>: {c} on the sheet, {n} in the database.","<b>{o}</b>: v zápise {c}, v databáze {n}.","<b>{o}</b>: a jegyzőkönyvben {c}, az adatbázisban {n}."],
+zpk_db_jmeno:["<b>{o}</b>: v databázi je podobné jméno {j}.","<b>{o}</b>: the database has a similar name, {j}.","<b>{o}</b>: v databáze je podobné meno {j}.","<b>{o}</b>: az adatbázisban hasonló név van: {j}."],
+zpk_cisla:["{n} hráčů má v databázi jiné číslo.","{n} players have a different number in the database.","{n} hráčov má v databáze iné číslo.","{n} játékosnak más a száma az adatbázisban."],
+zpk_mezera:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> chybí hráč ({n}). Přidej ho podle zápisu.","On the sheet, a player is missing between no. <b>{po}</b> and no. <b>{pred}</b> ({n}). Add them from the sheet.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> chýba hráč ({n}). Pridaj ho podľa zápisu.","A jegyzőkönyvben hiányzik játékos a(z) <b>{po}</b>. és <b>{pred}</b>. szám között ({n}). Add hozzá a jegyzőkönyv alapján."],
+zpk_kraj:["Vedle č. <b>{c}</b> na kraji soupisky chybí hráč ({n}). Přidej ho podle zápisu.","A player is missing next to no. <b>{c}</b> at the edge of the roster ({n}). Add them from the sheet.","Vedľa č. <b>{c}</b> na kraji súpisky chýba hráč ({n}). Pridaj ho podľa zápisu.","Hiányzik játékos a(z) <b>{c}</b>. szám mellett a keret szélén ({n}). Add hozzá a jegyzőkönyv alapján."],
 zp_pridat:["+ Přidat řádek","+ Add row","+ Pridať riadok","+ Sor hozzáadása"],
 zp_vse:["vše","all","všetko","mind"],
 zp_nahled:["Code Replacements – náhled","Code Replacements – preview","Code Replacements – náhľad","Code Replacements – előnézet"],
@@ -5042,25 +5059,33 @@ function zpKresli(){if(!ZP)return; const prvni=!$("#p-zapis").classList.contains
       <div><label class="f">${t("zp_zkratka")}</label><input type="text" data-ti="${ti}" data-k="predpona" value="${esc(tm.predpona)}" maxlength="4"></div>
       <div><label class="f">${t("zp_pripona")}</label><input type="text" data-ti="${ti}" data-k="pripona" value="${esc(tm.pripona)}" placeholder="z Kladna"></div></div>
     <p class="hint" style="margin:4px 0 8px">${t("zp_klub_hint")}</p>
+    ${tm.lide.some(o=>o.por!==undefined)?`<div class="ak-seg" style="margin-bottom:8px"><span class="lbl">${t("zp_razeni")}</span>${[["","zp_raz_cisla"],["zapis","zp_raz_zapis"]].map(([k,x])=>`<a role="button" tabindex="0" data-razeni="${k}" class="${(tm.razeni||"")===k?"on":""}" aria-pressed="${(tm.razeni||"")===k}">${t(x)}</a>`).join("")}</div>`:""}
     <div style="overflow-x:auto"><table class="tbl zp-tbl"><tr><th class="c"><input type="checkbox" data-vse="${ti}" ${tm.lide.every(o=>o.zahrnout)?"checked":""} title="${t("zp_vse")}"></th><th>${t("zp_kod")}</th><th>${t("zp_cislo")}</th><th>${t("zp_jmeno")}</th><th><button class="btn sm ghost zp-swapvse" data-swapvse="${ti}" title="${esc(t_raw("zp_prohodit_vse_tt"))}">⇄ ${t("zp_prohodit_vse")}</button></th><th>${t("zp_post")}</th></tr>
-    ${tm.lide.map((o,oi)=>`<tr class="${o.zahrnout?"":"vyp"}"><td class="c"><input type="checkbox" data-ti="${ti}" data-oi="${oi}" data-k="zahrnout" ${o.zahrnout?"checked":""}></td>
+    ${tm.lide.map((o,oi)=>`<tr class="${o.zahrnout?"":"vyp"}${o.pozor?" pozor":""}"><td class="c"><input type="checkbox" data-ti="${ti}" data-oi="${oi}" data-k="zahrnout" ${o.zahrnout?"checked":""}></td>
       <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="kod" value="${esc(tm.predpona+o.suf)}" style="width:80px"></td>
-      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="cislo" value="${esc(o.cislo||"")}" style="width:56px" inputmode="numeric"></td>
+      <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="cislo" ${o.pozor&&!o.cislo?`class="hned"`:""} value="${esc(o.cislo||"")}" style="width:56px" inputmode="numeric"></td>
       <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="jmeno" value="${esc(o.jmeno)}"></td>
       <td><button class="btn sm ghost" data-swap="${ti}:${oi}" title="⇄">⇄</button></td>
       <td><input type="text" data-ti="${ti}" data-oi="${oi}" data-k="post" value="${esc(o.post||"")}" style="width:150px"></td></tr>`).join("")}</table></div>
     <button class="btn sm ghost" style="margin-top:8px" data-pridat="${ti}">${t("zp_pridat")}</button></div>`).join("")+`<datalist id="zpKluby">${(ZP.kluby||[]).map(k=>`<option value="${esc(k)}">`).join("")}</datalist>`;
   const box=$("#zpTymy"); box.querySelectorAll("[data-zal]").forEach(b=>b.onclick=()=>zpTym(+b.dataset.zal)); zpTym(Math.min(ZP.vidim||0,ZP.tymy.length-1));
-  box.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const tm=ZP.tymy[+inp.dataset.ti], k=inp.dataset.k;
+  box.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=inp.onchange=e=>{const tm=ZP.tymy[+inp.dataset.ti], k=inp.dataset.k;
     if(inp.dataset.oi===undefined){tm[k]=inp.value.trim(); if(k==="klub"){zpNadpis(); box.querySelector(`[data-zal="${inp.dataset.ti}"] b`).textContent=tm.klub||tm.nazev}
       if(k==="klub"&&inp.type==="text"&&(ZP.zkratky||{})[tm.klub]&&ZP.zkratky[tm.klub]!==tm.predpona){const pp=box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-k="predpona"]`); pp.value=ZP.zkratky[tm.klub]; pp.dispatchEvent(new Event("input"))}
       if(k==="predpona"){box.querySelectorAll(`input[data-ti="${inp.dataset.ti}"][data-k="kod"]`).forEach(x=>{x.value=tm.predpona+tm.lide[+x.dataset.oi].suf})}}
     else{const o=tm.lide[+inp.dataset.oi];
       if(k==="zahrnout"){o.zahrnout=inp.checked; inp.closest("tr").classList.toggle("vyp",!inp.checked)}
       else if(k==="kod"){const v=inp.value.trim(); o.suf=v.startsWith(tm.predpona)?v.slice(tm.predpona.length):v}
-      else if(k==="cislo"){o.cislo=inp.value.trim(); if(/^\d+$/.test(o.cislo)){o.suf=o.cislo; box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-oi="${inp.dataset.oi}"][data-k="kod"]`).value=tm.predpona+o.suf}}
-      else o[k]=inp.value}
+      else if(k==="cislo"){const prazdne=!o.cislo; o.cislo=inp.value.trim();
+        if(o.pozor&&prazdne&&o.cislo&&!o.zahrnout){o.zahrnout=true; const c=inp.closest("tr").querySelector('[data-k="zahrnout"]'); c.checked=true; inp.closest("tr").classList.remove("vyp")}   // doplněné číslo = hráč jde na export
+        if(/^\d+$/.test(o.cislo)){o.suf=o.cislo; box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-oi="${inp.dataset.oi}"][data-k="kod"]`).value=tm.predpona+o.suf}}
+      else o[k]=inp.value;
+      /* až po opuštění pole: při psaní by zmizelý řádek upozornění posunul tabulku pod rukama */
+      if(e&&e.type==="change"&&o.pozor&&(k==="jmeno"||(k==="cislo"&&o.cislo))){delete o.pozor; inp.closest("tr").classList.remove("pozor"); inp.classList.remove("hned")}}
     ZP_ZMENA=true; zpNahled()});
+  /* pořadí platí pro celý zápis (oba týmy), tabulku i soubor; ručně přidaní lidé jsou v pořadí ze zápisu na konci */
+  box.querySelectorAll("[data-razeni]").forEach(b=>{b.onclick=()=>{ZP.tymy.forEach(tm=>{tm.razeni=b.dataset.razeni; tm.lide.sort(tm.razeni?(a,b)=>(a.por??999)-(b.por??999):(a,b)=>zpPoradi(a)-zpPoradi(b))}); ZP_ZMENA=true; zpKresli()};
+    b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault(); b.click()}}});
   box.querySelectorAll("[data-vse]").forEach(c=>c.onchange=()=>{ZP.tymy[+c.dataset.vse].lide.forEach(o=>o.zahrnout=c.checked);zpKresli()});
   const prohod=o=>{const w=(o.jmeno||"").trim().split(/\s+/); if(w.length>1)o.jmeno=[w[w.length-1],...w.slice(0,-1)].join(" ")};
   box.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{const [ti,oi]=b.dataset.swap.split(":").map(Number); prohod(ZP.tymy[ti].lide[oi]); ZP_ZMENA=true; zpKresli()});
@@ -5071,14 +5096,34 @@ function zpKresli(){if(!ZP)return; const prvni=!$("#p-zapis").classList.contains
     toast(t("zp_prohozeno",{n:tm.lide.filter(o=>(o.jmeno||"").trim().split(/\s+/).length>1).length}))});
   box.querySelectorAll("[data-pridat]").forEach(b=>b.onclick=()=>{ZP.tymy[+b.dataset.pridat].lide.push({cislo:"",jmeno:"",post:"",suf:"",zahrnout:true});zpKresli()});
   zpNahled(); if(prvni){const m=document.querySelector("main"); if(m)m.scrollTo(0,0); window.scrollTo(0,0)}}
-function zpData(){return ZP.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,
-  lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout}))}))}
+function zpData(){return ZP.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,razeni:tm.razeni||"",
+  lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout,por:o.por,brankar:o.brankar}))}))}
+/* pořadí v souboru pro PM (zapis.poradi): brankáři, hráči podle čísla, hráči bez čísla, trenéři */
+function zpPoradi(o){const p=bezDiakr((o.post||"").trim()), c=(o.cislo||"").trim(), g=o.brankar||["brankar","goalkeeper","goalie","kapus"].includes(p);
+  return /^\d+$/.test(c)?(g?0:1000)+ +c:(p===""||p==="brankar")?2000:3000}
 function zpDuplicity(){const m={}; zpData().forEach(tm=>tm.lide.forEach(o=>{const k=(o.kod||"").replace(/\s+/g,"").toUpperCase(), j=(o.jmeno||"").trim();
     if(o.zahrnout&&k&&j)(m[k]=m[k]||[]).push(j)})); Object.keys(m).forEach(k=>{if(m[k].length<2)delete m[k]}); return m}
 function zpStejne(){const p=ZP.tymy.map(tm=>(tm.predpona||"").toUpperCase()).filter(Boolean); return p.find((x,i)=>p.indexOf(x)!==i)}
 function zpPocty(tm){const lide=tm.lide.filter(o=>(o.jmeno||"").trim()), cis=lide.filter(o=>(o.cislo||"").trim()), vyb=lide.filter(o=>o.zahrnout);
   return {lide:lide.length, hracu:cis.length, ostatni:lide.length-cis.length, vybrano:vyb.length}}
-function zpNahled(){if(!ZP)return; zpPrestupyBrzy(); const sf=$("#zpFunkce").checked, st=zpStejne();
+/* Kontrola soupisky: počet hráčů v zápisu proti počtu na export a nejisté řádky. Jen rada, ukládání nic neblokuje. */
+const zpNaExport=tm=>tm.lide.filter(o=>o.zahrnout&&(o.jmeno||"").trim()&&(o.cislo||"").trim()).length;
+function zpKontrola(){const k=$("#zpKontrola"), kde=ZP.tymy.filter(tm=>tm.radku); if(!kde.length){k.style.display="none"; k.innerHTML=k.dataset.html=""; return}
+  const jm=o=>esc((o.jmeno||"").trim()||"?"), r=[];
+  ZP.tymy.forEach((tm,ti)=>{const kl=ZP.tymy.length>1?`<span class="muted">${esc(tm.klub||tm.nazev)} · </span>`:"";
+    const doplneno=tm.lide.filter(o=>(o.jmeno||"").trim()&&(o.cislo||"").trim()).length>=tm.radku;     // chybějící hráč už je přidaný
+    (tm.pozor||[]).forEach((p,pi)=>(p.typ==="mezera"&&doplneno)||r.push([ti,-1,pi,kl+(p.typ==="mezera"?(p.po&&p.pred?t_raw("zpk_mezera",{po:esc(p.po),pred:esc(p.pred),n:p.n}):t_raw("zpk_kraj",{c:esc(p.po||p.pred||"?"),n:p.n})):t_raw("zpk_"+p.typ,{n:p.n}))]));
+    tm.lide.forEach((o,oi)=>{if(o.pozor)r.push([ti,oi,-1,kl+t_raw("zpk_"+o.pozor.typ,{o:jm(o),c:esc(o.cislo||""),n:esc(o.pozor.n||""),j:esc(o.pozor.j||"")})])})});
+  const sedi=kde.every(tm=>zpNaExport(tm)===tm.radku);
+  k.style.display=""; k.classList.toggle("pozor",!!r.length||!sedi);
+  const html=(r.length||!sedi?`<h3>${t("zpk_h")}</h3>`:"")+`<div class="zpk-pocet hint">${kde.map(tm=>t_raw("zpk_pocet",{k:esc(tm.klub||tm.nazev),r:`<b>${tm.radku}</b>`,e:`<b>${zpNaExport(tm)}</b>`})).join(" · ")}${sedi?" · "+t("zpk_ok"):""}</div>`
+    +r.map(x=>`<div class="zpk-r"><a data-jdi="${x[0]}:${x[1]}">${x[3]}</a><button class="btn sm ghost" data-ok="${x[0]}:${x[1]}:${x[2]}">${t("zpk_v_poradku")}</button></div>`).join("");
+  if(k.dataset.html===html)return; k.dataset.html=html; k.innerHTML=html;      // beze změny nepřekreslovat (klik by se ztratil)
+  k.querySelectorAll("[data-jdi]").forEach(a=>a.onclick=()=>{const [ti,oi]=a.dataset.jdi.split(":").map(Number); zpTym(ti); if(oi<0)return;
+    const typ=(ZP.tymy[ti].lide[oi].pozor||{}).typ, el=document.querySelector(`#zpTymy input[data-ti="${ti}"][data-oi="${oi}"][data-k="${["jmeno","db_jmeno"].includes(typ)?"jmeno":"cislo"}"]`); if(el){el.scrollIntoView({block:"center",behavior:"smooth"}); el.focus({preventScroll:true})}});
+  k.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const [ti,oi,pi]=b.dataset.ok.split(":").map(Number), tm=ZP.tymy[ti];
+    if(oi<0)tm.pozor.splice(pi,1); else{delete tm.lide[oi].pozor; const el=document.querySelector(`#zpTymy input[data-ti="${ti}"][data-oi="${oi}"]`); if(el)el.closest("tr").classList.remove("pozor")} zpKontrola()})}
+function zpNahled(){if(!ZP)return; zpKontrola(); zpPrestupyBrzy(); const sf=$("#zpFunkce").checked, st=zpStejne();
   ZP.tymy.forEach((tm,ti)=>{const p=zpPocty(tm), el=document.querySelector(`[data-pocet="${ti}"]`);
     if(el)el.innerHTML=t("zp_pocet",{h:`<b>${p.hracu}</b>`,o:p.ostatni,v:p.vybrano,n:p.lide})});
   const sum=ZP.tymy.map(tm=>zpPocty(tm).vybrano).reduce((a,b)=>a+b,0);
@@ -5088,8 +5133,8 @@ function zpNahled(){if(!ZP)return; zpPrestupyBrzy(); const sf=$("#zpFunkce").che
     x.classList.toggle("dup",!!(o&&o.zahrnout&&(o.jmeno||"").trim()&&dup[(ZP.tymy[+x.dataset.ti].predpona+o.suf).replace(/\s+/g,"").toUpperCase()]))});
   const zpr=[st?t_raw("zp_stejne",{p:st}):"",...Object.entries(dup).map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))}))].filter(Boolean);
   $("#zpVarovani").style.display=zpr.length?"":"none"; $("#zpVarovani").innerHTML=zpr.join("<br>");
-  $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; zpPrestupyKresli(); $("#p-zapis").classList.remove("otevreno"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
+  $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).sort((a,b)=>tm.razeni?0:zpPoradi(a)-zpPoradi(b)).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
+function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpKontrola").style.display="none"; zpPrestupyKresli(); $("#p-zapis").classList.remove("otevreno"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 let ZP_ULOZ_BEZI=false;   /* audit 7 W: dvojklik na „Nahrát do databáze“ = jeden import (dřív dva požadavky a dvě položky v historii) */
 async function zpUloz(nahrat){if(ZP_ULOZ_BEZI)return; ZP_ULOZ_BEZI=true; try{await zpUlozTelo(nahrat)}finally{ZP_ULOZ_BEZI=false}}
 function zpKUlozeni(){return {tymy:zpData(),s_funkci:$("#zpFunkce").checked,sport:$("#zpSport").value,

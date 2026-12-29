@@ -425,8 +425,8 @@ def _hraci(radky, kotvy, slova_vse):
             if any(w.upper() in ("GK", "G", "B", "BR", "BR.") for w in zbytek if not re.search(r"\d", w)) and \
                     any(w.upper() == "GK" for w in zbytek):
                 post = "brankář"
-            hraci.append({"tym": k["tym"], "cislo": str(int(s["t"])), "slova": jm, "post": post,
-                          "x": s["x0"], "y": _cy(s), "p": s["p"]})
+            hraci.append({"tym": k["tym"], "cislo": str(int(s["t"])), "slova": jm, "post": post, "x": s["x0"], "y": _cy(s), "p": s["p"],
+                          "xj": r[i + 1]["x0"], "ir": ir, "s": s, "ma_reg": any(re.fullmatch(r"\d{7,12}", w) for w in zbytek)})
     return hraci
 
 
@@ -516,7 +516,9 @@ def rozeber(slova):
     """-> {"tymy": [{"tym": "A", "nazev", "lide": [{"cislo","jmeno","post"}]}], "info": {...}}"""
     radky = _radky(slova)
     kotvy = _kotvy(radky)
-    hraci = _hraci(radky, kotvy, slova)
+    from . import zapis_kontrola as ZK
+    hraci, nectene = ZK.dopln_radky(radky, kotvy, _hraci(radky, kotvy, slova))
+    ZK.brankari_facr(slova, hraci)
     treneri = _trenri(radky, kotvy)
     nazvy = _nazvy_tymu(radky)
     # pořadí jmen: VELKÉ příjmení poznáme samo; jinak tabulky „Příjmení a jméno“ = příjmení první
@@ -526,18 +528,28 @@ def rozeber(slova):
     velka_prijmeni = sum(1 for h in hraci if any(w.isupper() and len(w) > 1 for w in h["slova"])) > len(hraci) / 2
     tymy = []
     for t in ("A", "B"):
-        lide, cisla = [], set()
+        lide, cisla = [], {}
         for h in hraci:
-            if h["tym"] == t and h["cislo"] not in cisla:
-                cisla.add(h["cislo"])
-                lide.append({"cislo": h["cislo"], "jmeno": _jmeno_z_poradi(h["slova"], prijmeni_prvni), "post": h["post"]})
+            if h["tym"] != t:
+                continue
+            jmeno, pozor, cislo = _jmeno_z_poradi(h["slova"], prijmeni_prvni), h.get("pozor"), h["cislo"]
+            if cislo in cisla:                               # druhý hráč se stejným číslem = jedno je špatně přečtené
+                if not h["ma_reg"] or cisla[cislo] == jmeno:
+                    continue
+                pozor, cislo = {"typ": "dvakrat", "n": cislo, "j": cisla[cislo]}, ""
+            if cislo:
+                cisla[cislo] = jmeno
+            lide.append({"cislo": cislo, "jmeno": jmeno, "post": h["post"]} | ({"pozor": pozor} if pozor else {})
+                        | ({"brankar": True} if h.get("brankar") else {}))
+        mezery, hracu = ZK.mezery(radky, hraci, nectene, t), len(lide)
         for tr in treneri:
             if tr["tym"] == t:
                 # u hokejového zápisu jsou hráči VELKÝM příjmením, trenér pod nadpisem přirozeně „Jméno Příjmení“
                 prvni = prijmeni_prvni and not velka_prijmeni and not tr["pod"]
                 lide.append({"cislo": "", "jmeno": _jmeno_z_poradi(tr["slova"], prvni), "post": tr["post"]})
         if lide or t in nazvy:
-            tymy.append({"tym": t, "nazev": nazvy.get(t, "Domácí" if t == "A" else "Hosté"), "lide": lide})
+            tymy.append({"tym": t, "nazev": nazvy.get(t, "Domácí" if t == "A" else "Hosté"), "lide": lide,
+                         "pozor": mezery, "radku": hracu + sum(m["n"] for m in mezery)})
     return {"tymy": tymy, "info": _metadata(radky)}
 
 
@@ -598,6 +610,15 @@ def predpona(nazev, obsazene=()):
     return "X"
 
 
+def poradi(o):
+    """Klíč řazení soupisky: brankáři podle čísla, ostatní hráči podle čísla, hráči bez přečteného čísla, trenéři a doprovod
+    (v původním pořadí). Totéž dělá zpPoradi v okně."""
+    post, cislo = _bez(str(o.get("post") or "")).strip(), str(o.get("cislo") or "").strip()
+    if cislo.isdigit():
+        return (0 if o.get("brankar") or post in ("brankar", "goalkeeper", "goalie", "kapus") else 1, int(cislo))
+    return (2 if post in ("", "brankar") else 3, 0)
+
+
 def kody_lidi(lide, pred):
     """Kódy: hráči pred+číslo, trenér predT, asistent pred+A+první písmeno příjmení, trenér brankářů predTB…"""
     pouzite, out = set(), []
@@ -641,13 +662,23 @@ def text_cr(o, pripona_txt, s_funkci=True):
 def navrh(slova):
     """Kompletní návrh pro obrazovku: týmy s předponou, příponou a kódy."""
     r = rozeber(slova)
+    try:
+        from . import zapis_kontrola as ZK
+        ZK.porovnej(r["tymy"])
+    except Exception as e:  # noqa: BLE001 – kontrola je jen rada, čtení zápisu kvůli ní nesmí spadnout
+        from . import diagnostika as DG
+        DG.zapis_vyjimku("kontrola soupisky", e)
     obsazene = set()
     for t in r["tymy"]:
         t["predpona"] = predpona(t["nazev"], obsazene)
         obsazene.add(t["predpona"])
         t["pripona"] = pripona(t["nazev"])
+        for i, o in enumerate(t["lide"]):
+            o["por"] = i                                     # pořadí v zápisu – tlačítko „Jako v zápisu“
+        t["lide"].sort(key=poradi)
         for o, kod in zip(t["lide"], kody_lidi(t["lide"], t["predpona"])):
-            o["kod"] = kod
+            # hráč, jehož číslo se nepřečetlo: kód vznikne až s číslem, do té doby je vypnutý
+            o["kod"] = t["predpona"] if (o.get("pozor") or {}).get("typ") in ("cislo", "dvakrat") or (o.get("pozor") and not o["cislo"]) else kod
             # hráči a trenéři ano; masér, kustod, lékař… jsou v tabulce, ale vypnutí (zapneš jedním kliknutím)
             o["zahrnout"] = bool(o.get("cislo")) or o.get("post") in ("trenér", "asistent trenéra", "trenér brankářů")
     return r
@@ -679,7 +710,8 @@ def radky_souboru(tymy, s_funkci=True, jen_soubor=()):
         if not klub:
             raise ValueError("Doplň název klubu.")
         kluby.append(klub)
-        for oi, o in enumerate(t.get("lide") or []):
+        # soubor je seřazený, i když se číslo opravilo až v tabulce; oi = pořadí v tabulce (jen_soubor)
+        for oi, o in sorted(enumerate(t.get("lide") or []), key=lambda x: 0 if t.get("razeni") == "zapis" else poradi(x[1])):
             if not o.get("zahrnout", True):
                 continue
             kod = re.sub(r"\s+", "", str(o.get("kod") or ""))[:12]

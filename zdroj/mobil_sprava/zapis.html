@@ -43,7 +43,7 @@ label.p{display:block;font-size:13px;color:var(--mut);margin-top:8px}label.p inp
 select{font:inherit;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--pole);color:var(--ink)}
 .dva{display:grid;grid-template-columns:1fr 92px;gap:10px}
 .hrac{display:grid;grid-template-columns:44px 56px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}.hrac:first-of-type{border-top:0}
-.hrac input[type=text]{margin:0}.hrac .c{text-align:center;padding:0 4px;font-weight:650}.hrac button{width:44px;min-height:44px;margin:0;padding:0;font-size:17px;color:var(--acc)}.hrac small{grid-column:3/5;color:var(--mut);padding-left:12px}.hrac.vyp input[type=text],.hrac.vyp small{opacity:.45}.hrac.dup .c{border-color:var(--bad);color:var(--bad)}
+.hrac input[type=text]{margin:0}.hrac .c{text-align:center;padding:0 4px;font-weight:650}.hrac button{width:44px;min-height:44px;margin:0;padding:0;font-size:17px;color:var(--acc)}.upoz{display:block;border-radius:0;width:100%;text-align:left;font-weight:400;margin:0;padding:10px 0;background:none;border:0;border-top:1px solid var(--edge);color:inherit}#kontrola.pozor{border-color:#ff9f0a}#kontrola p{margin:2px 0 6px}.hrac.pozor .c,.hrac.pozor .j{border-color:#ff9f0a}.hrac small{grid-column:3/5;color:var(--mut);padding-left:12px}.hrac.vyp input[type=text],.hrac.vyp small{opacity:.45}.hrac.dup .c{border-color:var(--bad);color:var(--bad)}
 @media (max-width:379px){.hrac{grid-template-columns:44px 52px minmax(0,1fr)}.hrac button{grid-row:2;grid-column:3;justify-self:end}.hrac small{grid-row:2;grid-column:2/4;padding-right:50px}}
 .zas{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.zas input{width:24px;height:24px;margin:0;accent-color:var(--acc)}
 .prestup{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--edge);cursor:pointer}.prestup:first-of-type{border-top:0}.prestup small{display:block;color:var(--mut)}.prestup small.pozor{color:var(--warn)}.prestup.vyp{opacity:.45}
@@ -89,6 +89,21 @@ const T={
  pr_hotovo:["Přestoupilo: {n}","Transferred: {n}","Prestúpilo: {n}","Átigazolt: {n}"], pr_nechano:["V původním klubu zůstali: {j}","Stayed in the original club: {j}","V pôvodnom klube zostali: {j}","Az eredeti klubban maradt: {j}"],
  prestupy:["Přestupy","Transfers","Prestupy","Átigazolások"], prestupy_p:["Hráči, které má databáze v jiném klubu. Zaškrtnutí přestoupí, ostatní zůstanou, kde jsou.","Players the database has in another club. Ticked ones will be moved, the others stay.","Hráči, ktorých má databáza v inom klube. Zaškrtnutí prestúpia, ostatní zostanú, kde sú.","Játékosok, akik az adatbázisban más klubban vannak. A bejelöltek átkerülnek, a többiek maradnak."],
  foto_u:["Ukázat fotku zápisu","Show the sheet photo","Ukázať fotku zápisu","Jegyzőkönyv fotójának mutatása"], foto_s:["Skrýt fotku zápisu","Hide the sheet photo","Skryť fotku zápisu","Fotó elrejtése"],
+ zp_razeni:["Pořadí","Order","Poradie","Sorrend"], zp_raz_cisla:["Podle čísel","By number","Podľa čísel","Szám szerint"], zp_raz_zapis:["Jako v zápisu","As on the sheet","Ako v zápise","Mint a jegyzőkönyvben"],
+ zpk_h:["Zkontroluj podle zápisu","Check against the sheet","Skontroluj podľa zápisu","Ellenőrizd a jegyzőkönyv alapján"],
+ zpk_pocet:["{k}: v zápisu {r} hráčů, na export {e}","{k}: {r} players on the sheet, {e} to export","{k}: v zápise {r} hráčov, na export {e}","{k}: {r} játékos a jegyzőkönyvben, {e} exportálva"],
+ zpk_ok:["Počet hráčů sedí.","The number of players matches.","Počet hráčov sedí.","A játékosok száma egyezik."],
+ zpk_v_poradku:["V pořádku","It's fine","V poriadku","Rendben"],
+ zpk_cislo:["<b>{o}</b>: číslo se nepřečetlo, doplň ho.","<b>{o}</b>: the number could not be read, fill it in.","<b>{o}</b>: číslo sa neprečítalo, doplň ho.","<b>{o}</b>: a szám nem olvasható, írd be."],
+ zpk_dvakrat:["<b>{o}</b>: přečetlo se číslo {n}, to už má {j}. Oprav, komu patří.","<b>{o}</b>: read as number {n}, which {j} already has. Correct whose it is.","<b>{o}</b>: prečítalo sa číslo {n}, to už má {j}. Oprav, komu patrí.","<b>{o}</b>: a leolvasott {n} szám már {j} száma. Javítsd, kié."],
+ zpk_odhad:["<b>{o}</b>: číslo {n} je špatně čitelné.","<b>{o}</b>: number {n} is hard to read.","<b>{o}</b>: číslo {n} je zle čitateľné.","<b>{o}</b>: a(z) {n} szám nehezen olvasható."],
+ zpk_jmeno:["Číslo <b>{c}</b>: jméno se nepřečetlo celé, doplň ho.","Number <b>{c}</b>: the name was not fully read, complete it.","Číslo <b>{c}</b>: meno sa neprečítalo celé, doplň ho.","<b>{c}</b>. szám: a név nem olvasható teljesen, egészítsd ki."],
+ zpk_z_db:["<b>{o}</b>: číslo se nepřečetlo, {n} je z databáze.","<b>{o}</b>: the number could not be read, {n} comes from the database.","<b>{o}</b>: číslo sa neprečítalo, {n} je z databázy.","<b>{o}</b>: a szám nem olvasható, a(z) {n} az adatbázisból van."],
+ zpk_db_cislo:["<b>{o}</b>: v zápisu {c}, v databázi {n}.","<b>{o}</b>: {c} on the sheet, {n} in the database.","<b>{o}</b>: v zápise {c}, v databáze {n}.","<b>{o}</b>: a jegyzőkönyvben {c}, az adatbázisban {n}."],
+ zpk_db_jmeno:["<b>{o}</b>: v databázi je podobné jméno {j}.","<b>{o}</b>: the database has a similar name, {j}.","<b>{o}</b>: v databáze je podobné meno {j}.","<b>{o}</b>: az adatbázisban hasonló név van: {j}."],
+ zpk_cisla:["{n} hráčů má v databázi jiné číslo.","{n} players have a different number in the database.","{n} hráčov má v databáze iné číslo.","{n} játékosnak más a száma az adatbázisban."],
+ zpk_mezera:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> chybí hráč ({n}). Přidej ho podle zápisu.","On the sheet, a player is missing between no. <b>{po}</b> and no. <b>{pred}</b> ({n}). Add them from the sheet.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> chýba hráč ({n}). Pridaj ho podľa zápisu.","A jegyzőkönyvben hiányzik játékos a(z) <b>{po}</b>. és <b>{pred}</b>. szám között ({n}). Add hozzá a jegyzőkönyv alapján."],
+ zpk_kraj:["Vedle č. <b>{c}</b> na kraji soupisky chybí hráč ({n}). Přidej ho podle zápisu.","A player is missing next to no. <b>{c}</b> at the edge of the roster ({n}). Add them from the sheet.","Vedľa č. <b>{c}</b> na kraji súpisky chýba hráč ({n}). Pridaj ho podľa zápisu.","Hiányzik játékos a(z) <b>{c}</b>. szám mellett a keret szélén ({n}). Add hozzá a jegyzőkönyv alapján."],
  schvalit:["Schválit a nahrát do databáze","Approve and add to database","Schváliť a nahrať do databázy","Jóváhagyás és mentés az adatbázisba"], schvaleno:["Schváleno. Mac soupisku uloží, jakmile si ji převezme.","Approved. Your Mac will save the roster once it picks it up.","Schválené. Mac súpisku uloží, hneď ako si ju prevezme.","Jóváhagyva. A Mac menti a keretet, amint átveszi."],
  s_uklada:["Mac ukládá","Mac is saving","Mac ukladá","A Mac menti"], s_ulozeno:["Uloženo","Saved","Uložené","Mentve"], s_db:["V databázi","In database","V databáze","Adatbázisban"],
  neprecteno:["Zápis se nepodařilo přečíst. Vyfoť ho znovu, nebo ho otevři na Macu.","The sheet could not be read. Photograph it again or open it on the Mac.","Zápis sa nepodarilo prečítať. Odfoť ho znova, alebo ho otvor na Macu.","A jegyzőkönyvet nem sikerült beolvasni. Fotózd le újra, vagy nyisd meg a Macen."],
@@ -206,29 +221,49 @@ function popisPrestupu(){if(!E||VIEW!=="kontrola")return; document.querySelector
   x.textContent=p.z.map(z=>z.klub+c(z.cislo)).join(", ")+" → "+((tm&&tm.klub.trim())||p.do)+c(h?h.cislo:p.cislo); x.closest("label").classList.toggle("vyp",!!h&&!h.zahrnout)})}
 /* příjmení dopředu, podruhé zpátky (i u dvou křestních jmen) */
 const prohod=h=>{const w=h.jmeno.trim().split(/\s+/); if(w.length<2)return; h.jmeno=(h.prohozeno?[...w.slice(1),w[0]]:[w[w.length-1],...w.slice(0,-1)]).join(" "); h.prohozeno=!h.prohozeno};
+/* počet hráčů v zápisu proti počtu na export a nejisté řádky (jen rada, schválení neblokuje) */
+const naExport=tm=>tm.lide.filter(h=>h.zahrnout&&h.jmeno.trim()&&h.cislo).length;
+function kresliUpozorneni(){const k=$("#kontrola"); if(!k)return; const kde=E.tymy.filter(tm=>tm.radku), r=[]; k.style.display=kde.length?"":"none"; if(!kde.length)return;
+  E.tymy.forEach((tm,ti)=>{const kl=esc(tm.klub||tm.nazev)+" · ";
+    const doplneno=tm.lide.filter(h=>h.jmeno.trim()&&h.cislo).length>=tm.radku;
+    (tm.pozor||[]).forEach(p=>(p.typ==="mezera"&&doplneno)||r.push([ti,-1,kl+(p.typ==="mezera"?(p.po&&p.pred?t("zpk_mezera",{po:esc(p.po),pred:esc(p.pred),n:p.n}):t("zpk_kraj",{c:esc(p.po||p.pred||"?"),n:p.n})):t("zpk_"+p.typ,{n:p.n}))]));
+    tm.lide.forEach((h,i)=>{const p=h.pozor; if(p)r.push([ti,i,kl+t("zpk_"+p.typ,{o:esc(h.jmeno.trim()||"?"),c:esc(h.cislo),n:esc(p.n||""),j:esc(p.j||"")})])})});
+  const sedi=kde.every(tm=>naExport(tm)===tm.radku); k.classList.toggle("pozor",!!r.length||!sedi);
+  k.innerHTML=(r.length||!sedi?`<h2>${t("zpk_h")}</h2>`:"")+kde.map(tm=>`<p class="mut">${t("zpk_pocet",{k:esc(tm.klub||tm.nazev),r:tm.radku,e:naExport(tm)})}</p>`).join("")+(sedi?`<p class="mut">${t("zpk_ok")}</p>`:"")
+    +r.map(x=>`<button class="upoz" data-jdi="${x[0]}:${x[1]}">${x[2]}</button>`).join("");
+  k.querySelectorAll("[data-jdi]").forEach(b=>b.onclick=()=>{const [ti,i]=b.dataset.jdi.split(":").map(Number); if(TYM!==ti){TYM=ti; kresli()} const el=i<0?null:document.querySelector(`.hrac[data-i="${i}"] .${["jmeno","db_jmeno"].includes((E.tymy[ti].lide[i].pozor||{}).typ)?"j":"c"}`); if(el){el.focus({preventScroll:true}); el.scrollIntoView({block:"center"})}});
+  document.querySelectorAll(".hrac").forEach(x=>x.classList.toggle("pozor",!!E.tymy[TYM].lide[+x.dataset.i].pozor))}
+/* podle čísel (brankáři nahoře) ↔ jako v zápisu; přestupy ukazují na řádek tabulky, proto se jejich odkazy přepočtou */
+const poradi=h=>{const p=h.post.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(), g=h.brankar||p==="brankar"; return /^\d+$/.test(h.cislo)?(g?0:1000)+ +h.cislo:(p===""||p==="brankar")?2000:3000};
+function prerad(){const n=E.tymy[TYM].razeni?"":"zapis", kdo=(E.prestupy||[]).map(p=>E.tymy[p.radek[0]].lide[p.radek[1]]);
+  E.tymy.forEach(tm=>{tm.razeni=n; tm.lide.sort(n?(a,b)=>(a.por??999)-(b.por??999):(a,b)=>poradi(a)-poradi(b))});
+  (E.prestupy||[]).forEach((p,i)=>{p.radek=[p.radek[0],E.tymy[p.radek[0]].lide.indexOf(kdo[i])]})}
 function kresliKontrolu(o){const tm=E.tymy[TYM], pr=E.prestupy||[];
   o.innerHTML=`<button class="zpet" id="zpet">‹ ${t("zpet_s")}</button><h1>${esc(E.tymy.map(x=>x.klub||x.nazev).filter(Boolean).join(" – ")||t("nadpis"))}</h1><p class="mut" style="margin:-8px 2px 14px">${udaje(E)}</p>
     ${pr.length?`<div class="card" id="prestupy"><h2>${t("prestupy")}</h2><p class="mut">${t("prestupy_p")}</p>${pr.map((p,i)=>`<label class="prestup"><span class="zas"><input type="checkbox" data-p="${i}" ${p.zaskrtnuto?"checked":""}></span><span><b>${esc(p.jmeno)}</b><small><span data-pp="${i}"></span></small>${p.duvod?`<small class="pozor">${T["pr_"+p.duvod]?t("pr_"+p.duvod):""}</small>`:""}</span></label>`).join("")}</div>`:""}
-    <div id="foto"></div><div style="height:12px"></div>${zalozky(E.tymy)}
+    <div class="card" id="kontrola" role="status"></div><div id="foto"></div><div style="height:12px"></div>${zalozky(E.tymy)}
     <div class="card"><div class="dva"><label class="p">${t("klub")}<input type="text" id="kKlub" value="${esc(tm.klub)}" autocomplete="off"></label><label class="p">${t("pismeno")}<input type="text" id="kPis" value="${esc(tm.predpona)}" maxlength="4" autocapitalize="characters" autocomplete="off"></label></div>
-      <button id="kProhod">${t("prohodit")}</button></div>
+      <button id="kProhod">${t("prohodit")}</button>
+      ${tm.lide.some(h=>h.por!==undefined)?`<button id="kRazeni">${t("zp_razeni")}: ${t(tm.razeni?"zp_raz_zapis":"zp_raz_cisla")} ⇅</button>`:""}</div>
     <div class="card">${tm.lide.map((h,i)=>`<div class="hrac" data-i="${i}"><label class="zas"><input type="checkbox" ${h.zahrnout?"checked":""} aria-label="${esc(t("zahrnout",{n:h.jmeno}))}"></label><input type="text" class="c" inputmode="numeric" maxlength="3" value="${esc(h.cislo)}" aria-label="${t("cislo")}"><input type="text" class="j" value="${esc(h.jmeno)}" aria-label="${t("jmeno")}" autocomplete="off" autocorrect="off" spellcheck="false"><button class="pr" aria-label="${esc(t("prohodit1",{n:h.jmeno}))}">⇄</button><small></small></div>`).join("")}<button id="kPridat">${t("pridat")}</button></div>
     <div class="card"><label class="p" style="margin:0">${t("sport")}<select id="kSport"><option value="">${t("bez_sportu")}</option>${(MAC.sporty||[]).map(x=>`<option ${x===E.sport?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
     <div class="dole"><button class="pri" id="kOk">${t("schvalit")}</button></div>`;
-  $("#zpet").onclick=zpetNaSeznam; naZalozky(); kresliFoto(); oznacDuplicity(); popisPrestupu(); o.oninput=o.onchange=popisPrestupu;
+  $("#zpet").onclick=zpetNaSeznam; naZalozky(); kresliFoto(); oznacDuplicity(); kresliUpozorneni(); popisPrestupu(); o.oninput=o.onchange=popisPrestupu;
   document.querySelectorAll("[data-p]").forEach(c=>c.onchange=()=>{pr[+c.dataset.p].zaskrtnuto=c.checked; koncept()});
   $("#kKlub").oninput=e=>{tm.klub=e.target.value; koncept()}; $("#kSport").onchange=e=>{E.sport=e.target.value; koncept()};
   $("#kPis").oninput=e=>{const n=e.target.value.trim(); tm.lide.forEach(h=>{if(h.kod.startsWith(tm.predpona))h.kod=n+h.kod.slice(tm.predpona.length)}); tm.predpona=n; koncept(); oznacDuplicity()};
   $("#kProhod").onclick=()=>{tm.lide.forEach(prohod); koncept(); const y=scrollY; kresli(); scrollTo(0,y)};
+  if($("#kRazeni"))$("#kRazeni").onclick=()=>{prerad(); koncept(); const y=scrollY; kresli(); scrollTo(0,y)};
   $("#kPridat").onclick=()=>{tm.lide.push({kod:"",cislo:"",jmeno:"",post:"",zahrnout:true}); koncept(); kresli(); [...document.querySelectorAll(".hrac .c")].pop().focus()};
-  document.querySelectorAll(".hrac").forEach(x=>{const h=tm.lide[+x.dataset.i]; x.querySelector("input[type=checkbox]").onchange=e=>{h.zahrnout=e.target.checked; koncept(); oznacDuplicity()};
+  document.querySelectorAll(".hrac").forEach(x=>{const h=tm.lide[+x.dataset.i]; x.querySelector("input[type=checkbox]").onchange=e=>{h.zahrnout=e.target.checked; koncept(); oznacDuplicity(); kresliUpozorneni()};
     x.querySelector(".pr").onclick=()=>{prohod(h); x.querySelector(".j").value=h.jmeno; koncept()};
-    x.querySelector(".c").oninput=e=>{h.cislo=e.target.value.trim(); koncept(); oznacDuplicity()}; x.querySelector(".j").oninput=e=>{h.jmeno=e.target.value; koncept()}});
+    x.querySelector(".c").oninput=e=>{const n=e.target.value.trim(); if(h.pozor&&!h.cislo&&n&&!h.zahrnout){h.zahrnout=true; x.querySelector("input[type=checkbox]").checked=true} h.cislo=n; koncept(); oznacDuplicity()}; x.querySelector(".j").oninput=e=>{h.jmeno=e.target.value; koncept()};
+    x.querySelector(".c").onchange=()=>{if(h.cislo)delete h.pozor; koncept(); kresliUpozorneni()}; x.querySelector(".j").onchange=()=>{delete h.pozor; koncept(); kresliUpozorneni()}});
   $("#kOk").onclick=schval}
 async function schval(){const d=duplicity(); if(E.tymy.some(x=>x.lide.some(h=>h.zahrnout)&&(!x.klub.trim()||!x.predpona.trim())))return hlas(t("e_klub"));
   if(d.length)return hlas(t("e_dup",{k:d[0][0],j:d[0][1].map(h=>h.jmeno).join(", ")})); if(!E.tymy.some(x=>x.lide.some(h=>h.zahrnout&&h.jmeno.trim())))return hlas(t("e_nikdo"));
   const z={id:hex(crypto.getRandomValues(new Uint8Array(8))),kdy:Date.now(),druh:"schvaleni",zid:E.id,soubory:[],
-    data:{sport:E.sport||"",prestupy:(E.prestupy||[]).filter(p=>p.zaskrtnuto).map(p=>p.id),tymy:E.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub.trim(),predpona:tm.predpona,pripona:tm.pripona,lide:tm.lide.filter(h=>h.jmeno.trim()).map(h=>({kod:kodH(tm,h),cislo:h.cislo,jmeno:h.jmeno.trim(),post:h.post,zahrnout:h.zahrnout}))}))}};
+    data:{sport:E.sport||"",prestupy:(E.prestupy||[]).filter(p=>p.zaskrtnuto).map(p=>p.id),tymy:E.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub.trim(),predpona:tm.predpona,pripona:tm.pripona,razeni:tm.razeni||"",lide:tm.lide.filter(h=>h.jmeno.trim()).map(h=>({kod:kodH(tm,h),cislo:h.cislo,jmeno:h.jmeno.trim(),post:h.post,zahrnout:h.zahrnout,por:h.por,brankar:h.brankar}))}))}};
   uloz(SCHVALENE,{...(cti(SCHVALENE)||{}),[E.id]:z.kdy}); FRONTA.push(z); await sklad("readwrite",s=>s.put(z)).catch(()=>{}); VIEW=null; E=null; scrollTo(0,0); await odesliFrontu()}
 
 // ---------- historie soupisek z Macu (jen ke čtení)

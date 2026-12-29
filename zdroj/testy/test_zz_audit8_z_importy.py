@@ -158,7 +158,7 @@ def test_zapis_nahradnici_pod_nadpisem_patri_k_tymu():
          (0.05, 0.40, "Trenér Pavel Trnka"), (0.55, 0.40, "Trenér Zdeněk Moták"), (0.05, 0.60, "Střelci")]
     A, B = Z.navrh(_slova(L))["tymy"]
     assert [(o["cislo"], o["jmeno"]) for o in A["lide"]] == [("1", "Jan Novák"), ("16", "Ota Malý"), ("", "Pavel Trnka")]
-    assert [(o["cislo"], o["jmeno"]) for o in B["lide"]] == [("30", "Petr Král"), ("18", "Ivo Velký"), ("", "Zdeněk Moták")]
+    assert [(o["cislo"], o["jmeno"]) for o in B["lide"]] == [("18", "Ivo Velký"), ("30", "Petr Král"), ("", "Zdeněk Moták")]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="bez node")

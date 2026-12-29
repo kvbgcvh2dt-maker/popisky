@@ -403,8 +403,9 @@ def pro_mobil():
     from . import prestupy_zapis as PZ
     from . import sporty as SP
     from .databaze import Databaze
-    clovek = lambda o: {k: o.get(k) or "" for k in ("kod", "cislo", "jmeno", "post")} | {"zahrnout": bool(o.get("zahrnout", True))}
-    tym = lambda t: {k: t.get(k) or "" for k in ("tym", "nazev", "klub", "predpona", "pripona")} | {"lide": [clovek(o) for o in t["lide"]]}
+    clovek = lambda o: {k: o.get(k) or "" for k in ("kod", "cislo", "jmeno", "post")} | {"zahrnout": bool(o.get("zahrnout", True))} \
+        | {k: o[k] for k in ("pozor", "por", "brankar") if o.get(k) is not None}
+    tym = lambda t: {k: t.get(k) or "" for k in ("tym", "nazev", "klub", "predpona", "pripona", "razeni")} | {"lide": [clovek(o) for o in t["lide"]], "pozor": t.get("pozor") or [], "radku": t.get("radku") or 0}
     cekaji, historie = [], []
     for z in seznam():
         if z["cte"]:
