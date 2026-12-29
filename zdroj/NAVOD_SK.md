@@ -272,6 +272,7 @@ Fotky, pri ktorých si program nebol istý (červená bodka pri **Kontrole**). H
 | Enter | Fotka je v poriadku a otvorí sa ďalšia (v okne „Kto je to?“ vyberie prvý riadok) |
 | Esc | Späť na zoznam fotiek (alebo zavrie okno „Kto je to?“) |
 | → | Ďalšia fotka |
+| ← | Predchádzajúca fotka – aj tá, ktorú si už potvrdil; môžeš ju znova opraviť |
 
 Keď určíš posledného človeka na fotke, fotka **zostane otvorená** – môžeš ešte opraviť iné meno alebo kľúčové slová. Ďalej prejdeš Enterom alebo *Fotka je v poriadku*.
 

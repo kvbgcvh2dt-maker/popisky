@@ -277,6 +277,7 @@ Photos the app wasn't sure about (red dot at **Review**). At the top switch **To
 | Enter | Photo is fine and the next one opens (in the “Who is it?” window it picks the first row) |
 | Esc | Back to the photo list (or closes the “Who is it?” window) |
 | → | Next photo |
+| ← | Previous photo – even one you have already confirmed; you can correct it again |
 
 When you identify the last person in a photo, the photo **stays open** – you can still fix another name or the keywords. Move on with Enter or *Photo is fine* (the button briefly flashes).
 
