@@ -295,6 +295,7 @@ Fotky, u kterých si program nebyl jistý (červená tečka u **Kontroly**). Nah
 | Enter | Fotka je v pořádku a otevře se další (v okně „Kdo je to?“ vybere první řádek) |
 | Esc | Zpět na seznam fotek (nebo zavře okno „Kdo je to?“) |
 | → | Další fotka |
+| ← | Předchozí fotka – i ta, kterou jsi už potvrdil; můžeš ji znovu opravit |
 
 Když určíš posledního člověka na fotce, fotka **zůstane otevřená** – můžeš ještě opravit jiné jméno nebo klíčová slova. Na další fotku přejdeš až Enterem nebo *Fotka je v pořádku* (tlačítko krátce zabliká).
 

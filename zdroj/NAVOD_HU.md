@@ -272,6 +272,7 @@ Azok a fotók, amelyeknél a program bizonytalan volt (piros pötty az **Ellenő
 | Enter | A fotó rendben van, és megnyílik a következő (a „Ki ez?“ ablakban az első sort választja) |
 | Esc | Vissza a fotók listájára (vagy bezárja a „Ki ez?“ ablakot) |
 | → | Következő fotó |
+| ← | Előző fotó – az is, amelyet már jóváhagytál; újra javíthatod |
 
 Ha a fotón az utolsó személyt is megadod, a fotó **nyitva marad** – még javíthatsz nevet vagy kulcsszavakat. Továbblépés: Enter vagy *A fotó rendben*.
 

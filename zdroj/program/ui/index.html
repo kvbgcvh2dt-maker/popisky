@@ -900,13 +900,14 @@ nav a .badge.on{display:block}
           <div style="flex:1"></div>
           <span class="hint" id="kNazev"></span>
           <button class="btn sm ghost" id="kDiag" onclick="kDoDiag()" data-t="k_do_diag"></button>
+          <button class="btn sm k-pred" id="kPred" onclick="kPredchozi()" data-t="k_predchozi" disabled></button>
           <button class="btn sm" id="kDalsi" onclick="kDalsi()" data-t="k_dalsi"></button>
         </div>
         <div class="kgrid">
           <div><div class="foto" id="kFoto"><img id="kImg" alt=""></div>
             <div class="k-legenda"><span><i class="z"></i><b data-t="k_leg_z"></b></span><span><i class="o"></i><b data-t="k_leg_o"></b></span><span><i class="s"></i><b data-t="k_leg_s"></b></span></div>
             <p class="hint" style="text-align:center;margin-top:4px" data-t="k_klikni"></p>
-            <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="kZpet()" data-t="k_zpet"></button><button class="btn sm" onclick="kDalsi()" data-t="k_dalsi"></button></div></div>
+            <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="kZpet()" data-t="k_zpet"></button><button class="btn sm k-pred" onclick="kPredchozi()" data-t="k_predchozi" disabled></button><button class="btn sm" onclick="kDalsi()" data-t="k_dalsi"></button></div></div>
           <div>
             <div class="k-akce">
               <button class="btn pri" id="kHotovoBtn" style="width:100%;justify-content:center" onclick="kHotovo()"><span data-t="k_hotovo"></span></button>
@@ -3039,6 +3040,9 @@ a_existuje_ano:["Přepsat","Overwrite","Prepísať","Felülírás"],
 k_prazdne_filtr:["V tomto zobrazení nejsou žádné fotky.","No photos in this view.","V tomto zobrazení nie sú žiadne fotky.","Ebben a nézetben nincs fotó."],
 k_zpet:["← Zpět na seznam","← Back to list","← Späť na zoznam","← Vissza a listához"],
 k_dalsi:["Další ke kontrole →","Next to review →","Ďalšia na kontrolu →","Következő →"],
+k_predchozi:["← Předchozí fotka","← Previous photo","← Predchádzajúca fotka","← Előző fotó"],
+k_posledni:["← Vrátit se k poslední fotce","← Back to the last photo","← Vrátiť sa k poslednej fotke","← Vissza az utolsó fotóhoz"],
+k_nic_predtim:["Žádná předchozí fotka.","No previous photo.","Žiadna predchádzajúca fotka.","Nincs előző fotó."],
 k_hotovo:["Fotka je v pořádku","Photo is fine","Fotka je v poriadku","A fotó rendben van"],
 k_hotovo_s:["neurčené tváře se ignorují, KONTROLA zmizí a otevře se další fotka (Enter)","unassigned faces are ignored and the next photo opens (Enter)","neurčené tváre sa ignorujú a otvorí sa ďalšia fotka (Enter)","a meg nem adott arcok kimaradnak, és jön a következő fotó (Enter)"],
 k_klikni:["Klikni na tvář a urči, kdo to je. Člověka bez tváře (zády) přidáš kliknutím kamkoli do fotky. Esc = zpět na seznam.","Click a face to say who it is. Click anywhere to add someone without a visible face. Esc = back to the list.","Klikni na tvár a urči, kto to je. Človeka bez tváre pridáš kliknutím kamkoľvek do fotky. Esc = späť.","Kattints egy arcra. Arc nélküli személyt bárhová kattintva adhatsz hozzá. Esc = vissza."],
@@ -4640,6 +4644,30 @@ let KFILTR="kon";
    („Žádná další fotka“, i když zbývaly). Procházení drží pořadí seznamu. */
 let K_PORADI=[];
 const kPodlePoradi=sez=>{const ix=new Map(K_PORADI.map((id,i)=>[id,i])); return [...sez].sort((a,b)=>(ix.has(a.id)?ix.get(a.id):1e9)-(ix.has(b.id)?ix.get(b.id):1e9))};
+/* Předchozí fotka: K_HIST = fotky v pořadí, jak je fotograf otevíral, K_POZ = která je právě otevřená. Po návratu vede
+   „Fotka je v pořádku“ i „Další“ zase tam, odkud se vrátil. K_OD = kde začalo procházení ze seznamu. */
+let K_HIST=[], K_POZ=-1, K_OD=0, K_KROK_BEZI=false;
+/* kam vede „Předchozí“ (vse = všechny fotky zvolené akce) – i na fotku už potvrzenou, ta ve „Ke kontrole“ není */
+function kPredKam(vse){if(!KDET)return null;
+  if(KFILTR!=="kon"){const sez=kPodlePoradi(vse.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id)), i=sez.findIndex(f=>f.id===KDET.id); return i>0?{id:sez[i-1].id}:null}
+  const jsou=new Set(vse.map(f=>f.id));
+  for(let j=K_POZ-1;j>=0;j--)if(K_HIST[j]!==KDET.id&&jsou.has(K_HIST[j]))return{id:K_HIST[j],poz:j};
+  for(let j=K_PORADI.indexOf(KDET.id)-1;j>=0;j--)if(jsou.has(K_PORADI[j])&&!K_HIST.includes(K_PORADI[j]))return{id:K_PORADI[j],poz:-1};   /* první otevřená: ta před ní v seznamu */
+  return null}
+/* kam vede „Další ke kontrole“: po návratu vpřed tam, kde byl; pak fotky, které ještě neviděl; nakonec znovu ty přeskočené od nejstarší */
+function kDalKam(kon){const sez=kon.filter(f=>f.id!==KDET.id), jsou=new Set(sez.map(f=>f.id));
+  for(let j=K_POZ+1;j<K_HIST.length;j++)if(jsou.has(K_HIST[j]))return{id:K_HIST[j],poz:j};
+  const videl=new Set(K_HIST.slice(K_OD)), dal=sez.find(f=>!videl.has(f.id))||[...sez].sort((a,b)=>K_HIST.lastIndexOf(a.id)-K_HIST.lastIndexOf(b.id))[0];
+  return dal?{id:dal.id,poz:K_HIST.length}:null}
+function kHistZapis(id,poz,zeSeznamu){
+  if(poz===-1){K_HIST.unshift(id); K_POZ=0; return}
+  if(poz===undefined){if(K_HIST[K_POZ]!==id){K_HIST=K_HIST.slice(0,K_POZ+1); K_HIST.push(id); K_POZ=K_HIST.length-1}}
+  else{K_HIST[poz]=id; K_POZ=poz}
+  if(zeSeznamu)K_OD=K_POZ}
+async function kPredchozi(){if(K_KROK_BEZI||K_HOTOVO_BEZI||!KDET)return; K_KROK_BEZI=true;
+  try{const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`), k=kPredKam(r.fotky);
+    if(k)await kOtevri(k.id,k.poz); else toast(t("k_nic_predtim"))}catch(e){toast(e.message)}
+  finally{K_KROK_BEZI=false}}
 document.querySelectorAll("#kFiltr a").forEach(x=>x.onclick=()=>{KFILTR=x.dataset.f; if(typeof kVyberZrus==="function")kVyberZrus(); nactiKontrolu()});
 const kVeFiltru=(f,m)=>m==="vse"||(m==="kon"?f.kontrola:m==="pub"?(!f.kontrola&&f.publikum):(!f.kontrola&&!f.publikum));
 async function nactiKontrolu(){const a=K_CHCI!==null?K_CHCI:($("#kAkce").value||""); K_CHCI=null;
@@ -4652,7 +4680,7 @@ async function nactiKontrolu(){const a=K_CHCI!==null?K_CHCI:($("#kAkce").value||
   const celkem=r.akce.reduce((x,y)=>x+y.ke_kontrole,0); $("#badgeKon").classList.toggle("on",celkem>0);
   $("#kAkce").innerHTML=`<option value="">${t("k_vse_akce")}</option>`+r.akce.map(x=>`<option value="${esc(x.akce)}">${esc(x.akce)} (${x.ke_kontrole}/${x.fotek})</option>`).join("");
   $("#kAkce").value=a; KSEZ=r.fotky; K_PORADI=r.fotky.map(f=>f.id);
-  $("#kFotky").innerHTML=r.fotky.length?"":`<div class="empty" style="grid-column:1/-1">${t(KFILTR==="ok"||KFILTR==="pub"?"k_prazdne_filtr":"k_prazdne")}</div>`;   /* audit 7 W: „V pořádku (0)“ nehlásí „vše zkontrolované“ */
+  $("#kFotky").innerHTML=r.fotky.length?"":`<div class="empty" style="grid-column:1/-1">${t(KFILTR==="ok"||KFILTR==="pub"?"k_prazdne_filtr":"k_prazdne")}${KFILTR==="kon"&&r0.fotky.some(f=>f.id===K_HIST[K_POZ])?`<div style="margin-top:12px"><button class="btn sm" id="kPosledni" onclick="kOtevri(K_HIST[K_POZ])">${t("k_posledni")}</button></div>`:""}</div>`;   /* audit 7 W: „V pořádku (0)“ nehlásí „vše zkontrolované“ */
   r.fotky.forEach(f=>{const d=document.createElement("div");d.className="it";d.style.cursor="pointer";
     d.innerHTML=`<div class="img" data-bg="/api/kontrola/obrazek?id=${esc(f.id)}&v=360"><span class="b ${f.kontrola?"w":f.publikum?"pub":""}">${f.kontrola?t("b_kon"):f.publikum?t("b_publikum"):"OK"}</span>
         <button class="odeb" title="${t("k_odebrat_tt")}">✕</button></div>
@@ -4727,7 +4755,15 @@ function sledujHromadne(){clearTimeout(HROM_T); const krok=async()=>{let s; try{
   HROM_BEZELO=false};
   HROM_T=setTimeout(krok,250)}
 function kZpet(){if(!HIST_TICHO&&history.state&&history.state.foto){history.back();return} kZpetVnitrni()}
-function kZpetVnitrni(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
+/* Detail fotky začíná vždy nahoře (kotva by jinak podržela odrolování seznamu a detail by byl mimo obraz = prázdná stránka).
+   Zpět vrátí seznam tam, kde byl; když je naposledy otevřená fotka jinde, posune se k ní. */
+let K_ROL=0;
+function kUkazDetail(){if($("#kDetail").style.display!=="none")return; K_ROL=KOTVA_M.scrollTop;
+  kotvaPust(); $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kotvaMezera(0); KOTVA_M.scrollTop=0}
+function kKFotce(){const el=KDET&&[...document.querySelectorAll("#kFotky .it")].find(x=>x.dataset.id===KDET.id); if(!el)return;
+  const r=el.getBoundingClientRect(), m=KOTVA_M.getBoundingClientRect(); if(r.bottom<=m.top+40||r.top>=m.bottom-40)el.scrollIntoView({block:"center"})}
+async function kZpetVnitrni(){kotvaPust(); $("#kDetail").style.display="none"; $("#kSeznam").style.display=""; kotvaMezera(0); KOTVA_M.scrollTop=K_ROL; kKFotce();
+  const st=KOTVA_M.scrollTop; await nactiKontrolu(); if($("#kDetail").style.display==="none"&&Math.abs(KOTVA_M.scrollTop-st)<2)kKFotce()}
 function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
   const cx=(b[0]+b[2]/2)*W, cy=(b[1]+b[3]/2)*H, strana=Math.max(b[2]*W,b[3]*H)*(1+2*pad), k=S/strana;
   return `background-image:url('/api/kontrola/obrazek?id=${KDET.id}&v=1600');background-size:${W*k}px ${H*k}px;background-position:${S/2-cx*k}px ${S/2-cy*k}px`}
@@ -4735,18 +4771,19 @@ function kStav(s){return s.ignorovat?"ig":s.problem?"p":s.osoba?"":(s.hlavni?"p"
 function kZnacka(kod,cislo){return kod?` (${kod})`:cislo?` (${cislo})`:""}
 function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(s.kod,s.cislo):s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
 function kDalsiPopisky(){document.querySelectorAll('[onclick="kDalsi()"]').forEach(b=>{b.textContent=t_raw(KFILTR==="kon"?"k_dalsi":"k_dalsi_foto")})}
-async function kOtevri(id){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
-  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
+async function kOtevri(id,poz){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
+  KDET=d; kHistZapis(id,poz,$("#kDetail").style.display==="none"); kUkazDetail(); kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
 let K_ZASOBA=null;
 async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`)}catch(e){return}
-  if(!KDET)return; const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
+  if(!KDET)return; {const k=kPredKam(r.fotky); document.querySelectorAll(".k-pred").forEach(b=>b.disabled=!k)}
+  const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
   let txt;
   if(KFILTR==="kon")txt=zbyva?t("k_zbyva",{z:`<b>${zbyva}</b>`,c:celkem}):`<b>${t_raw("k_zbyva_nic")}</b>`;
   else{const sez=kPodlePoradi(vse.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id)), i=sez.findIndex(f=>f.id===KDET.id)+1;
     txt=t("k_poradi",{i:`<b>${i}</b>`,n:sez.length})+" · "+(zbyva?t("k_zbyva_kratce",{z:`<b>${zbyva}</b>`}):`<b>${t_raw("k_zbyva_nic")}</b>`)}
   $("#kZbyvaText").innerHTML=txt; $("#kZbyva").classList.toggle("hotovo",!zbyva);
   /* další fotka ke kontrole se načte do zásoby – po „Fotka je v pořádku“ je hned na obrazovce */
-  {const sez=KFILTR==="kon"?vse.filter(f=>f.kontrola):kPodlePoradi(vse), i=sez.findIndex(f=>f.id===KDET.id), dal=sez.find((f,j)=>j>i&&f.id!==KDET.id)||sez.find(f=>f.id!==KDET.id);
+  {const sez=kPodlePoradi(vse), i=sez.findIndex(f=>f.id===KDET.id), dal=KFILTR==="kon"?kDalKam(vse.filter(f=>f.kontrola)):sez.find((f,j)=>j>i&&f.id!==KDET.id)||sez.find(f=>f.id!==KDET.id);
    if(dal&&dal.id!==K_ZASOBA){K_ZASOBA=dal.id; const im=new Image(); im.src=`/api/kontrola/obrazek?id=${encodeURIComponent(dal.id)}&v=1600`}}
   $("#kZbyvaBar").style.width=(celkem?Math.round((celkem-zbyva)/celkem*100):100)+"%"; $("#kZbyva").title=t_raw("k_zbyva_tt").replace("{h}",celkem-zbyva).replace("{c}",celkem);}
 function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.akce?" · "+d.akce:"");
@@ -4855,9 +4892,10 @@ async function kHotovo(vse){if(K_HOTOVO_BEZI)return; K_HOTOVO_BEZI=true;
   finally{K_HOTOVO_BEZI=false; bt.classList.remove("ceka")}}
 async function kIgnorovatVse(){if(await potvrd(t("k_ignorovat_vse_q")))kHotovo(true)}
 async function kDalsi(){const r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=${KFILTR==="kon"?1:0}`);
-  let sez=r.fotky.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id); if(KFILTR!=="kon"&&K_PORADI.includes(KDET.id))sez=kPodlePoradi(sez); const i=sez.findIndex(f=>f.id===KDET.id);
-  if(KFILTR!=="kon"&&i>=0)sez=sez.slice(i+1);                     // procházení všech / OK fotek: další v pořadí
-  const dal=sez.find(f=>f.id!==KDET.id&&(KFILTR!=="kon"||f.kontrola)); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
+  if(KFILTR==="kon"){const k=kDalKam(r.fotky.filter(f=>f.kontrola)); if(k)kOtevri(k.id,k.poz); else {toast(t("k_nic_dalsiho"));kZpet()} return}
+  let sez=r.fotky.filter(f=>kVeFiltru(f,KFILTR)||f.id===KDET.id); if(K_PORADI.includes(KDET.id))sez=kPodlePoradi(sez); const i=sez.findIndex(f=>f.id===KDET.id);
+  if(i>=0)sez=sez.slice(i+1);                     // procházení všech / OK fotek: další v pořadí
+  const dal=sez.find(f=>f.id!==KDET.id); if(dal)kOtevri(dal.id); else {toast(t("k_nic_dalsiho"));kZpet()}}
 /* pořadí výsledků hledání: kód z PM, pak shoda ve JMÉNU (začátek slova), lidé z této akce, ze skupiny / klubu akce;
    shoda jen ve funkci („sed“ → místopředseda) až za nimi */
 function kSkore(o,q,qq){const pr=(KDET&&KDET.priorita)||{}; let sk=0;
@@ -4954,6 +4992,7 @@ let K_SK="";   // skupina naposledy přidaného nového člověka (rychlé přid
 document.addEventListener("keydown",e=>{if(!$("#p-kontrola").classList.contains("on")||$("#kDetail").style.display==="none"||$("#ovl").classList.contains("on"))return;
   const pise=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
   if(e.key==="ArrowRight"&&!pise)kDalsi();
+  else if(e.key==="ArrowLeft"&&!pise&&!e.metaKey&&!e.altKey)kPredchozi();
   else if(e.key==="Escape"){e.preventDefault();kZpet()}
   else if(e.key==="Enter"&&!pise&&!e.metaKey&&!e.ctrlKey){e.preventDefault();kHotovo()}});
 
