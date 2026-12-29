@@ -4759,8 +4759,10 @@ function kKresli(noveFoto){const d=KDET; $("#kNazev").textContent=d.soubor+(d.ak
     kTvar({i:-1,novy:{x:Math.max(0,x-w/2),y:Math.max(0,y-h/2),w,h},b:[Math.max(0,x-w/2),Math.max(0,y-h/2),w,h],osoba:"",navrh:"",problem:""})};
   $("#kIgnVse").style.display=d.subjekty.filter(s=>s.hlavni||s.osoba).length>=4?"":"none";
   d.subjekty.forEach(s=>{const r=document.createElement("div");r.className="ram "+kStav(s);
-    const g=0.12; Object.assign(r.style,{left:(s.b[0]-s.b[2]*g)*100+"%",top:(s.b[1]-s.b[3]*g)*100+"%",width:s.b[2]*(1+2*g)*100+"%",height:s.b[3]*(1+2*g)*100+"%"});
-    r.innerHTML=`<span${s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
+    /* rámeček celé postavy sahá za okraj fotky: zastaví se na okraji (jinak z něj zbyly jen dvě svislé čáry) */
+    const g=0.12, L=Math.max(0,s.b[0]-s.b[2]*g), T=Math.max(0,s.b[1]-s.b[3]*g), P=Math.min(1,s.b[0]+s.b[2]*(1+g)), D=Math.min(1,s.b[1]+s.b[3]*(1+g));
+    Object.assign(r.style,{left:L*100+"%",top:T*100+"%",width:Math.max(0,P-L)*100+"%",height:Math.max(0,D-T)*100+"%"});
+    r.innerHTML=`<span${T<0.05&&D>0.95?' style="bottom:auto;top:0;transform:translate(-50%,5px)"':s.b[1]<0.09?' style="bottom:auto;top:100%;transform:translate(-50%,5px)"':""}>${esc(kStitek(s))}</span>`; r.onclick=()=>kTvar(s); $("#kFoto").appendChild(r);});
   kUmistiStitky();
   const serazene=[...d.subjekty].sort((a,b)=>a.b[0]-b.b[0]).filter(s=>s.hlavni||s.osoba||s.navrh);
   $("#kTvare").innerHTML=serazene.map(s=>`<div class="r" data-i="${s.i}"><div class="mini-tvar ${kStav(s)}" style="${vyrezStyl(s.b)}"></div>

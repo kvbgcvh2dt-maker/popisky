@@ -253,7 +253,7 @@ def detail(zid):
         return db.osoby[k].jmeno if k in db.osoby else (k or "")
     subj = []
     for i, s in enumerate(z["subjekty"]):
-        if "b" not in s:
+        if "b" not in s or s.get("skryto"):
             continue
         subj.append({"i": i, "b": s["b"], "hlavni": s.get("hlavni", False), "tvar": s.get("tvar", True),
                      "osoba": jmeno(s.get("osoba")) if s.get("osoba") else "",
@@ -630,6 +630,9 @@ def _uloz_rozhodnuti(zid, prirazeni):
             if j != i and s2.get("osoba") == klic and not s2.get("rucne"):
                 s2.update(osoba=None, navrh=None, zdroj="", typ="",
                           problem=_("neznámá osoba") if s2.get("hlavni") else "")
+                if _tentyz_clovek(s, s2):
+                    # celá postava téhož hráče (poznaná podle čísla dresu) není další neznámý člověk
+                    s2.update(hlavni=False, problem="", skryto=True)
         db = Databaze()
 
     uloz_naucene(gal)
@@ -647,6 +650,12 @@ def _uloz_rozhodnuti(zid, prirazeni):
         + ([_("chybí funkce")] if z.get("chybi_funkce") and not z.get("funkce_ok") else [])
     _uloz(z)
     return detail(z["id"])
+
+
+def _tentyz_clovek(s, s2):
+    """s = koho fotograf určil, s2 = postava bez tváře se stejným jménem: má postava s2 hlavu tam, kde je s?"""
+    from .zpracovani import hlava_postavy
+    return not s2.get("tvar", True) and bool(s.get("b") and s2.get("b")) and hlava_postavy(s["b"], s2["b"])
 
 
 def _zrus_referenci_kontroly(db, klic, zid, i):

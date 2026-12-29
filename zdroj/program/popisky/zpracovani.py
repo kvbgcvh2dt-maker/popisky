@@ -345,6 +345,15 @@ def _velke_tvare_hlavni(subj):
             s["hlavni"] = True
 
 
+def hlava_postavy(tvar, postava):
+    """Leží střed tváře (x, y, w, h) v horní části postavy, tedy tam, kde má postava hlavu?"""
+    tx, ty, tw, th = (float(v) for v in tvar[:4])
+    x, y, w, h = (float(v) for v in postava[:4])
+    cx, cy = tx + tw / 2, ty + th / 2
+    lezi = w > h * 1.2                          # postava na šířku = hráč leží / padá: hlava je na boku, ne nahoře
+    return x <= cx <= x + w and y <= cy <= y + h * (1.0 if lezi else 0.45)
+
+
 def serad_zleva(subj):
     """Subjekty zleva doprava podle středu tváře (rámeček „b“, poměrově 0–1). „x“ je střed odhadnuté postavy:
     u kraje snímku je oříznutá jen z jedné strany, takže velká tvář u okraje „ujela“ ke středu a menší
@@ -1111,6 +1120,13 @@ class Popisovac:
             if s["osoba"] and s["hlavni"]:
                 vse.setdefault(s["osoba"], []).append(s)
         for k, sez in vse.items():
+            # postava poznaná podle čísla dresu a tvář téhož člověka v místě její hlavy = jeden člověk: tvář se jen
+            # přiřadila k postavě spoluhráče v zákrytu
+            hlavy = [s["tvar"]["box"] for s in sez if s["tvar"] is not None]
+            for s in sez:
+                if s["tvar"] is None and any(hlava_postavy(b, s["box"]) for b in hlavy):
+                    s.update(osoba=None, navrh=None, zdroj="", typ="", problem="", hlavni=False)
+            sez = [s for s in sez if s["hlavni"]]
             if len(sez) > 1:
                 for s in sez:
                     if not s["problem"]:
@@ -1297,6 +1313,10 @@ class Popisovac:
 
             def norm_box(s):
                 x, y, w, h = s["tvar"]["box"] if s["tvar"] is not None else s["box"]
+                if s["tvar"] is None:                      # postava přes okraj fotky: jen viditelná část
+                    x2, y2 = min(W, x + w), min(H, y + h)
+                    x, y = max(0.0, x), max(0.0, y)
+                    w, h = max(0.0, x2 - x), max(0.0, y2 - y)
                 return [round(max(0.0, x / W), 4), round(max(0.0, y / H), 4), round(w / W, 4), round(h / H, 4)]
             subj = [{
                 "x": round(float(s["box"][0] + s["box"][2] / 2), 1), "hlavni": bool(s["hlavni"]),
