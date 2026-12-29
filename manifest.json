@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.6",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.6.zip",
-  "sha256": "aa9afa05c8b4d21fa096a91f1fc2f05949f1cd9ceca76b6a51073aa4aec4d251",
-  "velikost": 1137867,
+  "verze": "2.9.7",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.7.zip",
+  "sha256": "2c8a820d8ea6e46067bf3586ae950c1394c025d3ab25b62bd4ae726ffee47e56",
+  "velikost": 1147421,
   "poznamky": {
-   "cs": "• V Kontrole se tlačítkem nebo šipkou vlevo vrátíš na předchozí fotku.\n• Fotka v Kontrole se po otevření vždy hned ukáže.\n• Poznaný hráč už na fotce nezůstane ještě jednou jako neznámý.",
-   "en": "• In Review, go back to the previous photo with a button or the left arrow key.\n• A photo opened in Review now always shows right away.\n• A recognised player no longer appears a second time as unknown.",
-   "sk": "• V Kontrole sa tlačidlom alebo šípkou vľavo vrátiš na predchádzajúcu fotku.\n• Fotka v Kontrole sa po otvorení vždy hneď ukáže.\n• Spoznaný hráč už na fotke nezostane ešte raz ako neznámy.",
-   "hu": "• Az Ellenőrzésben gombbal vagy a balra nyíllal visszaléphetsz az előző fotóra.\n• Az Ellenőrzésben megnyitott fotó mindig azonnal megjelenik.\n• A felismert játékos már nem marad a fotón még egyszer ismeretlenként."
+   "cs": "• Soupiska ze zápisu už nevynechá hráče, i když se jeho číslo špatně přečte.\n• Program sám porovná počet hráčů se zápisem a upozorní, co zkontrolovat.\n• Hráči jsou seřazení podle čísel, brankáři nahoře. Jde nechat i pořadí ze zápisu.",
+   "en": "• Roster from match sheet no longer skips a player whose number is hard to read.\n• The app compares the number of players with the sheet and points out what to check.\n• Players are sorted by number, goalkeepers first. You can also keep the order from the sheet.",
+   "sk": "• Súpiska zo zápisu už nevynechá hráča, ani keď sa jeho číslo zle prečíta.\n• Program sám porovná počet hráčov so zápisom a upozorní, čo skontrolovať.\n• Hráči sú zoradení podľa čísel, brankári hore. Dá sa nechať aj poradie zo zápisu.",
+   "hu": "• A jegyzőkönyvből készült keret már nem hagyja ki azt a játékost, akinek a száma rosszul olvasható.\n• A program összeveti a játékosok számát a jegyzőkönyvvel, és jelzi, mit kell ellenőrizni.\n• A játékosok szám szerint rendezettek, elöl a kapusok. A jegyzőkönyv sorrendje is megtartható."
   }
  },
  "vydano": "2026-12-29",
  "historie": [
+  {
+   "verze": "2.9.7",
+   "datum": "2026-12-29",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu už nevynechá hráče, i když se jeho číslo špatně přečte.\n• Program sám porovná počet hráčů se zápisem a upozorní, co zkontrolovat.\n• Hráči jsou seřazení podle čísel, brankáři nahoře. Jde nechat i pořadí ze zápisu.",
+    "en": "• Roster from match sheet no longer skips a player whose number is hard to read.\n• The app compares the number of players with the sheet and points out what to check.\n• Players are sorted by number, goalkeepers first. You can also keep the order from the sheet.",
+    "sk": "• Súpiska zo zápisu už nevynechá hráča, ani keď sa jeho číslo zle prečíta.\n• Program sám porovná počet hráčov so zápisom a upozorní, čo skontrolovať.\n• Hráči sú zoradení podľa čísel, brankári hore. Dá sa nechať aj poradie zo zápisu.",
+    "hu": "• A jegyzőkönyvből készült keret már nem hagyja ki azt a játékost, akinek a száma rosszul olvasható.\n• A program összeveti a játékosok számát a jegyzőkönyvvel, és jelzi, mit kell ellenőrizni.\n• A játékosok szám szerint rendezettek, elöl a kapusok. A jegyzőkönyv sorrendje is megtartható."
+   }
+  },
   {
    "verze": "2.9.6",
    "datum": "2026-12-29",
@@ -432,18 +442,8 @@
     "sk": "• Fotka osoby s viacerými tvárami: klikni na správnu tvár (zelená – Ponechať, ostatné červené) a potvrď „Ponechať vybranú tvár“. Nové aj „Zmazať celú fotku“.\n• Fotka tváre zmazaná krížikom zmizne z databázy hneď (do koša).",
     "hu": "• Több arcot tartalmazó fotó: kattints a helyes arcra (zöld – Megtart, a többi piros), és erősítsd meg. Új: „Az egész fotó törlése”.\n• Az ✕-szel törölt arcfotó azonnal törlődik (a kukába)."
    }
-  },
-  {
-   "verze": "2.5.0",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Databáze: karta ukáže náhled i u člověka jen s naučenou tváří; hvězdičkou ★ v okně osoby vybereš, která fotka se ukazuje v přehledu.\n• Nové okno Upravit osobu: portrét, štítky, údaje vlevo a fotky tváře vpravo.\n• Smazání naučené tváře se hned projeví v počtu „naučeno“ i v rozpoznávání (starší nesoulady program při startu opraví sám).\n• Klik do galerie už neotevírá nabídku automatického vyplňování.\n• Kontrola: okno „Kdo je to?“ ukazuje, co program určil, a má dvě jasná tlačítka – „To není X – špatně určený“ (program si omyl zapamatuje) a „Ignorovat – správně, ale nedůležitý“; legenda barev rámečků.",
-    "en": "• Database: a card shows a thumbnail even for a person with only a learned face; pick the overview photo with ★ in the person window.\n• New Edit person window: portrait, badges, details on the left and face photos on the right.\n• Deleting a learned face updates the “learned” count and recognition immediately (older mismatches are fixed at startup).\n• Clicking the gallery no longer opens the autofill menu.\n• Review: “Who is it?” shows what the app identified and has two clear buttons – “That's not X – wrong” (the app remembers the mistake) and “Ignore – correct but not important”; frame colour legend.",
-    "sk": "• Databáza: karta ukáže náhľad aj pri človeku len s naučenou tvárou; hviezdičkou ★ v okne osoby vyberieš fotku v prehľade.\n• Nové okno Upraviť osobu: portrét, štítky, údaje vľavo a fotky tváre vpravo.\n• Zmazanie naučenej tváre sa hneď prejaví v počte „naučené“ aj v rozpoznávaní.\n• Klik do galérie už neotvára ponuku automatického vypĺňania.\n• Kontrola: okno „Kto je to?“ ukazuje, čo program určil, a má dve jasné tlačidlá – „To nie je X – zle určený“ a „Ignorovať – správne, ale nedôležitý“; legenda farieb.",
-    "hu": "• Adatbázis: a kártya akkor is mutat képet, ha csak tanult arc van; a ★-gal választod ki az áttekintés fotóját.\n• Új Személy szerkesztése ablak: portré, címkék, adatok balra, arcfotók jobbra.\n• Egy tanult arc törlése azonnal frissíti a „tanult” számot és a felismerést.\n• A galériára kattintva már nem nyílik meg az automatikus kitöltés.\n• Ellenőrzés: a „Ki ez?” ablak mutatja, mit azonosított a program, és két egyértelmű gombja van – „Ez nem X – téves” és „Figyelmen kívül – helyes, de nem fontos”; színmagyarázat."
-   }
   }
  ],
- "sekvence": 1798529237,
- "podpis": "ZQlFHE8L4Qpab5LW/JmTZhFEPvRa6xM3ICWqS7AM2G2zrM/6M0rhp4XWhGeaSV0FkAR1jLLFZDYcB0GZa93hBA=="
+ "sekvence": 1798569760,
+ "podpis": "kWZbFw6HVwBZULdecDpeAFnx+gl0fecZq4OaC93BrHGV5jkQjc1q4KZWdCvdMai3SVNmfKs3nj1tzVigCV8GAw=="
 }

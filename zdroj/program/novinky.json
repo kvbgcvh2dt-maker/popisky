@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.7",
+  "datum": "2026-12-29",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu už nevynechá hráče, i když se jeho číslo špatně přečte.\n• Program sám porovná počet hráčů se zápisem a upozorní, co zkontrolovat.\n• Hráči jsou seřazení podle čísel, brankáři nahoře. Jde nechat i pořadí ze zápisu.",
+   "en": "• Roster from match sheet no longer skips a player whose number is hard to read.\n• The app compares the number of players with the sheet and points out what to check.\n• Players are sorted by number, goalkeepers first. You can also keep the order from the sheet.",
+   "sk": "• Súpiska zo zápisu už nevynechá hráča, ani keď sa jeho číslo zle prečíta.\n• Program sám porovná počet hráčov so zápisom a upozorní, čo skontrolovať.\n• Hráči sú zoradení podľa čísel, brankári hore. Dá sa nechať aj poradie zo zápisu.",
+   "hu": "• A jegyzőkönyvből készült keret már nem hagyja ki azt a játékost, akinek a száma rosszul olvasható.\n• A program összeveti a játékosok számát a jegyzőkönyvvel, és jelzi, mit kell ellenőrizni.\n• A játékosok szám szerint rendezettek, elöl a kapusok. A jegyzőkönyv sorrendje is megtartható."
+  },
+  "spravci": {
+   "cs": "• Řádek s registračním číslem hráče se bez přečteného čísla dresu nezahodí. Hráč je oranžově, vypnutý a zapne se doplněním čísla; číslo se případně vezme ze soupisky klubu v databázi.\n• Kontrola (`zapis_kontrola.py`): řádky podle registračních čísel a rozestupů, stejné číslo dvakrát, jiné číslo nebo podobné jméno v databázi. Nic neblokuje, v okně i v mobilu.\n• Řazení platí v tabulce, v souboru pro Photo Mechanic i v historii; „Jako v zápisu“ jen pro danou soupisku. U fotbalu se brankář pozná podle písmene B.",
+   "en": "• A row with a player's registration number is no longer dropped when the jersey number is unreadable. The player is shown in orange, switched off, and turns on once the number is filled in; the number may come from the club roster in the database.\n• Check (`zapis_kontrola.py`): rows by registration numbers and spacing, the same number twice, a different number or similar name in the database. It blocks nothing, in the app and on the phone.\n• Sorting applies to the table, the Photo Mechanic file and the history; “As on the sheet” only to that roster. In football the goalkeeper is recognised by the letter B.",
+   "sk": "• Riadok s registračným číslom hráča sa bez prečítaného čísla dresu nezahodí. Hráč je oranžovo, vypnutý a zapne sa doplnením čísla; číslo sa prípadne vezme zo súpisky klubu v databáze.\n• Kontrola (`zapis_kontrola.py`): riadky podľa registračných čísel a rozostupov, rovnaké číslo dvakrát, iné číslo alebo podobné meno v databáze. Nič neblokuje, v okne aj v mobile.\n• Zoradenie platí v tabuľke, v súbore pre Photo Mechanic aj v histórii; „Ako v zápise“ len pre danú súpisku. Pri futbale sa brankár spozná podľa písmena B.",
+   "hu": "• A játékos regisztrációs számát tartalmazó sor nem vész el, ha a mezszám olvashatatlan. A játékos narancssárga és kikapcsolt, a szám beírásával bekapcsol; a szám az adatbázisbeli keretből is jöhet.\n• Ellenőrzés (`zapis_kontrola.py`): sorok a regisztrációs számok és sorközök alapján, kétszer szereplő szám, eltérő szám vagy hasonló név az adatbázisban. Semmit sem blokkol, az ablakban és a telefonon is működik.\n• A rendezés a táblázatra, a Photo Mechanic-fájlra és az előzményekre is érvényes; a „Mint a jegyzőkönyvben” csak az adott keretre. Futballnál a kapust a B betű jelzi."
+  }
+ },
+ {
   "verze": "2.9.6",
   "datum": "2026-12-29",
   "poznamky": {
