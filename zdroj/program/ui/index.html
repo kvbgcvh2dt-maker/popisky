@@ -4727,7 +4727,15 @@ function sledujHromadne(){clearTimeout(HROM_T); const krok=async()=>{let s; try{
   HROM_BEZELO=false};
   HROM_T=setTimeout(krok,250)}
 function kZpet(){if(!HIST_TICHO&&history.state&&history.state.foto){history.back();return} kZpetVnitrni()}
-function kZpetVnitrni(){$("#kDetail").style.display="none";$("#kSeznam").style.display="";nactiKontrolu()}
+/* Detail fotky začíná vždy nahoře (kotva by jinak podržela odrolování seznamu a detail by byl mimo obraz = prázdná stránka).
+   Zpět vrátí seznam tam, kde byl; když je naposledy otevřená fotka jinde, posune se k ní. */
+let K_ROL=0;
+function kUkazDetail(){if($("#kDetail").style.display!=="none")return; K_ROL=KOTVA_M.scrollTop;
+  kotvaPust(); $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kotvaMezera(0); KOTVA_M.scrollTop=0}
+function kKFotce(){const el=KDET&&[...document.querySelectorAll("#kFotky .it")].find(x=>x.dataset.id===KDET.id); if(!el)return;
+  const r=el.getBoundingClientRect(), m=KOTVA_M.getBoundingClientRect(); if(r.bottom<=m.top+40||r.top>=m.bottom-40)el.scrollIntoView({block:"center"})}
+async function kZpetVnitrni(){kotvaPust(); $("#kDetail").style.display="none"; $("#kSeznam").style.display=""; kotvaMezera(0); KOTVA_M.scrollTop=K_ROL; kKFotce();
+  const st=KOTVA_M.scrollTop; await nactiKontrolu(); if($("#kDetail").style.display==="none"&&Math.abs(KOTVA_M.scrollTop-st)<2)kKFotce()}
 function vyrezStyl(b,pad=0.55,S=44){const W=KDET.iw||1600, H=KDET.ih||1067;
   const cx=(b[0]+b[2]/2)*W, cy=(b[1]+b[3]/2)*H, strana=Math.max(b[2]*W,b[3]*H)*(1+2*pad), k=S/strana;
   return `background-image:url('/api/kontrola/obrazek?id=${KDET.id}&v=1600');background-size:${W*k}px ${H*k}px;background-position:${S/2-cx*k}px ${S/2-cy*k}px`}
@@ -4736,7 +4744,7 @@ function kZnacka(kod,cislo){return kod?` (${kod})`:cislo?` (${cislo})`:""}
 function kStitek(s){return s.ignorovat?t("k_ignorovan"):s.osoba?s.osoba+kZnacka(s.kod,s.cislo):s.navrh?t("k_mozna",{o:s.navrh}):s.hlavni?t("k_neznamy"):t("k_pozadi")}
 function kDalsiPopisky(){document.querySelectorAll('[onclick="kDalsi()"]').forEach(b=>{b.textContent=t_raw(KFILTR==="kon"?"k_dalsi":"k_dalsi_foto")})}
 async function kOtevri(id){kDalsiPopisky();let d; try{d=await api("/api/kontrola/detail?id="+encodeURIComponent(id))}catch(e){toast(e.message);return}
-  KDET=d; $("#kSeznam").style.display="none"; $("#kDetail").style.display=""; kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
+  KDET=d; kUkazDetail(); kKresli(true); kPrehled(); histZapis({p:"kontrola",foto:id},!!(history.state&&history.state.foto))   /* další fotka nahradí krok: zpět vede vždy do seznamu */;}
 let K_ZASOBA=null;
 async function kPrehled(){let r; try{r=await api(`/api/kontrola/seznam?akce=${encodeURIComponent($("#kAkce").value||"")}&jen=0`)}catch(e){return}
   if(!KDET)return; const vse=r.fotky, zbyva=vse.filter(f=>f.kontrola).length, celkem=vse.length;
