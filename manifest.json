@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.5",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.5.zip",
-  "sha256": "850b5a33fdb3516241287429a902b1b39631c222c27b20d63a4604e48d244951",
-  "velikost": 1134801,
+  "verze": "2.9.6",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.6.zip",
+  "sha256": "aa9afa05c8b4d21fa096a91f1fc2f05949f1cd9ceca76b6a51073aa4aec4d251",
+  "velikost": 1137867,
   "poznamky": {
-   "cs": "• Soubor pro Photo Mechanic si uložíš, kam chceš. Program se zeptá a nabídne Plochu.\n• Velká okna se vejdou i na menší obrazovku, tlačítka jsou pořád vidět.",
-   "en": "• Save the Photo Mechanic file wherever you want. The program asks and offers the Desktop.\n• Large windows fit on smaller screens and the buttons always stay visible.",
-   "sk": "• Súbor pre Photo Mechanic si uložíš, kam chceš. Program sa spýta a ponúkne Plochu.\n• Veľké okná sa zmestia aj na menšiu obrazovku, tlačidlá sú stále viditeľné.",
-   "hu": "• A Photo Mechanic-fájlt oda mented, ahová szeretnéd. A program megkérdezi, és az Íróasztalt ajánlja fel.\n• A nagy ablakok kisebb képernyőn is elférnek, a gombok mindig láthatók."
+   "cs": "• V Kontrole se tlačítkem nebo šipkou vlevo vrátíš na předchozí fotku.\n• Fotka v Kontrole se po otevření vždy hned ukáže.\n• Poznaný hráč už na fotce nezůstane ještě jednou jako neznámý.",
+   "en": "• In Review, go back to the previous photo with a button or the left arrow key.\n• A photo opened in Review now always shows right away.\n• A recognised player no longer appears a second time as unknown.",
+   "sk": "• V Kontrole sa tlačidlom alebo šípkou vľavo vrátiš na predchádzajúcu fotku.\n• Fotka v Kontrole sa po otvorení vždy hneď ukáže.\n• Spoznaný hráč už na fotke nezostane ešte raz ako neznámy.",
+   "hu": "• Az Ellenőrzésben gombbal vagy a balra nyíllal visszaléphetsz az előző fotóra.\n• Az Ellenőrzésben megnyitott fotó mindig azonnal megjelenik.\n• A felismert játékos már nem marad a fotón még egyszer ismeretlenként."
   }
  },
  "vydano": "2026-12-29",
  "historie": [
+  {
+   "verze": "2.9.6",
+   "datum": "2026-12-29",
+   "poznamky": {
+    "cs": "• V Kontrole se tlačítkem nebo šipkou vlevo vrátíš na předchozí fotku.\n• Fotka v Kontrole se po otevření vždy hned ukáže.\n• Poznaný hráč už na fotce nezůstane ještě jednou jako neznámý.",
+    "en": "• In Review, go back to the previous photo with a button or the left arrow key.\n• A photo opened in Review now always shows right away.\n• A recognised player no longer appears a second time as unknown.",
+    "sk": "• V Kontrole sa tlačidlom alebo šípkou vľavo vrátiš na predchádzajúcu fotku.\n• Fotka v Kontrole sa po otvorení vždy hneď ukáže.\n• Spoznaný hráč už na fotke nezostane ešte raz ako neznámy.",
+    "hu": "• Az Ellenőrzésben gombbal vagy a balra nyíllal visszaléphetsz az előző fotóra.\n• Az Ellenőrzésben megnyitott fotó mindig azonnal megjelenik.\n• A felismert játékos már nem marad a fotón még egyszer ismeretlenként."
+   }
+  },
   {
    "verze": "2.9.5",
    "datum": "2026-12-29",
@@ -432,18 +442,8 @@
     "sk": "• Databáza: karta ukáže náhľad aj pri človeku len s naučenou tvárou; hviezdičkou ★ v okne osoby vyberieš fotku v prehľade.\n• Nové okno Upraviť osobu: portrét, štítky, údaje vľavo a fotky tváre vpravo.\n• Zmazanie naučenej tváre sa hneď prejaví v počte „naučené“ aj v rozpoznávaní.\n• Klik do galérie už neotvára ponuku automatického vypĺňania.\n• Kontrola: okno „Kto je to?“ ukazuje, čo program určil, a má dve jasné tlačidlá – „To nie je X – zle určený“ a „Ignorovať – správne, ale nedôležitý“; legenda farieb.",
     "hu": "• Adatbázis: a kártya akkor is mutat képet, ha csak tanult arc van; a ★-gal választod ki az áttekintés fotóját.\n• Új Személy szerkesztése ablak: portré, címkék, adatok balra, arcfotók jobbra.\n• Egy tanult arc törlése azonnal frissíti a „tanult” számot és a felismerést.\n• A galériára kattintva már nem nyílik meg az automatikus kitöltés.\n• Ellenőrzés: a „Ki ez?” ablak mutatja, mit azonosított a program, és két egyértelmű gombja van – „Ez nem X – téves” és „Figyelmen kívül – helyes, de nem fontos”; színmagyarázat."
    }
-  },
-  {
-   "verze": "2.4.1",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Rozpoznávání: zátylky, loga a rozmazané hlavy už nedostanou jméno tak snadno; nepovedená fotka v databázi (např. zátylek) se nepoužije, aby z člověka neudělala „magnet“.\n• Kontrola: po určení posledního člověka fotka zůstane otevřená – dál až Enter nebo „Fotka je v pořádku“.\n• Kontrola: nový panel Klíčová slova – přidat, odebrat; ignorovaný člověk z nich zmizí.\n• Popisek končící jmény dostane tečku sám a nikdy nezůstanou dvě tečky.\n• Nastavení: „Nahlásit problém – diagnostika“.",
-    "en": "• Recognition: backs of heads, logos and blurry heads no longer get a name so easily; a poor photo in the database is not used so it can't become a “magnet”.\n• Review: after identifying the last person the photo stays open – move on with Enter or “Photo is fine”.\n• Review: new Keywords panel – add, remove; an ignored person disappears from them.\n• A caption ending with names gets its full stop automatically, never two.\n• Settings: “Report a problem – diagnostics”.",
-    "sk": "• Rozpoznávanie: zátylky, logá a rozmazané hlavy už nedostanú meno tak ľahko.\n• Kontrola: fotka po určení posledného človeka zostane otvorená.\n• Kontrola: panel Kľúčové slová.\n• Bodka na konci popisu sama, nikdy dve.",
-    "hu": "• Felismerés: tarkó, logó és elmosódott fej már nem kap könnyen nevet.\n• Ellenőrzés: az utolsó személy után a fotó nyitva marad.\n• Ellenőrzés: Kulcsszavak panel.\n• A nevekkel végződő felirat magától kap pontot, sosem kettőt."
-   }
   }
  ],
- "sekvence": 1798499258,
- "podpis": "ZGm8LxQdnBEmxaNEkABCo39lDngE4w2pHHn1rUzw6c/8Z2O1d66kGFRctn02+AvFCFhNymjP6zM7eNH7osQADA=="
+ "sekvence": 1798529237,
+ "podpis": "ZQlFHE8L4Qpab5LW/JmTZhFEPvRa6xM3ICWqS7AM2G2zrM/6M0rhp4XWhGeaSV0FkAR1jLLFZDYcB0GZa93hBA=="
 }
