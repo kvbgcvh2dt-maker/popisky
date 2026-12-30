@@ -71,12 +71,13 @@ def _pdf_na_obrazky(cesta, dpi=200):
     return out
 
 
-def _vision(data, p=0):
-    """Apple Vision OCR (macOS): slova s polohou. data = bajty obrázku (JPEG, HEIC, PNG, TIFF…)."""
+def _vision(data, p=0, jazykove_opravy=True):
+    """Apple Vision OCR (macOS): slova s polohou. data = bajty obrázku (JPEG, HEIC, PNG, TIFF…).
+    jazykove_opravy=False: druhé čtení jednoho řádku – osamocené číslo se nesmí „opravit“ na písmeno."""
     import Vision
     from Foundation import NSData
     req = Vision.VNRecognizeTextRequest.alloc().init()
-    for nastav in (lambda: req.setRecognitionLevel_(0), lambda: req.setUsesLanguageCorrection_(True),
+    for nastav in (lambda: req.setRecognitionLevel_(0), lambda: req.setUsesLanguageCorrection_(jazykove_opravy),
                    lambda: req.setRecognitionLanguages_(["cs-CZ", "sk-SK", "en-US"])):
         try:
             nastav()
@@ -152,6 +153,32 @@ def _tesseract(cesta, p=0):
     return slova
 
 
+def _obrazek(data, cesta=None):
+    """Fotka pro výřezy (BGR, otočená podle EXIF jako ve Vision). HEIC neumí OpenCV přečíst, převede ho sips."""
+    import cv2
+    import numpy as np
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None and cesta and shutil.which("sips"):
+        out = Path(cesta).with_name(Path(cesta).stem + "_vyrez.jpg")
+        try:
+            subprocess.run(["sips", "-s", "format", "jpeg", str(cesta), "--out", str(out)], capture_output=True, timeout=30)
+            img = cv2.imread(str(out)) if out.exists() else None
+        finally:
+            out.unlink(missing_ok=True)
+    return img
+
+
+def _docti(slova, obrazek, cti):
+    """Nepřečtené řádky zkusí přečíst ještě jednou z výřezu. Když se to nepovede, platí první čtení."""
+    try:
+        from . import zapis_kontrola as ZK
+        return ZK.docti(slova, obrazek, cti)
+    except Exception as e:  # noqa: BLE001
+        from . import diagnostika as DG
+        DG.zapis_vyjimku("druhé čtení řádků zápisu", e)
+        return slova
+
+
 def extrahuj_slova(cesta):
     """Slova z fotky nebo PDF. Vrátí (slova, způsob)."""
     cesta = Path(cesta)
@@ -161,11 +188,12 @@ def extrahuj_slova(cesta):
             slova = _pdf_pdfkit(cesta)
             if len(slova) >= 30:
                 return slova, "PDF (text)"
-            slova = []
-            for p, data in enumerate(_pdf_na_obrazky(cesta)):
+            slova, strany = [], _pdf_na_obrazky(cesta)
+            for p, data in enumerate(strany):
                 slova += _vision(data, p)
-            return slova, "PDF (rozpoznaný sken)"
-        return _vision(cesta.read_bytes()), "fotka (Apple Vision)"
+            return _docti(slova, lambda p: _obrazek(strany[p]), lambda png: _vision(png, 0, False)), "PDF (rozpoznaný sken)"
+        data = cesta.read_bytes()
+        return _docti(_vision(data), lambda p: _obrazek(data, cesta), lambda png: _vision(png, 0, False)), "fotka (Apple Vision)"
     if pdf and shutil.which("pdftotext"):
         return _pdftotext(cesta), "PDF (pdftotext)"
     if not pdf and shutil.which("tesseract"):
@@ -416,17 +444,20 @@ def _hraci(radky, kotvy, slova_vse):
                         break
             if len(jm) < 2:
                 continue
-            zbytek = []
+            zbytek, reg = [], None
             for w in r[j:j + 6]:                     # audit 8 Z: jen buňky tohoto hráče – ne „GK“ hráče z vedlejšího sloupce
                 if re.fullmatch(r"\d{1,2}", w["t"]):
                     break
                 zbytek.append(w["t"])
+                if reg is None and re.fullmatch(r"\d{7,12}", w["t"]):
+                    reg = w
             post = ""
             if any(w.upper() in ("GK", "G", "B", "BR", "BR.") for w in zbytek if not re.search(r"\d", w)) and \
                     any(w.upper() == "GK" for w in zbytek):
                 post = "brankář"
             hraci.append({"tym": k["tym"], "cislo": str(int(s["t"])), "slova": jm, "post": post, "x": s["x0"], "y": _cy(s), "p": s["p"],
-                          "xj": r[i + 1]["x0"], "ir": ir, "s": s, "ma_reg": any(re.fullmatch(r"\d{7,12}", w) for w in zbytek)})
+                          "xj": r[i + 1]["x0"], "s": s, "reg": reg, "ma_reg": bool(reg),
+                          "pozor": {"typ": "odhad", "n": str(int(s["t"]))} if s.get("nejiste") else None})
     return hraci
 
 
@@ -517,7 +548,7 @@ def rozeber(slova):
     radky = _radky(slova)
     kotvy = _kotvy(radky)
     from . import zapis_kontrola as ZK
-    hraci, nectene = ZK.dopln_radky(radky, kotvy, _hraci(radky, kotvy, slova))
+    hraci = ZK.dopln_radky(radky, kotvy, _hraci(radky, kotvy, slova))
     ZK.brankari_facr(slova, hraci)
     treneri = _trenri(radky, kotvy)
     nazvy = _nazvy_tymu(radky)
@@ -541,7 +572,7 @@ def rozeber(slova):
                 cisla[cislo] = jmeno
             lide.append({"cislo": cislo, "jmeno": jmeno, "post": h["post"]} | ({"pozor": pozor} if pozor else {})
                         | ({"brankar": True} if h.get("brankar") else {}))
-        mezery, hracu = ZK.mezery(radky, hraci, nectene, t), len(lide)
+        hracu = len(lide)
         for tr in treneri:
             if tr["tym"] == t:
                 # u hokejového zápisu jsou hráči VELKÝM příjmením, trenér pod nadpisem přirozeně „Jméno Příjmení“
@@ -549,7 +580,7 @@ def rozeber(slova):
                 lide.append({"cislo": "", "jmeno": _jmeno_z_poradi(tr["slova"], prvni), "post": tr["post"]})
         if lide or t in nazvy:
             tymy.append({"tym": t, "nazev": nazvy.get(t, "Domácí" if t == "A" else "Hosté"), "lide": lide,
-                         "pozor": mezery, "radku": hracu + sum(m["n"] for m in mezery)})
+                         "pozor": [], "radku": hracu})
     return {"tymy": tymy, "info": _metadata(radky)}
 
 
@@ -678,7 +709,7 @@ def navrh(slova):
         t["lide"].sort(key=poradi)
         for o, kod in zip(t["lide"], kody_lidi(t["lide"], t["predpona"])):
             # hráč, jehož číslo se nepřečetlo: kód vznikne až s číslem, do té doby je vypnutý
-            o["kod"] = t["predpona"] if (o.get("pozor") or {}).get("typ") in ("cislo", "dvakrat") or (o.get("pozor") and not o["cislo"]) else kod
+            o["kod"] = t["predpona"] if (o.get("pozor") or {}).get("typ") in ("cislo", "dvakrat", "prazdny") else kod
             # hráči a trenéři ano; masér, kustod, lékař… jsou v tabulce, ale vypnutí (zapneš jedním kliknutím)
             o["zahrnout"] = bool(o.get("cislo")) or o.get("post") in ("trenér", "asistent trenéra", "trenér brankářů")
     return r

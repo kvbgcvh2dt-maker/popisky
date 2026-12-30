@@ -16,12 +16,14 @@ HRACI = [("49", "HRADIL Dominik", "GK"), ("31", "ŠVEC Patrik", "GK"), ("38", "Z
          ("26", "PORTÁŠ Vojtěch", "D"), ("24", "ADAMÍK Jindřich", "F")]
 
 
-def _slova(osm="8", bez=()):
-    """Tabulka hokejového zápisu; osm = co OCR přečetlo místo osmičky, bez = které buňky jejího řádku nepřečetlo."""
-    out = []
+def _slova(osm="8", bez=(), zvetseni=1.0):
+    """Tabulka hokejového zápisu; osm = co OCR přečetlo místo osmičky, bez = které buňky jejího řádku nepřečetlo,
+    zvetseni = fotka zabírá jen výřez zápisu (sloupce jsou dál od sebe)."""
+    out, m = [], zvetseni
 
     def dej(t, x, y):
-        out.append(Z._slovo(t, x, y - 0.006, x + 0.005 * len(t), y + 0.006, 0))
+        y = 0.18 + (y - 0.18) * m
+        out.append(Z._slovo(t, x * m, y - 0.006 * m, (x + 0.005 * len(t)) * m, y + 0.006 * m, 0))
     for x, t in ((0.04, "Domácí"), (0.08, "tým"), (0.10, "(A)"), (0.15, "HC"), (0.17, "VZOROV")):
         dej(t, x, 0.18)
     for i, (c, j, post) in enumerate(HRACI):
@@ -39,6 +41,19 @@ def _slova(osm="8", bez=()):
             dej(f"08165919{i:02d}", 0.19, y)
             dej(post, 0.25, y)
     return out
+
+
+@pytest.mark.parametrize("zvetseni", [1.0, 2.0, 3.4])
+@pytest.mark.parametrize("ocr,bez,typ", [("", (), "cislo"), ("B", (), "odhad"), ("", ("reg",), "cislo"), ("", ("jmeno",), "prazdny"),
+                                         ("", ("jmeno", "reg"), "prazdny"), ("8", ("jmeno", "reg"), "jmeno")])
+def test_nezalezi_na_vyrezu(zvetseni, ocr, bez, typ):
+    """2.9.7 měřila sloupce zlomkem šířky fotky: u fotky zblízka byla registrace „moc daleko“ a hráč zmizel."""
+    t = _tym(ocr, bez, zvetseni)
+    assert t["radku"] == 10 == len(t["lide"]) and t["pozor"] == []
+    p = [o for o in t["lide"] if o.get("pozor")]
+    assert len(p) == 1 and p[0]["pozor"]["typ"] == typ and p[0]["por"] == 5       # na svém místě podle zápisu
+    if typ == "prazdny":
+        assert p[0]["pozor"] == {"typ": "prazdny", "po": "4", "pred": "79"} and not p[0]["zahrnout"] and not p[0]["jmeno"]
 
 
 def _tym(*a, **k):
@@ -64,14 +79,15 @@ def test_hrac_bez_cisla_zustane(ocr, cislo, pozor):
 @pytest.mark.parametrize("bez", [("jmeno",), ("jmeno", "reg")])
 def test_cely_radek_chybi(bez):
     t = _tym("", bez=bez)
-    assert _duben(t) is None and t["radku"] == 10 and len(t["lide"]) == 9
-    assert t["pozor"] == [{"typ": "mezera", "po": "4", "pred": "79", "n": 1}]
+    assert _duben(t) is None and t["radku"] == 10 == len(t["lide"])              # prázdný řádek k doplnění
+    assert [o["pozor"] for o in t["lide"] if not o["cislo"]] == [{"typ": "prazdny", "po": "4", "pred": "79"}]
 
 
 def test_nahradnici_ani_prazdna_tabulka_nejsou_chyba():
     s = [w for w in _slova("", bez=("jmeno", "reg"))]
     s.append(Z._slovo("Náhradníci", 0.05, 0.329, 0.1, 0.341, 0))
-    assert Z.navrh(s)["tymy"][0]["pozor"] == []
+    t = Z.navrh(s)["tymy"][0]
+    assert t["pozor"] == [] and len(t["lide"]) == t["radku"] == 9
     assert Z.navrh([])["tymy"] == []
 
 
@@ -125,6 +141,69 @@ def test_skutecne_zapisy(soubor):
                 assert b["radku"] == a["radku"], (w["t"], b["pozor"])
                 assert b["pozor"] or any(o.get("pozor") for o in b["lide"]), w["t"]
     assert zkouseno >= 36
+
+
+def test_druhe_cteni_radku():
+    """Nepřečtený řádek se vyřízne z fotky a přečte znovu; ostatní slova zůstanou a bez chyby se nečte nic."""
+    import cv2
+    from popisky import zapis_kontrola as ZK
+    img, volano = cv2.imread(str(DATA / "zapis_hokej.jpg")), []
+    if not shutil.which("tesseract"):
+        pytest.skip("bez OCR")
+    slova = Z._tesseract(DATA / "zapis_hokej.jpg")
+
+    def cti(png):
+        volano.append(1)
+        f = N.MEZIPAMET / "vyrez.png"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(png)
+        return Z._tesseract(f)
+    assert ZK.docti(slova, lambda p: img, cti) is slova and not volano
+    puvodni = {t["tym"]: {o["cislo"]: o["jmeno"] for o in t["lide"] if o["cislo"]} for t in Z.navrh(slova)["tymy"]}
+    obnoveno = 0
+    for c in ("30", "51", "12", "28"):
+        i = next(i for i, w in enumerate(slova) if w["t"] == c)
+        y = (slova[i]["y0"] + slova[i]["y1"]) / 2
+        bez = [w for w in slova if not (w["x0"] < 0.42 and abs((w["y0"] + w["y1"]) / 2 - y) < 0.005)]
+        assert sum(o.get("pozor", {}).get("typ") == "prazdny" for t in Z.navrh(bez)["tymy"] for o in t["lide"]) == 1
+        volano.clear()
+        nove = Z.navrh(ZK.docti(bez, lambda p: img, cti))["tymy"]
+        assert len(volano) == 1 and all(t["radku"] == 21 for t in nove)
+        for t in nove:
+            mam = {o["cislo"]: o["jmeno"] for o in t["lide"] if o["cislo"]}
+            assert all(mam[k] == v for k, v in puvodni[t["tym"]].items() if k != c)
+            if c in puvodni[t["tym"]] and mam.get(c) == puvodni[t["tym"]][c]:
+                obnoveno += 1
+    assert obnoveno == 4
+
+
+def test_cislice_podle_registraci():
+    """Osamocená číslice bez OCR: vyškrtnu každé číslo zvlášť, dopsat se musí správné, nebo žádné jisté."""
+    import cv2
+    from popisky import zapis_kontrola as ZK
+    if not shutil.which("tesseract"):
+        pytest.skip("bez OCR")
+    img, slova = cv2.imread(str(DATA / "zapis_hokej.jpg")), Z._tesseract(DATA / "zapis_hokej.jpg")
+    radky = Z._radky(slova)
+    hraci = Z._hraci(radky, Z._kotvy(radky), slova)
+    assert len(hraci) == 42
+    jistych = 0
+    for h in hraci[::2]:
+        bez = [w for w in slova if not (w["t"] == h["s"]["t"] and w["x0"] == h["s"]["x0"])]
+        nove = ZK.docti(bez, lambda p: img, lambda png: [])                      # OCR ve druhém čtení nic nevrátí
+        t = next(t for t in Z.navrh(nove)["tymy"] if t["tym"] == h["tym"])
+        o = next(o for o in t["lide"] if o["por"] == [x["cislo"] for x in hraci if x["tym"] == h["tym"]].index(h["cislo"]))
+        assert o["cislo"] == h["cislo"] or o["pozor"]["typ"] == "cislo", (h["cislo"], o)
+        jistych += o["cislo"] == h["cislo"] and not o.get("pozor")
+    assert jistych >= 18
+
+
+def test_druhe_cteni_nic_nerozbije():
+    slova = _slova("", bez=("jmeno", "reg"))
+    vadny = lambda png: 1 / 0
+    import numpy as np
+    img = np.full((2000, 1400, 3), 255, np.uint8)
+    assert Z._docti(slova, lambda p: img, vadny) is slova and Z._docti(slova, lambda p: None, vadny) == slova
 
 
 def test_poradi_v_souboru_a_historii():
@@ -191,10 +270,10 @@ def test_v_okne():
                 pg.screenshot(path=f"{snimky}/razeni-okno.png")
             pg.click('[data-razeni=""]'); assert poradi() == ["31", "49", "4", "6", "8", "24", "26", "38", "79", "93"]
             pg.evaluate(ukaz, chybi)
-            assert "V zápisu mezi č. 4 a č. 79 chybí hráč (1)" in text()
-            pg.click("[data-pridat]")
-            pg.fill('#zpTymy tr:last-child input[data-k="cislo"]', "8"); pg.fill('#zpTymy tr:last-child input[data-k="jmeno"]', "Patrik Duben")
-            assert "chybí" not in text() and "Počet hráčů sedí" in text()                            # po přidání hráče zmizí
+            assert "V zápisu mezi č. 4 a č. 79 se hráč nepřečetl" in text()
+            pg.click("#zpKontrola [data-jdi]"); pg.keyboard.type("8")
+            pg.fill('#zpTymy tr.pozor input[data-k="jmeno"]', "Patrik Duben"); pg.keyboard.press("Tab")
+            assert "nepřečetl" not in text() and "Počet hráčů sedí" in text() and "V8\tPatrik Duben" in pg.inner_text("#zpText")
             assert not chyby, chyby
             b.close()
     finally:

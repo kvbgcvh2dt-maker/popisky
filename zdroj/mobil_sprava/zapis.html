@@ -96,14 +96,14 @@ const T={
  zpk_v_poradku:["V pořádku","It's fine","V poriadku","Rendben"],
  zpk_cislo:["<b>{o}</b>: číslo se nepřečetlo, doplň ho.","<b>{o}</b>: the number could not be read, fill it in.","<b>{o}</b>: číslo sa neprečítalo, doplň ho.","<b>{o}</b>: a szám nem olvasható, írd be."],
  zpk_dvakrat:["<b>{o}</b>: přečetlo se číslo {n}, to už má {j}. Oprav, komu patří.","<b>{o}</b>: read as number {n}, which {j} already has. Correct whose it is.","<b>{o}</b>: prečítalo sa číslo {n}, to už má {j}. Oprav, komu patrí.","<b>{o}</b>: a leolvasott {n} szám már {j} száma. Javítsd, kié."],
- zpk_odhad:["<b>{o}</b>: číslo {n} je špatně čitelné.","<b>{o}</b>: number {n} is hard to read.","<b>{o}</b>: číslo {n} je zle čitateľné.","<b>{o}</b>: a(z) {n} szám nehezen olvasható."],
+ zpk_odhad:["<b>{o}</b>: číslo {n} se špatně čte, ověř ho.","<b>{o}</b>: number {n} is hard to read, please verify it.","<b>{o}</b>: číslo {n} sa zle číta, over ho.","<b>{o}</b>: a(z) {n} szám nehezen olvasható, ellenőrizd."],
  zpk_jmeno:["Číslo <b>{c}</b>: jméno se nepřečetlo celé, doplň ho.","Number <b>{c}</b>: the name was not fully read, complete it.","Číslo <b>{c}</b>: meno sa neprečítalo celé, doplň ho.","<b>{c}</b>. szám: a név nem olvasható teljesen, egészítsd ki."],
  zpk_z_db:["<b>{o}</b>: číslo se nepřečetlo, {n} je z databáze.","<b>{o}</b>: the number could not be read, {n} comes from the database.","<b>{o}</b>: číslo sa neprečítalo, {n} je z databázy.","<b>{o}</b>: a szám nem olvasható, a(z) {n} az adatbázisból van."],
  zpk_db_cislo:["<b>{o}</b>: v zápisu {c}, v databázi {n}.","<b>{o}</b>: {c} on the sheet, {n} in the database.","<b>{o}</b>: v zápise {c}, v databáze {n}.","<b>{o}</b>: a jegyzőkönyvben {c}, az adatbázisban {n}."],
  zpk_db_jmeno:["<b>{o}</b>: v databázi je podobné jméno {j}.","<b>{o}</b>: the database has a similar name, {j}.","<b>{o}</b>: v databáze je podobné meno {j}.","<b>{o}</b>: az adatbázisban hasonló név van: {j}."],
  zpk_cisla:["{n} hráčů má v databázi jiné číslo.","{n} players have a different number in the database.","{n} hráčov má v databáze iné číslo.","{n} játékosnak más a száma az adatbázisban."],
- zpk_mezera:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> chybí hráč ({n}). Přidej ho podle zápisu.","On the sheet, a player is missing between no. <b>{po}</b> and no. <b>{pred}</b> ({n}). Add them from the sheet.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> chýba hráč ({n}). Pridaj ho podľa zápisu.","A jegyzőkönyvben hiányzik játékos a(z) <b>{po}</b>. és <b>{pred}</b>. szám között ({n}). Add hozzá a jegyzőkönyv alapján."],
- zpk_kraj:["Vedle č. <b>{c}</b> na kraji soupisky chybí hráč ({n}). Přidej ho podle zápisu.","A player is missing next to no. <b>{c}</b> at the edge of the roster ({n}). Add them from the sheet.","Vedľa č. <b>{c}</b> na kraji súpisky chýba hráč ({n}). Pridaj ho podľa zápisu.","Hiányzik játékos a(z) <b>{c}</b>. szám mellett a keret szélén ({n}). Add hozzá a jegyzőkönyv alapján."],
+ zpk_prazdny:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> se hráč nepřečetl. Doplň číslo a jméno.","On the sheet, the player between no. <b>{po}</b> and no. <b>{pred}</b> could not be read. Fill in the number and name.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> sa hráč neprečítal. Doplň číslo a meno.","A jegyzőkönyvben a(z) <b>{po}</b>. és <b>{pred}</b>. szám közötti játékos nem olvasható. Írd be a számát és a nevét."],
+ zpk_kraj:["V zápisu vedle č. <b>{c}</b> se hráč na kraji soupisky nepřečetl. Doplň číslo a jméno.","On the sheet, the player next to no. <b>{c}</b> at the edge of the roster could not be read. Fill in the number and name.","V zápise vedľa č. <b>{c}</b> sa hráč na kraji súpisky neprečítal. Doplň číslo a meno.","A jegyzőkönyvben a(z) <b>{c}</b>. szám melletti játékos a keret szélén nem olvasható. Írd be a számát és a nevét."],
  schvalit:["Schválit a nahrát do databáze","Approve and add to database","Schváliť a nahrať do databázy","Jóváhagyás és mentés az adatbázisba"], schvaleno:["Schváleno. Mac soupisku uloží, jakmile si ji převezme.","Approved. Your Mac will save the roster once it picks it up.","Schválené. Mac súpisku uloží, hneď ako si ju prevezme.","Jóváhagyva. A Mac menti a keretet, amint átveszi."],
  s_uklada:["Mac ukládá","Mac is saving","Mac ukladá","A Mac menti"], s_ulozeno:["Uloženo","Saved","Uložené","Mentve"], s_db:["V databázi","In database","V databáze","Adatbázisban"],
  neprecteno:["Zápis se nepodařilo přečíst. Vyfoť ho znovu, nebo ho otevři na Macu.","The sheet could not be read. Photograph it again or open it on the Mac.","Zápis sa nepodarilo prečítať. Odfoť ho znova, alebo ho otvor na Macu.","A jegyzőkönyvet nem sikerült beolvasni. Fotózd le újra, vagy nyisd meg a Macen."],
@@ -223,11 +223,11 @@ function popisPrestupu(){if(!E||VIEW!=="kontrola")return; document.querySelector
 const prohod=h=>{const w=h.jmeno.trim().split(/\s+/); if(w.length<2)return; h.jmeno=(h.prohozeno?[...w.slice(1),w[0]]:[w[w.length-1],...w.slice(0,-1)]).join(" "); h.prohozeno=!h.prohozeno};
 /* počet hráčů v zápisu proti počtu na export a nejisté řádky (jen rada, schválení neblokuje) */
 const naExport=tm=>tm.lide.filter(h=>h.zahrnout&&h.jmeno.trim()&&h.cislo).length;
+const hotov=h=>!h.pozor||h.pozor.typ!=="prazdny"||!!(h.cislo&&h.jmeno.trim());     // prázdný řádek je vyřešený až s číslem i jménem
 function kresliUpozorneni(){const k=$("#kontrola"); if(!k)return; const kde=E.tymy.filter(tm=>tm.radku), r=[]; k.style.display=kde.length?"":"none"; if(!kde.length)return;
   E.tymy.forEach((tm,ti)=>{const kl=esc(tm.klub||tm.nazev)+" · ";
-    const doplneno=tm.lide.filter(h=>h.jmeno.trim()&&h.cislo).length>=tm.radku;
-    (tm.pozor||[]).forEach(p=>(p.typ==="mezera"&&doplneno)||r.push([ti,-1,kl+(p.typ==="mezera"?(p.po&&p.pred?t("zpk_mezera",{po:esc(p.po),pred:esc(p.pred),n:p.n}):t("zpk_kraj",{c:esc(p.po||p.pred||"?"),n:p.n})):t("zpk_"+p.typ,{n:p.n}))]));
-    tm.lide.forEach((h,i)=>{const p=h.pozor; if(p)r.push([ti,i,kl+t("zpk_"+p.typ,{o:esc(h.jmeno.trim()||"?"),c:esc(h.cislo),n:esc(p.n||""),j:esc(p.j||"")})])})});
+    (tm.pozor||[]).forEach(p=>r.push([ti,-1,kl+t("zpk_"+p.typ,{n:p.n})]));
+    tm.lide.forEach((h,i)=>{const p=h.pozor; if(p)r.push([ti,i,kl+(p.typ==="prazdny"&&!(p.po&&p.pred)?t("zpk_kraj",{c:esc(p.po||p.pred||"?")}):t("zpk_"+p.typ,{po:esc(p.po||""),pred:esc(p.pred||""),o:esc(h.jmeno.trim()||"?"),c:esc(h.cislo),n:esc(p.n||""),j:esc(p.j||"")}))])})});
   const sedi=kde.every(tm=>naExport(tm)===tm.radku); k.classList.toggle("pozor",!!r.length||!sedi);
   k.innerHTML=(r.length||!sedi?`<h2>${t("zpk_h")}</h2>`:"")+kde.map(tm=>`<p class="mut">${t("zpk_pocet",{k:esc(tm.klub||tm.nazev),r:tm.radku,e:naExport(tm)})}</p>`).join("")+(sedi?`<p class="mut">${t("zpk_ok")}</p>`:"")
     +r.map(x=>`<button class="upoz" data-jdi="${x[0]}:${x[1]}">${x[2]}</button>`).join("");
@@ -258,7 +258,7 @@ function kresliKontrolu(o){const tm=E.tymy[TYM], pr=E.prestupy||[];
   document.querySelectorAll(".hrac").forEach(x=>{const h=tm.lide[+x.dataset.i]; x.querySelector("input[type=checkbox]").onchange=e=>{h.zahrnout=e.target.checked; koncept(); oznacDuplicity(); kresliUpozorneni()};
     x.querySelector(".pr").onclick=()=>{prohod(h); x.querySelector(".j").value=h.jmeno; koncept()};
     x.querySelector(".c").oninput=e=>{const n=e.target.value.trim(); if(h.pozor&&!h.cislo&&n&&!h.zahrnout){h.zahrnout=true; x.querySelector("input[type=checkbox]").checked=true} h.cislo=n; koncept(); oznacDuplicity()}; x.querySelector(".j").oninput=e=>{h.jmeno=e.target.value; koncept()};
-    x.querySelector(".c").onchange=()=>{if(h.cislo)delete h.pozor; koncept(); kresliUpozorneni()}; x.querySelector(".j").onchange=()=>{delete h.pozor; koncept(); kresliUpozorneni()}});
+    x.querySelector(".c").onchange=()=>{if(h.cislo&&hotov(h))delete h.pozor; koncept(); kresliUpozorneni()}; x.querySelector(".j").onchange=()=>{if(hotov(h))delete h.pozor; koncept(); kresliUpozorneni()}});
   $("#kOk").onclick=schval}
 async function schval(){const d=duplicity(); if(E.tymy.some(x=>x.lide.some(h=>h.zahrnout)&&(!x.klub.trim()||!x.predpona.trim())))return hlas(t("e_klub"));
   if(d.length)return hlas(t("e_dup",{k:d[0][0],j:d[0][1].map(h=>h.jmeno).join(", ")})); if(!E.tymy.some(x=>x.lide.some(h=>h.zahrnout&&h.jmeno.trim())))return hlas(t("e_nikdo"));

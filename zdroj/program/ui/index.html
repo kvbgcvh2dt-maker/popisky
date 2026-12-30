@@ -1571,14 +1571,14 @@ zpk_ok:["Počet hráčů sedí.","The number of players matches.","Počet hráč
 zpk_v_poradku:["V pořádku","It's fine","V poriadku","Rendben"],
 zpk_cislo:["<b>{o}</b>: číslo se nepřečetlo, doplň ho.","<b>{o}</b>: the number could not be read, fill it in.","<b>{o}</b>: číslo sa neprečítalo, doplň ho.","<b>{o}</b>: a szám nem olvasható, írd be."],
 zpk_dvakrat:["<b>{o}</b>: přečetlo se číslo {n}, to už má {j}. Oprav, komu patří.","<b>{o}</b>: read as number {n}, which {j} already has. Correct whose it is.","<b>{o}</b>: prečítalo sa číslo {n}, to už má {j}. Oprav, komu patrí.","<b>{o}</b>: a leolvasott {n} szám már {j} száma. Javítsd, kié."],
-zpk_odhad:["<b>{o}</b>: číslo {n} je špatně čitelné.","<b>{o}</b>: number {n} is hard to read.","<b>{o}</b>: číslo {n} je zle čitateľné.","<b>{o}</b>: a(z) {n} szám nehezen olvasható."],
+zpk_odhad:["<b>{o}</b>: číslo {n} se špatně čte, ověř ho.","<b>{o}</b>: number {n} is hard to read, please verify it.","<b>{o}</b>: číslo {n} sa zle číta, over ho.","<b>{o}</b>: a(z) {n} szám nehezen olvasható, ellenőrizd."],
 zpk_jmeno:["Číslo <b>{c}</b>: jméno se nepřečetlo celé, doplň ho.","Number <b>{c}</b>: the name was not fully read, complete it.","Číslo <b>{c}</b>: meno sa neprečítalo celé, doplň ho.","<b>{c}</b>. szám: a név nem olvasható teljesen, egészítsd ki."],
 zpk_z_db:["<b>{o}</b>: číslo se nepřečetlo, {n} je z databáze.","<b>{o}</b>: the number could not be read, {n} comes from the database.","<b>{o}</b>: číslo sa neprečítalo, {n} je z databázy.","<b>{o}</b>: a szám nem olvasható, a(z) {n} az adatbázisból van."],
 zpk_db_cislo:["<b>{o}</b>: v zápisu {c}, v databázi {n}.","<b>{o}</b>: {c} on the sheet, {n} in the database.","<b>{o}</b>: v zápise {c}, v databáze {n}.","<b>{o}</b>: a jegyzőkönyvben {c}, az adatbázisban {n}."],
 zpk_db_jmeno:["<b>{o}</b>: v databázi je podobné jméno {j}.","<b>{o}</b>: the database has a similar name, {j}.","<b>{o}</b>: v databáze je podobné meno {j}.","<b>{o}</b>: az adatbázisban hasonló név van: {j}."],
 zpk_cisla:["{n} hráčů má v databázi jiné číslo.","{n} players have a different number in the database.","{n} hráčov má v databáze iné číslo.","{n} játékosnak más a száma az adatbázisban."],
-zpk_mezera:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> chybí hráč ({n}). Přidej ho podle zápisu.","On the sheet, a player is missing between no. <b>{po}</b> and no. <b>{pred}</b> ({n}). Add them from the sheet.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> chýba hráč ({n}). Pridaj ho podľa zápisu.","A jegyzőkönyvben hiányzik játékos a(z) <b>{po}</b>. és <b>{pred}</b>. szám között ({n}). Add hozzá a jegyzőkönyv alapján."],
-zpk_kraj:["Vedle č. <b>{c}</b> na kraji soupisky chybí hráč ({n}). Přidej ho podle zápisu.","A player is missing next to no. <b>{c}</b> at the edge of the roster ({n}). Add them from the sheet.","Vedľa č. <b>{c}</b> na kraji súpisky chýba hráč ({n}). Pridaj ho podľa zápisu.","Hiányzik játékos a(z) <b>{c}</b>. szám mellett a keret szélén ({n}). Add hozzá a jegyzőkönyv alapján."],
+zpk_prazdny:["V zápisu mezi č. <b>{po}</b> a č. <b>{pred}</b> se hráč nepřečetl. Doplň číslo a jméno.","On the sheet, the player between no. <b>{po}</b> and no. <b>{pred}</b> could not be read. Fill in the number and name.","V zápise medzi č. <b>{po}</b> a č. <b>{pred}</b> sa hráč neprečítal. Doplň číslo a meno.","A jegyzőkönyvben a(z) <b>{po}</b>. és <b>{pred}</b>. szám közötti játékos nem olvasható. Írd be a számát és a nevét."],
+zpk_kraj:["V zápisu vedle č. <b>{c}</b> se hráč na kraji soupisky nepřečetl. Doplň číslo a jméno.","On the sheet, the player next to no. <b>{c}</b> at the edge of the roster could not be read. Fill in the number and name.","V zápise vedľa č. <b>{c}</b> sa hráč na kraji súpisky neprečítal. Doplň číslo a meno.","A jegyzőkönyvben a(z) <b>{c}</b>. szám melletti játékos a keret szélén nem olvasható. Írd be a számát és a nevét."],
 zp_pridat:["+ Přidat řádek","+ Add row","+ Pridať riadok","+ Sor hozzáadása"],
 zp_vse:["vše","all","všetko","mind"],
 zp_nahled:["Code Replacements – náhled","Code Replacements – preview","Code Replacements – náhľad","Code Replacements – előnézet"],
@@ -5081,7 +5081,7 @@ function zpKresli(){if(!ZP)return; const prvni=!$("#p-zapis").classList.contains
         if(/^\d+$/.test(o.cislo)){o.suf=o.cislo; box.querySelector(`input[data-ti="${inp.dataset.ti}"][data-oi="${inp.dataset.oi}"][data-k="kod"]`).value=tm.predpona+o.suf}}
       else o[k]=inp.value;
       /* až po opuštění pole: při psaní by zmizelý řádek upozornění posunul tabulku pod rukama */
-      if(e&&e.type==="change"&&o.pozor&&(k==="jmeno"||(k==="cislo"&&o.cislo))){delete o.pozor; inp.closest("tr").classList.remove("pozor"); inp.classList.remove("hned")}}
+      if(e&&e.type==="change"&&o.pozor&&(o.pozor.typ==="prazdny"?o.cislo&&(o.jmeno||"").trim():k==="jmeno"||(k==="cislo"&&o.cislo))){delete o.pozor; inp.closest("tr").classList.remove("pozor"); inp.classList.remove("hned")}}
     ZP_ZMENA=true; zpNahled()});
   /* pořadí platí pro celý zápis (oba týmy), tabulku i soubor; ručně přidaní lidé jsou v pořadí ze zápisu na konci */
   box.querySelectorAll("[data-razeni]").forEach(b=>{b.onclick=()=>{ZP.tymy.forEach(tm=>{tm.razeni=b.dataset.razeni; tm.lide.sort(tm.razeni?(a,b)=>(a.por??999)-(b.por??999):(a,b)=>zpPoradi(a)-zpPoradi(b))}); ZP_ZMENA=true; zpKresli()};
@@ -5111,9 +5111,8 @@ const zpNaExport=tm=>tm.lide.filter(o=>o.zahrnout&&(o.jmeno||"").trim()&&(o.cisl
 function zpKontrola(){const k=$("#zpKontrola"), kde=ZP.tymy.filter(tm=>tm.radku); if(!kde.length){k.style.display="none"; k.innerHTML=k.dataset.html=""; return}
   const jm=o=>esc((o.jmeno||"").trim()||"?"), r=[];
   ZP.tymy.forEach((tm,ti)=>{const kl=ZP.tymy.length>1?`<span class="muted">${esc(tm.klub||tm.nazev)} · </span>`:"";
-    const doplneno=tm.lide.filter(o=>(o.jmeno||"").trim()&&(o.cislo||"").trim()).length>=tm.radku;     // chybějící hráč už je přidaný
-    (tm.pozor||[]).forEach((p,pi)=>(p.typ==="mezera"&&doplneno)||r.push([ti,-1,pi,kl+(p.typ==="mezera"?(p.po&&p.pred?t_raw("zpk_mezera",{po:esc(p.po),pred:esc(p.pred),n:p.n}):t_raw("zpk_kraj",{c:esc(p.po||p.pred||"?"),n:p.n})):t_raw("zpk_"+p.typ,{n:p.n}))]));
-    tm.lide.forEach((o,oi)=>{if(o.pozor)r.push([ti,oi,-1,kl+t_raw("zpk_"+o.pozor.typ,{o:jm(o),c:esc(o.cislo||""),n:esc(o.pozor.n||""),j:esc(o.pozor.j||"")})])})});
+    (tm.pozor||[]).forEach((p,pi)=>r.push([ti,-1,pi,kl+t_raw("zpk_"+p.typ,{n:p.n})]));
+    tm.lide.forEach((o,oi)=>{const q=o.pozor; if(q)r.push([ti,oi,-1,kl+(q.typ==="prazdny"&&!(q.po&&q.pred)?t_raw("zpk_kraj",{c:esc(q.po||q.pred||"?")}):t_raw("zpk_"+q.typ,{po:esc(q.po||""),pred:esc(q.pred||""),o:jm(o),c:esc(o.cislo||""),n:esc(o.pozor.n||""),j:esc(q.j||"")}))])})});
   const sedi=kde.every(tm=>zpNaExport(tm)===tm.radku);
   k.style.display=""; k.classList.toggle("pozor",!!r.length||!sedi);
   const html=(r.length||!sedi?`<h3>${t("zpk_h")}</h3>`:"")+`<div class="zpk-pocet hint">${kde.map(tm=>t_raw("zpk_pocet",{k:esc(tm.klub||tm.nazev),r:`<b>${tm.radku}</b>`,e:`<b>${zpNaExport(tm)}</b>`})).join(" · ")}${sedi?" · "+t("zpk_ok"):""}</div>`
