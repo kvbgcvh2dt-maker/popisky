@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.7",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.7.zip",
-  "sha256": "2c8a820d8ea6e46067bf3586ae950c1394c025d3ab25b62bd4ae726ffee47e56",
-  "velikost": 1147421,
+  "verze": "2.9.8",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.8.zip",
+  "sha256": "a3e099e7d0f7a305f81727b78dc27b39587aa30df4bb3fa10b2d4b60050a6b85",
+  "velikost": 1152707,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu už nevynechá hráče, i když se jeho číslo špatně přečte.\n• Program sám porovná počet hráčů se zápisem a upozorní, co zkontrolovat.\n• Hráči jsou seřazení podle čísel, brankáři nahoře. Jde nechat i pořadí ze zápisu.",
-   "en": "• Roster from match sheet no longer skips a player whose number is hard to read.\n• The app compares the number of players with the sheet and points out what to check.\n• Players are sorted by number, goalkeepers first. You can also keep the order from the sheet.",
-   "sk": "• Súpiska zo zápisu už nevynechá hráča, ani keď sa jeho číslo zle prečíta.\n• Program sám porovná počet hráčov so zápisom a upozorní, čo skontrolovať.\n• Hráči sú zoradení podľa čísel, brankári hore. Dá sa nechať aj poradie zo zápisu.",
-   "hu": "• A jegyzőkönyvből készült keret már nem hagyja ki azt a játékost, akinek a száma rosszul olvasható.\n• A program összeveti a játékosok számát a jegyzőkönyvvel, és jelzi, mit kell ellenőrizni.\n• A játékosok szám szerint rendezettek, elöl a kapusok. A jegyzőkönyv sorrendje is megtartható."
+   "cs": "• Soupiska ze zápisu přečte i čísla 1 až 9, která dřív vynechávala.\n• Hráč nezmizí ani na fotce zápisu zblízka.",
+   "en": "• Roster from match sheet now also reads numbers 1 to 9, which it used to skip.\n• Players no longer disappear when the sheet is photographed close up.",
+   "sk": "• Súpiska zo zápisu prečíta aj čísla 1 až 9, ktoré predtým vynechávala.\n• Hráč nezmizne ani na fotke zápisu zblízka.",
+   "hu": "• A jegyzőkönyvből készült keret már az 1–9. számokat is beolvassa, amelyeket eddig kihagyott.\n• A játékos közelről fényképezett jegyzőkönyvnél sem tűnik el."
   }
  },
- "vydano": "2026-12-29",
+ "vydano": "2026-12-30",
  "historie": [
+  {
+   "verze": "2.9.8",
+   "datum": "2026-12-30",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu přečte i čísla 1 až 9, která dřív vynechávala.\n• Hráč nezmizí ani na fotce zápisu zblízka.",
+    "en": "• Roster from match sheet now also reads numbers 1 to 9, which it used to skip.\n• Players no longer disappear when the sheet is photographed close up.",
+    "sk": "• Súpiska zo zápisu prečíta aj čísla 1 až 9, ktoré predtým vynechávala.\n• Hráč nezmizne ani na fotke zápisu zblízka.",
+    "hu": "• A jegyzőkönyvből készült keret már az 1–9. számokat is beolvassa, amelyeket eddig kihagyott.\n• A játékos közelről fényképezett jegyzőkönyvnél sem tűnik el."
+   }
+  },
   {
    "verze": "2.9.7",
    "datum": "2026-12-29",
@@ -432,18 +442,8 @@
     "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
     "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
    }
-  },
-  {
-   "verze": "2.5.1",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Fotka osoby s víc obličeji: klikni na správný obličej (zelený – Ponechat, ostatní červené – Odstraní se) a potvrď „Ponechat vybraný obličej“. Nově i „Smazat celou fotku“.\n• Fotka tváře smazaná křížkem zmizí z databáze hned (do koše), ne až po Uložit.",
-    "en": "• Person photo with several faces: click the right face (green – Keep, the others red – Will be removed) and confirm “Keep the chosen face”. New: “Delete the whole photo”.\n• A face photo deleted with ✕ is removed from the database straight away (to the bin), not only after Save.",
-    "sk": "• Fotka osoby s viacerými tvárami: klikni na správnu tvár (zelená – Ponechať, ostatné červené) a potvrď „Ponechať vybranú tvár“. Nové aj „Zmazať celú fotku“.\n• Fotka tváre zmazaná krížikom zmizne z databázy hneď (do koša).",
-    "hu": "• Több arcot tartalmazó fotó: kattints a helyes arcra (zöld – Megtart, a többi piros), és erősítsd meg. Új: „Az egész fotó törlése”.\n• Az ✕-szel törölt arcfotó azonnal törlődik (a kukába)."
-   }
   }
  ],
- "sekvence": 1798569760,
- "podpis": "kWZbFw6HVwBZULdecDpeAFnx+gl0fecZq4OaC93BrHGV5jkQjc1q4KZWdCvdMai3SVNmfKs3nj1tzVigCV8GAw=="
+ "sekvence": 1798649981,
+ "podpis": "x8rDmoYsJu1UUl02UcjYH/oiwJo0NFIfnorS1pdPYyjv9wUXaHNo7EalBIcjC78W2noYqSDDBydLWRuDHMWECQ=="
 }

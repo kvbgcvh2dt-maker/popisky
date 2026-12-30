@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.8",
+  "datum": "2026-12-30",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu přečte i čísla 1 až 9, která dřív vynechávala.\n• Hráč nezmizí ani na fotce zápisu zblízka.",
+   "en": "• Roster from match sheet now also reads numbers 1 to 9, which it used to skip.\n• Players no longer disappear when the sheet is photographed close up.",
+   "sk": "• Súpiska zo zápisu prečíta aj čísla 1 až 9, ktoré predtým vynechávala.\n• Hráč nezmizne ani na fotke zápisu zblízka.",
+   "hu": "• A jegyzőkönyvből készült keret már az 1–9. számokat is beolvassa, amelyeket eddig kihagyott.\n• A játékos közelről fényképezett jegyzőkönyvnél sem tűnik el."
+  },
+  "spravci": {
+   "cs": "• Druhé čtení jen u řádků bez čísla nebo jména: osamocená číslice se porovná s číslicemi registračních čísel na téže fotce, teprve potom se čte výřez řádku. Nejvýš 8 řádků a 2,5 s; nejisté číslo zůstane k ověření.\n• Vzdálenost sloupců se měří podle přečtených hráčů, ne podle šířky fotky. Řádek, který se nepřečetl vůbec, zůstane v tabulce prázdný k doplnění.",
+   "en": "• Second reading only for rows without a number or name: a lone digit is compared with the digits of the registration numbers in the same photo, and only then is the row crop read again. At most 8 rows and 2.5 s; an uncertain number stays marked for checking.\n• Column distances are measured from the players already read, not from the photo width. A row that could not be read at all stays in the table, empty, to be filled in.",
+   "sk": "• Druhé čítanie len pri riadkoch bez čísla alebo mena: osamotená číslica sa porovná s číslicami registračných čísel na tej istej fotke, až potom sa číta výrez riadku. Najviac 8 riadkov a 2,5 s; neisté číslo zostane na overenie.\n• Vzdialenosť stĺpcov sa meria podľa prečítaných hráčov, nie podľa šírky fotky. Riadok, ktorý sa neprečítal vôbec, zostane v tabuľke prázdny na doplnenie.",
+   "hu": "• Második olvasás csak a szám vagy név nélküli soroknál: a magányos számjegyet a program ugyanazon a fotón a regisztrációs számok számjegyeivel veti össze, és csak ezután olvassa újra a sor kivágását. Legfeljebb 8 sor és 2,5 mp; a bizonytalan szám ellenőrzésre jelölve marad.\n• Az oszlopok távolságát a már beolvasott játékosok alapján méri, nem a fotó szélességéből. Az egyáltalán nem olvasható sor üresen a táblázatban marad kitöltésre."
+  }
+ },
+ {
   "verze": "2.9.7",
   "datum": "2026-12-29",
   "poznamky": {
