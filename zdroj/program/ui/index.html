@@ -1472,7 +1472,7 @@ nav a .badge.on{display:block}
         <p class="hint" style="margin-top:0" data-t="diag_hint"></p>
         <label class="f" data-t="hl_popis"></label>
         <textarea id="hlPopis" rows="3" data-tp="hl_popis_ph"></textarea>
-        <label class="chk" style="margin-top:8px"><input type="checkbox" id="diagFotky"><span data-t="diag_fotky"></span></label>
+        <p class="hint" id="diagFotky" style="margin:8px 0 0" data-t="diag_fotky"></p>
         <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button class="btn pri" id="btnHlaseni" onclick="odeslatHlaseni()" data-t="hl_odeslat"></button>
           <button class="btn" id="btnDiag" onclick="exportDiag()" data-t="diag_btn"></button><span class="hint" id="diagStav"></span></div>
         <div id="mojeHlaseniBox" style="display:none;margin-top:16px;border-top:1px solid var(--edge);padding-top:12px"><h3 style="margin-top:0" data-t="hl_moje_h"></h3><div id="mojeHlaseni"></div></div>
@@ -1638,7 +1638,8 @@ b_kon:["KONTROLA","CHECK","KONTROLA","ELLENŐRZÉS"],
 b_err:["CHYBA","ERROR","CHYBA","HIBA"],
 diag_h:["Nahlásit problém – diagnostika", "Report a problem – diagnostics", "Nahlásiť problém – diagnostika", "Hiba bejelentése – diagnosztika"],
 diag_hint:["Když něco nefunguje, napiš krátce co a klikni Odeslat správci. Program přiloží diagnostiku (verze programu a macOS, nastavení, popisky, soupisky, deník chyb, poslední zpracování; nikdy přístupové klíče) a pošle ji přes soukromou sdílenou databázi správcům. Bez sdílení se diagnostika uloží a ukáže ve Finderu – pošli ji e-mailem.", "If something doesn't work, briefly describe it and click Send to administrator. The app attaches diagnostics (app and macOS version, settings, captions, rosters, error log, last run; never access keys) and sends it to administrators via the private shared database. Without sharing, the diagnostics file is saved and shown in Finder – send it by e-mail.", "Keď niečo nefunguje, krátko napíš čo a klikni Odoslať správcovi. Program priloží diagnostiku (bez prístupových kľúčov) a pošle ju cez súkromnú zdieľanú databázu správcom. Bez zdieľania sa uloží a ukáže vo Finderi – pošli ju e-mailom.", "Ha valami nem működik, írd le röviden, és kattints a Küldés a kezelőnek gombra. A program diagnosztikát csatol (hozzáférési kulcsok nélkül), és a privát közös adatbázison át elküldi a kezelőknek. Megosztás nélkül a fájl elmentődik a Finderben – küldd el e-mailben."],
-diag_fotky:["Přiložit fotky, které skončily chybou nebo bez nalezené tváře (max. 10, zmenšené) – pomůže to najít příčinu. Hlášení vidí i ostatní kolegové se sdílením, nezveřejněné fotky proto přikládej jen když je to potřeba.","Attach photos that ended with an error or without a found face (max. 10, downscaled). Colleagues with sharing can see reports too – attach unpublished photos only when needed.","Priložiť fotky s chybou alebo bez nájdenej tváre (max. 10, zmenšené). Hlásenie vidia aj kolegovia so zdieľaním.","Csatold a hibás vagy arc nélküli fotókat (max. 10, kicsinyítve). A bejelentést a megosztást használó kollégák is látják."],
+diag_fotky:["Problémové fotky z posledního zpracování (chyba, ke kontrole, bez nalezené tváře) a fotky označené v Kontrole tlačítkem Do diagnostiky se přiloží samy – nejvýš 12, zmenšené. Hlášení i s fotkami uvidí také ostatní kolegové se sdílením.","Problem photos from the last run (error, to check, no face found) and photos marked in Review with Add to diagnostics are attached automatically – at most 12, downscaled. Colleagues with sharing can see the report and its photos too.","Problémové fotky z posledného spracovania (chyba, na kontrolu, bez nájdenej tváre) a fotky označené v Kontrole tlačidlom Do diagnostiky sa priložia samy – najviac 12, zmenšené. Hlásenie aj s fotkami uvidia aj ostatní kolegovia so zdieľaním.","Az utolsó feldolgozás problémás fotói (hiba, ellenőrzendő, nem talált arc) és az Ellenőrzésben a Diagnosztikához gombbal megjelölt fotók automatikusan csatolódnak – legfeljebb 12, kicsinyítve. A bejelentést a fotókkal együtt a megosztást használó kollégák is látják."],
+hl_fotek:["Přiložené fotky: {n}","Attached photos: {n}","Priložené fotky: {n}","Csatolt fotók: {n}"],
 diag_btn:["Jen uložit soubor", "Only save the file", "Len uložiť súbor", "Csak fájl mentése"],
 diag_hotovo:["Hotovo: {n} ({v}) – soubor je označený ve Finderu, pošli ho.","Done: {n} ({v}) – the file is selected in Finder, send it.","Hotovo: {n} ({v}) – súbor je označený vo Finderi.","Kész: {n} ({v}) – a fájl ki van jelölve a Finderben."],
 diag_odkaz:["Něco nefunguje? Nahlas problém", "Something wrong? Report a problem", "Niečo nefunguje? Nahlás problém", "Valami nem működik? Jelentsd"],
@@ -6044,13 +6045,14 @@ async function hlaseniVlakno(x,od){if(!x)return; const konec=x.stav==="vyreseno"
   if(ok){try{await api("/api/hlaseni_zprava",{id:x.id,od,text,stav}); toast(t("hl_odeslano_kratce"))}catch(e){toast(e.message)}}
   if(od==="autor")obnovMojeHlaseni(); else nactiSpravu()}
 function nahlasitProblem(){ukaz("nastaveni"); setTimeout(()=>{$("#kartaDiag").scrollIntoView({behavior:"smooth",block:"start"}); $("#hlPopis").focus()},200)}
+const fotekTxt=n=>" "+t_raw("hl_fotek").replace("{n}",n||0)+".";
 async function odeslatHlaseni(){const b=$("#btnHlaseni"),st=$("#diagStav"); b.disabled=true; st.innerHTML=`<span class="tocka"></span> ${t("hl_odesilam")}`;
-  try{const r=await api("/api/hlaseni",{popis:$("#hlPopis").value,fotky:$("#diagFotky").checked});
-    if(r.odeslano){st.textContent=t_raw("hl_odeslano"); $("#hlPopis").value=""; toast(t("hl_odeslano"))}
-    else st.textContent=t_raw("hl_bez_sdileni").replace("{n}",r.nazev)}
+  try{const r=await api("/api/hlaseni",{popis:$("#hlPopis").value});
+    if(r.odeslano){st.textContent=t_raw("hl_odeslano")+fotekTxt(r.fotek); $("#hlPopis").value=""; toast(t("hl_odeslano"))}
+    else st.textContent=t_raw("hl_bez_sdileni").replace("{n}",r.nazev)+fotekTxt(r.fotek)}
   catch(e){st.textContent=e.message}finally{b.disabled=false}}
 async function exportDiag(){const b=$("#btnDiag"),st=$("#diagStav"); b.disabled=true; st.innerHTML=`<span class="tocka"></span>`;
-  try{const r=await api("/api/diagnostika",{fotky:$("#diagFotky").checked}); st.textContent=t_raw("diag_hotovo").replace("{n}",r.nazev).replace("{v}",velikostTxt(r.velikost))}
+  try{const r=await api("/api/diagnostika",{}); st.textContent=t_raw("diag_hotovo").replace("{n}",r.nazev).replace("{v}",velikostTxt(r.velikost))+fotekTxt(r.fotek)}
   catch(e){st.textContent=e.message}finally{b.disabled=false}}
 async function ulozJazykPopisku(j){try{await api("/api/nastaveni",{klic:"JAZYK_POPISKU",hodnota:j}); STAV.jazyk_popisku=j; STAV.jazyk_popisku_dotaz=true;
   toast(t("ulozeno")); jazykDoFormulare(); if(DB)nactiDb(); nactiMujPopisek(); if($("#p-akce").classList.contains("on"))nahled()}catch(e){toast(e.message)}}

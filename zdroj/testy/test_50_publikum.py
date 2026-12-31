@@ -97,3 +97,61 @@ def test_hrac_pred_plnou_tribunou_neni_publikum():
     assert not v["publikum"] and v["kontrola"]                          # neznámý hráč v popředí -> ke kontrole
     z = K.nacti(v["id"])
     assert sum(1 for s in z["subjekty"] if s.get("hlavni")) == 1         # fanoušci vzadu nejsou „hlavní“
+
+
+# ---- divák nejblíž u fotoaparátu vyčnívá, ale je to pořád hlediště
+HLEDISTE = [114, 72, 71, 69, 62, 61, 61, 55, 50, 45, 40, 38, 36] + [32] * 14
+RECNIK = [250, 80, 75, 70, 65, 60, 55, 50] + [40] * 19
+
+
+def test_je_hlediste():
+    assert not Popisovac.je_publikum(HLEDISTE) and Popisovac.je_hlediste(HLEDISTE)
+    for s in (RECNIK, [118, 43, 38, 37] + [34] * 26, [120, 110, 100, 43] + [35] * 20):    # hlavní osoby před davem
+        assert not Popisovac.je_publikum(s) and not Popisovac.je_hlediste(s)
+    assert not Popisovac.je_hlediste([])
+
+
+def _analyza_salu(sirky, znam=None, tymy=None):
+    """Analýza podvržených tváří: tvář č. i má otisk = i-tá osa; znam = {i: podobnost} osoby „Herec“."""
+    a = akce("Divadlo", popisek="%JMENA%", format_jmena="{jmeno}", skupiny=["vše"])
+    p = Popisovac(a, hlaseni=lambda *_: None)
+    tv = []
+    for i, w in enumerate(sirky):
+        e = np.zeros(512, np.float32); e[i] = 1.0
+        tv.append({"box": (float(i * 140), 100.0, float(w), float(w)), "skore": 0.95, "overeno": True, "emb": e,
+                   "_e_hotovo": True, "ostrost": 100.0, "pohled": (0.0, 0.4), "_f": np.zeros(15, np.float32)})
+    p.model.je_sum = lambda _e: False
+    p.rozpoznej_tvar = lambda e, *_a: ("Herec", znam[int(np.argmax(e))], 0.6) if znam and int(np.argmax(e)) in znam \
+        else (None, None, 0.0)
+    p.velmi_jista = lambda *_a: False
+    if tymy:
+        p.tymy = tymy
+    s = p.analyzuj(None, tv, rozmer=(2667, 4000))
+    p.zavri()
+    return p, s
+
+
+def test_hlediste_s_vycnivajicim_divakem_je_publikum():
+    p, s = _analyza_salu(HLEDISTE)
+    assert p.posledni_publikum and s == []
+
+
+@pytest.mark.parametrize("kdo,uroven", [(0, "jista"), (0, "mozna"), (20, "jista")])
+def test_poznany_herec_se_z_hlediste_neztrati(kdo, uroven):
+    p, s = _analyza_salu(HLEDISTE, {kdo: uroven})
+    assert not p.posledni_publikum and any("Herec" in (x["osoba"], x["navrh"]) for x in s)
+
+
+def test_recnik_pred_salem_zustane_ke_kontrole():
+    p, s = _analyza_salu(RECNIK)
+    assert not p.posledni_publikum and any(x["hlavni"] and x["problem"] for x in s)
+
+
+def test_zapas_se_podle_hlediste_neridi():
+    from popisky import dresy
+    puv, dresy.DOSTUPNE = dresy.DOSTUPNE, False
+    try:
+        p, s = _analyza_salu(HLEDISTE, tymy=[("A", "a"), ("B", "b")])
+    finally:
+        dresy.DOSTUPNE = puv
+    assert not p.posledni_publikum and s
