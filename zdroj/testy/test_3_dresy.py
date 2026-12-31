@@ -1,5 +1,6 @@
 """Čísla dresů, barvy týmů a kombinace s tváří.
 Apple Vision tady (Linux) není, proto ho nahrazuje věrná napodobenina se stejným API jako pyobjc."""
+import shutil
 import types
 import cv2, numpy as np, pytest
 from conftest import N, DATA, osoba, akce, do_vstupu, meta
