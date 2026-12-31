@@ -63,9 +63,9 @@ def test_hacky_a_carky_podle_databaze(monkeypatch, tmp_path):
     assert sorted(o["jmeno"] for o in nacti()["HC Olomouc"]["osoby"]) == sorted(d for _c, _o, d in Z_DATABAZE)
 
 
-def _srovnej(jmeno, klub="HC Olomouc"):
+def _srovnej(jmeno, klub="HC Olomouc", cteni=False):
     t = [{"klub": klub, "lide": [{"jmeno": jmeno}]}]
-    CP.srovnej_tymy(t)
+    CP.srovnej_tymy(t, cteni=cteni)
     return t[0]["lide"][0]["jmeno"]
 
 
@@ -79,3 +79,33 @@ def test_hacky_se_jen_doplnuji():
     assert _srovnej("Ivan Horák") == "Ivan Horák"          # …nikdy neuberou
     assert _srovnej("Nový Hrac") == "Nový Hrac"
     assert _srovnej("Karel Vesely\u0301") in ("Karel Vesely\u0301", "Karel Veselý")   # rozložená diakritika z Macu
+
+
+ZAMENY = {"á": "àâäãă", "č": "ćĉç", "ď": ("d'", "d’", "đ"), "é": "ěèêë", "ě": "éèêë", "í": "ìîï", "ň": "ńñ", "ó": "òôö", "ř": "ŕ", "š": "śş",
+          "ť": ("t'", "t’", "ţ"), "ú": "ůùûü", "ů": "úùûü", "ý": "ÿŷ", "ž": "źż"}
+
+
+def test_cela_abeceda(monkeypatch):
+    """Každé české písmeno se znaménkem, malé i velké: vynechané i spletené se při čtení opraví podle hráče klubu."""
+    jmena = {z: (f"Jan Ma{z}ek", f"Jan {z.upper()}bor") for z in ZAMENY}
+    _soupiska("HC Olomouc", "".join(f"{i * 2 + n + 1};{j};\n" for i, dv in enumerate(jmena.values()) for n, j in enumerate(dv)))
+    for z, spatne in ZAMENY.items():
+        for s in (CP._zaklad(z), *spatne):
+            assert _srovnej(f"Jan Ma{s}ek", cteni=True) == f"Jan Ma{z}ek", (z, s)
+            assert _srovnej(f"Jan {s.upper()}bor", cteni=True) == f"Jan {z.upper()}bor", (z, s)
+    i = list(ZAMENY).index("ů") * 2 + 1
+    assert [o["jmeno"] for o in _precti(monkeypatch, (str(i), "Jan Maúek"))] == ["Jan Maůek"]      # celou cestou čtení zápisu
+
+
+def test_spletene_znamenko_jen_kdyz_je_jasne():
+    _soupiska("HC Olomouc", "1;Ivan Kovač;\n2;Petr Šíma;\n3;Petr Sima;\n4;Matej Kral;\n5;Ivan Šťastný;\n")
+    _soupiska("FK Jinde", "6;Karel Růžek;\n")
+    assert _srovnej("Ivan Kovać", cteni=True) == "Ivan Kovač"
+    assert _srovnej("Ivan Kovać") == "Ivan Kovać"                      # uložení tabulky: ruční oprava platí
+    assert _srovnej("Karel Rúžek", cteni=True) == "Karel Rúžek"        # člověk odjinud: jen doplnit chybějící
+    assert _srovnej("Karel Ružek", cteni=True) == "Karel Růžek"
+    assert _srovnej("Petr Śima", cteni=True) == "Petr Śima"            # dva možní v klubu: nerozhoduje se
+    assert _srovnej("Matéj Král", cteni=True) == "Matéj Král"          # chudší jméno v databázi nic neubere
+    assert _srovnej("Ivan Št'Astný") == "Ivan Šťastný"
+    from popisky.zapis import _je_jmeno
+    assert _je_jmeno("LET'") and _je_jmeno("ŠT'ASTNÝ") and _je_jmeno("O'Brien") and not _je_jmeno("Jan'") and not _je_jmeno("1'")

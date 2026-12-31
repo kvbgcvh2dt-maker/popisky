@@ -384,7 +384,7 @@ _ROLE = [("asistent trenéra brankářů", "asistent trenéra brankářů"), ("t
          ("tiskový mluvčí", "tiskový mluvčí")]
 _ROLE_KODY = {"trenér": "T", "trenér brankářů": "TB", "kondiční trenér": "TK", "vedoucí týmu": "VT", "lékař": "L",
               "masér": "M", "fyzioterapeut": "F", "kustod": "K", "tiskový mluvčí": "TM", "asistent trenéra brankářů": "ATB"}
-_SLOVO_JMENA = re.compile(r"^[^\W\d_][^\W\d_'’\-.]*(?:[-'’][^\W\d_]+)*$")
+_SLOVO_JMENA = re.compile(r"^[^\W\d_][^\W\d_'’\-.]*(?:[-'’´`][^\W\d_]+)*(?:(?<=[dtlDTL])['’´`])?$")   # „LET'“ = přečtené „LEŤ“
 
 
 def _bez(t):
@@ -817,7 +817,7 @@ def navrh(slova):
     r = rozeber(slova)
     try:
         from . import cizi_pismena as CP, zapis_kontrola as ZK
-        CP.srovnej_tymy(r["tymy"])
+        CP.srovnej_tymy(r["tymy"], cteni=True)
         ZK.porovnej(r["tymy"])
     except Exception as e:  # noqa: BLE001 – kontrola je jen rada, čtení zápisu kvůli ní nesmí spadnout
         from . import diagnostika as DG
