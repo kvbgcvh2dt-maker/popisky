@@ -1,5 +1,21 @@
 [
  {
+  "verze": "3.0.2",
+  "datum": "2026-12-31",
+  "poznamky": {
+   "cs": "• Ve jménech ze zápisu se podle databáze opraví i špatně přečtený háček nebo čárka, třeba ú místo ů.",
+   "en": "• Wrongly read accents in names from the match sheet are now corrected from the database too, for example ú instead of ů.",
+   "sk": "• V menách zo zápisu sa podľa databázy opraví aj zle prečítaný mäkčeň alebo dĺžeň, napríklad ć namiesto č.",
+   "hu": "• A jegyzőkönyvből olvasott nevekben a rosszul felismert ékezeteket is javítja az adatbázis alapján, például ő helyett ö."
+  },
+  "spravci": {
+   "cs": "• Spletené znaménko se opraví jen při čtení zápisu a jen u hráče téhož klubu. U lidí z jiného klubu se dál jen doplňují chybějící (Kovać a Kováč můžou být dva lidé). Ruční oprava v tabulce platí. Když jsou v klubu obě podoby jména, nic se nemění.\n• Apostrof za d, t, l („Lad'a“) se bere jako háček.",
+   "en": "• A wrong accent is corrected only while reading the sheet and only for a player of the same club. For people from other clubs, only missing accents are added (Kovać and Kováč may be two people). Manual corrections in the table stay. If the club has both forms of the name, nothing changes.\n• An apostrophe after d, t, l (“Lad'a”) is read as a caron.",
+   "sk": "• Zle prečítané znamienko sa opraví len pri čítaní zápisu a len pri hráčovi toho istého klubu. Pri ľuďoch z iného klubu sa ďalej len dopĺňajú chýbajúce (Kovać a Kováč môžu byť dvaja ľudia). Ručná oprava v tabuľke platí. Keď sú v klube obe podoby mena, nič sa nemení.\n• Apostrof za d, t, l („Lad'a“) sa berie ako mäkčeň.",
+   "hu": "• A téves ékezetet csak a jegyzőkönyv olvasásakor és csak ugyanazon klub játékosánál javítja. Más klubok embereinél csak a hiányzó ékezeteket pótolja (Kovać és Kováč két ember is lehet). A táblázatban végzett kézi javítás megmarad. Ha a klubban a név mindkét alakja szerepel, semmi sem változik.\n• A d, t, l utáni aposztrófot („Lad'a”) ékezetnek veszi."
+  }
+ },
+ {
   "verze": "3.0.1",
   "datum": "2026-12-31",
   "poznamky": {
