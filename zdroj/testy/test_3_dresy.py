@@ -1,5 +1,6 @@
 """Čísla dresů, barvy týmů a kombinace s tváří.
 Apple Vision tady (Linux) není, proto ho nahrazuje věrná napodobenina se stejným API jako pyobjc."""
+import shutil
 import types
 import cv2, numpy as np, pytest
 from conftest import N, DATA, osoba, akce, do_vstupu, meta
@@ -171,6 +172,7 @@ def test_tvar_ma_prednost_a_rozpor_jde_ke_kontrole(zapas, vision):
     assert v["jmena"] == ["Jan Novák"] and v["typy"] == ["tvar"]
     assert "Karel Malý" in v["kontrola"][0]
     vision["texty"] = [([("17", 0.9)], 0.3)]             # číslo souhlasí -> bez kontroly
+    shutil.rmtree(N.MEZIPAMET / "dresy_fotek")           # jiné číslo na téže fotce: zapomenout, co se z ní přečetlo
     v = zpracuj(zapas, f)
     assert v["jmena"] == ["Jan Novák"] and not v["kontrola"]
 

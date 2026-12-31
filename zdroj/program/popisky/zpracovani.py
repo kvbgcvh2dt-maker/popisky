@@ -14,6 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import cteni as C
 from . import dresy
 from . import modely as M
 from . import nastaveni as N
@@ -148,11 +149,11 @@ def uloz_tvare(otisk, tvar, podpis, crc, tvare):
         pass
 
 
-def uklid_tvari(maximum=None):
+def uklid_tvari(maximum=None, slozka=None):
     """Na disku nejvýš TVARE_MAX_DISK souborů – nejstarší (podle času zápisu) pryč."""
     maximum = TVARE_MAX_DISK if maximum is None else maximum
     try:
-        soubory = list(tvare_dir().glob("*.json"))
+        soubory = list((slozka or tvare_dir()).glob("*.json"))
         if len(soubory) <= maximum:
             return 0
         soubory.sort(key=lambda f: f.stat().st_mtime_ns)
@@ -521,6 +522,9 @@ class Popisovac:
         if _TVARE_ZAPSANO[0]:
             _TVARE_ZAPSANO[0] = 0
             uklid_tvari()
+        if C.ZAPSANO[0]:
+            C.ZAPSANO[0] = 0
+            uklid_tvari(C.MAX_DISK, C.slozka())
 
     # ------------------------------------------------------------ mezipaměť: soubor → otisk obrazu
     # Už popsanou fotku pozná program podle názvu, velikosti a času změny bez otevření (rychlé opakované načtení
@@ -659,12 +663,13 @@ class Popisovac:
     def _bez_dekodovani(self, soubor):
         """(otisk, tváře, rozměr) pro fotku, která se od posledního rozpoznání nezměnila (velikost a čas změny
         jako v mezipaměti otisků) a jejíž tváře i otisky jsou v mezipaměti – pak není potřeba ji dekódovat.
-        Jinak (None, None, None). Čtení dresů (Apple Vision) pixely potřebuje – tam se dekóduje vždy."""
-        if self.tymy and dresy.DOSTUPNE:
-            return None, None, None
+        Jinak (None, None, None). U zápasu musí být v mezipaměti i přečtené dresy; kdyby některý výřez chyběl,
+        dekóduje se fotka až kvůli němu (Cteni.obraz)."""
         try:
             z = self._otisky().get(str(soubor))
             if not z or self._stopa(soubor) != z[:2]:
+                return None, None, None
+            if self.tymy and dresy.DOSTUPNE and not C.Cteni(z[2]):
                 return None, None, None
             r = nacti_tvare(z[2], None, self.model.podpis())
         except Exception:
@@ -866,11 +871,23 @@ class Popisovac:
         r = self.rozpoznej_dres(img, box)
         return r[0], r[1], r[2]
 
+    def _cteni_pro(self, img):
+        """Mezipaměť čtení právě zpracovávané fotky (nastavuje zpracuj); jinak prázdná, která se neukládá."""
+        ct = getattr(self, "_cteni", None)
+        return ct if ct is not None else C.Cteni("", crc=-1, obraz=img)
+
+    @staticmethod
+    def _barva(ct, box):
+        """Barva dresu (stejný výřez = stejná barva)."""
+        v = ct.cti(["barva"] + [float(q) for q in box], lambda: dresy.barva_dresu(ct.obraz(), box))
+        return tuple(v) if v is not None else None
+
     def rozpoznej_dres(self, img, box, natocit=False, cely=False):
         """Číslo dresu, případně příjmení na zádech. -> (klíč | None, číslo | None, důvod, zdroj, texty OCR)
         cely=True: čte se celý zadaný rámeček (okolí tváře), ne jen horní část postavy."""
         x, y, w, h = box
-        H, W = img.shape[:2]
+        ct = self._cteni_pro(img)
+        H, W = img.shape[:2] if img is not None else self._rozmer
         if cely:
             x0, y0, x1, y1 = max(0, int(x)), max(0, int(y)), min(W, int(x + w)), min(H, int(y + h))
         else:
@@ -878,13 +895,14 @@ class Popisovac:
             x1, y1 = min(W, int(x + w * 1.05)), min(H, int(y + h * 0.8))
         if x1 - x0 < 8 or y1 - y0 < 8:
             return None, None, "", "", []
-        vyrez = img[y0:y1, x0:x1]
         # natočené čtení jen u hráče s tváří (padá, leží) – u postavy bez tváře by přidalo jen falešná čísla
-        r = dresy.precti_dres_natocene(vyrez, self.n["JISTOTA_CISLA"]) if natocit else dresy.precti_dres(vyrez, self.n["JISTOTA_CISLA"])
+        cteni = dresy.precti_dres_natocene if natocit else dresy.precti_dres
+        jist = self.n["JISTOTA_CISLA"]
+        r = ct.cti(["dres", x0, y0, x1, y1, bool(natocit), float(jist)], lambda: cteni(ct.obraz()[y0:y1, x0:x1], jist))
         cisla, texty = r["cisla"], r["texty"][:15]
         if not cisla and not r["slova"]:
             return None, None, "", "", texty
-        rgb = dresy.barva_dresu(img, box)
+        rgb = self._barva(ct, box)
         tym = dresy.urci_tym(rgb, self.barvy_tymu()) or self._tym_vylucenim(rgb)
         nejasne = None
         for cislo, _sk in cisla:
@@ -977,6 +995,31 @@ class Popisovac:
                         "problem": "", "cislo": "", "ocr": [], "skore": round(sk, 3), "_uroven": uroven})
         return out
 
+    def pro_vlakno(self, model):
+        """Kopie pro čtení dresů předem na pozadí: vlastní model a stav, nic se neučí ani nehlásí."""
+        import copy
+        q = copy.copy(self)
+        q.model, q._predane_tvare, q._cteni = model, None, None
+        q.hlaseni = lambda *_a: None
+        q.uc_barvu = lambda *_a: None
+        q._barvy_hlaseny = set()
+        return q
+
+    def cti_dresy_predem(self, img, otisk, tvare):
+        """Na pozadí (kopie z pro_vlakno): přečte z fotky totéž, co za chvíli bude potřebovat zpracuj(), a uloží to
+        do mezipaměti čtení. Projde se celé rozpoznání, takže se čtou právě ty dresy, které se číst mají; jeho
+        výsledek se zahodí – jména určuje jen zpracuj(). Co by chybělo, přečte si zpracuj() samo."""
+        if not (self.tymy and dresy.DOSTUPNE) or dresy.PREDEM["vypnuto"] or dresy.STAV["vypnuto"]:
+            return
+        dresy.na_pozadi(True)
+        try:
+            self._cteni = C.Cteni(otisk, crc_obrazu(img), img)
+            self.analyzuj(img, tvare)
+            self._cteni.uloz()
+        finally:
+            self._cteni = None
+            dresy.na_pozadi(False)
+
     def tvare_fotky(self, img, otisk=None, model=None, ulozit=True):
         """Tváře fotky: dict(box, skore, overeno, _f, pohled[, emb]) jako model.najdi(img, bez_otisku=True),
         u fotky, která není publikum, rovnou s otisky. Z mezipaměti, jinak se spočítají a uloží.
@@ -1025,7 +1068,11 @@ class Popisovac:
         # nález, který neprošel ověřením (ucho, ruka, logo), se bere jen když ho program bezpečně pozná – i s rezervou
         tvare = [t for t in tvare if t.get("overeno", True)
                  or self.rozpoznej_tvar(t["emb"], self._prisneji(t, dav) + self.SLABY_PRISNEJI)[1] == "jista"]
-        postavy = dresy.najdi_postavy(img) if (self.tymy and dresy.DOSTUPNE) else []
+        ct = self._cteni_pro(img)
+        self._rozmer = (H, W)
+        postavy = []
+        if self.tymy and dresy.DOSTUPNE:
+            postavy = [tuple(b) for b in ct.cti(["postavy"], lambda: [tuple(float(q) for q in b) for b in dresy.najdi_postavy(ct.obraz())])]
         subjekty = [{"box": b, "postava": True, "tvar": None} for b in postavy]
         # přiřaď tváře k postavám – k té, jejíž střed je tváři nejblíž (u překrývajících se hráčů)
         for t in sorted(tvare, key=lambda t: -t["box"][2]):
@@ -1100,7 +1147,7 @@ class Popisovac:
                 s["osoba"], s["zdroj"], s["typ"] = fk, _("tvář"), "tvar"
                 o = self.db.osoby.get(fk)
                 if s["postava"] and o and o.klub and not ck:
-                    self.uc_barvu(o.klub, dresy.barva_dresu(img, s["box"]))   # poznaný podle tváře
+                    self.uc_barvu(o.klub, self._barva(ct, s["box"]))   # poznaný podle tváře
                 if ck and ck != fk:
                     s["problem"] = _("tvář = {a}, ale číslo {c} = {b}", a=self.jmeno(fk), c=cislo, b=self.jmeno(ck))
             elif uroven == "mozna_cislo":
@@ -1322,10 +1369,14 @@ class Popisovac:
         else:
             # tváře z mezipaměti se předají vedle (analyzuj(img) tak zůstává volatelné jako dřív)
             self._predane_tvare = (tvare_pred, rozmer) if tvare_pred is not None else None
+            if self.tymy and dresy.DOSTUPNE:
+                self._cteni = C.Cteni(otisk, crc_obrazu(img), img if img is not None else lambda: self.nacti_obraz(soubor))
             try:
                 subjekty = self.analyzuj(img)
+                if getattr(self, "_cteni", None) is not None:
+                    self._cteni.uloz()
             finally:
-                self._predane_tvare = None
+                self._predane_tvare = self._cteni = None
             publikum = bool(getattr(self, "posledni_publikum", False))
             # jména, která fotograf už napsal do popisku (třeba kódem v Photo Mechanicu)
             # do fotky, kam už program psal, se nebere popisek, který napsal on sám (jinak by obešel „Není to X“):
@@ -1573,11 +1624,17 @@ def s_predcitanim(soubory, p, znovu=False, vlaken=None):
     zatímco se popisuje ta předchozí. OpenCV při tom uvolní zámek Pythonu, takže to běží opravdu souběžně
     (2.8.8: víc fotek najednou, každé vlákno s vlastní kopií modelu). Nalezené tváře jdou do mezipaměti tváří,
     zpracuj() je odtamtud jen převezme – výsledek je stejný, jako by je hledal sám. Vrací (soubor, obraz nebo None)."""
+    import os
     from concurrent.futures import ThreadPoolExecutor
+    dano = vlaken
     vlaken = pocet_vlaken_predcitani() if vlaken is None else max(1, int(vlaken))
     # jedno vlákno: jen čtení na pozadí (jako před 2.8.8) – hledání tváří ve stejném vlákně by čtení zdrželo
     # (u 1–3 fotek, třeba při hlídání složky, se kopie modelu pro vlákna nevyplatí)
     hledat = vlaken >= 2 and len(soubory) >= 4
+    # zápas: na pozadí se předem čtou i dresy (Apple Vision počítá mimo procesor – proto o vlákno víc)
+    dresy_predem = hledat and bool(getattr(p, "tymy", None)) and dresy.DOSTUPNE and hasattr(p, "pro_vlakno")
+    if dresy_predem and dano is None and vlaken == 2 and (os.cpu_count() or 1) >= 8 and not os.environ.get("POPISKY_PREDCITANI"):
+        vlaken = 3
     lokalni = threading.local()
 
     def priprav(f):
@@ -1590,7 +1647,11 @@ def s_predcitanim(soubory, p, znovu=False, vlaken=None):
             if lokalni.model is not None:
                 otisk = otisk_obrazu(img)
                 if _bude_rozpoznavat(p, otisk, znovu):
-                    p.tvare_fotky(img, otisk=otisk, model=lokalni.model)
+                    tvare = p.tvare_fotky(img, otisk=otisk, model=lokalni.model)
+                    if dresy_predem:
+                        if getattr(lokalni, "p", None) is None:
+                            lokalni.p = p.pro_vlakno(lokalni.model)
+                        lokalni.p.cti_dresy_predem(img, otisk, tvare)
         except Exception:
             pass                       # nevadí – zpracuj() tváře najde sám
         return img
