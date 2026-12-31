@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "2.9.8",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.8.zip",
-  "sha256": "a3e099e7d0f7a305f81727b78dc27b39587aa30df4bb3fa10b2d4b60050a6b85",
-  "velikost": 1152707,
+  "verze": "2.9.9",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-2.9.9.zip",
+  "sha256": "82d24073c9cd0ef4c245ae57ca7d9afcc6d4337e1d68d077e433b2b53bdfd997",
+  "velikost": 1162256,
   "poznamky": {
-   "cs": "• Soupiska ze zápisu přečte i čísla 1 až 9, která dřív vynechávala.\n• Hráč nezmizí ani na fotce zápisu zblízka.",
-   "en": "• Roster from match sheet now also reads numbers 1 to 9, which it used to skip.\n• Players no longer disappear when the sheet is photographed close up.",
-   "sk": "• Súpiska zo zápisu prečíta aj čísla 1 až 9, ktoré predtým vynechávala.\n• Hráč nezmizne ani na fotke zápisu zblízka.",
-   "hu": "• A jegyzőkönyvből készült keret már az 1–9. számokat is beolvassa, amelyeket eddig kihagyott.\n• A játékos közelről fényképezett jegyzőkönyvnél sem tűnik el."
+   "cs": "• Soupiska ze zápisu se přečte i z nakloněné nebo zešikma vyfocené fotky.\n• Hráč se stejným jménem v jiném sportu se už nenabízí jako přestup.",
+   "en": "• Roster from match sheet can now be read from a tilted photo or one taken at an angle.\n• A player with the same name in a different sport is no longer offered as a transfer.",
+   "sk": "• Súpiska zo zápisu sa prečíta aj z naklonenej alebo zošikma odfotenej fotky.\n• Hráč s rovnakým menom v inom športe sa už neponúka ako prestup.",
+   "hu": "• A jegyzőkönyvből készült keret ferde vagy szögből készült fotóról is beolvasható.\n• A más sportágban szereplő azonos nevű játékost a program már nem ajánlja fel átigazolásként."
   }
  },
- "vydano": "2026-12-30",
+ "vydano": "2026-12-31",
  "historie": [
+  {
+   "verze": "2.9.9",
+   "datum": "2026-12-31",
+   "poznamky": {
+    "cs": "• Soupiska ze zápisu se přečte i z nakloněné nebo zešikma vyfocené fotky.\n• Hráč se stejným jménem v jiném sportu se už nenabízí jako přestup.",
+    "en": "• Roster from match sheet can now be read from a tilted photo or one taken at an angle.\n• A player with the same name in a different sport is no longer offered as a transfer.",
+    "sk": "• Súpiska zo zápisu sa prečíta aj z naklonenej alebo zošikma odfotenej fotky.\n• Hráč s rovnakým menom v inom športe sa už neponúka ako prestup.",
+    "hu": "• A jegyzőkönyvből készült keret ferde vagy szögből készült fotóról is beolvasható.\n• A más sportágban szereplő azonos nevű játékost a program már nem ajánlja fel átigazolásként."
+   }
+  },
   {
    "verze": "2.9.8",
    "datum": "2026-12-30",
@@ -432,18 +442,8 @@
     "sk": "• Učenie: správne spoznaný človek v pozadí sa už neučí ako omyl.\n• „To nie je X“ platí aj na ďalších fotkách série.\n• Fotka tváre s dvoma tvárami použije tvár podobnú ostatným fotkám osoby.\n• Meno napísané v popise vopred sa nepriradí neznámej tvári.",
     "hu": "• Tanulás: a háttérben helyesen felismert személy már nem tanulódik tévedésként.\n• Az „Ez nem X” a sorozat többi fotójára is érvényes.\n• A két arcot tartalmazó arcfotó a személy többi fotójához hasonló arcot használja.\n• Az előre beírt név nem kerül ismeretlen archoz."
    }
-  },
-  {
-   "verze": "2.5.2",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Kontrola se učí rychleji: každá fotka se při otevření porovná znovu se vším, co program mezitím poznal (fotky z Kontroly, naučené tváře). Určíš hráče na jedné fotce série a na dalších ho program pozná sám.\n• Hledání na dalších fotkách projde i fotky, kde už jsi někoho určil nebo ignoroval, a nevynechá ani lidi určené během hledání.\n• Okno „Kdo je to?“: tlačítka „To není X“ a „Ignorovat“ jsou pod návrhem a dlouhé jméno už nepřeteče.",
-    "en": "• Review learns faster: each photo is compared again with everything learned so far when you open it. Identify a player on one photo of a series and the app recognises him on the others.\n• Searching other photos also covers photos where you already identified or ignored someone and doesn't skip people identified during the search.\n• “Who is it?”: the “That's not X” and “Ignore” buttons are under the suggestion and long names no longer overflow.",
-    "sk": "• Kontrola sa učí rýchlejšie: každá fotka sa pri otvorení porovná znova so všetkým, čo sa program medzitým naučil.\n• Hľadanie na ďalších fotkách prejde aj fotky s ručným zásahom.\n• Okno „Kto je to?“: dlhé meno už nepretečie.",
-    "hu": "• Az Ellenőrzés gyorsabban tanul: minden fotót megnyitáskor újra összevet mindazzal, amit a program közben megtanult.\n• A további fotók keresése a kézzel módosított fotókat is átnézi.\n• „Ki ez?”: a hosszú név már nem lóg ki."
-   }
   }
  ],
- "sekvence": 1798649981,
- "podpis": "x8rDmoYsJu1UUl02UcjYH/oiwJo0NFIfnorS1pdPYyjv9wUXaHNo7EalBIcjC78W2noYqSDDBydLWRuDHMWECQ=="
+ "sekvence": 1798708225,
+ "podpis": "PXN/yEGgdJgl0JzGsAZlQAgkmua2Zw3mGH2g84/K5xocQ2XbdJwQL+QCzoYsF26qpDViICnd9ARutVS7BgpfBg=="
 }

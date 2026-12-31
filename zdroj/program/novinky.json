@@ -1,5 +1,21 @@
 [
  {
+  "verze": "2.9.9",
+  "datum": "2026-12-31",
+  "poznamky": {
+   "cs": "• Soupiska ze zápisu se přečte i z nakloněné nebo zešikma vyfocené fotky.\n• Hráč se stejným jménem v jiném sportu se už nenabízí jako přestup.",
+   "en": "• Roster from match sheet can now be read from a tilted photo or one taken at an angle.\n• A player with the same name in a different sport is no longer offered as a transfer.",
+   "sk": "• Súpiska zo zápisu sa prečíta aj z naklonenej alebo zošikma odfotenej fotky.\n• Hráč s rovnakým menom v inom športe sa už neponúka ako prestup.",
+   "hu": "• A jegyzőkönyvből készült keret ferde vagy szögből készült fotóról is beolvasható.\n• A más sportágban szereplő azonos nevű játékost a program már nem ajánlja fel átigazolásként."
+  },
+  "spravci": {
+   "cs": "• Z poloh přečtených slov se zjistí naklonění a perspektiva a zápis se srovná. Při sklonu nad asi 6° se srovnaná fotka přečte ještě jednou, zápis na boku nebo vzhůru nohama se otočí. Rovná fotka se nemění.\n• Číslice se dočtou u všech řádků bez čísla (dřív nejvýš 8). Nepřečtený nadpis týmu se doplní podle dvou tabulek hráčů.\n• Přestup se nenabízí mezi kluby různých sportů, jmenovec se uloží zvlášť jako „Jméno (Klub)“. Když sport klubu není známý, přestup se nabídne nezaškrtnutý.",
+   "en": "• Tilt and perspective are worked out from the positions of the words already read, and the sheet is straightened. Above about 6° the straightened photo is read once more; a sheet lying on its side or upside down is rotated. A straight photo is left as it is.\n• Digits are now recovered for every row without a number (previously 8 at most). A team heading that could not be read is filled in from the two player tables.\n• No transfer is offered between clubs of different sports; the namesake is saved separately as “Name (Club)”. If the club's sport is unknown, the transfer is offered unticked.",
+   "sk": "• Z polôh prečítaných slov sa zistí naklonenie a perspektíva a zápis sa vyrovná. Pri sklone nad asi 6° sa vyrovnaná fotka prečíta ešte raz, zápis na boku alebo hore nohami sa otočí. Rovná fotka sa nemení.\n• Číslice sa dočítajú pri všetkých riadkoch bez čísla (predtým najviac 8). Neprečítaný nadpis tímu sa doplní podľa dvoch tabuliek hráčov.\n• Prestup sa neponúka medzi klubmi rôznych športov, menovec sa uloží zvlášť ako „Meno (Klub)“. Keď šport klubu nie je známy, prestup sa ponúkne nezaškrtnutý.",
+   "hu": "• A program a már beolvasott szavak helyzetéből megállapítja a dőlést és a perspektívát, és kiegyenesíti a jegyzőkönyvet. Körülbelül 6° felett a kiegyenesített fotót még egyszer beolvassa, az oldalára vagy fejjel lefelé fordított lapot elforgatja. Az egyenes fotó nem változik.\n• A számjegyeket minden szám nélküli sornál pótolja (eddig legfeljebb 8-nál). A nem olvasható csapatfejlécet a két játékostáblázat alapján egészíti ki.\n• Különböző sportágak klubjai között nem ajánl átigazolást, az azonos nevű játékost külön menti „Név (Klub)” formában. Ha a klub sportága ismeretlen, az átigazolás bejelöletlenül jelenik meg."
+  }
+ },
+ {
   "verze": "2.9.8",
   "datum": "2026-12-30",
   "poznamky": {
