@@ -94,6 +94,13 @@ def _vision(data, p=0, jazykove_opravy=True):
             continue
         text = str(kand.string())
         bb = obs.boundingBox()
+        sklon = None                                      # směr řádku na fotce (naklonění), jen když ho Vision zná
+        try:
+            l, r = obs.topLeft(), obs.topRight()
+            if r.x - l.x > 0.01:
+                sklon = -(r.y - l.y) / (r.x - l.x)
+        except Exception:
+            pass
         for m in re.finditer(r"\S+", text):
             box = None
             try:
@@ -110,7 +117,7 @@ def _vision(data, p=0, jazykove_opravy=True):
                 x0 = bb.origin.x + bb.size.width * m.start() / n
                 w = bb.size.width * (m.end() - m.start()) / n
                 y0, hh = bb.origin.y, bb.size.height
-            slova.append(_slovo(m.group(0), x0, 1 - (y0 + hh), x0 + w, 1 - y0, p))
+            slova.append(_slovo(m.group(0), x0, 1 - (y0 + hh), x0 + w, 1 - y0, p) | ({"sklon": sklon} if sklon else {}))
     return slova
 
 
@@ -168,6 +175,11 @@ def _obrazek(data, cesta=None):
     return img
 
 
+def _jpeg(img):
+    import cv2
+    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
+
+
 def _docti(slova, obrazek, cti):
     """Nepřečtené řádky zkusí přečíst ještě jednou z výřezu. Když se to nepovede, platí první čtení."""
     try:
@@ -179,6 +191,64 @@ def _docti(slova, obrazek, cti):
         return slova
 
 
+def _precteno(slova):
+    """Kolik hráčů se ze slov pozná (s číslem i jménem, registrace je navíc) – měřítko, které čtení je lepší."""
+    if len(slova) < 20:
+        return 0
+    radky = _radky(slova)
+    return sum(1 + 0.5 * h["ma_reg"] for h in _hraci(radky, _kotvy(radky), slova))
+
+
+def _cti_fotku(fotka, cti, p=0):
+    """Přečte fotku, i když je zápis nakloněný, vyfocený zešikma nebo na boku. fotka() -> BGR nebo None, volá se jen při potřebě;
+    cti(img) -> slova, None = původní soubor. Vrátí (slova, funkce na fotku, která slovům odpovídá). Rovnou fotku nemění."""
+    from . import zapis_srovnani as SR
+
+    def srovnane(slova, fotka):
+        M = SR.matice(slova)
+        if M is None:
+            return slova, fotka
+        rovna, hotova = SR.srovnej(slova, M), []
+
+        def rovna_fotka():
+            if not hotova:
+                img = fotka()
+                hotova.append(None if img is None else SR.srovnej_fotku(img, M))
+            return hotova[0]
+        sikmo = SR.sikmo(M)
+        # u hodně nakloněné fotky se v původních řádcích čísla spojují s cizími jmény, jejich počet se proto nedá brát vážně
+        if _precteno(rovna) < _precteno(slova) * (0.6 if sikmo > 0.1 else 1):
+            return slova, fotka
+        if sikmo > 0.1 and rovna_fotka() is not None:       # víc než asi 6°: text na srovnané fotce se čte líp
+            znovu = cti(rovna_fotka())
+            if _precteno(znovu) > _precteno(rovna):
+                rovna = znovu
+        return rovna, rovna_fotka
+
+    puvodni = cti(None)
+    slova, obr = srovnane(puvodni, fotka)
+    if _precteno(slova) >= 5 or len(puvodni) < 20:
+        return slova, obr
+    img = fotka()                                                 # nic se nepoznalo: zápis může ležet na boku nebo vzhůru nohama
+    for otoc in (1, 3, 2) if img is not None else ():
+        import numpy as np
+        otocena = np.ascontiguousarray(np.rot90(img, otoc))
+        s, o = srovnane(cti(otocena), lambda: otocena)
+        if _precteno(s) >= 5:
+            return s, o
+    return slova, obr
+
+
+def _bezpecne_srovnane(fotka, cti, p=0):
+    """_cti_fotku, a když srovnání selže, obyčejné čtení."""
+    try:
+        return _cti_fotku(fotka, cti, p)
+    except Exception as e:  # noqa: BLE001
+        from . import diagnostika as DG
+        DG.zapis_vyjimku("srovnání nakloněného zápisu", e)
+        return cti(None), fotka
+
+
 def extrahuj_slova(cesta):
     """Slova z fotky nebo PDF. Vrátí (slova, způsob)."""
     cesta = Path(cesta)
@@ -188,12 +258,16 @@ def extrahuj_slova(cesta):
             slova = _pdf_pdfkit(cesta)
             if len(slova) >= 30:
                 return slova, "PDF (text)"
-            slova, strany = [], _pdf_na_obrazky(cesta)
-            for p, data in enumerate(strany):
-                slova += _vision(data, p)
-            return _docti(slova, lambda p: _obrazek(strany[p]), lambda png: _vision(png, 0, False)), "PDF (rozpoznaný sken)"
+            slova, strany = [], []
+            for p, data in enumerate(_pdf_na_obrazky(cesta)):
+                s, fotka = _bezpecne_srovnane(lambda data=data: _obrazek(data),
+                                              lambda img, data=data, p=p: _vision(data if img is None else _jpeg(img), p), p)
+                slova += s
+                strany.append(fotka)
+            return _docti(slova, lambda p: strany[p](), lambda png: _vision(png, 0, False)), "PDF (rozpoznaný sken)"
         data = cesta.read_bytes()
-        return _docti(_vision(data), lambda p: _obrazek(data, cesta), lambda png: _vision(png, 0, False)), "fotka (Apple Vision)"
+        slova, fotka = _bezpecne_srovnane(lambda: _obrazek(data, cesta), lambda img: _vision(data if img is None else _jpeg(img)))
+        return _docti(slova, lambda p: fotka(), lambda png: _vision(png, 0, False)), "fotka (Apple Vision)"
     if pdf and shutil.which("pdftotext"):
         return _pdftotext(cesta), "PDF (pdftotext)"
     if not pdf and shutil.which("tesseract"):
@@ -242,11 +316,27 @@ def nahled_zapisu(cesta, max_px=1600):
 
 
 # ------------------------------------------------------------------ 2) řádky
+_SLEPENE = [re.compile(x, re.I) for x in (
+    r"^(dom[aá]c[ií]|hostuj[ií]c[ií])(t[yý]m)(\([AB]\))?$", r"^(t[yý]m)(\([AB]\))$", r"^(hr[aá][cč]i)(dom[aá]c[ií]|host[eé])$",
+    r"^([^\W\d_]{3,})(\((?:LS|K|A|C)\).*)$",                    # „Jan(LS)“
+    r"^[NB]?(\d{8})[.,]((?:19|20)\d\d)?\D*$")]                 # „91234567, 2021“ = ID a ročník v sestavě FAČR
+
+
+def _rozdel(s):
+    """Slepené slovo na části (polohy podle počtu znaků)."""
+    for v in _SLEPENE:
+        m = v.match(s["t"])
+        if m:
+            k = (s["x1"] - s["x0"]) / len(s["t"])
+            return [dict(s, t=m[i], x0=s["x0"] + k * m.start(i), x1=s["x0"] + k * m.end(i)) for i in range(1, len(m.groups()) + 1) if m[i]]
+    return [s]
+
+
 def _radky(slova):
     """Slova do řádků i na mírně šikmé fotce: slovo navazuje na řádek, jehož poslední slovo je vlevo a ve stejné výšce."""
     vysledek = []
     cista = []
-    for s in slova:                       # čáry tabulky, které OCR přečte jako „|“, „[“, „_“
+    for s in (x for s in slova for x in _rozdel(s)):      # čáry tabulky, které OCR přečte jako „|“, „[“, „_“
         t = s["t"].strip("|[]\\_—–=‘’'\"“”„{}")
         if t and re.search(r"\w", t):
             cista.append(dict(s, t=t))
@@ -329,6 +419,38 @@ def _kotvy(radky):
                     continue
                 kotvy.append({"typ": "tym", "tym": "A" if _DOMA.match(w) else "B", "x": r[max(0, i - 1)]["x0"] if
                               pred in ("hraci", "hráči") else s["x0"], "y": _cy(s), "p": s["p"]})
+    return _dopln_kotvy(radky, kotvy)
+
+
+def _dopln_kotvy(radky, kotvy):
+    """Nadpis týmu se nepřečetl: v zápisu jsou právě dvě tabulky hráčů, první (horní nebo levá) patří domácím."""
+    if {k["tym"] for k in kotvy if k["typ"] == "tym"} >= {"A", "B"}:
+        return kotvy
+    vsude = [{"typ": "tym", "tym": "?", "x": x / 5, "y": -1, "p": 0} for x in range(6)]
+    hraci = sorted((h for h in _hraci(radky, vsude, None) if h["reg"]), key=lambda h: (h["p"], h["y"]))
+    sloupce = []
+    for h in hraci:
+        sl = next((s for s in sloupce if s[-1]["p"] == h["p"] and abs(s[-1]["x"] - h["x"]) < 0.1), None)
+        sl.append(h) if sl else sloupce.append([h])
+    tabulky = []
+    for sl in sorted(sloupce, key=lambda s: (s[0]["p"], s[0]["x"])):
+        rozdily = sorted(b["y"] - a["y"] for a, b in zip(sl, sl[1:]))
+        roztec, cast = rozdily[len(rozdily) // 3] if rozdily else 0, [sl[0]]
+        for a, b in zip(sl, sl[1:]):
+            if b["y"] - a["y"] > 4.5 * roztec:                        # mezi tabulkami jsou podpisy a hlavička
+                tabulky.append((cast, roztec))
+                cast = []
+            cast.append(b)
+        tabulky.append((cast, roztec))
+    tabulky = [t for t in tabulky if len(t[0]) >= 5]
+    if len(tabulky) != 2:
+        return kotvy
+    ma = [_tym_pro(t[0]["s"], kotvy) for t, _r in tabulky]
+    ma = [k["tym"] if k and k["typ"] == "tym" else None for k in ma]
+    for i, tym in enumerate("AB"):
+        if ma[i] != tym and ma[1 - i] in (None, "BA"[i], tym if i else None):
+            t, roztec = tabulky[i]
+            kotvy.append({"typ": "tym", "tym": tym, "x": t[0]["x"], "y": t[0]["y"] - 2.2 * roztec, "p": t[0]["p"]})
     return kotvy
 
 

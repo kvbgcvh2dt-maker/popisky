@@ -52,7 +52,8 @@ def _tabulky(hraci):
             continue
         s_reg = [h for h in sez if h["reg"]]
         rozdily = [b["y"] - a["y"] for a, b in zip(sez, sez[1:])]
-        roztec = _median(rozdily)
+        nejm = sorted(rozdily)[len(rozdily) // 5]                      # ne medián: když chybí každý druhý řádek, byl by dvojnásobný
+        roztec = _median([d for d in rozdily if 0.75 * nejm <= d <= 1.25 * nejm])
         out.append({"tym": t, "p": p, "sez": sez, "roztec": roztec,
                     "do_reg": _median([h["reg"]["x0"] - h["xj"] for h in s_reg]),
                     "sirka_reg": _median([h["reg"]["x1"] - h["reg"]["x0"] for h in s_reg]),
@@ -254,7 +255,7 @@ def _cislo_podle_vzoru(cisty, od, do, vzory):
     return cislo, podoba, naskok
 
 
-def docti(slova, obrazek, cti, cas=2.5, nejvys=8):
+def docti(slova, obrazek, cti, cas=2.5, nejvys=40):
     """Druhé čtení jen těch řádků, kde se nepřečetlo číslo nebo jméno: výřez řádku z fotky se zvětší a přečte znovu.
     obrazek(p) -> fotka strany (BGR) nebo None; cti(png) -> slova výřezu (souřadnice 0–1). Bez takových řádků se nedělá nic.
     Osamocená číslice se pozná porovnáním s číslicemi registračních čísel z téže fotky, OCR je až druhá možnost.
@@ -282,7 +283,7 @@ def docti(slova, obrazek, cti, cas=2.5, nejvys=8):
     chybi = [h for h in hraci if (h.get("pozor") or {}).get("typ") in ("prazdny", "cislo", "jmeno", "odhad")][:nejvys]
     if not chybi:
         return slova
-    konec, fotky, vzory, out = time.monotonic() + cas, {}, {}, list(slova)
+    konec, fotky, vzory, out, zbyva = time.monotonic() + cas, {}, {}, list(slova), []
     tabulky = {(t["tym"], t["p"]): t for t in _tabulky([h for h in hraci if not h.get("pozor")])}
     for h in chybi:
         tab = tabulky.get((h["tym"], h["p"]))
@@ -299,13 +300,12 @@ def docti(slova, obrazek, cti, cas=2.5, nejvys=8):
         vyrez, x0, y0, k, W, H = v
         sirka, roz, do_reg = h["xj"] - h["x"], tab["roztec"], tab["do_reg"] or 0.2
 
-        def v_radku(w):
+        def v_radku(w, h=h, tab=tab, roz=roz):                        # h, tab…: volá se i po konci smyčky
             return w["p"] == h["p"] and abs(_cy(w) - tab["sklon"] * (w["x0"] - h["x"]) - h["y"]) < 0.4 * roz
         hranice = h["xj"] - 0.4 * sirka
         chci_cislo, chci_jmeno = not h["cislo"] or h["pozor"]["typ"] == "odhad", len(h["slova"]) < 2
 
-
-        def dopln_cislo(cislo, jiste):
+        def dopln_cislo(cislo, jiste, h=h, tab=tab, sirka=sirka, hranice=hranice, v_radku=v_radku):
             # číslo na své místo, i kdyby bylo slepené se jménem; nejisté zůstane k ověření, dokud ho nepotvrdí databáze
             nonlocal out
             out = [w for w in out if not (v_radku(w) and h["x"] - 0.6 * sirka - 0.01 < w["x0"] < hranice)]
@@ -323,6 +323,13 @@ def docti(slova, obrazek, cti, cas=2.5, nejvys=8):
             if cislo and cislo[0] != "0" and podobne >= 0.7 and naskok >= 0.06:
                 dopln_cislo(cislo, podobne >= 0.8 and naskok >= 0.12 and len(vzory[klic]) == 10)
                 chci_cislo = False
+        if chci_cislo or chci_jmeno:
+            zbyva.append((h, tab, v, chci_cislo, chci_jmeno, dopln_cislo, v_radku))
+    # 2) co nestačilo, přečte OCR z výřezu (pomalejší, proto až po všech číslicích)
+    for h, tab, v, chci_cislo, chci_jmeno, dopln_cislo, v_radku in zbyva[:8]:
+        vyrez, x0, y0, k, W, H = v
+        do_reg = tab["do_reg"] or 0.2
+        hranice = h["xj"] - 0.4 * (h["xj"] - h["x"])
         for podoba in (_ocisti, lambda x: x):                         # bez čar tabulky, a když to nestačí, tak jak je
             if not (chci_cislo or chci_jmeno) or time.monotonic() > konec:
                 break
