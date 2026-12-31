@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "3.0.1",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-3.0.1.zip",
-  "sha256": "bad9df8ed68126d6718c40adf630e75fa33e92c70aa4c80878a648fd21256f80",
-  "velikost": 1174288,
+  "verze": "3.0.2",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-3.0.2.zip",
+  "sha256": "310e373239348defc140d64a5d2d913df63205e07df8b6f9560e9ad68c2b1c6f",
+  "velikost": 1175493,
   "poznamky": {
-   "cs": "• Jménům ze zápisu se doplní háčky a čárky podle databáze.\n• K nahlášenému problému se fotky přiloží samy.\n• Hlediště se spolehlivěji pozná jako publikum a po Zrušit u soupisky skončíš nahoře na stránce.",
-   "en": "• Names read from the match sheet get their accents from the database.\n• Photos are attached to a reported problem automatically.\n• A crowd is recognised as an audience more reliably, and Cancel in the roster takes you back to the top of the page.",
-   "sk": "• Menám zo zápisu sa doplnia mäkčene a dĺžne podľa databázy.\n• K nahlásenému problému sa fotky priložia samy.\n• Hľadisko sa spoľahlivejšie rozpozná ako publikum a po Zrušiť pri súpiske skončíš hore na stránke.",
-   "hu": "• A jegyzőkönyvből olvasott nevek az adatbázis alapján megkapják az ékezeteket.\n• A bejelentett problémához a fotók maguktól csatolódnak.\n• A nézőteret megbízhatóbban ismeri fel közönségként, és a keretnél a Mégse után az oldal tetejére kerülsz."
+   "cs": "• Ve jménech ze zápisu se podle databáze opraví i špatně přečtený háček nebo čárka, třeba ú místo ů.",
+   "en": "• Wrongly read accents in names from the match sheet are now corrected from the database too, for example ú instead of ů.",
+   "sk": "• V menách zo zápisu sa podľa databázy opraví aj zle prečítaný mäkčeň alebo dĺžeň, napríklad ć namiesto č.",
+   "hu": "• A jegyzőkönyvből olvasott nevekben a rosszul felismert ékezeteket is javítja az adatbázis alapján, például ő helyett ö."
   }
  },
  "vydano": "2026-12-31",
  "historie": [
+  {
+   "verze": "3.0.2",
+   "datum": "2026-12-31",
+   "poznamky": {
+    "cs": "• Ve jménech ze zápisu se podle databáze opraví i špatně přečtený háček nebo čárka, třeba ú místo ů.",
+    "en": "• Wrongly read accents in names from the match sheet are now corrected from the database too, for example ú instead of ů.",
+    "sk": "• V menách zo zápisu sa podľa databázy opraví aj zle prečítaný mäkčeň alebo dĺžeň, napríklad ć namiesto č.",
+    "hu": "• A jegyzőkönyvből olvasott nevekben a rosszul felismert ékezeteket is javítja az adatbázis alapján, például ő helyett ö."
+   }
+  },
   {
    "verze": "3.0.1",
    "datum": "2026-12-31",
@@ -432,18 +442,8 @@
     "sk": "• Presnejšie rozpoznávanie: portréty z veľkých fotiek, malé tváre v dave aj naklonené hlavy.\n• Rýchlejšie popisovanie: fotky publika až 3×, kópie popísanej zložky 5× rýchlejšie; Kontrola s tisíckami fotiek plynule.\n• Neúspešný zápis do fotky program ohlási a na chybných fotkách nezamrzne.\n• Dlhé kľúčové slová a popisy sa do IPTC zapíšu podľa normy.\n• Nahlásiť problém: fotky sa prikladajú len keď zaškrtneš.",
     "hu": "• Pontosabb felismerés: nagy fotók portréi, kis arcok tömegben, döntött fejek.\n• Gyorsabb feliratozás: közönségfotók akár 3×, már feliratozott mappa másolata 5× gyorsabb; az Ellenőrzés több ezer fotóval is gördülékeny.\n• Sikertelen írásnál a program jelez és hibás fájlokon nem fagy le.\n• A hosszú kulcsszavak és feliratok szabványosan kerülnek az IPTC-be.\n• Hiba bejelentése: fotó csak bejelölés esetén kerül csatolásra."
    }
-  },
-  {
-   "verze": "2.5.5",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Stejné fotky podruhé (kopie v jiné složce, přejmenované, s upraveným popiskem, i znovu uložený export): všechna rozhodnutí z Kontroly platí – určení lidé, osoby v pozadí, „Není to X“, ručně přidaní lidé i klíčová slova. Fotka znovu do Kontroly nejde.\n• Oprava v Kontrole se zapíše do všech kopií téže fotky.\n• Učení z oprav v Photo Mechanicu: jména se hledají přesně (Novák ≠ Nováková), i v jiném jazyce a v Person Shown; prohozená jména ani jen načtené fotky už nenaučí špatnou tvář; další oprava vrátí dřívější naučení.\n• Kontrola: změna vlastního určení odstraní cizí tvář u omylem určeného člověka; jeden člověk jen jednou na fotce; osoba v pozadí se nepřesune do popisku.\n• Přejmenování a sloučení osob přenese i titulní fotku a jména z popisků (i s diakritikou).\n• Zapomenutá naučená tvář se nevrátí od kolegů.\n• Popisek: „Na snímku .“ už nezůstane, klub se nezdvojí, tentýž člověk podle tváře i dresu jde ke kontrole.\n• Kopie do „hotovo“: jiná fotka se stejným názvem dostane vlastní jméno (nepřeskočí se).",
-    "en": "• The same photos again (copy in another folder, renamed, edited caption, even a re-saved export): every Review decision still applies. The photo doesn't go back to Review.\n• A Review correction is written to all copies of the photo.\n• Learning from Photo Mechanic corrections: exact name matching, other languages and Person Shown; swapped names and load-only photos no longer teach a wrong face; a later correction undoes earlier learning.\n• Review: changing your own identification removes the foreign face; one person only once per photo; background people stay out of the caption.\n• Renaming and merging people keeps the cover photo and caption names.\n• A forgotten learned face doesn't come back from colleagues.\n• Caption fixes; copies to “hotovo”: a different photo with the same name gets its own name.",
-    "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
-    "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
-   }
   }
  ],
- "sekvence": 1798732567,
- "podpis": "69Ca4F1Ob18AMI61J7r4tM+/iWVVv0Ed7ydb6SxbpessE82zhROomFQ/28dDT5MOpWdAmtfeRvhQolg1C0McDQ=="
+ "sekvence": 1798734754,
+ "podpis": "t/NdJhlWKGj1iYCWWz8wp6ztYgntiJiPNrTXYIHigtvns0Krk1pHqO6aCvHJV8XNrdgkz/WP6k7T8lSAT5QvAQ=="
 }
