@@ -1,5 +1,21 @@
 [
  {
+  "verze": "3.0.0",
+  "datum": "2026-12-31",
+  "poznamky": {
+   "cs": "• U zápasů se fotky načtou rychleji a další se po opravě dohledají mnohem dřív.\n• Hráč v souboji už nezůstane na fotce navíc jako neznámý.\n• Väisänen a Vaisanen je pro program jeden člověk. Noví hráči se v češtině ukládají bez přehlásek.",
+   "en": "• Match photos load faster, and after a correction the other photos are searched much sooner.\n• A player in a duel no longer appears an extra time as unknown.\n• Väisänen and Vaisanen are now one person. With Czech captions, new players are saved without umlauts.",
+   "sk": "• Pri zápasoch sa fotky načítajú rýchlejšie a ďalšie sa po oprave dohľadajú oveľa skôr.\n• Hráč v súboji už nezostane na fotke navyše ako neznámy.\n• Väisänen a Vaisanen je pre program jeden človek. Pri českých popiskoch sa noví hráči ukladajú bez prehlások.",
+   "hu": "• A mérkőzések fotói gyorsabban betöltődnek, javítás után a többi fotó átnézése is sokkal hamarabb kész.\n• A párharcban lévő játékos már nem jelenik meg még egyszer ismeretlenként.\n• Väisänen és Vaisanen a programnak egy ember. Cseh képaláírásnál az új játékosok umlaut nélkül kerülnek mentésre."
+  },
+  "spravci": {
+   "cs": "• Přečtené dresy se pamatují (cteni.py), dohledávání po opravě už fotky znovu neotevírá. První načtení čte dresy předem na pozadí; při chybě se to samo vypne. Akce bez týmů se nezrychlily.\n• Když tvář zabere postavu soupeře a obě sedí lépe naopak, postavy se vymění (oprav_prehozene_postavy). Dřív „neznámá osoba“ nebo číslo ze sousedova dresu.\n• Cizí písmena (ä ö å ø ł…) se při porovnání jmen berou jako základní. Uložená jména se hromadně nemění a mají přednost.",
+   "en": "• Jersey readings are remembered (cteni.py), so searching after a correction no longer reopens photos. The first load reads jerseys ahead in the background; on an error this turns itself off. Events without teams are not faster.\n• When a face takes an opponent's body and both fit better the other way, the bodies are swapped (oprav_prehozene_postavy). Previously “unknown person” or a number from the neighbour's jersey.\n• Foreign letters (ä ö å ø ł…) are compared as their base letters. Saved names are not changed in bulk and take priority.",
+   "sk": "• Prečítané dresy sa pamätajú (cteni.py), dohľadávanie po oprave už fotky znova neotvára. Prvé načítanie číta dresy vopred na pozadí; pri chybe sa to samo vypne. Akcie bez tímov sa nezrýchlili.\n• Keď tvár zaberie postavu súpera a obe sedia lepšie naopak, postavy sa vymenia (oprav_prehozene_postavy). Predtým „neznáma osoba“ alebo číslo zo susedovho dresu.\n• Cudzie písmená (ä ö å ø ł…) sa pri porovnaní mien berú ako základné. Uložené mená sa hromadne nemenia a majú prednosť.",
+   "hu": "• A leolvasott mezeket a program megjegyzi (cteni.py), így javítás után nem nyitja meg újra a fotókat. Az első betöltés a háttérben előre olvassa a mezeket; hiba esetén ez magától kikapcsol. A csapat nélküli események nem gyorsultak.\n• Ha egy arc az ellenfél alakját foglalja el, és fordítva jobban illenek, az alakok helyet cserélnek (oprav_prehozene_postavy). Korábban „ismeretlen személy” vagy a szomszéd mezszáma lett belőle.\n• Az idegen betűket (ä ö å ø ł…) a nevek összevetésekor alapbetűnek veszi. A mentett nevek tömegesen nem változnak, és elsőbbségük van."
+  }
+ },
+ {
   "verze": "2.9.9",
   "datum": "2026-12-31",
   "poznamky": {

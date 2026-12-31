@@ -89,7 +89,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const bezDia=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");
 const nfc=s=>String(s??"").normalize("NFC");      // audit 10 M: macOS (APFS) posílá jména rozložená (NFD)
 const norm=s=>nfc(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("cs");   // jako normalizuj() v Popiscích
-const volne=s=>bezDia(norm(s));
+const volne=s=>bezDia(norm(s)).replace(/[øłđðıæœþß]/g,c=>({"ø":"o","ł":"l","đ":"d","ð":"d","ı":"i","æ":"ae","œ":"oe","þ":"th","ß":"ss"}[c]));
 let CFG=null, D=null, VIEW="prehled", HLEDAT="", SKUP="*", JAZYK_F="cs", MOJE=[];
 const ulozit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const nacist=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
@@ -353,7 +353,7 @@ function kSeznamOsob(){const q=volne(HLEDAT);
 // a telefon si ho pamatuje podle sha, takže podruhé už se nestahuje
 const TVARE_KES="popisky_tvare_v1", TVARE=new Map();          // písmeno → {sha, f:{jméno: obrázek}}
 const maTvare=()=>!!(D&&Array.isArray(D.tvare)&&D.tvare.length);
-const tvarSoubor=j=>{const c=volne(j)[0]||""; return c>="a"&&c<="z"?c:"_"};
+const tvarSoubor=j=>{const c=bezDia(norm(j))[0]||""; return c>="a"&&c<="z"?c:"_"};
 const tvarShy=p=>(D.tvare||[]).filter(x=>x[0]===p).map(x=>x[1]);
 const tvarOsoby=o=>{for(const j of o.jmena){const t=TVARE.get(tvarSoubor(j)), f=t&&t.f.get(norm(j)); if(f)return f} return ""};
 const inicialy=j=>rozliseni(j)[0].split(" ").filter(Boolean).map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join("").toLocaleUpperCase("cs");
