@@ -1,6 +1,7 @@
 """Postavy a čísla dresů pomocí Apple Vision (jen macOS) + barva dresu."""
 import re
 import sys
+import threading
 
 import cv2
 import numpy as np
@@ -28,6 +29,33 @@ MAX_SELHANI = 3
 
 def reset_stavu():
     STAV.update(selhani=0, vypnuto=False, chyba="")
+    PREDEM["vypnuto"] = False
+
+
+# Čtení dresů předem na pozadí (zatímco se popisuje předchozí fotka). Nejvýš dvě čtení naráz; každé má vlastní
+# požadavek i obrázek. Když čtení na pozadí selže, nic se nezkazí: chyba se nepočítá do STAV, nic se neuloží,
+# fotku přečte hlavní vlákno samo a čtení předem se do konce běhu vypne.
+PREDEM = {"vypnuto": False}
+_NAJEDNOU = threading.BoundedSemaphore(2)
+_VLAKNO = threading.local()
+
+
+def na_pozadi(ano):
+    _VLAKNO.pozadi, _VLAKNO.selhani = bool(ano), 0
+
+
+def _zapocti_selhani(e):
+    if getattr(_VLAKNO, "pozadi", False):
+        _VLAKNO.selhani += 1
+        PREDEM["vypnuto"] = True
+        return
+    STAV["selhani"] += 1
+    STAV["chyba"] = f"{type(e).__name__}: {e}"
+
+
+def pocet_selhani():
+    """Selhání, která se týkají tohoto vlákna (podle nich se pozná, že se přečtené nemá ukládat)."""
+    return _VLAKNO.selhani if getattr(_VLAKNO, "pozadi", False) else STAV["selhani"]
 
 
 def _jpeg_data(img_bgr):
@@ -61,15 +89,15 @@ def _proved(nazev, img_bgr, req):
     posledni = None
     for jmeno, fn in poradi:
         try:
-            ok = fn(img_bgr).performRequests_error_([req], None)
+            with _NAJEDNOU:
+                ok = fn(img_bgr).performRequests_error_([req], None)
             if isinstance(ok, tuple) and ok and ok[0] is False:
                 raise RuntimeError(str(ok[1]))
             STAV["zpusob"] = jmeno
             return list(req.results() or [])
         except Exception as e:  # noqa: BLE001 – chyby z Objective-C přicházejí jako různé typy
             posledni = e
-    STAV["selhani"] += 1
-    STAV["chyba"] = f"{type(posledni).__name__}: {posledni}"
+    _zapocti_selhani(posledni)
     try:
         from . import diagnostika as DG
         DG.zapis_vyjimku(f"Apple Vision – {nazev}", posledni)
@@ -99,7 +127,7 @@ def _najdi_postavy(img, max_strana=1600):
     try:
         req = Vision.VNDetectHumanRectanglesRequest.alloc().init()
     except Exception as e:  # noqa: BLE001
-        STAV["selhani"] += 1; STAV["chyba"] = f"{type(e).__name__}: {e}"
+        _zapocti_selhani(e)
         return []
     try:
         req.setUpperBodyOnly_(False)
@@ -128,7 +156,7 @@ def _precti_vse(vyrez, min_jistota=0.45):
     try:
         req = Vision.VNRecognizeTextRequest.alloc().init()
     except Exception as e:  # noqa: BLE001
-        STAV["selhani"] += 1; STAV["chyba"] = f"{type(e).__name__}: {e}"
+        _zapocti_selhani(e)
         return prazdne
     for nastav in (lambda: req.setRecognitionLevel_(0),          # VNRequestTextRecognitionLevelAccurate
                    lambda: req.setUsesLanguageCorrection_(False),
@@ -167,8 +195,7 @@ def _jiste(nazev, fn, *a, **k):
     try:
         return fn(*a, **k)
     except Exception as e:  # noqa: BLE001
-        STAV["selhani"] += 1
-        STAV["chyba"] = f"{type(e).__name__}: {e}"
+        _zapocti_selhani(e)
         if STAV["selhani"] >= MAX_SELHANI:
             STAV["vypnuto"] = True
         try:
@@ -274,6 +301,7 @@ def barva_dresu(img, box):
     trup = cv2.resize(img[y0:y1, x0:x1], (40, 40), interpolation=cv2.INTER_AREA)
     vzorky = trup.reshape(-1, 3).astype(np.float32)
     krit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
+    cv2.setRNGSeed(1)              # tentýž dres = vždy tatáž barva (jinak se o 1–2 odstíny lišila běh od běhu)
     _r, stitky, stredy = cv2.kmeans(vzorky, 3, None, krit, 2, cv2.KMEANS_PP_CENTERS)
     nejcastejsi = np.bincount(stitky.flatten()).argmax()
     b, g, r = stredy[nejcastejsi]
