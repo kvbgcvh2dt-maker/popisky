@@ -87,14 +87,15 @@ ZAMENY = {"á": "àâäãă", "č": "ćĉç", "ď": ("d'", "d’", "đ"), "é": 
 
 def test_cela_abeceda(monkeypatch):
     """Každé české písmeno se znaménkem, malé i velké: vynechané i spletené se při čtení opraví podle hráče klubu."""
-    jmena = {z: (f"Jan Ma{z}ek", f"Jan {z.upper()}bor") for z in ZAMENY}
+    kr = {z: "Bcdfghjklmnprst"[i] for i, z in enumerate(ZAMENY)}            # každé písmeno má vlastního hráče (é × ě, ú × ů)
+    jmena = {z: (f"Jan {kr[z]}a{z}ek", f"Jan {z.upper()}{kr[z].lower()}or") for z in ZAMENY}
     _soupiska("HC Olomouc", "".join(f"{i * 2 + n + 1};{j};\n" for i, dv in enumerate(jmena.values()) for n, j in enumerate(dv)))
     for z, spatne in ZAMENY.items():
         for s in (CP._zaklad(z), *spatne):
-            assert _srovnej(f"Jan Ma{s}ek", cteni=True) == f"Jan Ma{z}ek", (z, s)
-            assert _srovnej(f"Jan {s.upper()}bor", cteni=True) == f"Jan {z.upper()}bor", (z, s)
+            assert _srovnej(f"Jan {kr[z]}a{s}ek", cteni=True) == jmena[z][0], (z, s)
+            assert _srovnej(f"Jan {s.upper()}{kr[z].lower()}or", cteni=True) == jmena[z][1], (z, s)
     i = list(ZAMENY).index("ů") * 2 + 1
-    assert [o["jmeno"] for o in _precti(monkeypatch, (str(i), "Jan Maúek"))] == ["Jan Maůek"]      # celou cestou čtení zápisu
+    assert [o["jmeno"] for o in _precti(monkeypatch, (str(i), f"Jan {kr['ů']}aúek"))] == [jmena["ů"][0]]      # celou cestou čtení zápisu
 
 
 def test_spletene_znamenko_jen_kdyz_je_jasne():
@@ -104,7 +105,7 @@ def test_spletene_znamenko_jen_kdyz_je_jasne():
     assert _srovnej("Ivan Kovać") == "Ivan Kovać"                      # uložení tabulky: ruční oprava platí
     assert _srovnej("Karel Rúžek", cteni=True) == "Karel Rúžek"        # člověk odjinud: jen doplnit chybějící
     assert _srovnej("Karel Ružek", cteni=True) == "Karel Růžek"
-    assert _srovnej("Petr Śima", cteni=True) == "Petr Śima"            # dva možní v klubu: nerozhoduje se
+    assert _srovnej("Petr Síma", cteni=True) == "Petr Síma"            # dva možní v klubu: nerozhoduje se
     assert _srovnej("Matéj Král", cteni=True) == "Matéj Král"          # chudší jméno v databázi nic neubere
     assert _srovnej("Ivan Št'Astný") == "Ivan Šťastný"
     from popisky.zapis import _je_jmeno
