@@ -354,6 +354,33 @@ def hlava_postavy(tvar, postava):
     return x <= cx <= x + w and y <= cy <= y + h * (1.0 if lezi else 0.45)
 
 
+def _vedle_stredu(tvar, postava):
+    """Jak daleko je střed tváře od svislého středu postavy (v šířkách postavy)."""
+    return abs(float(tvar[0]) + float(tvar[2]) / 2 - (float(postava[0]) + float(postava[2]) / 2)) / max(float(postava[2]), 1)
+
+
+def oprav_prehozene_postavy(subjekty):
+    """Dva hráči v souboji: větší tvář si při přiřazování vybírá první a může zabrat postavu souseda. Sousedova tvář pak
+    zůstane bez postavy a skutečná postava prvního hráče bez tváře (v Kontrole navíc jako „neznámý“). Když tvář bez
+    postavy sedí na zabranou postavu lépe a pro první tvář je volná jiná, postavy se vymění. Jindy se nic nemění."""
+    for a in [s for s in subjekty if not s["postava"]]:
+        ta = a["tvar"]["box"]
+        moznosti = []
+        for s in subjekty:
+            if not s["postava"] or s["tvar"] is None or not hlava_postavy(ta, s["box"]):
+                continue
+            tb = s["tvar"]["box"]
+            if ta[2] < 0.6 * tb[2] or _vedle_stredu(ta, s["box"]) >= _vedle_stredu(tb, s["box"]):
+                continue                        # malá tvář = divák vzadu, postavu hráči v popředí nevezme
+            moznosti += [(_vedle_stredu(tb, v["box"]), i, s) for i, v in enumerate(subjekty)
+                         if v["postava"] and v["tvar"] is None and hlava_postavy(tb, v["box"])]
+        if moznosti:
+            _d, i, s = min(moznosti, key=lambda m: m[:2])
+            subjekty[i]["tvar"], s["tvar"] = s["tvar"], a["tvar"]
+            a["tvar"] = None
+    subjekty[:] = [s for s in subjekty if s["postava"] or s["tvar"] is not None]
+
+
 def serad_zleva(subj):
     """Subjekty zleva doprava podle středu tváře (rámeček „b“, poměrově 0–1). „x“ je střed odhadnuté postavy:
     u kraje snímku je oříznutá jen z jedné strany, takže velká tvář u okraje „ujela“ ke středu a menší
@@ -1019,6 +1046,7 @@ class Popisovac:
                 bx0, by0 = max(0.0, tx - tw * 1.5), max(0.0, ty)
                 subjekty.append({"box": (bx0, by0, min(W, tx + tw * 2.5) - bx0, min(H, ty + th * 6) - by0),
                                  "postava": False, "tvar": t})
+        oprav_prehozene_postavy(subjekty)
         if not subjekty:
             return []
         # hlavní osoby podle velikosti

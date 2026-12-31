@@ -61,3 +61,68 @@ def test_tvar_i_vlastni_postava_neni_dvakrat(monkeypatch):
 def test_dve_postavy_se_stejnym_cislem_se_dal_hlasi(monkeypatch):
     zid = _fotka(monkeypatch, znamy=True, posun=-3)
     assert any("dvakrát" in x["problem"] for x in K.detail(zid)["subjekty"])
+
+
+# ---- souboj dvou hráčů (snímek 31. 12.): rozměry rámečků podle skutečné fotky 1742 × 1162
+TV_MODRY, TV_BILY = (731, 385, 81, 86), (939, 296, 83, 98)
+MODRY, BILY = (407, 310, 765, 830), (902, 187, 520, 930)
+
+
+def _souboj(monkeypatch, tvare, postavy, cisla):
+    """cisla: rámeček postavy -> (klíč hráče, přečtené číslo). Tváře i postavy jsou dané, hledá se jen přiřazení."""
+    import numpy as np
+    osoba("Jan Modry", "Hokej", DATA / "obama.jpg")
+    osoba("Petr Bily", "Hokej", DATA / "biden.jpg")
+    osoba("Ota Zady", "Hokej", DATA / "obama2.jpg")
+    (N.SOUPISKY / "HC Domaci.csv").write_text("28;Jan Modry\n44;Petr Bily\n9;Ota Zady\n", encoding="utf-8")
+    monkeypatch.setattr(dresy, "DOSTUPNE", True)
+    monkeypatch.setattr(dresy, "najdi_postavy", lambda i, m=1600: list(postavy))
+    monkeypatch.setattr(dresy, "barva_dresu", lambda i, b: None)
+    kdo = {i: k for i, (_b, k) in enumerate(tvare)}
+    monkeypatch.setattr(Popisovac, "rozpoznej_tvar", lambda s, e, p=0.0: (kdo[int(e[0])], "jista", 0.9) if kdo[int(e[0])]
+                        else (None, None, 0.0))
+    monkeypatch.setattr(Popisovac, "rozpoznej_dres", lambda s, i, b, natocit=False, cely=False:
+                        (*cisla.get(tuple(b), (None, None)), "", "", []))
+    p = Popisovac(akce("Derby", skupiny=["Hokej"], tymy=[("HC Domaci", "")], popisek="%JMENA%", format_jmena="{jmeno}"),
+                  hlaseni=lambda *_: None)
+    monkeypatch.setattr(p.model, "je_sum", lambda e: False)
+    tv = [{"box": tuple(map(float, b)), "skore": 0.95, "overeno": True, "emb": np.array([i, 0], np.float32),
+           "ostrost": 100.0, "pohled": (0.1, 0.4)} for i, (b, _k) in enumerate(tvare)]
+    try:
+        return p.analyzuj(np.zeros((1162, 1742, 3), np.uint8), tvare=tv)
+    finally:
+        p.zavri()
+
+
+def _hlasene(s):
+    return [x for x in s if x["hlavni"] and (x["problem"] or not x["osoba"])]
+
+
+def test_souboj_spatne_prectene_cislo_neudela_neznameho(monkeypatch):
+    """Větší tvář bílého hráče zabrala postavu modrého; z jeho vlastní postavy se přečetlo jen „4“ → „neznámý“."""
+    s = _souboj(monkeypatch, [(TV_MODRY, "jan modry"), (TV_BILY, "petr bily")], [MODRY, BILY],
+                {MODRY: ("jan modry", "28"), BILY: (None, "4")})
+    assert not _hlasene(s), _hlasene(s)
+    assert {x["osoba"]: x["box"] for x in s} == {"jan modry": MODRY, "petr bily": BILY}
+
+
+def test_souboj_neznama_tvar_dostane_sve_cislo(monkeypatch):
+    """Bez známých tváří rozhoduje číslo: každá tvář musí dostat číslo ze svého dresu, ne ze sousedova."""
+    s = _souboj(monkeypatch, [(TV_MODRY, None), (TV_BILY, None)], [MODRY, BILY],
+                {MODRY: ("jan modry", "28"), BILY: ("petr bily", "44")})
+    assert {x["osoba"]: x["tvar"]["box"] for x in s} == {"jan modry": TV_MODRY, "petr bily": TV_BILY}
+
+
+def test_souboj_dalsi_hrac_zady_se_neztrati(monkeypatch):
+    zady = (1450, 100, 280, 900)
+    tv, cisla = [(TV_MODRY, "jan modry"), (TV_BILY, "petr bily")], {MODRY: ("jan modry", "28"), BILY: (None, "4")}
+    s = _souboj(monkeypatch, tv, [MODRY, BILY, zady], {**cisla, zady: (None, "77")})
+    assert [x["box"] for x in _hlasene(s)] == [zady] and "77" in _hlasene(s)[0]["problem"]
+    s = _souboj(monkeypatch, tv, [MODRY, BILY, zady], {**cisla, zady: ("ota zady", "9")})
+    assert {x["osoba"] for x in s if x["hlavni"]} == {"jan modry", "petr bily", "ota zady"}
+
+
+def test_maly_divak_vzadu_nevezme_postavu(monkeypatch):
+    divak = (770, 330, 30, 36)
+    s = _souboj(monkeypatch, [(TV_BILY, "petr bily"), (divak, None)], [MODRY, BILY], {BILY: (None, "4")})
+    assert next(x for x in s if x["osoba"] == "petr bily")["box"] == MODRY       # jako dosud
