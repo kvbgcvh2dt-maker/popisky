@@ -3233,7 +3233,9 @@ KOTVA_M.addEventListener("scroll",()=>{if(KOTVA&&Math.abs(KOTVA_M.scrollTop-KOTV
 ["wheel","touchmove"].forEach(x=>KOTVA_M.addEventListener(x,kotvaPust,{passive:true})); document.addEventListener("keydown",kotvaPust,true); window.addEventListener("resize",kotvaPust);
 {const o=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(...a){kotvaPust(); return o.apply(this,a)};
  const s=KOTVA_M.scrollTo; KOTVA_M.scrollTo=function(...a){kotvaPust(); return s.apply(this,a)}}
-function ukaz(p){const jina=aktStranka()!==p; if(jina)kotvaPust(); ukazStranku(p); if(jina){kotvaMezera(0); KOTVA_M.scrollTop=0}}   /* jiná stránka začíná nahoře (dřív zůstalo odrolování z předchozí) */
+/* stránka přepnula obsah (úvod × rozpracovaná soupiska): začíná nahoře a kotva pod kliknutým tlačítkem ji nesmí vrátit dolů */
+function nahoru(){kotvaPust(); kotvaMezera(0); KOTVA_M.scrollTop=0}
+function ukaz(p){const jina=aktStranka()!==p; if(jina)kotvaPust(); ukazStranku(p); if(jina)nahoru()}   /* jiná stránka začíná nahoře (dřív zůstalo odrolování z předchozí) */
 function ukazStranku(p){if(p!=="akce"&&$("#p-akce").classList.contains("on"))konceptHned();
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===p));
   histZapis({p});
@@ -5097,7 +5099,7 @@ function zpKresli(){if(!ZP)return; const prvni=!$("#p-zapis").classList.contains
     tm.lide.forEach(tm.prohozeno?zpet:prohod); tm.prohozeno=!tm.prohozeno; ZP_ZMENA=true; zpKresli();
     toast(t("zp_prohozeno",{n:tm.lide.filter(o=>(o.jmeno||"").trim().split(/\s+/).length>1).length}))});
   box.querySelectorAll("[data-pridat]").forEach(b=>b.onclick=()=>{ZP.tymy[+b.dataset.pridat].lide.push({cislo:"",jmeno:"",post:"",suf:"",zahrnout:true});zpKresli()});
-  zpNahled(); if(prvni){const m=document.querySelector("main"); if(m)m.scrollTo(0,0); window.scrollTo(0,0)}}
+  zpNahled(); if(prvni)nahoru()}
 function zpData(){return ZP.tymy.map(tm=>({tym:tm.tym,nazev:tm.nazev,klub:tm.klub,predpona:tm.predpona,pripona:tm.pripona,razeni:tm.razeni||"",
   lide:tm.lide.map(o=>({kod:tm.predpona+o.suf,cislo:o.cislo,jmeno:o.jmeno,post:o.post,zahrnout:o.zahrnout,por:o.por,brankar:o.brankar}))}))}
 /* pořadí v souboru pro PM (zapis.poradi): brankáři, hráči podle čísla, hráči bez čísla, trenéři */
@@ -5135,7 +5137,7 @@ function zpNahled(){if(!ZP)return; zpKontrola(); zpPrestupyBrzy(); const sf=$("#
   const zpr=[st?t_raw("zp_stejne",{p:st}):"",...Object.entries(dup).map(([k,j])=>t_raw("zp_dup_kod",{k:esc(k),j:esc(j.join(", "))}))].filter(Boolean);
   $("#zpVarovani").style.display=zpr.length?"":"none"; $("#zpVarovani").innerHTML=zpr.join("<br>");
   $("#zpText").textContent=zpData().map(tm=>tm.lide.filter(o=>o.zahrnout&&o.kod&&o.jmeno.trim()).sort((a,b)=>tm.razeni?0:zpPoradi(a)-zpPoradi(b)).map(o=>`${o.kod}\t${[sf?o.post:"",o.jmeno.trim(),tm.pripona].filter(Boolean).join(" ")}`).join("\n")).join("\n")}
-function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpKontrola").style.display="none"; zpPrestupyKresli(); $("#p-zapis").classList.remove("otevreno"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; window.scrollTo(0,0); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
+function zpZrusit(){const ulozeno=ZP&&ZP.hid&&!ZP_ZMENA&&ZP_HIST.some(h=>h.id===ZP.hid); ZP=null; ZP_ZMENA=false; $("#zpTymy").innerHTML=""; $("#zpKontrola").style.display="none"; zpPrestupyKresli(); $("#p-zapis").classList.remove("otevreno"); $("#zpOriginal").style.display="none"; $("#zpStav").textContent=""; nahoru(); toast(t(ulozeno?"zp_zavreno":"zp_zruseno"))}
 let ZP_ULOZ_BEZI=false;   /* audit 7 W: dvojklik na „Nahrát do databáze“ = jeden import (dřív dva požadavky a dvě položky v historii) */
 async function zpUloz(nahrat){if(ZP_ULOZ_BEZI)return; ZP_ULOZ_BEZI=true; try{await zpUlozTelo(nahrat)}finally{ZP_ULOZ_BEZI=false}}
 function zpKUlozeni(){return {tymy:zpData(),s_funkci:$("#zpFunkce").checked,sport:$("#zpSport").value,
@@ -5186,7 +5188,7 @@ function zpPrestupyKresli(){const k=$("#zpPrestupy"), sez=(ZP&&ZP.pr)||[]; k.sty
 /* Hotovo: zavře rozpracovanou soupisku a vrátí se na začátek stránky (nahrání zápisu, historie) */
 async function zpHotovo(bezDotazu){if(!ZP)return;
   if(!bezDotazu&&ZP_ZMENA&&!(await potvrd(t("zp_hotovo_neulozeno"),"",t("zp_hotovo_zavrit"),"red")))return;
-  zpZrusit(); const m=document.querySelector("main"); if(m)m.scrollTo({top:0,behavior:"smooth"})}
+  zpZrusit()}
 
 /* Zápisy z mobilu: seznam ke kontrole, propojení telefonu a (správce) zapnutí pro kolegy */
 let ZM=null, ZM_ZNAME=null;

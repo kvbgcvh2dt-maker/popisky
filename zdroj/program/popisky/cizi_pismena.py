@@ -64,12 +64,56 @@ class Databazova:
         return "" if len(stejni) != 1 or normalizuj(jmeno) in stejni else next(iter(stejni.values()))
 
 
+def _jen_doplni(jmeno, vzor):
+    """vzor = totéž jméno, jen má navíc háčky a čárky, které ve jméně chybí („Matej Machovsky“ × „Matěj Machovský“)."""
+    a, b = (" ".join(unicodedata.normalize("NFC", str(x)).split()) for x in (jmeno, vzor))
+    return a != b and len(a) == len(b) and all(x == y or x == _zaklad(y) for x, y in zip(a, b))
+
+
+class _Hacky:
+    """Vision u drobného písma vynechá háčky a čárky. Lidé podle jména bez diakritiky: v jednotlivých klubech a v celé databázi."""
+
+    def __init__(self):
+        from . import sprava as S
+        from .kody import klic_nazvu, nacti
+        self._klic, self._kluby, self._vsichni = klic_nazvu, {}, {}
+        lide = [(kl, j) for kl in S._kluby() for _c, j, _p in S._cti_soupisku(kl)]
+        lide += [(kl, o["jmeno"]) for kl, z in nacti().items() if isinstance(z, dict)
+                 for o in z.get("osoby") or [] if isinstance(o, dict) and o.get("jmeno")]
+        lide += [("", o.name) for sk in (N.TVARE.iterdir() if N.TVARE.exists() else []) if sk.is_dir() and not sk.name.startswith(".")
+                 for o in sk.iterdir() if o.is_dir() and not o.name.startswith(".")]
+        for kl, j in lide:
+            j = unicodedata.normalize("NFC", N.bez_rozliseni(str(j)))
+            for d in (self._vsichni, self._kluby.setdefault(klic_nazvu(kl), {})) if kl else (self._vsichni,):
+                d.setdefault(klic_nazvu(j), {}).setdefault(normalizuj(j), j)
+
+    def najdi(self, jmeno, kluby):
+        """Jméno podle databáze, „“ = nechat. Hráč klubu má přednost před jmenovcem odjinud. Háčky a čárky se jen doplňují,
+        nikdy neubírají: jméno bez nich se do databáze mohlo dostat dřívějším špatným čtením a ruční oprava v tabulce platí."""
+        k = self._klic(jmeno)
+        for kl in kluby:
+            v_klubu = self._kluby.get(self._klic(kl), {}).get(k, {}) if k and kl else {}
+            if v_klubu:
+                if len(v_klubu) > 1 or normalizuj(jmeno) in v_klubu:
+                    return ""
+                j = next(iter(v_klubu.values()))
+                return j if _jen_doplni(jmeno, j) else ""
+        jinde = self._vsichni.get(k, {}) if k else {}
+        j = next(iter(jinde.values())) if len(jinde) == 1 else ""
+        return j if j and _jen_doplni(jmeno, j) else ""
+
+
 def srovnej_tymy(tymy):
     """Jména v soupisce podle databáze, u nových lidí bez přehlásek (mění tymy na místě)."""
-    lide = [o for t in tymy or [] if isinstance(t, dict) and isinstance(t.get("lide"), list) for o in t["lide"]
-            if isinstance(o, dict) and o.get("jmeno")]
-    db = Databazova() if lide else None
-    for o in lide:
+    lide = [(o, [t.get("klub"), t.get("nazev")]) for t in tymy or [] if isinstance(t, dict) and isinstance(t.get("lide"), list)
+            for o in t["lide"] if isinstance(o, dict) and o.get("jmeno")]
+    if not lide:
+        return
+    db, hacky = Databazova(), _Hacky()
+    for o, kluby in lide:
         jmeno = str(o["jmeno"])
-        if not db.zna(jmeno):
+        h = hacky.najdi(jmeno, kluby)
+        if h:
+            o["jmeno"] = h
+        elif not db.zna(jmeno):
             o["jmeno"] = db.najdi(jmeno) or do_cestiny(jmeno)
