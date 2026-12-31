@@ -763,11 +763,12 @@ def radky_souboru(tymy, s_funkci=True, jen_soubor=()):
     return kluby, radky_pm, radky_db, f"{_bezpecny_nazev(' - '.join(kluby))} – code replacements.txt"
 
 
-def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=(), cil=None):
+def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=(), cil=None, jmena=None):
     """tymy: [{klub, predpona, pripona, lide: [{kod, jmeno, post, zahrnout}]}] z obrazovky.
     cil: kam uložit .txt pro Photo Mechanic (kód<TAB>text) – vybral ho uživatel; bez něj se žádný soubor nezapíše
     (do složky programu se sám neukládá). Volitelně nahraje do databáze a vytvoří popisek zápasu.
-    jen_soubor: {(pořadí týmu, pořadí člověka)} – do souboru ano, do databáze ne (nezaškrtnutý přestup)."""
+    jen_soubor: {(pořadí týmu, pořadí člověka)} – do souboru ano, do databáze ne (nezaškrtnutý přestup).
+    jmena: {(pořadí týmu, pořadí člověka): jméno v databázi} – jmenovci z prestupy_zapis.rozbor, v souboru zůstane jméno ze zápisu."""
     from . import nastaveni as N
     from .pm import _bezpecny_nazev
     kluby, radky_pm, radky_db, nazev_souboru = radky_souboru(tymy, s_funkci, jen_soubor)
@@ -779,11 +780,11 @@ def uloz(tymy, s_funkci=True, nahrat=False, akce=None, sport="", jen_soubor=(), 
             raise ValueError("Soubor se sem nepodařilo uložit. Vyber jiné místo.")
         vysledek |= {"soubor": str(cil), "nazev": Path(cil).name}
     if nahrat:
-        from .kody import import_kodu
-        vysledek["import"] = import_kodu("\n".join(radky_db), nazev_souboru)
+        from .kody import import_kodu, klic_nazvu, rozeber_text
+        vysledek["import"] = import_kodu("\n".join(radky_db), nazev_souboru, {
+            (klic_nazvu(kluby[ti]), klic_nazvu(rozeber_text(tymy[ti]["lide"][oi]["jmeno"])[0])): j for (ti, oi), j in (jmena or {}).items()})
         # audit 2 A: import mohl tým spojit s existujícím klubem (stejní hráči pod jiným názvem) – dál se pracuje
         # s klubem, kam hráči opravdu šli (sport, týmy akce)
-        from .kody import klic_nazvu
         kam = {klic_nazvu(x.get("zdroj", "")): x["klub"] for x in vysledek["import"] if x.get("zdroj")}
         kluby = [kam.get(klic_nazvu(_bezpecny_nazev(k)), k) for k in kluby]
         sport = " ".join(str(sport or "").split())[:80]
@@ -817,22 +818,24 @@ def uloz_soupisku(d, cil=None):
     z_mobilu: id čekajícího zápisu z mobilu}
     cil: soubor pro Photo Mechanic na místě, které uživatel vybral (None = soubor se neukládá).
     „prestupy“ = zaškrtnuté přestupy. Kdo v seznamu není, zůstane v databázi, jak byl (jen v souboru pro PM bude).
-    Vrátí {soubor (jen s cil), nazev, radku, import, akce, hid, sdileni, prestupy: {hotovo, vratit, nechano}}. ValueError = hláška pro uživatele."""
+    Vrátí {soubor (jen s cil), nazev, radku, import, akce, hid, sdileni, jmenovci, prestupy: {hotovo, vratit, nechano}}. ValueError = hláška pro uživatele."""
     from . import diagnostika as DG, historie_soupisek as HS, opravy as O, prestupy_zapis as PZ
     tymy, nahrat = d.get("tymy"), bool(d.get("nahrat"))
     if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
         raise ValueError("Neplatný požadavek.")
     info = d.get("info") if isinstance(d.get("info"), dict) else {}
     sport = str(d.get("sport") or "")
-    pred_dresy, navrhy, vybrane = None, [], set()
+    pred_dresy, navrhy, vybrane, jmena, jmenovci = None, [], set(), {}, []
     if nahrat:                                 # jiná čísla dresů u hráčů, kteří už v klubu jsou → kolegům
         jm = [str((h or {}).get("jmeno") or "") for t in tymy for h in (t.get("lide") or []) if isinstance(h, dict)]
-        pred_dresy = O.snimek_dresu([j for j in jm if j])
-        navrhy = PZ.navrh(tymy, info.get("datum"), sport)
+        navrhy, jmena, jmenovci = PZ.rozbor(tymy, info.get("datum"), sport)
+        pred_dresy = O.snimek_dresu([j for j in [*jm, *jmena.values()] if j])
         vybrane = {str(x) for x in d.get("prestupy")} if isinstance(d.get("prestupy"), list) else set()
     r = uloz(tymy, s_funkci=bool(d.get("s_funkci", True)), nahrat=nahrat,
              akce=d.get("akce") if isinstance(d.get("akce"), dict) else None, sport=sport,
-             jen_soubor={tuple(x["radek"]) for x in navrhy if x["id"] not in vybrane}, cil=cil)
+             jen_soubor={tuple(x["radek"]) for x in navrhy if x["id"] not in vybrane}, cil=cil, jmena=jmena)
+    if jmenovci:
+        r["jmenovci"] = jmenovci               # jmenovec z jiného sportu: vznikl nový člověk, dosavadní se nezměnil
     if navrhy:
         r["prestupy"] = PZ.proved([x for x in navrhy if x["id"] in vybrane])
         r["prestupy"]["nechano"] = [x["jmeno"] for x in navrhy if x["id"] not in vybrane]

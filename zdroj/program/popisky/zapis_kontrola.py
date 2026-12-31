@@ -70,7 +70,7 @@ def _bunky(slova, vzor, do_reg):
     cisla, jm = [], []
     for w in bunka:
         x = w["t"].strip(",")
-        m = re.fullmatch(r"(\d{1,2})([^\W\d_]{2,})", x)               # „8DEMEL“
+        m = re.fullmatch(r"(\d{1,2})([^\W\d_]{2,})", x)               # „8NOVAK“
         if m and not jm:
             cisla, jm = [m[1]], [m[2]]
         elif not jm and w["x0"] < vzor["xj"] - sirka * 0.4:
@@ -363,12 +363,13 @@ def porovnej(tymy):
     """Čísla a jména proti soupisce klubu v databázi; klub, který v databázi není, se přeskočí."""
     from . import sprava as S
     from .kody import klic_nazvu
+    from .nastaveni import bez_rozliseni
     kluby = {klic_nazvu(k): k for k in S._kluby()}
     for t in tymy:
         klub = kluby.get(klic_nazvu(t.get("nazev") or ""))
         if not klub:
             continue
-        db = {_klic(j): (str(c or ""), j) for c, j, _p in S._cti_soupisku(klub)}
+        db = {_klic(bez_rozliseni(j)): (str(c or ""), j) for c, j, _p in S._cti_soupisku(klub)}
         hraci = [o for o in t["lide"] if o["cislo"] or (o.get("pozor") or {}).get("typ") in ("cislo", "dvakrat", "odhad")]
         klice = {id(o): _klic(o["jmeno"]) for o in hraci}
         v_zapisu, pouzita = set(klice.values()), {o["cislo"] for o in hraci if o["cislo"]}

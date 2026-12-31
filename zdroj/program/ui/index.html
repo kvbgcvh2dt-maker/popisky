@@ -1390,7 +1390,7 @@ nav a .badge.on{display:block}
           <div class="card" id="zpNahledKarta"><h3 data-t="zp_nahled"></h3>
             <div class="zp-volby">
               <label class="chk"><input type="checkbox" id="zpFunkce" checked onchange="zpNahled()"><span data-t="zp_funkce"></span></label>
-              <label class="zp-sport"><span data-t="zp_sport"></span><select id="zpSport" class="sm" data-tt="zp_sport_hint"></select></label>
+              <label class="zp-sport"><span data-t="zp_sport"></span><select id="zpSport" class="sm" onchange="if(ZP)zpPrestupyBrzy()" data-tt="zp_sport_hint"></select></label>
             </div>
             <pre class="preview" id="zpText"></pre></div>
           <div class="card"><label class="chk"><input type="checkbox" id="zpAkce" onchange="$('#zpAkceBox').style.display=this.checked?'':'none'"><b data-t="zp_akce"></b></label>
@@ -2953,6 +2953,8 @@ zpr_z_souhrn:["Přestoupilo: {n}","Transferred: {n}","Prestúpilo: {n}","Átigaz
 zpr_z_nechano:["Zůstali v původním klubu: {j}","Stayed in the original club: {j}","Zostali v pôvodnom klube: {j}","Az eredeti klubban maradt: {j}"],
 zpr_d_jmenovec:["v databázi je jmenovec","another person has the same name","v databáze je menovec","van azonos nevű személy"],
 zpr_d_sport:["jiný sport, nejspíš jmenovec","different sport, probably a namesake","iný šport, asi menovec","más sportág, valószínűleg névrokon"],
+zpr_d_neznamy:["u klubu není vyplněný sport, může to být jmenovec","the club has no sport set, may be a namesake","pri klube nie je vyplnený šport, môže to byť menovec","a klubnál nincs megadva sportág, lehet névrokon"],
+zpr_z_jmenovci:["Jmenovci z jiného sportu, uloženi zvlášť: {j}","Namesakes from another sport, saved separately: {j}","Menovci z iného športu, uložení zvlášť: {j}","Más sportág névrokonai, külön mentve: {j}"],
 zpr_d_rezerva:["béčko nebo mládež téhož klubu","reserve or youth team of the same club","béčko alebo mládež toho istého klubu","ugyanazon klub tartalék- vagy ifjúsági csapata"],
 zpr_d_stary:["starý zápis","old match report","starý zápis","régi jegyzőkönyv"],
 zpr_d_novejsi:["po tomto zápase už přestoupil jinam","transferred elsewhere after this match","po tomto zápase už prestúpil inam","e meccs után már máshová igazolt"],
@@ -5157,7 +5159,7 @@ async function zpUlozTelo(nahrat){if(!ZP)return;
     const pr=r.prestupy||{hotovo:[],nechano:[]};
     /* souhrn: co přibylo do databáze; soubor pro PM se neukládá sám, jen tlačítkem (vybere se místo) */
     const im=(r.import||[]).map(k=>`<li><b>${esc(k.klub)}</b> – ${t_raw("zp_nahrano_klub",{n:k.hracu,p:esc(k.predpona||"")})}${k.spojeno?" · "+t_raw("zp_nahrano_spojeno"):""}${k.bez_cisla?" · "+t_raw("zp_nahrano_bez",{n:k.bez_cisla}):""}${(k.prestoupili||[]).length?" · "+esc(t_raw("kod_prestoupili",{n:k.prestoupili.length})):""}</li>`).join("");
-    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}${pr.hotovo.length?`<li>${t_raw("zpr_z_souhrn",{n:pr.hotovo.length})}</li>`:""}${pr.nechano.length?`<li>${esc(t_raw("zpr_z_nechano",{j:pr.nechano.join(", ")}))}</li>`:""}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}`,
+    const v=await dialog(`<h2>${t("zp_nahrano_h")}</h2><ul class="zp-souhrn">${im}${pr.hotovo.length?`<li>${t_raw("zpr_z_souhrn",{n:pr.hotovo.length})}</li>`:""}${pr.nechano.length?`<li>${esc(t_raw("zpr_z_nechano",{j:pr.nechano.join(", ")}))}</li>`:""}${(r.jmenovci||[]).length?`<li>${esc(t_raw("zpr_z_jmenovci",{j:r.jmenovci.join(", ")}))}</li>`:""}</ul>${r.akce?`<p class="hint">${t_raw("zp_nahrano_akce",{a:esc(r.akce)})}</p>`:""}`,
       [{t:t("zp_ulozit"),v:"soubor"},"|",{t:t("zp_hotovo"),cls:"pri",v:"hotovo"}]);
     if(v==="soubor"&&(await zpUlozSoubor())===false&&pr.hotovo.length)await new Promise(ok=>setTimeout(ok,3000));   // chybu stihnout přečíst, pak nabídnout Vrátit
     if(v==="hotovo")zpHotovo(true);

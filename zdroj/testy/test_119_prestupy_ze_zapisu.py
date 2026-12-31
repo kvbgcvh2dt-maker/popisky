@@ -132,6 +132,8 @@ def test_duvody_k_odskrtnuti():
     _soupiska("HC Pátí", "31;Jakub Lev (Pátí);\n")
     for k, s in (("HC Domácí", "Hokej"), ("FC Kopaná", "Fotbal")):
         S.nastav_sport_klubu(k, s)
+    assert duvod(_navrh(_tym("FC Kopaná", "K", ("9", "Jan Novák")))) == {}      # jiný sport se nenabízí, viz test_126
+    S.nastav_sport_klubu("FC Kopaná", "Liga")                                   # vlastní skupina, sport z ní nejde poznat
     assert duvod(_navrh(_tym("FC Kopaná", "K", ("9", "Jan Novák")))) == {"Jan Novák": "sport"}
     assert duvod(_navrh(_tym("HC Domácí", "V", ("55", "Béčko Hráč")))) == {"Béčko Hráč": "rezerva"}
     assert duvod(_navrh(_tym("HC Hosté", "H", ("30", "Jakub Lev")))) == {"Jakub Lev": "jmenovec"}
@@ -167,12 +169,12 @@ def test_vraci_se_do_byvaleho_klubu(monkeypatch):
 
 def test_sport_a_skupina_jdou_s_hracem_a_zpet():
     _zaklad(); _soupiska("FC Kopaná", "4;Někdo Jiný;\n")
-    S.nastav_sport_klubu("HC Domácí", "Hokej"); S.nastav_sport_klubu("FC Kopaná", "Fotbal")
-    osoba("Jan Novák", "Hokej", DATA / "obama.jpg")
+    S.nastav_sport_klubu("HC Domácí", "Futsal"); S.nastav_sport_klubu("FC Kopaná", "Fotbal")
+    osoba("Jan Novák", "Futsal", DATA / "obama.jpg")
     v = _uloz(_tym("FC Kopaná", "K", ("9", "Jan Novák")), ano=["Jan Novák"])["prestupy"]
     assert Databaze().osoba("Jan Novák").skupina == "Fotbal"
     PZ.vrat(v["vratit"])
-    assert Databaze().osoba("Jan Novák").skupina == "Hokej"
+    assert Databaze().osoba("Jan Novák").skupina == "Futsal"
 
 
 def test_kolegum_jde_bezny_prestup():

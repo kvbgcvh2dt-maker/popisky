@@ -5,6 +5,7 @@
 Skupina = složka v databaze/tvare (Hokej, Tenis, Politici…), takže sport je jen druh skupiny.
 """
 import json
+import re
 from collections import Counter
 
 from .nastaveni import SOUPISKY, normalizuj
@@ -100,6 +101,42 @@ def sport_klubu(klub, db=None, mapa=None):
         if c:
             return c.most_common(1)[0][0], True
     return "", False
+
+
+# názvy sportů i ve vlastních skupinách („Hokej ženy“, „Házená“); složené dřív než obecné
+_DRUHY = [(re.compile(v), d) for v, d in (
+    (r"para ?hokej|sledge", "para hokej"), (r"pozemn\w* hokej", "pozemní hokej"), (r"hokejbal", "hokejbal"), (r"florbal|floorball", "florbal"),
+    (r"hokej|hockey|jegkorong", "hokej"), (r"americk\w* f[ou]t", "americký fotbal"), (r"futsal", "futsal"), (r"fotbal|futbal|football|labdarug", "fotbal"),
+    (r"volejbal|volleyball|roplabda", "volejbal"), (r"hazena|hadzana|handball|kezilabda", "házená"), (r"basket|kosarlabda", "basketbal"),
+    (r"\btenis", "tenis"), (r"atletik", "atletika"), (r"plavan", "plavání"), (r"r[au]gby", "ragby"), (r"base?ball", "baseball"))]
+_PRIBUZNE = ({"fotbal", "futsal"}, {"hokej", "hokejbal"})          # hráči mezi nimi opravdu přecházejí
+
+
+def _druh(sport):
+    from .kody import bez_diakritiky
+    s = bez_diakritiky(sport).casefold()
+    return next((d for v, d in _DRUHY if v.search(s)), "")
+
+
+def sport_z_nazvu(klub):
+    """„HC Olomouc“ -> Hokej, „1. FC Slovácko“ -> Fotbal; SK, TJ a podobné sport neprozradí. Jen odhad."""
+    from .kody import bez_diakritiky
+    slova = set(re.findall(r"[a-z0-9]+", bez_diakritiky(klub).casefold()))
+    fotbal, hokej = slova & {"fc", "fk", "mfk", "sfc", "afc"}, slova & {"hc", "hk"}
+    return "Fotbal" if fotbal and not hokej else "Hokej" if hokej and not fotbal else ""
+
+
+def porovnej_sporty(a, b):
+    """Dvojice (sport, jen odhad podle názvu klubu) -> „stejny“ | „jiny“ (určitě) | „asi_jiny“ | „“ (nejde poznat)."""
+    (sa, oa), (sb, ob) = a, b
+    if not sa or not sb:
+        return ""
+    if normalizuj(sa) == normalizuj(sb):
+        return "stejny"
+    da, db_ = _druh(sa), _druh(sb)
+    if (oa or ob) and {da, db_} != {"hokej", "fotbal"}:       # „HC“ může být i házená
+        return "stejny" if da and da == db_ else ""
+    return "jiny" if da and db_ and da != db_ and {da, db_} not in _PRIBUZNE else "asi_jiny"
 
 
 def nastav_sport_klubu(klub, sport):

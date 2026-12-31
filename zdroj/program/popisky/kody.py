@@ -118,8 +118,9 @@ def _je_v_klubu(jmeno, klub, vsechny):
                for kl, zaz in vsechny.items() if isinstance(zaz, dict))
 
 
-def import_kodu(text, nazev_souboru="kódy"):
+def import_kodu(text, nazev_souboru="kódy", jmena=None):
     """Code Replacements -> soupisky + kódy. Klub se spojí s existujícím klubem stejného názvu (i bez diakritiky).
+    jmena: {(klic_nazvu klubu, klic_nazvu jména): jméno v databázi} – kdo je kdo mezi jmenovci (prestupy_zapis.rozbor).
     Vrátí [{klub, hracu, predpona, bez_cisla, spojeno}]."""
     from .databaze import nacti_soupisku
     from .pm import nacti_zkratky, uloz_zkratky, _bezpecny_nazev
@@ -197,9 +198,14 @@ def import_kodu(text, nazev_souboru="kódy"):
         klubovi = {klic_nazvu(j): j for _c, j, _p in (nacti_soupisku(p) if p.exists() else [])}
         klubovi.update({klic_nazvu(x.get("jmeno", "")): x["jmeno"] for x in vsechny.get(klub, {}).get("osoby", [])
                         if isinstance(x, dict) and x.get("jmeno")})
+        # „Jan Novák (HC Olomouc)“ v klubu = „Jan Novák“ v souboru: jmenovec v jiném klubu se sem nepřidá
+        jmenovci = defaultdict(set)
+        for j in klubovi.values():
+            jmenovci[klic_nazvu(N.bez_rozliseni(j))].add(j)
         for o in osoby:
             kk = klic_nazvu(o["jmeno"])
-            jm = klubovi.get(kk) or (next(iter(podle_klice[kk])) if len(podle_klice.get(kk, ())) == 1 else None)
+            jm = (jmena or {}).get((klic_nazvu(klub3), kk)) or klubovi.get(kk) \
+                or (next(iter(jmenovci[kk])) if len(jmenovci.get(kk, ())) == 1 else None) or (next(iter(podle_klice[kk])) if len(podle_klice.get(kk, ())) == 1 else None)
             if jm and jm != o["jmeno"]:
                 o["pm"] = _oprav_jmeno_v_textu(o["pm"], jm, o.get("pripona", ""), dict(o, jmeno=jm))
                 o["jmeno"] = jm
@@ -540,7 +546,7 @@ def _text_pm(o, pripona):
 def _oprav_jmeno_v_textu(pm, jmeno, pripona, o):
     """Text pro PM po opravě jména: „brankář Matous Babka z Vítkovic“ → „brankář Matouš Bábka z Vítkovic“.
     Když se jméno v textu nenajde ani bez diakritiky, text se složí znovu (funkce + jméno + přípona klubu)."""
-    pm = unicodedata.normalize("NFC", str(pm or ""))
+    pm, jmeno = unicodedata.normalize("NFC", str(pm or "")), N.bez_rozliseni(jmeno)       # závorka jmenovců do PM nejde
     if not pm or normalizuj(jmeno) in normalizuj(pm):
         return pm
     b, kj = bez_diakritiky(pm).casefold(), bez_diakritiky(jmeno).casefold()

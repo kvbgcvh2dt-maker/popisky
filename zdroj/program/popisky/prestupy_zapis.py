@@ -8,6 +8,8 @@ Uložení soupisky i s přestupy je zapis.uloz_soupisku(). Nic tu nezávisí na 
 Sám nic nepřesouvá. Nezaškrtnutý hráč zůstane v databázi, jak byl (původní klub i číslo), jen v souboru pro Photo
 Mechanic k zápasu je. Co bývá omyl (jmenovec, jiný sport, béčko a mládež, starý zápis, prohozené týmy), není předem
 zaškrtnuté a má důvod. Reprezentace není přestup, ta se nenabízí vůbec.
+Mezi různými sporty se přestup nenabízí: fotbalista Jan Novák zůstane, jak je, a hokejista téhož jména vznikne
+v databázi samostatně jako „Jan Novák (HC Olomouc)“ (závorka do popisku ani do Photo Mechanicu nejde).
 """
 import json
 import re
@@ -132,18 +134,34 @@ def navrh(tymy, datum="", sport=""):
     sport: sport vybraný na stránce – platí pro klub, který svůj ještě nemá
     Vrátí [{id, jmeno, z: [{klub, cislo}], do, cislo, zaskrtnuto, duvod, radek}]:
     - id vrať v seznamu „prestupy“ při uložení (zapis.uloz_soupisku), je stálé i po úpravě tabulky
-    - duvod: "" | jmenovec | sport | rezerva | stary | novejsi | hromadne | minule (texty v okně: zpr_d_<duvod>)
-    - radek: [pořadí týmu, pořadí člověka v tabulce]"""
-    from . import prestupy as PR, sporty as SP, sprava as S
+    - duvod: "" | jmenovec | sport | rezerva | neznamy | stary | novejsi | hromadne | minule (texty v okně: zpr_d_<duvod>)
+    - radek: [pořadí týmu, pořadí člověka v tabulce]
+    Kdo je v databázi jen v klubu jiného sportu (hokejista a fotbalista stejného jména), se nenabízí – viz rozbor()."""
+    return rozbor(tymy, datum, sport)[0]
+
+
+def _ktery(kandidati, cleni, klub, cislo):
+    """Jeden z jmenovců v klubu: jediný, jinak ten se stejným číslem dresu."""
+    if len(kandidati) > 1:
+        kandidati = [x for x in kandidati if cislo and cleni[x][klub][0] == cislo]
+    return kandidati[0] if len(kandidati) == 1 else None
+
+
+def rozbor(tymy, datum="", sport=""):
+    """(přestupy jako navrh(), jména, jmenovci). Nic nezapisuje.
+    jména:    {(pořadí týmu, pořadí člověka): jméno v databázi}, když se liší od zápisu – „Jan Novák (HC Olomouc)“
+    jmenovci: jména lidí, kteří vzniknou nově vedle jmenovce z jiného sportu"""
+    from . import prestupy as PR, sporty as SP
     from .kody import _existujici_klub, _klub_se_stejnymi_hraci, klic_nazvu
     from .pm import _bezpecny_nazev
     cleni, nechat, platne = _clenstvi(), _nacti_nechat(), PR.platne()
-    podle_klice = {}
-    for k in cleni:
-        podle_klice.setdefault(klic_nazvu(k), []).append(k)
+    podle_klice = {}                                         # „Jan Novák“ i „Jan Novák (HC Olomouc)“ pod jedním klíčem
+    plne = {k: next(iter(m.values()))[1] for k, m in cleni.items()}
+    for k, j in plne.items():
+        podle_klice.setdefault(klic_nazvu(N.bez_rozliseni(j)), []).append(k)
     den = _datum(datum)
     stary = bool(den) and den < time.strftime("%Y-%m-%d", time.localtime(time.time() - STARY_ZAPIS_DNI * 86400))
-    zapis, v_zapisu, pocty = [], {}, {}
+    zapis, v_zapisu, pocty, jmena = [], {}, {}, {}
     for ti, tym in enumerate(tymy if isinstance(tymy, list) else []):
         nazev = " ".join(str(tym.get("klub") or "").split())[:120] if isinstance(tym, dict) else ""
         if not nazev:
@@ -153,40 +171,76 @@ def navrh(tymy, datum="", sport=""):
         do = _existujici_klub(nazev) or _klub_se_stejnymi_hraci([{"jmeno": j, "cislo": c} for _i, j, c in lide]) or nazev
         for i, j, c in lide:
             k = normalizuj(j)
-            if k not in cleni:                               # „Matous Babka“ v zápisu = „Matouš Bábka“ v databázi
-                stejni = podle_klice.get(klic_nazvu(j), [])
-                v_klubu = [x for x in stejni if do in cleni[x]]
-                k = v_klubu[0] if v_klubu else stejni[0] if len(stejni) == 1 else k
+            if do not in cleni.get(k, {}):
+                stejni = [x for x in podle_klice.get(klic_nazvu(j), []) if klic_nazvu(plne[x]) == klic_nazvu(j)]
+                v_klubu = [x for x in stejni if do in cleni[x]][:1] or podle_klice.get(klic_nazvu(j), [])
+                tady = _ktery([x for x in v_klubu if do in cleni[x]], cleni, do, c)
+                if tady:
+                    k = tady
+                    if N.bez_rozliseni(plne[k]) != plne[k]:
+                        jmena[ti, i] = plne[k]
+                elif k not in cleni and len(stejni) == 1:    # „Matous Babka“ v zápisu = „Matouš Bábka“ v databázi
+                    k = stejni[0]
             zapis.append((ti, i, k, c, do))
             v_zapisu.setdefault(k, set()).add(do)
             pocty[do] = pocty.get(do, 0) + 1
-    s_rozlisenim = {normalizuj(N.bez_rozliseni(j)) for m in cleni.values() for _c, j in m.values() if N.bez_rozliseni(j) != j}
-    sporty = {}
+    sporty, db = {}, []
 
-    def sp(klub, vychozi=""):
+    def sp(klub):
+        """(sport, jen odhad podle názvu): nastavený, u klubu ze zápisu vybraný na stránce, podle hráčů, podle názvu."""
         if klub not in sporty:
-            sporty[klub] = normalizuj(SP.sport_klubu(klub)[0] or "")
-        return sporty[klub] or normalizuj(vychozi)
+            s = SP.sport_klubu(klub)[0] or (str(sport or "") if klub in pocty else "")
+            if not s:
+                from .databaze import Databaze
+                db[:] = db or [Databaze()]
+                s = SP.sport_klubu(klub, db[0])[0]
+            sporty[klub] = (s, False) if s else (SP.sport_z_nazvu(klub), True)
+        return sporty[klub]
 
-    out, videno = [], set()
+    def odkud(k, do):
+        """Kluby, ze kterých mohl přestoupit: {klub: vztah sportů}; bez reprezentace a klubů jiného sportu."""
+        out = {}
+        for kl in sorted(cleni.get(k, {})):
+            if kl != do and not je_reprezentace(kl):
+                vztah = SP.porovnej_sporty(sp(kl), sp(do))
+                if vztah != "jiny":
+                    out[kl] = vztah
+        return out
+
+    out, samostatni, videno = [], [], set()
     for ti, i, k, c, do in zapis:
-        if k in videno or len(v_zapisu[k]) > 1 or je_reprezentace(do):    # stejné jméno v obou týmech není přestup
+        if (k, do) in videno or je_reprezentace(do):
             continue
-        videno.add(k)
+        videno.add((k, do))
         moje = cleni.get(k, {})
-        kluby = [kl for kl in sorted(moje) if kl != do and not je_reprezentace(kl)]
-        if not kluby:
+        ostatni = [kl for kl in sorted(moje) if kl != do and not je_reprezentace(kl)]
+        if not ostatni:
+            continue
+        kluby = odkud(k, do)
+        jmenovec = len(podle_klice.get(klic_nazvu(N.bez_rozliseni(plne[k])), [])) > 1 or 0 < len(kluby) < len(ostatni)
+        if not kluby:                                        # je jen v klubu jiného sportu, tedy někdo jiný
+            if do in moje:
+                continue
+            jini = [x for x in podle_klice.get(klic_nazvu(plne[k]), []) if x != k and odkud(x, do)]
+            if len(jini) != 1:
+                samostatni.append((ti, i, k, c, do, ostatni))
+                continue
+            k = jini[0]                                      # „Jan Novák (Litvínov)“ hraje stejný sport: nabídnout toho
+            moje, kluby = cleni[k], odkud(k, do)
+            jmena[ti, i] = plne[k]
+        if len(v_zapisu.get(k, ())) > 1:                     # stejné jméno v obou týmech není přestup
             continue
         p = platne.get(k) or {}
         posledni = str(p.get("kdy", ""))[:10]
         vraci_se = do not in moje and klic_nazvu(p.get("z", "")) == klic_nazvu(do)
-        x_id = f"{klic_nazvu(k)}|{klic_nazvu(do)}"
-        if k in s_rozlisenim:
+        if jmenovec:
             duvod = "jmenovec"
-        elif sp(do, str(sport or "")) and any(sp(kl) and sp(kl) != sp(do, str(sport or "")) for kl in kluby):
+        elif "asi_jiny" in kluby.values():
             duvod = "sport"
         elif _zaklad(do) and any(_zaklad(kl) == _zaklad(do) for kl in kluby):
             duvod = "rezerva"
+        elif "" in kluby.values():
+            duvod = "neznamy"                                # sport klubu se nedá zjistit: může to být jmenovec
         elif stary:
             duvod = "stary"
         elif posledni and (den < posledni if den else vraci_se):
@@ -195,16 +249,32 @@ def navrh(tymy, datum="", sport=""):
             duvod = "minule"
         else:
             duvod = ""
-        out.append({"id": x_id, "jmeno": moje[kluby[0]][1], "z": [{"klub": kl, "cislo": moje[kl][0]} for kl in kluby],
-                    "do": do, "cislo": c, "zaskrtnuto": not duvod, "duvod": duvod, "radek": [ti, i]})
-    # většina týmu z jednoho jiného klubu = spíš prohozené týmy nebo špatně zvolený klub než hromadný přestup
+        out.append(_polozka(k, moje, kluby, do, c, duvod, ti, i))
+    # většina týmu z jednoho jiného klubu = spíš prohozené týmy, špatně zvolený klub nebo sport než hromadný přestup
     for do, celkem in pocty.items():
+        hromada = lambda sez: len(sez) >= 5 and len(sez) * 2 >= celkem
+        for kl in {kl for s in samostatni if s[4] == do for kl in s[5]}:
+            stejni = [s for s in samostatni if s[4] == do and kl in s[5]]
+            if hromada(stejni):                              # ani dvacet nových jmenovců nevznikne potichu
+                samostatni = [s for s in samostatni if s not in stejni]
+                out += [_polozka(k, cleni[k], ostatni, do, c, "hromadne", ti, i) for ti, i, k, c, do, ostatni in stejni]
         for kl in {z["klub"] for x in out if x["do"] == do for z in x["z"]}:
             stejni = [x for x in out if x["do"] == do and any(z["klub"] == kl for z in x["z"])]
-            if len(stejni) >= 5 and len(stejni) * 2 >= celkem:
+            if hromada(stejni):
                 for x in stejni:
                     x["duvod"], x["zaskrtnuto"] = x["duvod"] or "hromadne", False
-    return sorted(out, key=lambda x: (x["radek"][0], bool(x["duvod"]), x["radek"][1]))
+    nove = []
+    for ti, i, k, _c, do, _ostatni in samostatni:
+        jmena[ti, i] = f"{N.bez_rozliseni(plne[k])} ({' '.join(re.sub('[()]', ' ', do).split())})"
+        nove.append(jmena[ti, i])
+    return sorted(out, key=lambda x: (x["radek"][0], bool(x["duvod"]), x["radek"][1])), jmena, nove
+
+
+def _polozka(k, moje, kluby, do, cislo, duvod, ti, i):
+    from .kody import klic_nazvu
+    z = [{"klub": kl, "cislo": moje[kl][0]} for kl in kluby]
+    return {"id": f"{klic_nazvu(k)}|{klic_nazvu(do)}", "jmeno": moje[z[0]["klub"]][1], "z": z, "do": do, "cislo": cislo,
+            "zaskrtnuto": not duvod, "duvod": duvod, "radek": [ti, i]}
 
 
 # ------------------------------------------------------------------ potvrzení a vrácení

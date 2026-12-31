@@ -367,7 +367,7 @@ def _schval(h):
         pr = r.get("prestupy") or {}
         if pr.get("vratit"):
             STAV["prestupy"] = pr                      # na Macu půjdou vrátit ze stránky Soupiska ze zápisu
-        _zapis_vysledek(zid, True, **{k: pr[k] for k in ("hotovo", "nechano") if pr.get(k)})
+        _zapis_vysledek(zid, True, **{k: v for k, v in (*pr.items(), ("jmenovci", r.get("jmenovci"))) if v and k != "vratit"})
         from .pm import obnov_cr_pozdeji
         obnov_cr_pozdeji(3.0)
     except ValueError as e:

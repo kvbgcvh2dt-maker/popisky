@@ -198,10 +198,13 @@ def _kluby_osoby(jmeno):
 
 
 def _nechat_reprezentaci(kluby, cil, z=""):
-    """Přestup mezi kluby hráče z reprezentace nevyřadí – ledaže přestupuje právě z ní (nebo je nově bez klubu)."""
+    """Přestup mezi kluby hráče z reprezentace nevyřadí – ledaže přestupuje právě z ní (nebo je nově bez klubu).
+    Nevyřadí ho ani z klubu, který má nastavený jiný sport: tam je to jmenovec (hokejista a fotbalista)."""
+    from . import sporty as SP
     from .kody import klic_nazvu
     from .prestupy_zapis import je_reprezentace
-    return {kl for kl in kluby if cil and kl != cil and klic_nazvu(kl) != klic_nazvu(z) and je_reprezentace(kl)}
+    jiny = lambda kl: bool(z) and SP.porovnej_sporty(SP.sport_klubu(kl), SP.sport_klubu(cil)) == "jiny"
+    return {kl for kl in kluby if cil and kl != cil and klic_nazvu(kl) != klic_nazvu(z) and (je_reprezentace(kl) or jiny(kl))}
 
 
 def presun(jmeno, do, cislo="", sport="", z=""):
