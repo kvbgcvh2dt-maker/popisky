@@ -30,19 +30,29 @@
   }
  ],
  "aplikace": {
-  "verze": "3.0.0",
-  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-3.0.0.zip",
-  "sha256": "c70eefe1fa6da530de816103ae3176ee2a11f3b8ba1af8f1ccd5e130ded369b7",
-  "velikost": 1170163,
+  "verze": "3.0.1",
+  "url": "https://raw.githubusercontent.com/kvbgcvh2dt-maker/popisky/main/soubory/program-3.0.1.zip",
+  "sha256": "bad9df8ed68126d6718c40adf630e75fa33e92c70aa4c80878a648fd21256f80",
+  "velikost": 1174288,
   "poznamky": {
-   "cs": "• U zápasů se fotky načtou rychleji a další se po opravě dohledají mnohem dřív.\n• Hráč v souboji už nezůstane na fotce navíc jako neznámý.\n• Väisänen a Vaisanen je pro program jeden člověk. Noví hráči se v češtině ukládají bez přehlásek.",
-   "en": "• Match photos load faster, and after a correction the other photos are searched much sooner.\n• A player in a duel no longer appears an extra time as unknown.\n• Väisänen and Vaisanen are now one person. With Czech captions, new players are saved without umlauts.",
-   "sk": "• Pri zápasoch sa fotky načítajú rýchlejšie a ďalšie sa po oprave dohľadajú oveľa skôr.\n• Hráč v súboji už nezostane na fotke navyše ako neznámy.\n• Väisänen a Vaisanen je pre program jeden človek. Pri českých popiskoch sa noví hráči ukladajú bez prehlások.",
-   "hu": "• A mérkőzések fotói gyorsabban betöltődnek, javítás után a többi fotó átnézése is sokkal hamarabb kész.\n• A párharcban lévő játékos már nem jelenik meg még egyszer ismeretlenként.\n• Väisänen és Vaisanen a programnak egy ember. Cseh képaláírásnál az új játékosok umlaut nélkül kerülnek mentésre."
+   "cs": "• Jménům ze zápisu se doplní háčky a čárky podle databáze.\n• K nahlášenému problému se fotky přiloží samy.\n• Hlediště se spolehlivěji pozná jako publikum a po Zrušit u soupisky skončíš nahoře na stránce.",
+   "en": "• Names read from the match sheet get their accents from the database.\n• Photos are attached to a reported problem automatically.\n• A crowd is recognised as an audience more reliably, and Cancel in the roster takes you back to the top of the page.",
+   "sk": "• Menám zo zápisu sa doplnia mäkčene a dĺžne podľa databázy.\n• K nahlásenému problému sa fotky priložia samy.\n• Hľadisko sa spoľahlivejšie rozpozná ako publikum a po Zrušiť pri súpiske skončíš hore na stránke.",
+   "hu": "• A jegyzőkönyvből olvasott nevek az adatbázis alapján megkapják az ékezeteket.\n• A bejelentett problémához a fotók maguktól csatolódnak.\n• A nézőteret megbízhatóbban ismeri fel közönségként, és a keretnél a Mégse után az oldal tetejére kerülsz."
   }
  },
  "vydano": "2026-12-31",
  "historie": [
+  {
+   "verze": "3.0.1",
+   "datum": "2026-12-31",
+   "poznamky": {
+    "cs": "• Jménům ze zápisu se doplní háčky a čárky podle databáze.\n• K nahlášenému problému se fotky přiloží samy.\n• Hlediště se spolehlivěji pozná jako publikum a po Zrušit u soupisky skončíš nahoře na stránce.",
+    "en": "• Names read from the match sheet get their accents from the database.\n• Photos are attached to a reported problem automatically.\n• A crowd is recognised as an audience more reliably, and Cancel in the roster takes you back to the top of the page.",
+    "sk": "• Menám zo zápisu sa doplnia mäkčene a dĺžne podľa databázy.\n• K nahlásenému problému sa fotky priložia samy.\n• Hľadisko sa spoľahlivejšie rozpozná ako publikum a po Zrušiť pri súpiske skončíš hore na stránke.",
+    "hu": "• A jegyzőkönyvből olvasott nevek az adatbázis alapján megkapják az ékezeteket.\n• A bejelentett problémához a fotók maguktól csatolódnak.\n• A nézőteret megbízhatóbban ismeri fel közönségként, és a keretnél a Mégse után az oldal tetejére kerülsz."
+   }
+  },
   {
    "verze": "3.0.0",
    "datum": "2026-12-31",
@@ -432,18 +442,8 @@
     "sk": "• Rovnaké fotky druhýkrát (kópia v inej zložke, premenovaná, export): všetky rozhodnutia z Kontroly platia.\n• Oprava v Kontrole sa zapíše do všetkých kópií.\n• Učenie z opráv v PM je presnejšie, Kontrola a databáza bez nekonzistencií.",
     "hu": "• Ugyanazok a fotók újra (másolat, átnevezett, export): az Ellenőrzés minden döntése érvényes marad.\n• Az Ellenőrzés javítása minden másolatba bekerül.\n• Pontosabb tanulás a PM-javításokból, következetes Ellenőrzés és adatbázis."
    }
-  },
-  {
-   "verze": "2.5.4",
-   "datum": "2026-12-21",
-   "poznamky": {
-    "cs": "• Kontrola, okno „Kdo je to?“: srozumitelnější tlačítka „Není to X“ (program se spletl – příště už ty dva lidi nesplete) a „Osoba v pozadí“ (poznaný správně, jen nepatří do popisku).",
-    "en": "• Review, “Who is it?”: clearer buttons “That's not X” (the app was wrong – it won't mix them up again) and “Person in the background” (identified correctly, just not for the caption).",
-    "sk": "• Kontrola, okno „Kto je to?“: zrozumiteľnejšie tlačidlá „Nie je to X“ a „Osoba v pozadí“.",
-    "hu": "• Ellenőrzés, „Ki ez?”: érthetőbb gombok – „Ez nem X” és „Háttérben lévő személy”."
-   }
   }
  ],
- "sekvence": 1798713655,
- "podpis": "5dQeZZZInqKoAbwjNw/CD/m8XH9RiON69qNbCTxk92F9CJ68VtXZ74ZGgj5LuDiQc5OGtkr97LcVyWRVLnqPAg=="
+ "sekvence": 1798732567,
+ "podpis": "69Ca4F1Ob18AMI61J7r4tM+/iWVVv0Ed7ydb6SxbpessE82zhROomFQ/28dDT5MOpWdAmtfeRvhQolg1C0McDQ=="
 }
