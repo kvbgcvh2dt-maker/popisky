@@ -975,6 +975,17 @@ class Popisovac:
         vycniva = s[-1] >= cls.PUBLIKUM_DOMINANTNI * s[len(s) // 2] and s[-1] >= cls.PUBLIKUM_ODSTUP * s[-min(4, len(s))]
         return not vycniva
 
+    @staticmethod
+    def je_hlediste(sirky):
+        """Šikmo focené hlediště, kde divák nejblíž u fotoaparátu vyčnívá: velikosti tváří ubývají plynule
+        (první je před čtvrtou méně, než čtvrtá před běžnou tváří). Řečník nebo herec před sálem má za sebou
+        naopak skok a dav podobně velkých tváří."""
+        s = sorted(sirky)
+        if not s:
+            return False
+        ctvrta = s[-min(4, len(s))]
+        return s[-1] * s[len(s) // 2] < ctvrta * ctvrta
+
     def _publikum(self, img, tvare):
         """Fotka publika (fanoušci, sál): žádné dresy ani neznámé osoby, nic ke kontrole.
         Jméno dostane jen výrazná tvář v popředí, kterou program pozná jistě."""
@@ -1055,12 +1066,15 @@ class Popisovac:
             tvare = self.tvare_fotky(img)
         self.posledni_publikum = False
         lim = self._publikum_od()
+        asi_hlediste = False
         if lim and len(tvare) >= lim:
             # publikum = hodně tváří podobné velikosti; hráč / řečník v popředí před plnou tribunou
             # (tvář výrazně větší než ostatní) se popisuje normálně – včetně čísel dresů
             if self.je_publikum([t["box"][2] for t in tvare]):
                 self.posledni_publikum = True
                 return self._publikum(img, tvare)
+            # u zápasu ne: hráči různě daleko před tribunou vypadají velikostmi stejně jako hlediště
+            asi_hlediste = not self.tymy and self.je_hlediste([t["box"][2] for t in tvare])
         dav = len(tvare) >= self.DAV
         tvare = [t for t in tvare if self.model.dopln_otisk(img, t).get("emb") is not None]
         # otisk jako zátylek / logo / rozmazaná plocha = není to tvář, kterou jde rozpoznat (neukazuje se ani jako neznámý)
@@ -1207,6 +1221,10 @@ class Popisovac:
                     if not s["problem"]:
                         s["problem"] = _("{a} je na fotce dvakrát – zkontroluj", a=self.jmeno(k))
         self._rozmazane_pozadi(subjekty)
+        if asi_hlediste and not any(s["osoba"] or (s["hlavni"] and s["navrh"]) for s in subjekty):
+            # rozhodne se až po rozpoznání: koho program poznal nebo aspoň tuší (herec na jevišti), o toho fotka nepřijde
+            self.posledni_publikum = True
+            return []
         return subjekty
 
     SLABY_NALEZ = 0.80      # skóre detektoru: pod tím jsou často zátylky, uši, loga, rozmazané hlavy
