@@ -4122,7 +4122,7 @@ async function editOsoba(jmeno){const puvodni=jmeno;const o=jmeno?DB.osoby.find(
       jazyk:JP(),popisy:Object.fromEntries([...d.querySelectorAll("[data-popis]")].map(i=>[i.dataset.popis,i.value.trim()])),
       jmena:Object.fromEntries([...d.querySelectorAll("[data-jmeno]")].map(i=>[i.dataset.jmeno,i.value.trim()]))};
     /* 2.8.9: nové jméno už má jiný člověk → rovnou nabídnout sloučení (dřív jen hláška schovaná pod oknem) */
-    const kl=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+    const kl=x=>bezDiakr(x).split(/\s+/).filter(Boolean).join(" ");
     const jiny=jmeno&&kl(data.jmeno)!==kl(jmeno)&&(DB.osoby||[]).find(x=>x.jmeno!==jmeno&&kl(x.jmeno)===kl(data.jmeno));
     if(jiny){const z=jmeno; let r2; zavriDlg();
       if(await potvrd(t_raw("os_uz_je_q",{a:z,b:jiny.jmeno}),`<p class="hint">${esc(t_raw("os_uz_je_s"))}</p>`,t_raw("sp_sloucit_do",{j:jiny.jmeno}),"pri",async()=>{r2=await api("/api/sprava",{op:"slouc_osoby",z,do:jiny.jmeno})})){
@@ -5353,7 +5353,8 @@ async function ukazNovinky(vse){let r; try{r=await api("/api/novinky")}catch(e){
   if(!vse)api("/api/novinky/videno",{}).catch(()=>{});}
 
 // =================================================================== SPRÁVA SDÍLENÉ DATABÁZE
-const bezDiakr=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const CIZI_PISMENA={"ø":"o","ł":"l","đ":"d","ð":"d","ı":"i","æ":"ae","œ":"oe","þ":"th","ß":"ss"};   /* totéž co cizi_pismena.BEZ_ROZKLADU */
+const bezDiakr=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[øłđðıæœþß]/g,c=>CIZI_PISMENA[c]);
 let SPR=null;
 // Správa z mobilu: propojení iPhonu (QR kód), mobil posílá návrhy, Mac je sám podepíše a rozešle.
 async function nactiMobil(odkaz){const box=$("#mobObsah"); if(!box)return;

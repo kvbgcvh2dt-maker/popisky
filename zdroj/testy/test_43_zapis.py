@@ -14,7 +14,7 @@ def test_fotbalovy_zapis_pdf():
     hraci_a = {o["cislo"]: o["jmeno"] for o in A["lide"] if o["cislo"]}
     hraci_b = {o["cislo"]: o["jmeno"] for o in B["lide"] if o["cislo"]}
     assert hraci_a["29"] == "Matouš Trmal" and hraci_a["31"] == "Kryštof Lichtenberg" and hraci_a["17"] == "John Auta"
-    assert hraci_b["23"] == "Tomáš Frühwald" and hraci_b["71"] == "Jakub Šiman"
+    assert hraci_b["23"] == "Tomáš Fruhwald" and hraci_b["71"] == "Jakub Šiman"
     assert len(hraci_a) == 22 and len(hraci_b) == 22                 # i druhá strana PDF ve správném sloupci
     assert not any(o["jmeno"].startswith("Pulkrab") for o in A["lide"])   # střelci nejsou hráči navíc
     tr = {o["post"]: o["jmeno"] for o in A["lide"] if not o["cislo"]}

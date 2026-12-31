@@ -282,7 +282,12 @@ def sloucit(cesta, provest=False, hlaseni=None, prevod=None, zahodit_tvar=None, 
     prevod(jmeno) -> nové jméno / None (smazaná osoba) a zahodit_tvar(jmeno, dhash) uplatní opravy správců,
     aby se přejmenované, sloučené nebo smazané věci od kolegů nevracely; strana(text) -> platný název strany
     ("" = smazaná)."""
-    prevod = prevod or (lambda j: j)
+    from .cizi_pismena import Databazova
+    opravy_, moji_lide = prevod or (lambda j: j), Databazova(rozliseni=True)
+
+    def prevod(j):                              # po opravách správců: „Hämäläinen“ od kolegy = můj „Hamalainen“ (platí moje jméno)
+        j = opravy_(j)
+        return j and (moji_lide.najdi(j) or j)
     strana = strana or (lambda t: t)
     _zt = zahodit_tvar or (lambda j, h, typ="foto": False)
 

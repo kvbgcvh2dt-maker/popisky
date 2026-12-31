@@ -371,6 +371,9 @@ def proved(o):
             if S._slozka_osoby(d["jmeno"]) or _na_soupisce(d["jmeno"]):
                 S.smaz_osoby([d["jmeno"]])
         elif typ == "upravit":
+            if not S._slozka_osoby(d["jmeno"]):
+                from .cizi_pismena import Databazova
+                d = dict(d, jmeno=Databazova(rozliseni=True).najdi(d["jmeno"]) or d["jmeno"])
             if S._slozka_osoby(d["jmeno"]):
                 z = d["zmeny"]
                 udaje = {k: (" ".join(v.split()) if isinstance(v, str) else v) for k, v in z.items()}
@@ -617,6 +620,7 @@ def _proved_strukturu(typ, d, jen_od_kolegu=None):
                 return True
         radky = S._cti_soupisku(klub)
         zmena = False
+        from .cizi_pismena import klic as klic_ciziho
         from .kody import mistni_kdy
         from . import prestupy as PR
         kdy_opravy = str(d.get("_kdy") or "")
@@ -626,6 +630,12 @@ def _proved_strukturu(typ, d, jen_od_kolegu=None):
         for jmeno, cislo in d["hraci"]:
             k = normalizuj(jmeno)
             i = next((i for i, (_c, j, _p) in enumerate(radky) if normalizuj(j) == k), None)
+            if i is None:                                    # „Hämäläinen“ od správce = „Hamalainen“ u mě
+                stejni = [i for i, (_c, j, _p) in enumerate(radky) if klic_ciziho(j) == klic_ciziho(jmeno)]
+                if len(stejni) == 1:
+                    i = stejni[0]
+                    jmeno = radky[i][1]
+                    k = normalizuj(jmeno)
             if i is None or str(radky[i][0]) == cislo or not cislo:
                 continue
             # moje pozdější změna (import CR, úprava) nebo pozdější přestup hráče má přednost před starou opravou

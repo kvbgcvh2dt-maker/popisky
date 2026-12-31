@@ -816,7 +816,8 @@ def navrh(slova):
     """Kompletní návrh pro obrazovku: týmy s předponou, příponou a kódy."""
     r = rozeber(slova)
     try:
-        from . import zapis_kontrola as ZK
+        from . import cizi_pismena as CP, zapis_kontrola as ZK
+        CP.srovnej_tymy(r["tymy"])
         ZK.porovnej(r["tymy"])
     except Exception as e:  # noqa: BLE001 – kontrola je jen rada, čtení zápisu kvůli ní nesmí spadnout
         from . import diagnostika as DG
@@ -945,6 +946,8 @@ def uloz_soupisku(d, cil=None):
     tymy, nahrat = d.get("tymy"), bool(d.get("nahrat"))
     if not isinstance(tymy, list) or not all(isinstance(t, dict) for t in tymy):
         raise ValueError("Neplatný požadavek.")
+    from .cizi_pismena import srovnej_tymy
+    srovnej_tymy(tymy)                         # jméno opravené v databázi platí i v souboru pro Photo Mechanic
     info = d.get("info") if isinstance(d.get("info"), dict) else {}
     sport = str(d.get("sport") or "")
     pred_dresy, navrhy, vybrane, jmena, jmenovci = None, [], set(), {}, []

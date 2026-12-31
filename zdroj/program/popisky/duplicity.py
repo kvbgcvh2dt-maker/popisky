@@ -1,18 +1,16 @@
 """Hledání stejných lidí zapsaných různě: bez diakritiky, obráceně (Babiš Andrej), s překlepem.
 Jména se porovnávají „naslepo“ a pokud mají oba lidé fotky, ověří se i podobnost tváří.
 Nic se neslučuje samo – správce rozhodne (Jan Novák a Jana Nováková jsou dva lidé)."""
-import unicodedata
-
 import numpy as np
 
 from .databaze import Databaze
+from .kody import bez_diakritiky
 from .nastaveni import normalizuj
 
 
 def klic_jmena(jmeno):
     """„Babiš  Andrej“, „andrej babis“ → „andrej babis“ (bez diakritiky, slova seřazená)."""
-    t = unicodedata.normalize("NFKD", str(jmeno or ""))
-    t = "".join(c for c in t if not unicodedata.combining(c)).casefold()
+    t = bez_diakritiky(jmeno).casefold()
     t = "".join(c if c.isalnum() else " " for c in t)
     return " ".join(sorted(t.split()))
 

@@ -399,7 +399,9 @@ def kontrola():
 
     # --- osoby v balíčcích kolegů: staré (přejmenované / smazané) a duplicity jmen
     import unicodedata
-    bez = lambda t: "".join(c for c in unicodedata.normalize("NFD", normalizuj(t)) if not unicodedata.combining(c))
+    from .cizi_pismena import klic as klic_ciziho
+    from .kody import bez_diakritiky
+    bez = lambda t: bez_diakritiky(normalizuj(t))
     jmena = {}
     for c in soubory:
         cc = c.split("/")
@@ -423,6 +425,8 @@ def kontrola():
             poradi = sorted(varianty.items(), key=lambda kv: (-len(kv[1]), -hacku(kv[0]), kv[0]))
             cil = poradi[0][0]
             for jm, kdo in poradi[1:]:
+                if klic_ciziho(jm) == klic_ciziho(cil):       # „Hämäläinen“ × „Hamalainen“ si každý počítač spáruje sám
+                    continue
                 nalezy.append(_nalez("varovani", _("Stejná osoba pod více jmény: „{a}“ ({ka}) a „{b}“ ({kb}).",
                                                    a=jm, ka=", ".join(sorted(kdo)), b=cil,
                                                    kb=", ".join(sorted(varianty[cil]))),

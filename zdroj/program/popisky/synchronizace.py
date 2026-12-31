@@ -16,7 +16,6 @@ import base64
 import hashlib
 import json
 import random
-import unicodedata
 import os
 import re
 import sys
@@ -1178,6 +1177,7 @@ def sdilene_osoby(obnovit=False, jen_mezipamet=False):
     d = prehled_repa(obnovit, jen_mezipamet)
     if not d:
         return None
+    from .kody import bez_diakritiky
     osoby, bez_seznamu = {}, []
     for c, v in d["obsah"].items():
         cc = c.split("/")
@@ -1194,7 +1194,7 @@ def sdilene_osoby(obnovit=False, jen_mezipamet=False):
             jm = " ".join(str(x.get("j", "")).split())[:80]
             if not jm:
                 continue
-            k = "".join(c for c in unicodedata.normalize("NFD", N.normalizuj(jm)) if not unicodedata.combining(c))
+            k = bez_diakritiky(N.normalizuj(jm))
             o = osoby.setdefault(k, {"jmeno": jm, "skupina": " ".join(str(x.get("s", "")).split())[:60], "kdo": [], "fotek": 0})
             try:
                 f = max(0, int(x.get("f", 0)))

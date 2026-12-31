@@ -290,6 +290,10 @@ def proved(d):
     from . import sprava as S
     v_csv, v_kodech = _kluby_osoby(d["jmeno"])
     if not v_csv and not v_kodech and not S._slozka_osoby(d["jmeno"]):
+        from .cizi_pismena import Databazova
+        muj = Databazova(rozliseni=True).najdi(d["jmeno"])   # „Hämäläinen“ od kolegy = „Hamalainen“ u mě
+        if muj:
+            return proved(dict(d, jmeno=muj))
         return False                                     # hráče u sebe nemám – přijde s daty kolegy
     cil = _cilovy_klub(d) if d.get("do") else ""
     if cil is None:

@@ -17,6 +17,7 @@ import unicodedata
 from collections import Counter, defaultdict
 
 from . import nastaveni as N
+from .cizi_pismena import BEZ_ROZKLADU, do_cestiny, klic as klic_ciziho
 from .nastaveni import SOUPISKY, jmeno_prijmeni, normalizuj
 
 SOUBOR = SOUPISKY / ".kody.json"
@@ -34,7 +35,7 @@ _KOD = re.compile(r"^([^\d\s]*)(\d{1,3})$")
 
 
 def bez_diakritiky(t):
-    return "".join(c for c in unicodedata.normalize("NFKD", str(t or "")) if not unicodedata.combining(c))
+    return "".join(c for c in unicodedata.normalize("NFKD", str(t or "").translate(BEZ_ROZKLADU)) if not unicodedata.combining(c))
 
 
 def klic_nazvu(t):
@@ -206,6 +207,8 @@ def import_kodu(text, nazev_souboru="kódy", jmena=None):
             kk = klic_nazvu(o["jmeno"])
             jm = (jmena or {}).get((klic_nazvu(klub3), kk)) or klubovi.get(kk) \
                 or (next(iter(jmenovci[kk])) if len(jmenovci.get(kk, ())) == 1 else None) or (next(iter(podle_klice[kk])) if len(podle_klice.get(kk, ())) == 1 else None)
+            if not jm and kk not in podle_klice:
+                jm = do_cestiny(o["jmeno"])          # nový člověk: česky bez přehlásek
             if jm and jm != o["jmeno"]:
                 o["pm"] = _oprav_jmeno_v_textu(o["pm"], jm, o.get("pripona", ""), dict(o, jmeno=jm))
                 o["jmeno"] = jm
@@ -415,6 +418,9 @@ def klice_z_person_shown(jmena, db, zaznam=None):
         if k in db.osoby:
             vysl.append(k); continue
         kand = [kk for kk, oo in db.osoby.items() if normalizuj(N.bez_rozliseni(oo.jmeno)) == k]
+        if not kand:                             # „Ville Hämäläinen“ na fotce = „Ville Hamalainen“ v databázi
+            kc = klic_ciziho(o)
+            kand = [kk for kk, oo in db.osoby.items() if klic_ciziho(N.bez_rozliseni(oo.jmeno)) == kc]
         if len(kand) > 1:
             kand = [kk for kk in kand if kk in na_fotce]
         if len(kand) == 1:
