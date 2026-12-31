@@ -313,6 +313,8 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
                 p._uloz_otisky()                          # hlídání složky běží dlouho – průběžně
                 if soubory and not u.stop:
                     _po_popsani(p, u, akce, nanecisto)
+                    if hlidat:
+                        DG.uloz_beh(u.stav()["vysledky"], u.log, vstup)
                 if not hlidat or u.stop:
                     break
                 time.sleep(2)
@@ -343,6 +345,8 @@ def _popis_bez(akce_nazev, vstup, znovu, hlidat, na_miste=False, nanecisto=False
         DG.zapis_vyjimku("zpracování", e)
         traceback.print_exc()
     finally:
+        if u.vysledky:
+            DG.uloz_beh(u.stav()["vysledky"], u.log, vstup)
         u.bezi = False
         u.hlida = False
 
@@ -2477,20 +2481,21 @@ class Handler(BaseHTTPRequestHandler):
                 with ULOHA.zamek:
                     vys, log, slozka = list(ULOHA.vysledky), list(ULOHA.log), ULOHA.vstup
                 try:
-                    cil = DG.export(vys, log, slozka, s_fotkami=bool(d.get("fotky")))
+                    cil = DG.export(vys, log, slozka, s_fotkami=bool(d.get("fotky", True)))
                 except Exception as e:  # noqa: BLE001
                     DG.zapis_vyjimku("export diagnostiky", e)
                     return self._json({"chyba": str(e)}, 500)
                 if sys.platform == "darwin" and d.get("ukazat", True):
                     subprocess.Popen(["/usr/bin/open", "-R", str(cil)])
-                self._json({"soubor": str(cil), "nazev": cil.name, "velikost": cil.stat().st_size})
+                self._json({"soubor": str(cil), "nazev": cil.name, "velikost": cil.stat().st_size,
+                            "fotek": DG.pocet_fotek(cil)})
             elif u.path == "/api/hlaseni":
                 from . import hlaseni as HL
                 from . import diagnostika as DG
                 with ULOHA.zamek:
                     vys, log, slozka = list(ULOHA.vysledky), list(ULOHA.log), ULOHA.vstup
                 try:
-                    r = HL.odeslat(str(d.get("popis", "")), vys, log, slozka, s_fotkami=bool(d.get("fotky", False)))
+                    r = HL.odeslat(str(d.get("popis", "")), vys, log, slozka, s_fotkami=bool(d.get("fotky", True)))
                 except Exception as e:  # noqa: BLE001
                     DG.zapis_vyjimku("hlášení problému", e)
                     return self._json({"chyba": str(e)}, 500)

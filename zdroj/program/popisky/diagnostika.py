@@ -1,5 +1,5 @@
 """Diagnostika pro podporu: deník chyb (s celým výpisem) a export jednoho .zip souboru,
-který fotograf pošle vývojáři. Neobsahuje přístupové klíče ani tokeny; fotky jen na vyžádání a zmenšené."""
+který fotograf pošle vývojáři. Neobsahuje přístupové klíče ani tokeny. Problémové fotky (zmenšené) se přikládají vždy."""
 import io
 import json
 import os
@@ -116,6 +116,8 @@ def _prehled_databaze():
 
 OZNACENE = DENIK.parent / "diag_fotky.json"
 MAX_FOTEK = 12
+OZNACENE_DNU = 7            # starší označení už k novému hlášení nepatří
+POSLEDNI_BEH = DENIK.parent / "posledni_beh.json"
 
 
 def oznac_fotku(cesta):
@@ -133,19 +135,96 @@ def oznac_fotku(cesta):
     return len(sez)
 
 
+def zapomen_oznacene():
+    """Volá se až po úspěšném odeslání – při chybě (síť, moc velký soubor) označení nesmí zmizet."""
+    try:
+        OZNACENE.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def _oznacene():
     try:
+        if time.time() - OZNACENE.stat().st_mtime > OZNACENE_DNU * 86400:
+            return []
         return [str(x) for x in json.loads(OZNACENE.read_text(encoding="utf-8"))]
     except Exception:
         return []
 
 
-def _problemove(vysledky, slozka):
-    """Fotky k přiložení: označené v Kontrole, s chybou, ke kontrole – nejvýš MAX_FOTEK."""
+def uloz_beh(vysledky, log, slozka):
+    """Poslední zpracování na disk: hlášení se často posílá až po restartu (aktualizaci), kdy ho paměť už nemá."""
+    try:
+        POSLEDNI_BEH.parent.mkdir(parents=True, exist_ok=True)
+        N.zapis_atomicky(POSLEDNI_BEH, json.dumps(
+            {"slozka": str(slozka) if slozka else None, "log": list(log or [])[-500:],
+             "vysledky": [{k: v for k, v in r.items() if k != "nahled"} for r in (vysledky or [])]},
+            ensure_ascii=False, default=str))
+    except Exception as e:  # noqa: BLE001
+        zapis_vyjimku("uložení posledního zpracování", e)
+
+
+def _beh_ze_zaznamu():
+    """Poslední složka podle záznamů Kontroly (zpracování ze starší verze, která ho na disk neukládala)."""
+    def cas(p):
+        try:
+            return p.stat().st_mtime
+        except OSError:
+            return 0
+    zaznamy = []
+    for p in sorted(N.ZAZNAMY.glob("*.json"), key=cas, reverse=True)[:400]:
+        try:
+            z = json.loads(p.read_text(encoding="utf-8"))
+            if z.get("cesta") and "subjekty" in z:
+                zaznamy.append((float(z.get("cas") or 0), p.stem, z))
+        except Exception:  # noqa: BLE001
+            continue
+    if not zaznamy:
+        return [], [], None
+    zaznamy.sort(key=lambda x: x[0], reverse=True)
+    slozka = Path(zaznamy[0][2]["cesta"]).parent
+    return [{"id": i, "soubor": z.get("soubor"), "cesta": z["cesta"], "akce": z.get("akce"), "kontrola": z.get("kontrola") or [],
+             "osob": len(z["subjekty"]), "publikum": bool(z.get("publikum"))}
+            for _c, i, z in zaznamy if Path(z["cesta"]).parent == slozka], [], slozka
+
+
+def posledni_beh(vysledky=None, log=None, slozka=None):
+    """Zpracování, kterého se hlášení týká: z paměti, po restartu z disku, jinak podle záznamů Kontroly."""
+    novych = lambda vys: any(not v.get("preskoceno") for v in vys or [])      # samé přeskočené = o fotkách nic neříkají
+    if novych(vysledky):
+        return vysledky, log, slozka
+    try:
+        d = json.loads(POSLEDNI_BEH.read_text(encoding="utf-8"))
+        vys, lg, sl = [dict(v) for v in d["vysledky"]], d.get("log") or [], d.get("slozka")
+        if not novych(vys):
+            raise ValueError
+        try:                                 # co fotograf mezitím v Kontrole opravil
+            from . import kontrola as K
+            for v, nove in K.zmeny_vysledku([v for v in vys if v.get("id")]):
+                v.update(nove)
+        except Exception as e:  # noqa: BLE001
+            zapis_vyjimku("diagnostika – stav Kontroly", e)
+    except Exception:  # noqa: BLE001 – soubor není nebo je poškozený
+        try:
+            vys, lg, sl = _beh_ze_zaznamu()
+        except Exception as e:  # noqa: BLE001
+            zapis_vyjimku("diagnostika – záznamy", e)
+            vys, lg, sl = [], [], None
+    return vys, (log or lg), (slozka or sl)
+
+
+def _problemove(vysledky, slozka, nenalezene=None):
+    """Fotky k přiložení: označené v Kontrole, s chybou, ke kontrole, bez nalezené tváře – nejvýš MAX_FOTEK.
+    Fotky, které na svém místě už nejsou (přesunuté, odpojený disk), se vypíšou do nenalezene."""
     out, videno = [], set()
     def pridej(p, duvod):
-        if p and p.exists() and str(p) not in videno and len(out) < MAX_FOTEK:
-            videno.add(str(p)); out.append((p, duvod))
+        if not p or str(p) in videno or len(out) >= MAX_FOTEK:
+            return
+        videno.add(str(p))
+        if p.exists():
+            out.append((p, duvod))
+        elif nenalezene is not None and len(nenalezene) < 50:
+            nenalezene.append({"cesta": str(p), "duvod": duvod})
     for c in _oznacene():
         pridej(Path(c), "označeno v Kontrole")
     cesta = lambda v: Path(v["cesta"]) if v.get("cesta") else (Path(slozka) / v["soubor"] if slozka and v.get("soubor") else None)
@@ -155,6 +234,9 @@ def _problemove(vysledky, slozka):
     for v in vysledky or []:
         if v.get("kontrola"):
             pridej(cesta(v), "ke kontrole: " + " | ".join(map(str, v["kontrola"]))[:300])
+    for v in vysledky or []:
+        if v.get("osob") == 0 and not v.get("publikum"):
+            pridej(cesta(v), "bez nalezené tváře")
     return out
 
 
@@ -187,9 +269,10 @@ def _zaznamy(vysledky):
     return out
 
 
-def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=None):
+def export(vysledky=None, log=None, slozka=None, s_fotkami=True, cil_slozka=None):
     """Vytvoří Popisky-diagnostika-<čas>.zip a vrátí jeho cestu."""
     import cv2
+    vysledky, log, slozka = posledni_beh(vysledky, log, slozka)
     cil_slozka = Path(cil_slozka or (N.KOREN / "export"))
     cil_slozka.mkdir(parents=True, exist_ok=True)
     cil = cil_slozka / f"Popisky-diagnostika-{time.strftime('%Y%m%d-%H%M%S')}.zip"
@@ -197,7 +280,7 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
     with zipfile.ZipFile(cil, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("CTI_ME.txt", "Diagnostika programu Popisky pro vývojáře. Neobsahuje přístupové klíče ani tokeny.\n"
                                  "system.json – Mac a verze; deník.log – chyby s celým výpisem; posledni_beh.json – poslední zpracování;\n"
-                                 "nastaveni.json, popisky/, soupisky/, databaze.json, zaznamy.json; fotky/ – jen když jsi to povolil.\n")
+                                 "nastaveni.json, popisky/, soupisky/, databaze.json, zaznamy.json; fotky/ – problémové fotky (zmenšené) a rozbor.\n")
         z.writestr("system.json", js(system_info()))
         z.writestr("nastaveni.json", js(_nastaveni_bez_tajnosti()))
         z.writestr("databaze.json", js(_prehled_databaze()))
@@ -243,12 +326,17 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
             except Exception as e:  # noqa: BLE001
                 model = None
                 zapis_vyjimku("diagnostika – model", e)
-            rozbor = {}
-            for p, duvod in _problemove(vysledky, slozka):
+            rozbor, nenalezene, pouzite = {}, [], set()
+            for p, duvod in _problemove(vysledky, slozka, nenalezene):
+                nazev, i = p.stem, 2                 # stejně pojmenované fotky z různých složek se nesmí přepsat
+                while nazev.lower() in pouzite:
+                    nazev, i = f"{p.stem}_{i}", i + 1
+                pouzite.add(nazev.lower())
+                klic = nazev + p.suffix
                 try:
                     img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2)     # stejně jako při zpracování
                     if img is None:
-                        rozbor[p.name] = {"duvod": duvod, "chyba": "nejde načíst"}
+                        rozbor[klic] = {"duvod": duvod, "chyba": "nejde načíst"}
                         continue
                     r = {"duvod": duvod}
                     if model:
@@ -266,20 +354,27 @@ def export(vysledky=None, log=None, slozka=None, s_fotkami=False, cil_slozka=Non
                     else:
                         r["postavy"] = "Vision nedostupné"
                     r["vision_stav"] = dict(dresy.STAV)
-                    rozbor[p.name] = r
+                    rozbor[klic] = r
                     h, w = img.shape[:2]
                     s = min(1.0, 2400 / max(h, w))
                     male = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
                     ok, buf = cv2.imencode(".jpg", male, [cv2.IMWRITE_JPEG_QUALITY, 85])
                     if ok:
-                        z.writestr(f"fotky/{p.stem}.jpg", buf.tobytes())
+                        z.writestr(f"fotky/{nazev}.jpg", buf.tobytes())
                 except Exception as e:  # noqa: BLE001
-                    rozbor[p.name] = {"duvod": duvod, "chyba": f"{type(e).__name__}: {e}",
+                    rozbor[klic] = {"duvod": duvod, "chyba": f"{type(e).__name__}: {e}",
                                       "vypis": traceback.format_exc()}
             z.writestr("fotky/rozbor.json", js(rozbor))
-            try:
-                OZNACENE.unlink(missing_ok=True)
-            except OSError:
-                pass
-    zapis(f"Vytvořena diagnostika {cil.name}")
+            if nenalezene:
+                z.writestr("fotky/nenalezene.json", js(nenalezene))
+    zapis(f"Vytvořena diagnostika {cil.name}, fotek: {pocet_fotek(cil)}")
     return cil
+
+
+def pocet_fotek(zip_cesta):
+    """Kolik fotek je v souboru opravdu uložených."""
+    try:
+        with zipfile.ZipFile(zip_cesta) as z:
+            return sum(1 for n in z.namelist() if n.startswith("fotky/") and n.endswith(".jpg"))
+    except Exception:  # noqa: BLE001
+        return 0

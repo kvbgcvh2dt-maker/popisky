@@ -47,7 +47,14 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
     from . import diagnostika as DG
     from . import synchronizace as Y
     popis = DG.TOKENY.sub("***", str(popis or "").strip()[:4000])      # omylem vložený klíč se nepošle
-    zip_cesta = DG.export(vysledky, log, slozka, s_fotkami=s_fotkami)
+    try:
+        zip_cesta = DG.export(vysledky, log, slozka, s_fotkami=s_fotkami)
+    except Exception as e:  # noqa: BLE001 – kvůli fotkám nesmí hlášení propadnout
+        if not s_fotkami:
+            raise
+        DG.zapis_vyjimku("diagnostika s fotkami", e)
+        s_fotkami = False
+        zip_cesta = DG.export(vysledky, log, slozka, s_fotkami=False)
     if s_fotkami and zip_cesta.stat().st_size > MAX_ZIP:          # moc velké s fotkami → bez fotek
         zip_cesta.unlink(missing_ok=True)
         zip_cesta = DG.export(vysledky, log, slozka, s_fotkami=False)
@@ -57,8 +64,10 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
             z.writestr("POPIS_PROBLEMU.txt", popis or "(bez popisu)")
     except Exception:
         pass
+    fotek = DG.pocet_fotek(zip_cesta)
     if not Y.nastaveno():
-        return {"odeslano": False, "soubor": str(zip_cesta), "nazev": zip_cesta.name}
+        DG.zapomen_oznacene()
+        return {"odeslano": False, "soubor": str(zip_cesta), "nazev": zip_cesta.name, "fotek": fotek}
     nas = Y.nastaveni()
     meta = {"id": secrets.token_hex(8), "kdo": nas["jmeno"] or "?", "kdy": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "verze": Y._verze(), "popis": popis, "velikost": zip_cesta.stat().st_size, "soubor": zip_cesta.name}
@@ -72,7 +81,8 @@ def odeslat(popis, vysledky=None, log=None, slozka=None, s_fotkami=True):
         s.setdefault("hlaseni", {})[meta["id"]] = meta
         s.setdefault("moje_hlaseni", []).append(meta["id"])
         Y._uloz_stav(s)
-    return {"odeslano": True, "id": meta["id"], "soubor": str(zip_cesta), "nazev": zip_cesta.name}
+    DG.zapomen_oznacene()
+    return {"odeslano": True, "id": meta["id"], "soubor": str(zip_cesta), "nazev": zip_cesta.name, "fotek": fotek}
 
 
 HISTORIE = SLOZKA + "historie/"
