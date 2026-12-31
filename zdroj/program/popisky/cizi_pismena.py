@@ -65,7 +65,7 @@ class Databazova:
 
 
 def _jen_doplni(jmeno, vzor):
-    """vzor = totéž jméno, jen má navíc háčky a čárky, které ve jméně chybí („Matej Machovsky“ × „Matěj Machovský“)."""
+    """vzor = totéž jméno, jen má navíc háčky a čárky, které ve jméně chybí („Matej Vzorovsky“ × „Matěj Vzorovský“)."""
     a, b = (" ".join(unicodedata.normalize("NFC", str(x)).split()) for x in (jmeno, vzor))
     return a != b and len(a) == len(b) and all(x == y or x == _zaklad(y) for x, y in zip(a, b))
 

@@ -1,5 +1,21 @@
 [
  {
+  "verze": "3.0.1",
+  "datum": "2026-12-31",
+  "poznamky": {
+   "cs": "• Jménům ze zápisu se doplní háčky a čárky podle databáze.\n• K nahlášenému problému se fotky přiloží samy.\n• Hlediště se spolehlivěji pozná jako publikum a po Zrušit u soupisky skončíš nahoře na stránce.",
+   "en": "• Names read from the match sheet get their accents from the database.\n• Photos are attached to a reported problem automatically.\n• A crowd is recognised as an audience more reliably, and Cancel in the roster takes you back to the top of the page.",
+   "sk": "• Menám zo zápisu sa doplnia mäkčene a dĺžne podľa databázy.\n• K nahlásenému problému sa fotky priložia samy.\n• Hľadisko sa spoľahlivejšie rozpozná ako publikum a po Zrušiť pri súpiske skončíš hore na stránke.",
+   "hu": "• A jegyzőkönyvből olvasott nevek az adatbázis alapján megkapják az ékezeteket.\n• A bejelentett problémához a fotók maguktól csatolódnak.\n• A nézőteret megbízhatóbban ismeri fel közönségként, és a keretnél a Mégse után az oldal tetejére kerülsz."
+  },
+  "spravci": {
+   "cs": "• Apple Vision u drobného písma vynechává háčky a čárky. Jméno se doplní podle hráče klubu nebo jediného člověka v databázi, i v souboru pro Photo Mechanic; nikdy se neubírají. U nových hráčů je potřeba jméno zkontrolovat.\n• Hlášení přiloží nejvýš 12 zmenšených fotek z posledního zpracování i po restartu programu; uvidí je i kolegové se sdílením.\n• Publikum: vyčnívající divák v popředí už neznamená řečníka před davem. Platí jen u akcí bez týmů, když program nikoho nepoznal.",
+   "en": "• Apple Vision drops accents in small print. The name is completed from the club's player or the only such person in the database, also in the Photo Mechanic file; accents are never removed. Check the names of new players.\n• A report attaches up to 12 reduced photos from the last run, even after a restart; colleagues with sharing can see them too.\n• Audience: a prominent spectator in front no longer counts as a speaker before a crowd. Only for events without teams when nobody was recognised.",
+   "sk": "• Apple Vision pri drobnom písme vynecháva mäkčene a dĺžne. Meno sa doplní podľa hráča klubu alebo jediného človeka v databáze, aj v súbore pre Photo Mechanic; nikdy sa neuberajú. Pri nových hráčoch treba meno skontrolovať.\n• Hlásenie priloží najviac 12 zmenšených fotiek z posledného spracovania aj po reštarte programu; uvidia ich aj kolegovia so zdieľaním.\n• Publikum: vyčnievajúci divák v popredí už neznamená rečníka pred davom. Platí len pri akciách bez tímov, keď program nikoho nerozpoznal.",
+   "hu": "• Az Apple Vision az apró betűknél kihagyja az ékezeteket. A név a klub játékosa vagy az adatbázis egyetlen ilyen embere alapján egészül ki, a Photo Mechanic fájlban is; ékezetet soha nem vesz el. Az új játékosok nevét ellenőrizd.\n• A bejelentés legfeljebb 12 kicsinyített fotót csatol az utolsó feldolgozásból, újraindítás után is; a megosztást használó kollégák is látják.\n• Közönség: az előtérben kiemelkedő néző már nem számít a tömeg előtt álló szónoknak. Csak csapat nélküli eseménynél, ha senkit sem ismert fel."
+  }
+ },
+ {
   "verze": "3.0.0",
   "datum": "2026-12-31",
   "poznamky": {

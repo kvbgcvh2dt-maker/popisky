@@ -45,8 +45,8 @@ def test_po_zavreni_soupisky_nahore(prohlizec):
         srv.shutdown()
 
 
-Z_DATABAZE = [("1", "Matej Machovsky", "Matěj Machovský"), ("81", "Ondřej Matys", "Ondřej Matýs"), ("88", "Jakub Navratil", "Jakub Navrátil"),
-              ("24", "Lukáš Andel", "Lukáš Anděl"), ("29", "Oldřich Cichon", "Oldřich Cichoň"), ("48", "Tomás Cerny", "Tomáš Černý (Olomouc hokej)")]
+Z_DATABAZE = [("1", "Matej Vzorovsky", "Matěj Vzorovský"), ("81", "Ondřej Vlkys", "Ondřej Vlkýs"), ("88", "Jakub Dobratil", "Jakub Dobrátil"),
+              ("24", "Lukáš Kadet", "Lukáš Kadět"), ("29", "Oldřich Vazon", "Oldřich Vazoň"), ("48", "Tomás Cerny", "Tomáš Černý (Olomouc hokej)")]
 
 
 def test_hacky_a_carky_podle_databaze(monkeypatch, tmp_path):
